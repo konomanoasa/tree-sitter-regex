@@ -17,7 +17,6 @@ include = [
   "/ecmascript/**/src/*.c",
   "/ecmascript/**/src/node-types.json",
   "/ecmascript/**/src/tree_sitter/*.h",
-  "/ecmascript/common/*.h",
   "/pcre2/queries/*.scm",
   "/pcre2/src/*.c",
   "/pcre2/src/node-types.json",
@@ -31,7 +30,6 @@ include = [
   "/python/**/src/*.c",
   "/python/**/src/node-types.json",
   "/python/**/src/tree_sitter/*.h",
-  "/python/common/*.h",
   "/test/bindings.test.rs",
 ]
 
@@ -49,4 +47,4 @@ tree-sitter-language = "=0.1.9"
 tree-sitter = "=0.27.2"
 
 [build-dependencies]
-cc = "=1.11.3"
+cc = "=1.12.0"

@@ -9,7 +9,7 @@ import {
   parse,
   parseSummary,
   posixGrammars,
-  pyregexGrammars,
+  pyregexGrammar,
 } from "./support/parser.js";
 
 const largeLiteralCharacters = 80_000;
@@ -153,52 +153,44 @@ for (const file of readdirSync(join(root, "test", "corpus")).sort()) {
   }
 }
 
-const profiles = [
-  { name: "ecmaregex", unicode: false, sets: false },
-  { name: "ecmaregex_u", unicode: true, sets: false },
-  { name: "ecmaregex_v", unicode: true, sets: true },
-];
-
-for (const profile of profiles) {
-  const grammar = grammars.find(({ name }) => name === profile.name);
-  const nodes = JSON.parse(
-    readFileSync(join(root, grammar.path, "src", "node-types.json"), "utf8"),
-  );
-  test(`${profile.name}: the root exposes an optional specification disjunction`, () => {
-    assert.deepEqual(
-      nodes.find(({ type }) => type === "pattern"),
-      {
-        type: "pattern",
-        named: true,
-        root: true,
-        fields: {
-          body: {
-            multiple: false,
-            required: false,
-            types: [{ type: "disjunction", named: true }],
-          },
+const ecmaregexGrammar = grammars.find(({ name }) => name === "ecmaregex");
+const nodes = JSON.parse(
+  readFileSync(
+    join(root, ecmaregexGrammar.path, "src", "node-types.json"),
+    "utf8",
+  ),
+);
+test(`ecmaregex: the root exposes an optional specification disjunction`, () => {
+  assert.deepEqual(
+    nodes.find(({ type }) => type === "pattern"),
+    {
+      type: "pattern",
+      named: true,
+      root: true,
+      fields: {
+        body: {
+          multiple: false,
+          required: false,
+          types: [{ type: "disjunction", named: true }],
         },
       },
-    );
-  });
-  test(`${profile.name}: public escape and set nodes follow its mode`, () => {
-    const names = new Set(
-      nodes.filter(({ named }) => named).map(({ type }) => type),
-    );
-    assert.equal(names.has("legacy_octal_escape_sequence"), !profile.unicode);
-    assert.equal(names.has("extended_atom"), !profile.unicode);
-    assert.equal(names.has("invalid_braced_quantifier"), !profile.unicode);
-    assert.equal(names.has("unicode_surrogate_pair"), !profile.unicode);
-    assert.equal(
-      names.has("unicode_property_value_expression"),
-      profile.unicode,
-    );
-    assert.equal(names.has("code_point"), true);
-    assert.equal(names.has("class_intersection"), profile.sets);
-    assert.equal(names.has("class_subtraction"), profile.sets);
-    assert.equal(names.has("class_string_disjunction"), profile.sets);
-  });
-}
+    },
+  );
+});
+test(`ecmaregex: public escape and set nodes follow its mode`, () => {
+  const names = new Set(
+    nodes.filter(({ named }) => named).map(({ type }) => type),
+  );
+  assert.equal(names.has("legacy_octal_escape_sequence"), true);
+  assert.equal(names.has("extended_atom"), true);
+  assert.equal(names.has("invalid_braced_quantifier"), true);
+  assert.equal(names.has("unicode_surrogate_pair"), true);
+  assert.equal(names.has("unicode_property_value_expression"), false);
+  assert.equal(names.has("code_point"), true);
+  assert.equal(names.has("class_intersection"), false);
+  assert.equal(names.has("class_subtraction"), false);
+  assert.equal(names.has("class_string_disjunction"), false);
+});
 
 function readJson(path) {
   return JSON.parse(readFileSync(join(root, path), "utf8"));
@@ -247,27 +239,19 @@ test("PCRE2 names and decimal numbers are public terminal nodes", () => {
   );
 });
 
-for (const grammar of pyregexGrammars.slice(1)) {
-  test(`${grammar.name}: public nodes and fields match ${pyregexGrammars[0].name}`, () => {
-    assert.deepEqual(publicSchema(grammar), publicSchema(pyregexGrammars[0]));
-  });
-}
-
-for (const grammar of pyregexGrammars) {
-  test(`${grammar.name}: names, numbers, literals, and comment content are public terminal nodes`, () => {
-    const types = [
-      "comment_content",
-      "decimal_digits",
-      "group_id",
-      "group_name",
-      "literal_character",
-    ];
-    assert.deepEqual(
-      publicSchema(grammar).filter(({ type }) => types.includes(type)),
-      types.map((type) => ({ named: true, type })),
-    );
-  });
-}
+test(`${pyregexGrammar.name}: names, numbers, literals, and comment content are public terminal nodes`, () => {
+  const types = [
+    "comment_content",
+    "decimal_digits",
+    "group_id",
+    "group_name",
+    "literal_character",
+  ];
+  assert.deepEqual(
+    publicSchema(pyregexGrammar).filter(({ type }) => types.includes(type)),
+    types.map((type) => ({ named: true, type })),
+  );
+});
 
 for (const grammar of grammars) {
   const bre = grammar.name === "posix_bre";

@@ -17,24 +17,15 @@ fn main() {
 
   let grammars = [
     ("ecmascript/ecmaregex/src", "tree-sitter-ecmaregex"),
-    ("ecmascript/ecmaregex_u/src", "tree-sitter-ecmaregex-u"),
-    ("ecmascript/ecmaregex_v/src", "tree-sitter-ecmaregex-v"),
     ("pcre2/src", "tree-sitter-pcre2"),
     ("posix/bre/src", "tree-sitter-posix-bre"),
     ("posix/ere/src", "tree-sitter-posix-ere"),
     ("python/pyregex/src", "tree-sitter-pyregex"),
-    ("python/pyregex_verbose/src", "tree-sitter-pyregex-verbose"),
   ];
   for (directory, _) in grammars {
     println!("cargo::rerun-if-changed={directory}");
   }
-  for header in [
-    "ecmascript/common/scanner.h",
-    "posix/common/scanner.h",
-    "python/common/scanner.h",
-  ] {
-    println!("cargo::rerun-if-changed={header}");
-  }
+  println!("cargo::rerun-if-changed=posix/common/scanner.h");
 
   for (directory, library) in grammars {
     let directory = Path::new(directory);

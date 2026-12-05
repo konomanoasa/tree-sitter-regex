@@ -6,7 +6,7 @@ import {
   guaranteedPcre2ScopeDepth,
   parse,
   parseSummary,
-  pyregexGrammars,
+  pyregexGrammar,
 } from "./support/parser.js";
 
 const unfinishedEscapeTimeoutMicros = 100_000;
@@ -206,24 +206,22 @@ test("PCRE2 completed nested group headers preserve fields after closing repairs
   }
 });
 
-for (const grammar of pyregexGrammars) {
-  test(`${grammar.name}: unfinished groups and escapes finish within the parser timeout`, () => {
-    for (const source of ["(?-x:", "(?-x:a", "(?-x:\0", "\\", "a\\"]) {
-      parseSummary(grammar, source, unfinishedEscapeTimeoutMicros);
-    }
-  });
+test(`${pyregexGrammar.name}: unfinished groups and escapes finish within the parser timeout`, () => {
+  for (const source of ["(?-x:", "(?-x:a", "(?-x:\0", "\\", "a\\"]) {
+    parseSummary(pyregexGrammar, source, unfinishedEscapeTimeoutMicros);
+  }
+});
 
-  test(`${grammar.name}: a deleted scoped closer can be restored`, () => {
-    const source = "(?-x:a)";
-    const deletion = { byte: 6, deleteBytes: 1, insert: "" };
-    const restoration = { byte: 6, deleteBytes: 0, insert: ")" };
-    assert.equal(parse(grammar, source, [deletion]).status, 1);
-    assert.deepEqual(
-      parse(grammar, source, [deletion, restoration]),
-      parse(grammar, source),
-    );
-  });
-}
+test(`${pyregexGrammar.name}: a deleted scoped closer can be restored`, () => {
+  const source = "(?-x:a)";
+  const deletion = { byte: 6, deleteBytes: 1, insert: "" };
+  const restoration = { byte: 6, deleteBytes: 0, insert: ")" };
+  assert.equal(parse(pyregexGrammar, source, [deletion]).status, 1);
+  assert.deepEqual(
+    parse(pyregexGrammar, source, [deletion, restoration]),
+    parse(pyregexGrammar, source),
+  );
+});
 
 const pyregexNumericEscapeEditCases = [
   {
@@ -269,25 +267,23 @@ const pyregexNumericEscapeEditCases = [
     reverse: { byte: 3, deleteBytes: 8, insert: "00110000" },
   },
 ];
-for (const grammar of pyregexGrammars) {
-  for (const {
-    name,
-    source,
-    edited,
-    edit,
-    reverse,
-  } of pyregexNumericEscapeEditCases) {
-    test(`${grammar.name}: incremental ${name}`, () => {
-      assert.equal(applyEdits(source, [edit]).toString(), edited);
-      assert.equal(applyEdits(edited, [reverse]).toString(), source);
-      assert.equal(parse(grammar, source).status, 1);
-      const expected = parse(grammar, edited);
-      assert.equal(expected.status, 0);
-      assert.equal(parse(grammar, edited, [reverse]).status, 1);
-      assert.deepEqual(parse(grammar, source, [edit]), expected);
-      assert.deepEqual(parse(grammar, edited, [reverse, edit]), expected);
-    });
-  }
+for (const {
+  name,
+  source,
+  edited,
+  edit,
+  reverse,
+} of pyregexNumericEscapeEditCases) {
+  test(`${pyregexGrammar.name}: incremental ${name}`, () => {
+    assert.equal(applyEdits(source, [edit]).toString(), edited);
+    assert.equal(applyEdits(edited, [reverse]).toString(), source);
+    assert.equal(parse(pyregexGrammar, source).status, 1);
+    const expected = parse(pyregexGrammar, edited);
+    assert.equal(expected.status, 0);
+    assert.equal(parse(pyregexGrammar, edited, [reverse]).status, 1);
+    assert.deepEqual(parse(pyregexGrammar, source, [edit]), expected);
+    assert.deepEqual(parse(pyregexGrammar, edited, [reverse, edit]), expected);
+  });
 }
 
 const exhaustedPcre2ScopeDepth = 1_014;
@@ -312,13 +308,11 @@ test("PCRE2 serialization bounds use standard recovery without truncating scope 
 
 const pyregexVerboseScopeDepth = 2_048;
 
-for (const grammar of pyregexGrammars) {
-  test(`${grammar.name}: scoped flags support ${pyregexVerboseScopeDepth} nested alternating verbose modes`, () => {
-    const headers = Array.from(
-      { length: pyregexVerboseScopeDepth },
-      (_, index) => (index % 2 === 0 ? "(?x:" : "(?-x:"),
-    ).join("");
-    const source = `${headers}a b${") ".repeat(pyregexVerboseScopeDepth)}`;
-    assert.equal(parseSummary(grammar, source).successful, true);
-  });
-}
+test(`${pyregexGrammar.name}: scoped flags support ${pyregexVerboseScopeDepth} nested alternating verbose modes`, () => {
+  const headers = Array.from(
+    { length: pyregexVerboseScopeDepth },
+    (_, index) => (index % 2 === 0 ? "(?x:" : "(?-x:"),
+  ).join("");
+  const source = `${headers}a b${") ".repeat(pyregexVerboseScopeDepth)}`;
+  assert.equal(parseSummary(pyregexGrammar, source).successful, true);
+});

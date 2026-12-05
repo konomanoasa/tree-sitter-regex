@@ -86,7 +86,11 @@ static MockLexer make_lexer(const char *source, size_t length) {
 
 #include REGEX_SCANNER_SOURCE
 
-#ifdef PCRE2_SCANNER
+#if defined(ECMAREGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_ecmaregex_external_scanner_##suffix
+#elif defined(PYREGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_pyregex_external_scanner_##suffix
+#elif defined(PCRE2_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_pcre2_external_scanner_##suffix
 #endif
 
@@ -136,7 +140,7 @@ static void assert_scans_decline(void *scanner, const bool *valid_symbols) {
 
 static void test_disabled_and_blocked_recovery_scans_preserve_state(void) {
   void *scanner = REGEX_SCANNER(create)();
-#if defined(ECMAREGEX_MODE) && ECMAREGEX_MODE == 0
+#if defined(ECMAREGEX_SCANNER)
   *(Scanner *)scanner =
     (Scanner){.capture_count = 2, .has_named_capture = true};
 #elif defined(PCRE2_SCANNER)
@@ -151,10 +155,10 @@ static void test_disabled_and_blocked_recovery_scans_preserve_state(void) {
   REGEX_SCANNER(destroy)(scanner);
 }
 
-#if (defined(ECMAREGEX_MODE) && ECMAREGEX_MODE == 0) || defined(PCRE2_SCANNER)
+#if defined(ECMAREGEX_SCANNER) || defined(PCRE2_SCANNER)
 static void test_unallocated_payload_declines_without_state(void) {
   void *scanner = REGEX_SCANNER(create)();
-#if defined(ECMAREGEX_MODE) && ECMAREGEX_MODE == 0
+#if defined(ECMAREGEX_SCANNER)
   ((Scanner *)scanner)->capture_count = 1;
 #endif
   char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
@@ -172,7 +176,7 @@ static void test_unallocated_payload_declines_without_state(void) {
 }
 #endif
 
-#if defined(POSIX_REGEX_MODE) || defined(PYREGEX_LANGUAGE)
+#if defined(POSIX_REGEX_MODE) || defined(PYREGEX_SCANNER)
 static void test_stateless_lifecycle_and_serialization(void) {
   void *scanner = REGEX_SCANNER(create)();
   assert(scanner == NULL);
@@ -188,7 +192,7 @@ static void test_stateless_lifecycle_and_serialization(void) {
 }
 #endif
 
-#if defined(ECMAREGEX_MODE)
+#if defined(ECMAREGEX_SCANNER)
 static void check_token_bytes(
   void *scanner,
   const char *source,
@@ -217,7 +221,6 @@ static void check_token(
   check_token_bytes(scanner, source, strlen(source), token, accepted, end);
 }
 
-#if ECMAREGEX_MODE == 0
 static void test_serialization_and_reset(void) {
   Scanner *scanner = REGEX_SCANNER(create)();
   assert(scanner != NULL);
@@ -302,50 +305,23 @@ static void test_capture_context_stops_at_the_lexer_boundary(void) {
     assert(scanner.has_named_capture == cases[i].named);
   }
 }
-#else
-static void test_stateless_lifecycle_and_unicode_tokens(void) {
-  void *scanner = REGEX_SCANNER(create)();
-  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
-  memset(buffer, SERIALIZATION_GUARD_BYTE, sizeof(buffer));
-  assert(serialize_state(scanner, buffer) == 0);
-  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
-  check_token(scanner, "0", NULL_ZERO, true, 1);
-  check_token(scanner, "01", NULL_ZERO, false, 0);
-  check_token(scanner, "x41", HEX_START, true, 1);
-  check_token(scanner, "x4", HEX_START, false, 0);
-  check_token(scanner, "uD800\\uDC00", UNICODE_PAIR_START, true, 1);
-  check_token(scanner, "uD800", UNICODE_LEAD_START, true, 1);
-  check_token(scanner, "uDC00", UNICODE_TRAIL_START, true, 1);
-  check_token(scanner, "u0041", UNICODE_NON_SURROGATE_START, true, 1);
-  check_token(scanner, "u{000010FFFF}", UNICODE_CODE_POINT_START, true, 1);
-  check_token(scanner, "u{110000}", UNICODE_CODE_POINT_START, false, 0);
+static void test_identifier_unicode_tokens(void) {
+  Scanner scanner = {0};
+  check_token(&scanner, "uD800\\uDC00", UNICODE_PAIR_START, true, 1);
+  check_token(&scanner, "uD800", UNICODE_LEAD_START, true, 1);
+  check_token(&scanner, "uDC00", UNICODE_TRAIL_START, true, 1);
+  check_token(&scanner, "u0041", UNICODE_NON_SURROGATE_START, true, 1);
+  check_token(&scanner, "u{000010FFFF}", UNICODE_CODE_POINT_START, true, 1);
+  check_token(&scanner, "u{110000}", UNICODE_CODE_POINT_START, false, 0);
   check_token(
-    scanner,
+    &scanner,
     "u{999999999999999999999}",
     UNICODE_CODE_POINT_START,
     false,
     0
   );
-  check_token(scanner, "\\uDC00", UNICODE_PAIR_SEPARATOR, true, 2);
-#if ECMAREGEX_MODE == 2
-  const char nul[] = "\0";
-  check_token(scanner, "&&x", CLASS_INTERSECTION, true, 2);
-  check_token(scanner, "&&&", CLASS_INTERSECTION, false, 0);
-  check_token(scanner, "!!", CLASS_SET_RAW_CHARACTER, false, 0);
-  check_token(scanner, "--x", CLASS_SUBTRACTION, true, 2);
-  check_token_bytes(
-    scanner,
-    nul,
-    sizeof(nul) - 1,
-    CLASS_SET_RAW_CHARACTER,
-    true,
-    1
-  );
-  check_token(scanner, "", CLASS_SET_RAW_CHARACTER, false, 0);
-#endif
-  REGEX_SCANNER(destroy)(scanner);
+  check_token(&scanner, "\\uDC00", UNICODE_PAIR_SEPARATOR, true, 2);
 }
-#endif
 
 #elif defined(POSIX_REGEX_MODE)
 static void enable_compound_payload(bool *valid_symbols, bool collating) {
@@ -528,7 +504,7 @@ static void test_literal_bracket_does_not_split_compound_openers(void) {
   }
 }
 
-#elif defined(PYREGEX_LANGUAGE)
+#elif defined(PYREGEX_SCANNER)
 static void assert_token(const char *source, TSSymbol token, size_t length) {
   MockLexer mock = make_lexer(source, strlen(source));
   bool valid_symbols[TOKEN_COUNT] = {false};
@@ -845,7 +821,7 @@ static void test_pcre2_complete_state_roundtrip_and_scope_limit(void) {
 
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
 static void test_reuse_allocator_contract(void) {
-#if (defined(ECMAREGEX_MODE) && ECMAREGEX_MODE == 0) || defined(PCRE2_SCANNER)
+#if defined(ECMAREGEX_SCANNER) || defined(PCRE2_SCANNER)
   assert(reuse_calloc_calls > 0);
   reuse_fail_next_calloc = true;
   assert(REGEX_SCANNER(create)() == NULL);
@@ -860,17 +836,14 @@ static void test_reuse_allocator_contract(void) {
 
 int main(void) {
   test_disabled_and_blocked_recovery_scans_preserve_state();
-#if (defined(ECMAREGEX_MODE) && ECMAREGEX_MODE == 0) || defined(PCRE2_SCANNER)
+#if defined(ECMAREGEX_SCANNER) || defined(PCRE2_SCANNER)
   test_unallocated_payload_declines_without_state();
 #endif
-#if defined(ECMAREGEX_MODE)
-#if ECMAREGEX_MODE == 0
+#if defined(ECMAREGEX_SCANNER)
   test_serialization_and_reset();
   test_capture_context_and_failed_scan();
   test_capture_context_stops_at_the_lexer_boundary();
-#else
-  test_stateless_lifecycle_and_unicode_tokens();
-#endif
+  test_identifier_unicode_tokens();
 #elif defined(POSIX_REGEX_MODE)
   test_stateless_lifecycle_and_serialization();
   test_compound_payloads_end_at_their_closer_or_the_input_end();
@@ -881,7 +854,7 @@ int main(void) {
 #if POSIX_REGEX_MODE == 0
   test_right_anchor_requires_eof();
 #endif
-#elif defined(PYREGEX_LANGUAGE)
+#elif defined(PYREGEX_SCANNER)
   test_stateless_lifecycle_and_serialization();
   test_token_ranges_follow_the_grammar_context();
   test_invalid_tokens_are_not_emitted();

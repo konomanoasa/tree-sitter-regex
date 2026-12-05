@@ -373,8 +373,6 @@ empty alternatives retain separators without empty concatenations
 ==================
 an alternation of empty branches retains only the separator
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :cst
 ==================
 |
@@ -387,532 +385,13 @@ an alternation of empty branches retains only the separator
 ==================
 empty input has no body or zero-width children
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 
 ------------------
 
 0:0 - 0:0   pattern
-
-==================
-anchors negated classes and lazy quantifiers share the same token ownership
-:language(ecmaregex_u)
-:cst
-==================
-^[^a]+?$
-------------------
-
-0:0 - 0:8   pattern
-0:0 - 0:8     body: disjunction
-0:0 - 0:8       alternative
-0:0 - 0:1         term
-0:0 - 0:1           assertion
-0:0 - 0:1             "^"
-0:1 - 0:7         term
-0:1 - 0:5           operand: atom
-0:1 - 0:5             character_class
-0:1 - 0:2               "["
-0:2 - 0:3               "^"
-0:3 - 0:4               nonempty_class_ranges
-0:3 - 0:4                 class_atom
-0:3 - 0:4                   class_atom_no_dash
-0:3 - 0:4                     source_character `a`
-0:4 - 0:5               "]"
-0:5 - 0:7           quantifier: quantifier
-0:5 - 0:6             quantifier_prefix
-0:5 - 0:6               "+"
-0:6 - 0:7             "?"
-0:7 - 0:8         term
-0:7 - 0:8           assertion
-0:7 - 0:8             "$"
-
-==================
-groups modifiers assertions escapes and repetition share the same structure in every ECMAScript mode
-:language(ecmaregex_u)
-:cst
-==================
-^(?<名>(?im-s:a|b){1,3}?)(?=\k<名>)[\d\-]\1$
-------------------
-
-0:0  - 0:46   pattern
-0:0  - 0:46     body: disjunction
-0:0  - 0:46       alternative
-0:0  - 0:1          term
-0:0  - 0:1            assertion
-0:0  - 0:1              "^"
-0:1  - 0:26         term
-0:1  - 0:26           operand: atom
-0:1  - 0:2              "("
-0:2  - 0:8              group_specifier
-0:2  - 0:3                "?"
-0:3  - 0:8                group_name
-0:3  - 0:4                  "<"
-0:4  - 0:7                  name: reg_exp_identifier_name
-0:4  - 0:7                    reg_exp_identifier_start
-0:4  - 0:7                      identifier_start_char
-0:4  - 0:7                        unicode_id_start `名`
-0:7  - 0:8                  ">"
-0:8  - 0:25             body: disjunction
-0:8  - 0:25               alternative
-0:8  - 0:25                 term
-0:8  - 0:19                   operand: atom
-0:8  - 0:9                      "("
-0:9  - 0:10                     "?"
-0:10 - 0:12                     enable: regular_expression_modifiers
-0:10 - 0:11                       regular_expression_modifier `i`
-0:11 - 0:12                       regular_expression_modifier `m`
-0:12 - 0:13                     "-"
-0:13 - 0:14                     disable: regular_expression_modifiers
-0:13 - 0:14                       regular_expression_modifier `s`
-0:14 - 0:15                     ":"
-0:15 - 0:18                     body: disjunction
-0:15 - 0:16                       alternative
-0:15 - 0:16                         term
-0:15 - 0:16                           operand: atom
-0:15 - 0:16                             pattern_character
-0:15 - 0:16                               source_character `a`
-0:16 - 0:17                       "|"
-0:17 - 0:18                       alternative
-0:17 - 0:18                         term
-0:17 - 0:18                           operand: atom
-0:17 - 0:18                             pattern_character
-0:17 - 0:18                               source_character `b`
-0:18 - 0:19                     ")"
-0:19 - 0:25                   quantifier: quantifier
-0:19 - 0:24                     quantifier_prefix
-0:19 - 0:20                       "{"
-0:20 - 0:21                       minimum: decimal_digits
-0:20 - 0:21                         decimal_digit `1`
-0:21 - 0:22                       ","
-0:22 - 0:23                       maximum: decimal_digits
-0:22 - 0:23                         decimal_digit `3`
-0:23 - 0:24                       "}"
-0:24 - 0:25                     "?"
-0:25 - 0:26             ")"
-0:26 - 0:37         term
-0:26 - 0:37           assertion
-0:26 - 0:27             "("
-0:27 - 0:28             "?"
-0:28 - 0:29             "="
-0:29 - 0:36             body: disjunction
-0:29 - 0:36               alternative
-0:29 - 0:36                 term
-0:29 - 0:36                   operand: atom
-0:29 - 0:30                     "\\"
-0:30 - 0:36                     atom_escape
-0:30 - 0:31                       "k"
-0:31 - 0:36                       group_name
-0:31 - 0:32                         "<"
-0:32 - 0:35                         name: reg_exp_identifier_name
-0:32 - 0:35                           reg_exp_identifier_start
-0:32 - 0:35                             identifier_start_char
-0:32 - 0:35                               unicode_id_start `名`
-0:35 - 0:36                         ">"
-0:36 - 0:37             ")"
-0:37 - 0:43         term
-0:37 - 0:43           operand: atom
-0:37 - 0:43             character_class
-0:37 - 0:38               "["
-0:38 - 0:42               nonempty_class_ranges
-0:38 - 0:40                 class_atom
-0:38 - 0:40                   class_atom_no_dash
-0:38 - 0:39                     "\\"
-0:39 - 0:40                     class_escape
-0:39 - 0:40                       character_class_escape `d`
-0:40 - 0:42                 nonempty_class_ranges_no_dash
-0:40 - 0:42                   class_atom
-0:40 - 0:42                     class_atom_no_dash
-0:40 - 0:41                       "\\"
-0:41 - 0:42                       class_escape
-0:41 - 0:42                         "-"
-0:42 - 0:43               "]"
-0:43 - 0:45         term
-0:43 - 0:45           operand: atom
-0:43 - 0:44             "\\"
-0:44 - 0:45             atom_escape
-0:44 - 0:45               decimal_escape
-0:44 - 0:45                 non_zero_digit `1`
-0:45 - 0:46         term
-0:45 - 0:46           assertion
-0:45 - 0:46             "$"
-
-==================
-concatenation retains individual literal characters
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-abc
-------------------
-
-0:0 - 0:3   pattern
-0:0 - 0:3     body: disjunction
-0:0 - 0:3       alternative
-0:0 - 0:1         term
-0:0 - 0:1           operand: atom
-0:0 - 0:1             pattern_character
-0:0 - 0:1               source_character `a`
-0:1 - 0:2         term
-0:1 - 0:2           operand: atom
-0:1 - 0:2             pattern_character
-0:1 - 0:2               source_character `b`
-0:2 - 0:3         term
-0:2 - 0:3           operand: atom
-0:2 - 0:3             pattern_character
-0:2 - 0:3               source_character `c`
-
-==================
-whitespace and hash characters remain literals
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-a # b
-------------------
-
-0:0 - 0:5   pattern
-0:0 - 0:5     body: disjunction
-0:0 - 0:5       alternative
-0:0 - 0:1         term
-0:0 - 0:1           operand: atom
-0:0 - 0:1             pattern_character
-0:0 - 0:1               source_character `a`
-0:1 - 0:2         term
-0:1 - 0:2           operand: atom
-0:1 - 0:2             pattern_character
-0:1 - 0:2               source_character ` `
-0:2 - 0:3         term
-0:2 - 0:3           operand: atom
-0:2 - 0:3             pattern_character
-0:2 - 0:3               source_character `#`
-0:3 - 0:4         term
-0:3 - 0:4           operand: atom
-0:3 - 0:4             pattern_character
-0:3 - 0:4               source_character ` `
-0:4 - 0:5         term
-0:4 - 0:5           operand: atom
-0:4 - 0:5             pattern_character
-0:4 - 0:5               source_character `b`
-
-==================
-concatenation binds more tightly than alternation
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-ab|c.d
-------------------
-
-0:0 - 0:6   pattern
-0:0 - 0:6     body: disjunction
-0:0 - 0:2       alternative
-0:0 - 0:1         term
-0:0 - 0:1           operand: atom
-0:0 - 0:1             pattern_character
-0:0 - 0:1               source_character `a`
-0:1 - 0:2         term
-0:1 - 0:2           operand: atom
-0:1 - 0:2             pattern_character
-0:1 - 0:2               source_character `b`
-0:2 - 0:3       "|"
-0:3 - 0:6       alternative
-0:3 - 0:4         term
-0:3 - 0:4           operand: atom
-0:3 - 0:4             pattern_character
-0:3 - 0:4               source_character `c`
-0:4 - 0:5         term
-0:4 - 0:5           operand: atom
-0:4 - 0:5             "."
-0:5 - 0:6         term
-0:5 - 0:6           operand: atom
-0:5 - 0:6             pattern_character
-0:5 - 0:6               source_character `d`
-
-==================
-a quantifier after a space applies to that space
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-a ?
-------------------
-
-0:0 - 0:3   pattern
-0:0 - 0:3     body: disjunction
-0:0 - 0:3       alternative
-0:0 - 0:1         term
-0:0 - 0:1           operand: atom
-0:0 - 0:1             pattern_character
-0:0 - 0:1               source_character `a`
-0:1 - 0:3         term
-0:1 - 0:2           operand: atom
-0:1 - 0:2             pattern_character
-0:1 - 0:2               source_character ` `
-0:2 - 0:3           quantifier: quantifier
-0:2 - 0:3             quantifier_prefix
-0:2 - 0:3               "?"
-
-==================
-literal characters and named group quantifiers retain Unicode byte ranges
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-é😀(?<名>a){2,3}?|b
-------------------
-
-0:0  - 0:23   pattern
-0:0  - 0:23     body: disjunction
-0:0  - 0:21       alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: atom
-0:0  - 0:2              pattern_character
-0:0  - 0:2                source_character `é`
-0:2  - 0:6          term
-0:2  - 0:6            operand: atom
-0:2  - 0:6              pattern_character
-0:2  - 0:6                source_character `😀`
-0:6  - 0:21         term
-0:6  - 0:15           operand: atom
-0:6  - 0:7              "("
-0:7  - 0:13             group_specifier
-0:7  - 0:8                "?"
-0:8  - 0:13               group_name
-0:8  - 0:9                  "<"
-0:9  - 0:12                 name: reg_exp_identifier_name
-0:9  - 0:12                   reg_exp_identifier_start
-0:9  - 0:12                     identifier_start_char
-0:9  - 0:12                       unicode_id_start `名`
-0:12 - 0:13                 ">"
-0:13 - 0:14             body: disjunction
-0:13 - 0:14               alternative
-0:13 - 0:14                 term
-0:13 - 0:14                   operand: atom
-0:13 - 0:14                     pattern_character
-0:13 - 0:14                       source_character `a`
-0:14 - 0:15             ")"
-0:15 - 0:21           quantifier: quantifier
-0:15 - 0:20             quantifier_prefix
-0:15 - 0:16               "{"
-0:16 - 0:17               minimum: decimal_digits
-0:16 - 0:17                 decimal_digit `2`
-0:17 - 0:18               ","
-0:18 - 0:19               maximum: decimal_digits
-0:18 - 0:19                 decimal_digit `3`
-0:19 - 0:20               "}"
-0:20 - 0:21             "?"
-0:21 - 0:22       "|"
-0:22 - 0:23       alternative
-0:22 - 0:23         term
-0:22 - 0:23           operand: atom
-0:22 - 0:23             pattern_character
-0:22 - 0:23               source_character `b`
-
-==================
-group alternatives and repetition retain complete Unicode byte ranges
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?:é|😀){2,3}?
-------------------
-
-0:0  - 0:17   pattern
-0:0  - 0:17     body: disjunction
-0:0  - 0:17       alternative
-0:0  - 0:17         term
-0:0  - 0:11           operand: atom
-0:0  - 0:1              "("
-0:1  - 0:2              "?"
-0:2  - 0:3              ":"
-0:3  - 0:10             body: disjunction
-0:3  - 0:5                alternative
-0:3  - 0:5                  term
-0:3  - 0:5                    operand: atom
-0:3  - 0:5                      pattern_character
-0:3  - 0:5                        source_character `é`
-0:5  - 0:6                "|"
-0:6  - 0:10               alternative
-0:6  - 0:10                 term
-0:6  - 0:10                   operand: atom
-0:6  - 0:10                     pattern_character
-0:6  - 0:10                       source_character `😀`
-0:10 - 0:11             ")"
-0:11 - 0:17           quantifier: quantifier
-0:11 - 0:16             quantifier_prefix
-0:11 - 0:12               "{"
-0:12 - 0:13               minimum: decimal_digits
-0:12 - 0:13                 decimal_digit `2`
-0:13 - 0:14               ","
-0:14 - 0:15               maximum: decimal_digits
-0:14 - 0:15                 decimal_digit `3`
-0:15 - 0:16               "}"
-0:16 - 0:17             "?"
-
-==================
-empty alternatives retain separators without empty concatenations
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-|a||
-------------------
-
-0:0 - 0:4   pattern
-0:0 - 0:4     body: disjunction
-0:0 - 0:1       "|"
-0:1 - 0:2       alternative
-0:1 - 0:2         term
-0:1 - 0:2           operand: atom
-0:1 - 0:2             pattern_character
-0:1 - 0:2               source_character `a`
-0:2 - 0:3       "|"
-0:3 - 0:4       "|"
-
-==================
-anchors negated classes and lazy quantifiers share the same token ownership
-:language(ecmaregex_v)
-:cst
-==================
-^[^a]+?$
-------------------
-
-0:0 - 0:8   pattern
-0:0 - 0:8     body: disjunction
-0:0 - 0:8       alternative
-0:0 - 0:1         term
-0:0 - 0:1           assertion
-0:0 - 0:1             "^"
-0:1 - 0:7         term
-0:1 - 0:5           operand: atom
-0:1 - 0:5             character_class
-0:1 - 0:2               "["
-0:2 - 0:3               "^"
-0:3 - 0:4               class_set_expression
-0:3 - 0:4                 class_union
-0:3 - 0:4                   class_set_operand
-0:3 - 0:4                     class_set_character
-0:3 - 0:4                       source_character `a`
-0:4 - 0:5               "]"
-0:5 - 0:7           quantifier: quantifier
-0:5 - 0:6             quantifier_prefix
-0:5 - 0:6               "+"
-0:6 - 0:7             "?"
-0:7 - 0:8         term
-0:7 - 0:8           assertion
-0:7 - 0:8             "$"
-
-==================
-groups modifiers assertions escapes and repetition share the same structure in every ECMAScript mode
-:language(ecmaregex_v)
-:cst
-==================
-^(?<名>(?im-s:a|b){1,3}?)(?=\k<名>)[\d\-]\1$
-------------------
-
-0:0  - 0:46   pattern
-0:0  - 0:46     body: disjunction
-0:0  - 0:46       alternative
-0:0  - 0:1          term
-0:0  - 0:1            assertion
-0:0  - 0:1              "^"
-0:1  - 0:26         term
-0:1  - 0:26           operand: atom
-0:1  - 0:2              "("
-0:2  - 0:8              group_specifier
-0:2  - 0:3                "?"
-0:3  - 0:8                group_name
-0:3  - 0:4                  "<"
-0:4  - 0:7                  name: reg_exp_identifier_name
-0:4  - 0:7                    reg_exp_identifier_start
-0:4  - 0:7                      identifier_start_char
-0:4  - 0:7                        unicode_id_start `名`
-0:7  - 0:8                  ">"
-0:8  - 0:25             body: disjunction
-0:8  - 0:25               alternative
-0:8  - 0:25                 term
-0:8  - 0:19                   operand: atom
-0:8  - 0:9                      "("
-0:9  - 0:10                     "?"
-0:10 - 0:12                     enable: regular_expression_modifiers
-0:10 - 0:11                       regular_expression_modifier `i`
-0:11 - 0:12                       regular_expression_modifier `m`
-0:12 - 0:13                     "-"
-0:13 - 0:14                     disable: regular_expression_modifiers
-0:13 - 0:14                       regular_expression_modifier `s`
-0:14 - 0:15                     ":"
-0:15 - 0:18                     body: disjunction
-0:15 - 0:16                       alternative
-0:15 - 0:16                         term
-0:15 - 0:16                           operand: atom
-0:15 - 0:16                             pattern_character
-0:15 - 0:16                               source_character `a`
-0:16 - 0:17                       "|"
-0:17 - 0:18                       alternative
-0:17 - 0:18                         term
-0:17 - 0:18                           operand: atom
-0:17 - 0:18                             pattern_character
-0:17 - 0:18                               source_character `b`
-0:18 - 0:19                     ")"
-0:19 - 0:25                   quantifier: quantifier
-0:19 - 0:24                     quantifier_prefix
-0:19 - 0:20                       "{"
-0:20 - 0:21                       minimum: decimal_digits
-0:20 - 0:21                         decimal_digit `1`
-0:21 - 0:22                       ","
-0:22 - 0:23                       maximum: decimal_digits
-0:22 - 0:23                         decimal_digit `3`
-0:23 - 0:24                       "}"
-0:24 - 0:25                     "?"
-0:25 - 0:26             ")"
-0:26 - 0:37         term
-0:26 - 0:37           assertion
-0:26 - 0:27             "("
-0:27 - 0:28             "?"
-0:28 - 0:29             "="
-0:29 - 0:36             body: disjunction
-0:29 - 0:36               alternative
-0:29 - 0:36                 term
-0:29 - 0:36                   operand: atom
-0:29 - 0:30                     "\\"
-0:30 - 0:36                     atom_escape
-0:30 - 0:31                       "k"
-0:31 - 0:36                       group_name
-0:31 - 0:32                         "<"
-0:32 - 0:35                         name: reg_exp_identifier_name
-0:32 - 0:35                           reg_exp_identifier_start
-0:32 - 0:35                             identifier_start_char
-0:32 - 0:35                               unicode_id_start `名`
-0:35 - 0:36                         ">"
-0:36 - 0:37             ")"
-0:37 - 0:43         term
-0:37 - 0:43           operand: atom
-0:37 - 0:43             character_class
-0:37 - 0:38               "["
-0:38 - 0:42               class_set_expression
-0:38 - 0:42                 class_union
-0:38 - 0:40                   class_set_operand
-0:38 - 0:40                     nested_class
-0:38 - 0:39                       "\\"
-0:39 - 0:40                       character_class_escape `d`
-0:40 - 0:42                   class_set_operand
-0:40 - 0:42                     class_set_character
-0:40 - 0:41                       "\\"
-0:41 - 0:42                       class_set_reserved_punctuator `-`
-0:42 - 0:43               "]"
-0:43 - 0:45         term
-0:43 - 0:45           operand: atom
-0:43 - 0:44             "\\"
-0:44 - 0:45             atom_escape
-0:44 - 0:45               decimal_escape
-0:44 - 0:45                 non_zero_digit `1`
-0:45 - 0:46         term
-0:45 - 0:46           assertion
-0:45 - 0:46             "$"
 
 ==================
 pcre2: PCRE2 rejects incomplete structures using standard recovery — "\\j"
@@ -938,7 +417,6 @@ a(**)
 rejects incomplete structures using standard recovery — "\\"
 :language(pcre2)
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 \
@@ -1201,7 +679,6 @@ malformed trailing backslash uses standard recovery — "a\\"
 :language(posix_bre)
 :language(posix_ere)
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 a\
@@ -1422,7 +899,6 @@ empty alternatives retain a normal trailing newline
 ==================
 closing bracket is ordinary outside a character class
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 a]b\
 
@@ -1439,7 +915,6 @@ a]b\
 ==================
 anchors negated classes and lazy quantifiers retain Python token ownership
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 ^[^a]+?$
@@ -1463,7 +938,6 @@ anchors negated classes and lazy quantifiers retain Python token ownership
 ==================
 group alternatives and repetition retain complete Unicode byte ranges
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?:é|😀){2,3}?
@@ -1495,7 +969,6 @@ group alternatives and repetition retain complete Unicode byte ranges
 ==================
 empty alternatives retain separators without empty concatenations
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 |a||
@@ -1512,7 +985,6 @@ empty alternatives retain separators without empty concatenations
 ==================
 pyregex: malformed unexpected closer uses standard recovery — "a)b|c\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 a)b|c\
@@ -1520,13 +992,15 @@ a)b|c\
 ------------------
 ==================
 verbose mode preserves expression hierarchy and basic atoms
-:language(pyregex_verbose)
+:language(pyregex)
 ==================
-ab|.^$-
+(?x)ab|.^$-
 
 ------------------
 
 (pattern
+  (global_flags
+    flags: (flag_set))
   body: (alternation
     (concatenation
       (literal_character)
@@ -1540,13 +1014,15 @@ ab|.^$-
 
 ==================
 comment group is verbose-mode prefix layout
-:language(pyregex_verbose)
+:language(pyregex)
 ==================
-(?# comment | # (? )a
+(?x)(?# comment | # (? )a
 
 ------------------
 
 (pattern
+  (global_flags
+    flags: (flag_set))
   (comment_group
     (comment_content))
   body: (alternation
@@ -1556,13 +1032,15 @@ comment group is verbose-mode prefix layout
 
 ==================
 empty alternatives retain a verbose trailing newline
-:language(pyregex_verbose)
+:language(pyregex)
 ==================
-|a|
+(?x)|a|
 
 ------------------
 
 (pattern
+  (global_flags
+    flags: (flag_set))
   body: (alternation
     (concatenation
       (literal_character))

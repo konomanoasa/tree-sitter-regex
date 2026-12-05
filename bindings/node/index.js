@@ -20,13 +20,7 @@ function language(name, path) {
 }
 
 export const ecmaregex = language("ecmaregex", "ecmascript/ecmaregex");
-export const ecmaregex_u = language("ecmaregex_u", "ecmascript/ecmaregex_u");
-export const ecmaregex_v = language("ecmaregex_v", "ecmascript/ecmaregex_v");
 export const pcre2 = language("pcre2", "pcre2");
 export const posix_bre = language("posix_bre", "posix/bre");
 export const posix_ere = language("posix_ere", "posix/ere");
 export const pyregex = language("pyregex", "python/pyregex");
-export const pyregex_verbose = language(
-  "pyregex_verbose",
-  "python/pyregex_verbose",
-);

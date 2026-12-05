@@ -1145,8 +1145,6 @@ apparent captures inside an unclosed class require recovery
 ==================
 a named capture disables the k identity escape inside a class
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 [\k](?<x>a)
@@ -1157,8 +1155,6 @@ a named capture disables the k identity escape inside a class
 ==================
 a named capture requires the body k escape to introduce a group name
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 \k(?<x>a)
@@ -1169,8 +1165,6 @@ a named capture requires the body k escape to introduce a group name
 ==================
 an unexpected closer before a numeric reference requires recovery
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 )\1(a)
@@ -1181,8 +1175,6 @@ an unexpected closer before a numeric reference requires recovery
 ==================
 a malformed reference before a complete named capture requires recovery
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (\k<x)(?<x>a)
@@ -1193,471 +1185,9 @@ a malformed reference before a complete named capture requires recovery
 ==================
 a numeric reference before an unclosed named capture requires recovery
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 \1(?<x>a
-------------------
-
-
-
-==================
-numeric references use the total capture count including later captures
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-\2(a)(b)\1
-------------------
-
-0:0  - 0:10   pattern
-0:0  - 0:10     body: disjunction
-0:0  - 0:10       alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
-0:1  - 0:2                  non_zero_digit `2`
-0:2  - 0:5          term
-0:2  - 0:5            operand: atom
-0:2  - 0:3              "("
-0:3  - 0:4              body: disjunction
-0:3  - 0:4                alternative
-0:3  - 0:4                  term
-0:3  - 0:4                    operand: atom
-0:3  - 0:4                      pattern_character
-0:3  - 0:4                        source_character `a`
-0:4  - 0:5              ")"
-0:5  - 0:8          term
-0:5  - 0:8            operand: atom
-0:5  - 0:6              "("
-0:6  - 0:7              body: disjunction
-0:6  - 0:7                alternative
-0:6  - 0:7                  term
-0:6  - 0:7                    operand: atom
-0:6  - 0:7                      pattern_character
-0:6  - 0:7                        source_character `b`
-0:7  - 0:8              ")"
-0:8  - 0:10         term
-0:8  - 0:10           operand: atom
-0:8  - 0:9              "\\"
-0:9  - 0:10             atom_escape
-0:9  - 0:10               decimal_escape
-0:9  - 0:10                 non_zero_digit `1`
-
-==================
-named references keep the same delimiter ownership in all ECMAScript modes
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-\k<x>(?<x>a)
-------------------
-
-0:0  - 0:12   pattern
-0:0  - 0:12     body: disjunction
-0:0  - 0:12       alternative
-0:0  - 0:5          term
-0:0  - 0:5            operand: atom
-0:0  - 0:1              "\\"
-0:1  - 0:5              atom_escape
-0:1  - 0:2                "k"
-0:2  - 0:5                group_name
-0:2  - 0:3                  "<"
-0:3  - 0:4                  name: reg_exp_identifier_name
-0:3  - 0:4                    reg_exp_identifier_start
-0:3  - 0:4                      identifier_start_char
-0:3  - 0:4                        unicode_id_start `x`
-0:4  - 0:5                  ">"
-0:5  - 0:12         term
-0:5  - 0:12           operand: atom
-0:5  - 0:6              "("
-0:6  - 0:10             group_specifier
-0:6  - 0:7                "?"
-0:7  - 0:10               group_name
-0:7  - 0:8                  "<"
-0:8  - 0:9                  name: reg_exp_identifier_name
-0:8  - 0:9                    reg_exp_identifier_start
-0:8  - 0:9                      identifier_start_char
-0:8  - 0:9                        unicode_id_start `x`
-0:9  - 0:10                 ">"
-0:10 - 0:11             body: disjunction
-0:10 - 0:11               alternative
-0:10 - 0:11                 term
-0:10 - 0:11                   operand: atom
-0:10 - 0:11                     pattern_character
-0:10 - 0:11                       source_character `a`
-0:11 - 0:12             ")"
-
-==================
-named references preserve forward and escaped names
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-\k<x>(?<x>a)\k<\u0078>?
-------------------
-
-0:0  - 0:23   pattern
-0:0  - 0:23     body: disjunction
-0:0  - 0:23       alternative
-0:0  - 0:5          term
-0:0  - 0:5            operand: atom
-0:0  - 0:1              "\\"
-0:1  - 0:5              atom_escape
-0:1  - 0:2                "k"
-0:2  - 0:5                group_name
-0:2  - 0:3                  "<"
-0:3  - 0:4                  name: reg_exp_identifier_name
-0:3  - 0:4                    reg_exp_identifier_start
-0:3  - 0:4                      identifier_start_char
-0:3  - 0:4                        unicode_id_start `x`
-0:4  - 0:5                  ">"
-0:5  - 0:12         term
-0:5  - 0:12           operand: atom
-0:5  - 0:6              "("
-0:6  - 0:10             group_specifier
-0:6  - 0:7                "?"
-0:7  - 0:10               group_name
-0:7  - 0:8                  "<"
-0:8  - 0:9                  name: reg_exp_identifier_name
-0:8  - 0:9                    reg_exp_identifier_start
-0:8  - 0:9                      identifier_start_char
-0:8  - 0:9                        unicode_id_start `x`
-0:9  - 0:10                 ">"
-0:10 - 0:11             body: disjunction
-0:10 - 0:11               alternative
-0:10 - 0:11                 term
-0:10 - 0:11                   operand: atom
-0:10 - 0:11                     pattern_character
-0:10 - 0:11                       source_character `a`
-0:11 - 0:12             ")"
-0:12 - 0:23         term
-0:12 - 0:22           operand: atom
-0:12 - 0:13             "\\"
-0:13 - 0:22             atom_escape
-0:13 - 0:14               "k"
-0:14 - 0:22               group_name
-0:14 - 0:15                 "<"
-0:15 - 0:21                 name: reg_exp_identifier_name
-0:15 - 0:21                   reg_exp_identifier_start
-0:15 - 0:16                     "\\"
-0:16 - 0:21                     reg_exp_unicode_escape_sequence
-0:16 - 0:17                       "u"
-0:17 - 0:21                       hex_non_surrogate
-0:17 - 0:21                         hex4_digits
-0:17 - 0:18                           hex_digit `0`
-0:18 - 0:19                           hex_digit `0`
-0:19 - 0:20                           hex_digit `7`
-0:20 - 0:21                           hex_digit `8`
-0:21 - 0:22                 ">"
-0:22 - 0:23           quantifier: quantifier
-0:22 - 0:23             quantifier_prefix
-0:22 - 0:23               "?"
-
-==================
-escaped group names and named references retain their own delimiters
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?<\u{61}>a)\k<a>
-------------------
-
-0:0  - 0:17   pattern
-0:0  - 0:17     body: disjunction
-0:0  - 0:17       alternative
-0:0  - 0:12         term
-0:0  - 0:12           operand: atom
-0:0  - 0:1              "("
-0:1  - 0:10             group_specifier
-0:1  - 0:2                "?"
-0:2  - 0:10               group_name
-0:2  - 0:3                  "<"
-0:3  - 0:9                  name: reg_exp_identifier_name
-0:3  - 0:9                    reg_exp_identifier_start
-0:3  - 0:4                      "\\"
-0:4  - 0:9                      reg_exp_unicode_escape_sequence
-0:4  - 0:5                        "u"
-0:5  - 0:6                        "{"
-0:6  - 0:8                        code_point
-0:6  - 0:8                          hex_digits
-0:6  - 0:7                            hex_digit `6`
-0:7  - 0:8                            hex_digit `1`
-0:8  - 0:9                        "}"
-0:9  - 0:10                 ">"
-0:10 - 0:11             body: disjunction
-0:10 - 0:11               alternative
-0:10 - 0:11                 term
-0:10 - 0:11                   operand: atom
-0:10 - 0:11                     pattern_character
-0:10 - 0:11                       source_character `a`
-0:11 - 0:12             ")"
-0:12 - 0:17         term
-0:12 - 0:17           operand: atom
-0:12 - 0:13             "\\"
-0:13 - 0:17             atom_escape
-0:13 - 0:14               "k"
-0:14 - 0:17               group_name
-0:14 - 0:15                 "<"
-0:15 - 0:16                 name: reg_exp_identifier_name
-0:15 - 0:16                   reg_exp_identifier_start
-0:15 - 0:16                     identifier_start_char
-0:15 - 0:16                       unicode_id_start `a`
-0:16 - 0:17                 ">"
-
-==================
-named captures in separate alternatives also contribute to numeric classification
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-\2(?<x>a)|(?<x>b)
-------------------
-
-0:0  - 0:17   pattern
-0:0  - 0:17     body: disjunction
-0:0  - 0:9        alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
-0:1  - 0:2                  non_zero_digit `2`
-0:2  - 0:9          term
-0:2  - 0:9            operand: atom
-0:2  - 0:3              "("
-0:3  - 0:7              group_specifier
-0:3  - 0:4                "?"
-0:4  - 0:7                group_name
-0:4  - 0:5                  "<"
-0:5  - 0:6                  name: reg_exp_identifier_name
-0:5  - 0:6                    reg_exp_identifier_start
-0:5  - 0:6                      identifier_start_char
-0:5  - 0:6                        unicode_id_start `x`
-0:6  - 0:7                  ">"
-0:7  - 0:8              body: disjunction
-0:7  - 0:8                alternative
-0:7  - 0:8                  term
-0:7  - 0:8                    operand: atom
-0:7  - 0:8                      pattern_character
-0:7  - 0:8                        source_character `a`
-0:8  - 0:9              ")"
-0:9  - 0:10       "|"
-0:10 - 0:17       alternative
-0:10 - 0:17         term
-0:10 - 0:17           operand: atom
-0:10 - 0:11             "("
-0:11 - 0:15             group_specifier
-0:11 - 0:12               "?"
-0:12 - 0:15               group_name
-0:12 - 0:13                 "<"
-0:13 - 0:14                 name: reg_exp_identifier_name
-0:13 - 0:14                   reg_exp_identifier_start
-0:13 - 0:14                     identifier_start_char
-0:13 - 0:14                       unicode_id_start `x`
-0:14 - 0:15                 ">"
-0:15 - 0:16             body: disjunction
-0:15 - 0:16               alternative
-0:15 - 0:16                 term
-0:15 - 0:16                   operand: atom
-0:15 - 0:16                     pattern_character
-0:15 - 0:16                       source_character `b`
-0:16 - 0:17             ")"
-
-==================
-an escaped backslash leaves the following parenthesis available to open a capture
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-\1\\(a)
-------------------
-
-0:0 - 0:7   pattern
-0:0 - 0:7     body: disjunction
-0:0 - 0:7       alternative
-0:0 - 0:2         term
-0:0 - 0:2           operand: atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               decimal_escape
-0:1 - 0:2                 non_zero_digit `1`
-0:2 - 0:4         term
-0:2 - 0:4           operand: atom
-0:2 - 0:3             "\\"
-0:3 - 0:4             atom_escape
-0:3 - 0:4               character_escape
-0:3 - 0:4                 identity_escape
-0:3 - 0:4                   syntax_character `\\`
-0:4 - 0:7         term
-0:4 - 0:7           operand: atom
-0:4 - 0:5             "("
-0:5 - 0:6             body: disjunction
-0:5 - 0:6               alternative
-0:5 - 0:6                 term
-0:5 - 0:6                   operand: atom
-0:5 - 0:6                     pattern_character
-0:5 - 0:6                       source_character `a`
-0:6 - 0:7             ")"
-
-==================
-numeric references retain maximal digits without resolving captures in Unicode modes
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-\1(a)\1234+
-------------------
-
-0:0  - 0:11   pattern
-0:0  - 0:11     body: disjunction
-0:0  - 0:11       alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
-0:1  - 0:2                  non_zero_digit `1`
-0:2  - 0:5          term
-0:2  - 0:5            operand: atom
-0:2  - 0:3              "("
-0:3  - 0:4              body: disjunction
-0:3  - 0:4                alternative
-0:3  - 0:4                  term
-0:3  - 0:4                    operand: atom
-0:3  - 0:4                      pattern_character
-0:3  - 0:4                        source_character `a`
-0:4  - 0:5              ")"
-0:5  - 0:11         term
-0:5  - 0:10           operand: atom
-0:5  - 0:6              "\\"
-0:6  - 0:10             atom_escape
-0:6  - 0:10               decimal_escape
-0:6  - 0:7                  non_zero_digit `1`
-0:7  - 0:10                 decimal_digits
-0:7  - 0:8                    decimal_digit `2`
-0:8  - 0:9                    decimal_digit `3`
-0:9  - 0:10                   decimal_digit `4`
-0:10 - 0:11           quantifier: quantifier
-0:10 - 0:11             quantifier_prefix
-0:10 - 0:11               "+"
-
-==================
-named reference classification does not resolve the requested name
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-\k<other>(?<x>a)
-------------------
-
-0:0  - 0:16   pattern
-0:0  - 0:16     body: disjunction
-0:0  - 0:16       alternative
-0:0  - 0:9          term
-0:0  - 0:9            operand: atom
-0:0  - 0:1              "\\"
-0:1  - 0:9              atom_escape
-0:1  - 0:2                "k"
-0:2  - 0:9                group_name
-0:2  - 0:3                  "<"
-0:3  - 0:8                  name: reg_exp_identifier_name
-0:3  - 0:4                    reg_exp_identifier_start
-0:3  - 0:4                      identifier_start_char
-0:3  - 0:4                        unicode_id_start `o`
-0:4  - 0:5                    reg_exp_identifier_part
-0:4  - 0:5                      identifier_part_char
-0:4  - 0:5                        unicode_id_continue `t`
-0:5  - 0:6                    reg_exp_identifier_part
-0:5  - 0:6                      identifier_part_char
-0:5  - 0:6                        unicode_id_continue `h`
-0:6  - 0:7                    reg_exp_identifier_part
-0:6  - 0:7                      identifier_part_char
-0:6  - 0:7                        unicode_id_continue `e`
-0:7  - 0:8                    reg_exp_identifier_part
-0:7  - 0:8                      identifier_part_char
-0:7  - 0:8                        unicode_id_continue `r`
-0:8  - 0:9                  ">"
-0:9  - 0:16         term
-0:9  - 0:16           operand: atom
-0:9  - 0:10             "("
-0:10 - 0:14             group_specifier
-0:10 - 0:11               "?"
-0:11 - 0:14               group_name
-0:11 - 0:12                 "<"
-0:12 - 0:13                 name: reg_exp_identifier_name
-0:12 - 0:13                   reg_exp_identifier_start
-0:12 - 0:13                     identifier_start_char
-0:12 - 0:13                       unicode_id_start `x`
-0:13 - 0:14                 ">"
-0:14 - 0:15             body: disjunction
-0:14 - 0:15               alternative
-0:14 - 0:15                 term
-0:14 - 0:15                   operand: atom
-0:14 - 0:15                     pattern_character
-0:14 - 0:15                       source_character `a`
-0:15 - 0:16             ")"
-
-==================
-the first unescaped closer ends an empty class before a capture
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-\1[]()
-------------------
-
-0:0 - 0:6   pattern
-0:0 - 0:6     body: disjunction
-0:0 - 0:6       alternative
-0:0 - 0:2         term
-0:0 - 0:2           operand: atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               decimal_escape
-0:1 - 0:2                 non_zero_digit `1`
-0:2 - 0:4         term
-0:2 - 0:4           operand: atom
-0:2 - 0:4             character_class
-0:2 - 0:3               "["
-0:3 - 0:4               "]"
-0:4 - 0:6         term
-0:4 - 0:6           operand: atom
-0:4 - 0:5             "("
-0:5 - 0:6             ")"
-
-==================
-numeric references require recovery in Unicode classes
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-[\1]
-------------------
-
-
-
-==================
-named references require recovery in Unicode classes
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-[\k<x>]
-------------------
-
-
-
-==================
-an unclosed named reference before an alternative requires recovery
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-(\k<x)|b
 ------------------
 
 
@@ -2186,7 +1716,6 @@ posix_ere: malformed backreference extension uses standard recovery — "\\1"
 ==================
 named reference introducer and operator own separate source ranges
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?P=name)
@@ -2205,7 +1734,6 @@ named reference introducer and operator own separate source ranges
 ==================
 reference spelling remains structural without semantic validation
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?P<a-b>x)(?P=a-b)(?(12x)y|z)(?(000)q)\
 
@@ -2236,7 +1764,6 @@ reference spelling remains structural without semantic validation
 ==================
 group and reference payloads can begin with a brace
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?P<{>a)(?P={})(?({)a|b)\
 
@@ -2263,7 +1790,6 @@ group and reference payloads can begin with a brace
 ==================
 Python escaped closers remain in names until the next unescaped delimiter
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?P<a\>>x)(?P=a\))(?(a\))b)\N{\}}
 ------------------
@@ -2273,7 +1799,6 @@ Python escaped closers remain in names until the next unescaped delimiter
 ==================
 Python escaped parenthesis remains in the reference name
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?P=a\))
@@ -2292,7 +1817,6 @@ Python escaped parenthesis remains in the reference name
 ==================
 Python NUL remains inside a reference name
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?P=a b)
@@ -2311,7 +1835,6 @@ Python NUL remains inside a reference name
 ==================
 pyregex: malformed layout cannot separate the named reference introducer from its operator uses standard recovery — "(?P =name)"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?P =name)
@@ -2322,7 +1845,6 @@ pyregex: malformed layout cannot separate the named reference introducer from it
 ==================
 pyregex: malformed empty named backreference uses standard recovery — "(?P=)\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?P=)\
@@ -2334,7 +1856,6 @@ pyregex: malformed empty named backreference uses standard recovery — "(?P=)\\
 ==================
 pyregex: malformed unterminated named reference uses standard recovery — "(?P=name|z\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?P=name|z\

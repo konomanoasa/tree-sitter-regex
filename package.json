@@ -30,11 +30,12 @@
     "bindings/python/*.pyi",
     "bindings/python/py.typed",
     "bindings/rust/*.rs",
-    "pcre2/unicode.js",
     "pyproject.toml",
     "setup.py",
     "test/bindings.test.rs",
-    "tree-sitter.json"
+    "tree-sitter.json",
+    "unicode/*.js",
+    "unicode/*.json"
   ],
   "publishConfig": {
     "access": "public"
@@ -62,7 +63,8 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@types/node": "26.6.11",
-    "@unicode/unicode-17.0.0": "2.1.0",
+    "@unicode/unicode-17.0.0": "2.1.1",
+    "@unicode/unicode-18.0.0": "2.1.1",
     "node-gyp": "13.1.0",
     "tree-sitter-cli": "0.27.2",
     "typescript": "7.0.2"

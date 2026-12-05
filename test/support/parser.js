@@ -107,13 +107,7 @@ function parseFile(path, language, edits = []) {
   return parseCst(cst, applyEdits(readFileSync(path), edits), language, status);
 }
 
-const ecmaregexLanguages = ["ecmaregex", "ecmaregex_u", "ecmaregex_v"];
-
-const unicodeLanguages = ["ecmaregex_u", "ecmaregex_v"];
-
-const pyregexGrammars = grammars.filter(
-  ({ name }) => name === "pyregex" || name === "pyregex_verbose",
-);
+const pyregexGrammar = grammars.find(({ name }) => name === "pyregex");
 
 const posixGrammars = grammars.filter(({ name }) => name.startsWith("posix_"));
 
@@ -172,13 +166,11 @@ function parseSummary(grammar, source, timeoutMicros = summaryTimeoutMicros) {
 export {
   applyEdits,
   cache,
-  ecmaregexLanguages,
   guaranteedPcre2ScopeDepth,
   parse,
   parseFile,
   parseSequence,
   parseSummary,
   posixGrammars,
-  pyregexGrammars,
-  unicodeLanguages,
+  pyregexGrammar,
 };

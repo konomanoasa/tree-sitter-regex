@@ -1,9 +1,9 @@
-import { unicodeDecimalDigit, unicodeLetter } from "./unicode.js";
+import data from "../unicode/pcre2.json" with { type: "json" };
+import { characterClass } from "../unicode/ranges.js";
 
-const groupName = new RegExp(
-  `(?:_|${unicodeLetter})(?:_|${unicodeLetter}|${unicodeDecimalDigit})*`,
-  "u",
-);
+const letter = characterClass(data.properties.Letter);
+const digit = characterClass(data.properties.Decimal_Number);
+const groupName = new RegExp(`(?:_|${letter})(?:_|${letter}|${digit})*`, "u");
 
 const LOOKAROUNDS = {
   positive_lookahead_assertion: ["=", "pla", "positive_lookahead"],

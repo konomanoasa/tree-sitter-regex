@@ -434,13 +434,13 @@ const finalCaptureCases = [
   },
   {
     name: "UTF-8 characters and literal punctuation retain literal captures",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: "é 😀-_,;:#",
     captures: [[0, 13, "string.regexp"]],
   },
   {
     name: "assertions differ from literal characters and wildcard",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`^a|.$\b\B`,
     captures: [
       [0, 1, "operator"],
@@ -452,7 +452,7 @@ const finalCaptureCases = [
   },
   {
     name: "group punctuation is split by role for all lookarounds",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: "(a)(?:b)(?=c)(?!d)(?<=e)(?<!f)",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -482,7 +482,7 @@ const finalCaptureCases = [
   },
   {
     name: "inline modifiers and quantifiers use their separate leaf roles",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: "(?im-s:a+?b*?c??d{12,34}?e{2,}f{3})",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -517,7 +517,7 @@ const finalCaptureCases = [
   },
   {
     name: "named groups and references preserve escaped UTF-8 identifier leaves",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`(?<$_é\u0061>x)\k<$_é\u0061>`,
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -553,7 +553,7 @@ const finalCaptureCases = [
   },
   {
     name: "braced Unicode identifier escapes retain their bracket captures",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`(?<\u{61}>x)\k<a>`,
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -573,13 +573,13 @@ const finalCaptureCases = [
   },
   {
     name: "character escapes retain source leaves for prefixes and digits",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`\n\r\t\f\v\cA\0\x41\u0041\/`,
     captures: [[0, 27, "string.escape"]],
   },
   {
     name: "numeric backreferences are escapes rather than repetition counts",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`(a)\1`,
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -590,27 +590,13 @@ const finalCaptureCases = [
   },
   {
     name: "escaped regex punctuation remains an escape",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`\^\$\.\*\+\?\(\)\[\]\{\}\|`,
     captures: [[0, 26, "string.escape"]],
   },
   {
     name: "classic classes separate range operators and backspace escape leaves",
-    languages: ["ecmaregex", "ecmaregex_u"],
-    source: String.raw`[a-z\d\b]`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "string.regexp"],
-      [2, 3, "operator"],
-      [3, 4, "string.regexp"],
-      [4, 6, "character.special"],
-      [6, 8, "string.escape"],
-      [8, 9, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "Unicode set classes preserve the backspace terminal as one leaf",
-    languages: ["ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`[a-z\d\b]`,
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -624,7 +610,7 @@ const finalCaptureCases = [
   },
   {
     name: "all shorthand character classes keep special character captures",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`\d\D\s\S\w\W[\D\s\S\w\W]`,
     captures: [
       [0, 12, "character.special"],
@@ -635,7 +621,7 @@ const finalCaptureCases = [
   },
   {
     name: "classic class hyphens remain literal at both edges",
-    languages: ["ecmaregex", "ecmaregex_u"],
+    languages: ["ecmaregex"],
     source: "[-a-]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -692,96 +678,8 @@ const finalCaptureCases = [
     ],
   },
   {
-    name: "Unicode code points and surrogate pairs preserve distinct leaf ranges",
-    languages: ["ecmaregex_u", "ecmaregex_v"],
-    source: String.raw`\u{41}\uD83D\uDE00`,
-    captures: [
-      [0, 2, "string.escape"],
-      [2, 3, "punctuation.bracket"],
-      [3, 5, "string.escape"],
-      [5, 6, "punctuation.bracket"],
-      [6, 18, "string.escape"],
-    ],
-  },
-  {
-    name: "Unicode property payloads exclude braces and equality operators",
-    languages: ["ecmaregex_u", "ecmaregex_v"],
-    source: String.raw`\p{L}\P{gc=Lu}\p{scx=Latn}`,
-    captures: [
-      [0, 2, "character.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 4, "character.special"],
-      [4, 5, "punctuation.bracket"],
-      [5, 7, "character.special"],
-      [7, 8, "punctuation.bracket"],
-      [8, 10, "character.special"],
-      [10, 11, "operator"],
-      [11, 13, "character.special"],
-      [13, 14, "punctuation.bracket"],
-      [14, 16, "character.special"],
-      [16, 17, "punctuation.bracket"],
-      [17, 20, "character.special"],
-      [20, 21, "operator"],
-      [21, 25, "character.special"],
-      [25, 26, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "property spelling is highlighted without validating Unicode names",
-    languages: ["ecmaregex_u", "ecmaregex_v"],
-    source: String.raw`\p{A_=B_2}`,
-    captures: [
-      [0, 2, "character.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 5, "character.special"],
-      [5, 6, "operator"],
-      [6, 9, "character.special"],
-      [9, 10, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "Unicode sets separate nested brackets operators and class strings",
-    languages: ["ecmaregex_v"],
-    source: String.raw`[[a-z]&&[^x]][\p{L}--\q{a|é|\n}]`,
-    captures: [
-      [0, 2, "punctuation.bracket"],
-      [2, 3, "string.regexp"],
-      [3, 4, "operator"],
-      [4, 5, "string.regexp"],
-      [5, 6, "punctuation.bracket"],
-      [6, 8, "operator"],
-      [8, 9, "punctuation.bracket"],
-      [9, 10, "operator"],
-      [10, 11, "string.regexp"],
-      [11, 14, "punctuation.bracket"],
-      [14, 16, "character.special"],
-      [16, 17, "punctuation.bracket"],
-      [17, 18, "character.special"],
-      [18, 19, "punctuation.bracket"],
-      [19, 21, "operator"],
-      [21, 23, "punctuation.special"],
-      [23, 24, "punctuation.bracket"],
-      [24, 25, "string.regexp"],
-      [25, 26, "operator"],
-      [26, 28, "string.regexp"],
-      [28, 29, "operator"],
-      [29, 31, "string.escape"],
-      [31, 33, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "Unicode set reserved punctuation stays escaped",
-    languages: ["ecmaregex_v"],
-    source: "[\\&\\-\\!\\#\\%\\,\\:\\;\\<\\=\\>\\@\\`\\~\\b]",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 31, "string.escape"],
-      [31, 32, "punctuation.bracket"],
-    ],
-  },
-  {
     name: "character class negation differs from a literal caret",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: "[^^]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -792,7 +690,7 @@ const finalCaptureCases = [
   },
   {
     name: "multi-digit backreferences keep every decimal leaf escaped",
-    languages: ["ecmaregex", "ecmaregex_u", "ecmaregex_v"],
+    languages: ["ecmaregex"],
     source: String.raw`()()()()()()()()()()\10`,
     captures: [
       [0, 20, "punctuation.bracket"],
@@ -829,31 +727,6 @@ const finalCaptureCases = [
     ],
   },
   {
-    name: "empty class string alternatives retain only real separator leaves",
-    languages: ["ecmaregex_v"],
-    source: String.raw`[\q{|a||}]`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 3, "punctuation.special"],
-      [3, 4, "punctuation.bracket"],
-      [4, 5, "operator"],
-      [5, 6, "string.regexp"],
-      [6, 8, "operator"],
-      [8, 10, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "Unicode multi-digit references retain maximal spelling without resolving groups",
-    languages: ["ecmaregex_u", "ecmaregex_v"],
-    source: String.raw`\12+\100?`,
-    captures: [
-      [0, 3, "string.escape"],
-      [3, 4, "operator"],
-      [4, 8, "string.escape"],
-      [8, 9, "operator"],
-    ],
-  },
-  {
     name: "ordinary characters retain literal punctuation and UTF-8 byte ranges",
     languages: ["pyregex"],
     source: "é -{}]:,#",
@@ -861,7 +734,7 @@ const finalCaptureCases = [
   },
   {
     name: "wildcard, alternation, anchors and boundary escapes",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: String.raw`^.|\b\B\A\z\Z$`,
     captures: [
       [0, 1, "operator"],
@@ -871,7 +744,7 @@ const finalCaptureCases = [
   },
   {
     name: "character class negation, range and class escape",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: String.raw`[^a-z\d\D\s\S\w\W]`,
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -885,7 +758,7 @@ const finalCaptureCases = [
   },
   {
     name: "character class punctuation and whitespace remain literal",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "[.^$(){}|?*+ #-]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -895,7 +768,7 @@ const finalCaptureCases = [
   },
   {
     name: "leading closing bracket and trailing dash are class characters",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "[]-]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -905,7 +778,7 @@ const finalCaptureCases = [
   },
   {
     name: "backspace and split numeric escapes inside a character class",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: String.raw`[\b\1\077\x41\N{SPACE}]`,
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -917,13 +790,13 @@ const finalCaptureCases = [
   },
   {
     name: "literal and control escapes retain complete leaves",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "\\n\\a\\f\\r\\t\\v\\/\\#\\ \\\\",
     captures: [[0, 20, "string.escape"]],
   },
   {
     name: "hexadecimal, Unicode and named Unicode escapes split their payloads",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: String.raw`\x41\u0041\U00000041\N{LATIN CAPITAL LETTER A}`,
     captures: [
       [0, 22, "string.escape"],
@@ -934,13 +807,13 @@ const finalCaptureCases = [
   },
   {
     name: "octal escapes and numeric references classify each public leaf",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: String.raw`\0\077\123\1\99`,
     captures: [[0, 15, "string.escape"]],
   },
   {
     name: "capturing, non-capturing, lookaround and atomic groups separate marker roles",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "()(?:a)(?=b)(?!c)(?<=d)(?<!e)(?>f)",
     captures: [
       [0, 3, "punctuation.bracket"],
@@ -972,7 +845,7 @@ const finalCaptureCases = [
   },
   {
     name: "named capture and reference preserve multibyte name ranges",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "(?P<é>a)(?P=é)",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -990,7 +863,7 @@ const finalCaptureCases = [
   },
   {
     name: "conditional numeric and named references use labels",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "(?(12)a|b)(?(name)c|d)",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1014,7 +887,7 @@ const finalCaptureCases = [
   },
   {
     name: "inline flags classify complete flag sets and disabling operators",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "(?im)(?ai-ms:a)",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1032,7 +905,7 @@ const finalCaptureCases = [
   },
   {
     name: "global verbose flags make subsequent layout and comments non-literal",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "(?imx) a # note\n b",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1046,7 +919,7 @@ const finalCaptureCases = [
   },
   {
     name: "disabling verbose flags makes spaces and hash characters literal",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "(?-x: #)",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1084,31 +957,35 @@ const finalCaptureCases = [
   },
   {
     name: "nested verbose scopes restore verbose outer layout",
-    languages: ["pyregex_verbose"],
-    source: "(?x:a (?-x: b#c) d # note\n e) f",
+    languages: ["pyregex"],
+    source: "(?x)(?x:a (?-x: b#c) d # note\n e) f",
     captures: [
       [0, 1, "punctuation.bracket"],
       [1, 2, "punctuation.special"],
       [2, 3, "keyword.modifier"],
-      [3, 4, "punctuation.delimiter"],
-      [4, 5, "string.regexp"],
-      [6, 7, "punctuation.bracket"],
-      [7, 8, "punctuation.special"],
-      [8, 9, "operator"],
-      [9, 10, "keyword.modifier"],
-      [10, 11, "punctuation.delimiter"],
-      [11, 15, "string.regexp"],
-      [15, 16, "punctuation.bracket"],
-      [17, 18, "string.regexp"],
-      [19, 25, "comment"],
-      [27, 28, "string.regexp"],
-      [28, 29, "punctuation.bracket"],
-      [30, 31, "string.regexp"],
+      [3, 4, "punctuation.bracket"],
+      [4, 5, "punctuation.bracket"],
+      [5, 6, "punctuation.special"],
+      [6, 7, "keyword.modifier"],
+      [7, 8, "punctuation.delimiter"],
+      [8, 9, "string.regexp"],
+      [10, 11, "punctuation.bracket"],
+      [11, 12, "punctuation.special"],
+      [12, 13, "operator"],
+      [13, 14, "keyword.modifier"],
+      [14, 15, "punctuation.delimiter"],
+      [15, 19, "string.regexp"],
+      [19, 20, "punctuation.bracket"],
+      [21, 22, "string.regexp"],
+      [23, 29, "comment"],
+      [31, 32, "string.regexp"],
+      [32, 33, "punctuation.bracket"],
+      [34, 35, "string.regexp"],
     ],
   },
   {
     name: "comment groups expose markers, content and brackets separately",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "(?#é)(?#)",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1122,20 +999,24 @@ const finalCaptureCases = [
   },
   {
     name: "verbose classes and escaped layout preserve literal roles",
-    languages: ["pyregex_verbose"],
-    source: String.raw`[ #] \#\  #é
+    languages: ["pyregex"],
+    source: String.raw`(?x)[ #] \#\  #é
 `,
     captures: [
       [0, 1, "punctuation.bracket"],
-      [1, 3, "string.regexp"],
+      [1, 2, "punctuation.special"],
+      [2, 3, "keyword.modifier"],
       [3, 4, "punctuation.bracket"],
-      [5, 9, "string.escape"],
-      [10, 13, "comment"],
+      [4, 5, "punctuation.bracket"],
+      [5, 7, "string.regexp"],
+      [7, 8, "punctuation.bracket"],
+      [9, 13, "string.escape"],
+      [14, 17, "comment"],
     ],
   },
   {
     name: "quantifiers separate operators, counts and interval punctuation",
-    languages: ["pyregex", "pyregex_verbose"],
+    languages: ["pyregex"],
     source: "a*b+?c??d*+e{12}f{2,4}?g{,3}+h{,}",
     captures: [
       [0, 1, "string.regexp"],
@@ -1171,12 +1052,16 @@ const finalCaptureCases = [
   },
   {
     name: "verbose layout between operand and quantifier remains unhighlighted",
-    languages: ["pyregex_verbose"],
-    source: "a # repeat\n +?",
+    languages: ["pyregex"],
+    source: "(?x)a # repeat\n +?",
     captures: [
-      [0, 1, "string.regexp"],
-      [2, 10, "comment"],
-      [12, 14, "operator"],
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+      [2, 3, "keyword.modifier"],
+      [3, 4, "punctuation.bracket"],
+      [4, 5, "string.regexp"],
+      [6, 14, "comment"],
+      [16, 18, "operator"],
     ],
   },
   {

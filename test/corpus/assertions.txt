@@ -115,120 +115,6 @@ every lookaround supports an empty body
 0:17 - 0:18             ")"
 
 ==================
-anchors word boundaries and lookarounds remain assertions
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-^\ba\B$(?=b)(?!c)(?<=d)(?<!e)
-------------------
-
-0:0  - 0:29   pattern
-0:0  - 0:29     body: disjunction
-0:0  - 0:29       alternative
-0:0  - 0:1          term
-0:0  - 0:1            assertion
-0:0  - 0:1              "^"
-0:1  - 0:3          term
-0:1  - 0:3            assertion
-0:1  - 0:3              "\\b"
-0:3  - 0:4          term
-0:3  - 0:4            operand: atom
-0:3  - 0:4              pattern_character
-0:3  - 0:4                source_character `a`
-0:4  - 0:6          term
-0:4  - 0:6            assertion
-0:4  - 0:6              "\\B"
-0:6  - 0:7          term
-0:6  - 0:7            assertion
-0:6  - 0:7              "$"
-0:7  - 0:12         term
-0:7  - 0:12           assertion
-0:7  - 0:8              "("
-0:8  - 0:9              "?"
-0:9  - 0:10             "="
-0:10 - 0:11             body: disjunction
-0:10 - 0:11               alternative
-0:10 - 0:11                 term
-0:10 - 0:11                   operand: atom
-0:10 - 0:11                     pattern_character
-0:10 - 0:11                       source_character `b`
-0:11 - 0:12             ")"
-0:12 - 0:17         term
-0:12 - 0:17           assertion
-0:12 - 0:13             "("
-0:13 - 0:14             "?"
-0:14 - 0:15             "!"
-0:15 - 0:16             body: disjunction
-0:15 - 0:16               alternative
-0:15 - 0:16                 term
-0:15 - 0:16                   operand: atom
-0:15 - 0:16                     pattern_character
-0:15 - 0:16                       source_character `c`
-0:16 - 0:17             ")"
-0:17 - 0:23         term
-0:17 - 0:23           assertion
-0:17 - 0:18             "("
-0:18 - 0:19             "?"
-0:19 - 0:21             "<="
-0:21 - 0:22             body: disjunction
-0:21 - 0:22               alternative
-0:21 - 0:22                 term
-0:21 - 0:22                   operand: atom
-0:21 - 0:22                     pattern_character
-0:21 - 0:22                       source_character `d`
-0:22 - 0:23             ")"
-0:23 - 0:29         term
-0:23 - 0:29           assertion
-0:23 - 0:24             "("
-0:24 - 0:25             "?"
-0:25 - 0:27             "<!"
-0:27 - 0:28             body: disjunction
-0:27 - 0:28               alternative
-0:27 - 0:28                 term
-0:27 - 0:28                   operand: atom
-0:27 - 0:28                     pattern_character
-0:27 - 0:28                       source_character `e`
-0:28 - 0:29             ")"
-
-==================
-every lookaround supports an empty body
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?=)(?!)(?<=)(?<!)
-------------------
-
-0:0  - 0:18   pattern
-0:0  - 0:18     body: disjunction
-0:0  - 0:18       alternative
-0:0  - 0:4          term
-0:0  - 0:4            assertion
-0:0  - 0:1              "("
-0:1  - 0:2              "?"
-0:2  - 0:3              "="
-0:3  - 0:4              ")"
-0:4  - 0:8          term
-0:4  - 0:8            assertion
-0:4  - 0:5              "("
-0:5  - 0:6              "?"
-0:6  - 0:7              "!"
-0:7  - 0:8              ")"
-0:8  - 0:13         term
-0:8  - 0:13           assertion
-0:8  - 0:9              "("
-0:9  - 0:10             "?"
-0:10 - 0:12             "<="
-0:12 - 0:13             ")"
-0:13 - 0:18         term
-0:13 - 0:18           assertion
-0:13 - 0:14             "("
-0:14 - 0:15             "?"
-0:15 - 0:17             "<!"
-0:17 - 0:18             ")"
-
-==================
 PCRE2 quantified compatibility word boundaries preserve the source operands
 :language(pcre2)
 ==================
@@ -423,7 +309,6 @@ PCRE2 verbose layout remains inside word-boundary repetition
 ==================
 lookaround direction polarity and atomic groups have distinct public nodes
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?=a)(?!b)(?<=c)(?<!d)(?>e)\
 
@@ -457,7 +342,6 @@ lookaround direction polarity and atomic groups have distinct public nodes
 ==================
 assertions and atomic groups can be repetition operands
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?=a)*(?!b)+(?<=c)?(?<!d){2}(?>e)*\
 
@@ -502,7 +386,6 @@ assertions and atomic groups can be repetition operands
 ==================
 scoped verbose mode flows through assertion and atomic bodies
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?x:(?= a # gap
  b)(?> c ))\
@@ -536,7 +419,6 @@ scoped verbose mode flows through assertion and atomic bodies
 ==================
 empty bodies preserve every assertion and atomic category
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?=)(?!)(?<=)(?<!)(?>)\
 
@@ -555,7 +437,6 @@ empty bodies preserve every assertion and atomic category
 ==================
 lookbehind length and atomic matching semantics remain outside the CST
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?<=a*)(?<!a|bc)(?>a|b)\
 
@@ -588,7 +469,6 @@ lookbehind length and atomic matching semantics remain outside the CST
 ==================
 pyregex: malformed lookahead assertion without its closer uses standard recovery — "(?=a\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?=a\
@@ -600,7 +480,6 @@ pyregex: malformed lookahead assertion without its closer uses standard recovery
 ==================
 pyregex: malformed lookbehind assertion without its closer uses standard recovery — "(?<=a\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?<=a\
@@ -610,10 +489,10 @@ pyregex: malformed lookbehind assertion without its closer uses standard recover
 
 
 ==================
-pyregex_verbose: malformed verbose layout cannot split a lookbehind introducer uses standard recovery — "(?< =a)|z\\\n"
-:language(pyregex_verbose)
+pyregex: malformed verbose layout cannot split a lookbehind introducer uses standard recovery — "(?x)(?< =a)|z\\\n"
+:language(pyregex)
 :error
 ==================
-(?< =a)|z\
+(?x)(?< =a)|z\
 
 ------------------

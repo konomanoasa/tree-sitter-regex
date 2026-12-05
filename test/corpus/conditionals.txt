@@ -607,7 +607,6 @@ PCRE2 missing name or number in "(?(VERSION=10.)a)"
 ==================
 named references and both conditional condition categories expose shared leaves
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?P<n>a)(?P=n)(?(12)b|c)(?(name)d)\
 
@@ -638,7 +637,6 @@ named references and both conditional condition categories expose shared leaves
 ==================
 named references and conditional groups can be repetition operands
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?P<n>a)(?P=n)*(?(1)b|c)+\
 
@@ -669,7 +667,6 @@ named references and conditional groups can be repetition operands
 ==================
 conditional separator ownership excludes nested and outer alternatives
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (a)(?(1)(?:b|c)|[|])|d\
 
@@ -701,7 +698,6 @@ conditional separator ownership excludes nested and outer alternatives
 ==================
 verbose layout belongs to conditional arms and cannot split the header
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?x)(a)(?(1) b # gap
  | c )\
@@ -734,7 +730,6 @@ verbose layout belongs to conditional arms and cannot split the header
 ==================
 conditional arms can be omitted independently
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (a)(?(1))(?(1)|)(?(1)a|)(?(1)|b)\
 
@@ -764,7 +759,6 @@ conditional arms can be omitted independently
 ==================
 Python escaped parenthesis remains in the condition name
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?(a\))b)
@@ -786,7 +780,6 @@ Python escaped parenthesis remains in the condition name
 ==================
 Python NUL prevents a name from becoming a numeric condition
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?(1 a)x|y)
@@ -811,7 +804,6 @@ Python NUL prevents a name from becoming a numeric condition
 ==================
 Python branches retain yes and no ownership
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?(1)a|b)|z
@@ -839,7 +831,6 @@ Python branches retain yes and no ownership
 ==================
 pyregex: malformed an escaped closer leaves a conditional name unterminated uses standard recovery — "(?(a\\)"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?(a\)
@@ -850,7 +841,6 @@ pyregex: malformed an escaped closer leaves a conditional name unterminated uses
 ==================
 pyregex: malformed conditional group without its closer uses standard recovery — "(?P<n>a)(?(n)b|c\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?P<n>a)(?(n)b|c\
@@ -862,7 +852,6 @@ pyregex: malformed conditional group without its closer uses standard recovery �
 ==================
 pyregex: malformed empty conditional uses standard recovery — "(?())|z\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?())|z\
@@ -874,7 +863,6 @@ pyregex: malformed empty conditional uses standard recovery — "(?())|z\\\n"
 ==================
 pyregex: malformed incomplete conditional condition uses standard recovery — "(?(1a|b\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?(1a|b\
@@ -886,7 +874,6 @@ pyregex: malformed incomplete conditional condition uses standard recovery — "
 ==================
 pyregex: malformed extra conditional separator uses standard recovery — "(?(1)a|b|)\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?(1)a|b|)\
@@ -898,7 +885,6 @@ pyregex: malformed extra conditional separator uses standard recovery — "(?(1)
 ==================
 pyregex: malformed extra separator inside nested conditional and scoped flags uses standard recovery — "(?x:(?(1)[a|)]|b|c)q)\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?x:(?(1)[a|)]|b|c)q)

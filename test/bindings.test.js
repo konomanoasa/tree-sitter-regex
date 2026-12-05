@@ -2,13 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   ecmaregex,
-  ecmaregex_u,
-  ecmaregex_v,
   pcre2,
   posix_bre,
   posix_ere,
   pyregex,
-  pyregex_verbose,
 } from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 
@@ -17,18 +14,6 @@ const cases = [
     name: "ecmaregex",
     language: ecmaregex,
     source: String.raw`(?<name>a+)\k<name>`,
-    rootType: "pattern",
-  },
-  {
-    name: "ecmaregex_u",
-    language: ecmaregex_u,
-    source: String.raw`\u{1F600}`,
-    rootType: "pattern",
-  },
-  {
-    name: "ecmaregex_v",
-    language: ecmaregex_v,
-    source: String.raw`[\q{ab|cd}]`,
     rootType: "pattern",
   },
   {
@@ -53,12 +38,6 @@ const cases = [
     name: "pyregex",
     language: pyregex,
     source: "(?P<name>a+)(?P=name)",
-    rootType: "pattern",
-  },
-  {
-    name: "pyregex_verbose",
-    language: pyregex_verbose,
-    source: "a # comment\n b",
     rootType: "pattern",
   },
 ];

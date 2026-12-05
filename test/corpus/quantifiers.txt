@@ -556,8 +556,6 @@ an interval after an anchor retains an invalid braced quantifier node in ordinar
 ==================
 adjacent quantifiers require recovery before following text
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 a**b
@@ -568,8 +566,6 @@ a**b
 ==================
 a possessive quantifier suffix is not accepted
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 a++b
@@ -580,8 +576,6 @@ a++b
 ==================
 an anchor cannot be a repetition operand
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 ^*b
@@ -592,8 +586,6 @@ an anchor cannot be a repetition operand
 ==================
 lookbehind assertions cannot be quantified in ECMAScript
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?<=a)+
@@ -604,429 +596,9 @@ lookbehind assertions cannot be quantified in ECMAScript
 ==================
 a word boundary cannot be quantified in ECMAScript
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 \b?
-------------------
-
-
-
-==================
-simple and lazy quantifiers wrap only their operands
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-a*b+c?d*?e+?f??
-------------------
-
-0:0  - 0:15   pattern
-0:0  - 0:15     body: disjunction
-0:0  - 0:15       alternative
-0:0  - 0:2          term
-0:0  - 0:1            operand: atom
-0:0  - 0:1              pattern_character
-0:0  - 0:1                source_character `a`
-0:1  - 0:2            quantifier: quantifier
-0:1  - 0:2              quantifier_prefix
-0:1  - 0:2                "*"
-0:2  - 0:4          term
-0:2  - 0:3            operand: atom
-0:2  - 0:3              pattern_character
-0:2  - 0:3                source_character `b`
-0:3  - 0:4            quantifier: quantifier
-0:3  - 0:4              quantifier_prefix
-0:3  - 0:4                "+"
-0:4  - 0:6          term
-0:4  - 0:5            operand: atom
-0:4  - 0:5              pattern_character
-0:4  - 0:5                source_character `c`
-0:5  - 0:6            quantifier: quantifier
-0:5  - 0:6              quantifier_prefix
-0:5  - 0:6                "?"
-0:6  - 0:9          term
-0:6  - 0:7            operand: atom
-0:6  - 0:7              pattern_character
-0:6  - 0:7                source_character `d`
-0:7  - 0:9            quantifier: quantifier
-0:7  - 0:8              quantifier_prefix
-0:7  - 0:8                "*"
-0:8  - 0:9              "?"
-0:9  - 0:12         term
-0:9  - 0:10           operand: atom
-0:9  - 0:10             pattern_character
-0:9  - 0:10               source_character `e`
-0:10 - 0:12           quantifier: quantifier
-0:10 - 0:11             quantifier_prefix
-0:10 - 0:11               "+"
-0:11 - 0:12             "?"
-0:12 - 0:15         term
-0:12 - 0:13           operand: atom
-0:12 - 0:13             pattern_character
-0:12 - 0:13               source_character `f`
-0:13 - 0:15           quantifier: quantifier
-0:13 - 0:14             quantifier_prefix
-0:13 - 0:14               "?"
-0:14 - 0:15             "?"
-
-==================
-quantifiers own count bounds punctuation and lazy modifiers
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-a{2}b{3,}c{4,5}?d*e+?f??
-------------------
-
-0:0  - 0:24   pattern
-0:0  - 0:24     body: disjunction
-0:0  - 0:24       alternative
-0:0  - 0:4          term
-0:0  - 0:1            operand: atom
-0:0  - 0:1              pattern_character
-0:0  - 0:1                source_character `a`
-0:1  - 0:4            quantifier: quantifier
-0:1  - 0:4              quantifier_prefix
-0:1  - 0:2                "{"
-0:2  - 0:3                count: decimal_digits
-0:2  - 0:3                  decimal_digit `2`
-0:3  - 0:4                "}"
-0:4  - 0:9          term
-0:4  - 0:5            operand: atom
-0:4  - 0:5              pattern_character
-0:4  - 0:5                source_character `b`
-0:5  - 0:9            quantifier: quantifier
-0:5  - 0:9              quantifier_prefix
-0:5  - 0:6                "{"
-0:6  - 0:7                minimum: decimal_digits
-0:6  - 0:7                  decimal_digit `3`
-0:7  - 0:8                ","
-0:8  - 0:9                "}"
-0:9  - 0:16         term
-0:9  - 0:10           operand: atom
-0:9  - 0:10             pattern_character
-0:9  - 0:10               source_character `c`
-0:10 - 0:16           quantifier: quantifier
-0:10 - 0:15             quantifier_prefix
-0:10 - 0:11               "{"
-0:11 - 0:12               minimum: decimal_digits
-0:11 - 0:12                 decimal_digit `4`
-0:12 - 0:13               ","
-0:13 - 0:14               maximum: decimal_digits
-0:13 - 0:14                 decimal_digit `5`
-0:14 - 0:15               "}"
-0:15 - 0:16             "?"
-0:16 - 0:18         term
-0:16 - 0:17           operand: atom
-0:16 - 0:17             pattern_character
-0:16 - 0:17               source_character `d`
-0:17 - 0:18           quantifier: quantifier
-0:17 - 0:18             quantifier_prefix
-0:17 - 0:18               "*"
-0:18 - 0:21         term
-0:18 - 0:19           operand: atom
-0:18 - 0:19             pattern_character
-0:18 - 0:19               source_character `e`
-0:19 - 0:21           quantifier: quantifier
-0:19 - 0:20             quantifier_prefix
-0:19 - 0:20               "+"
-0:20 - 0:21             "?"
-0:21 - 0:24         term
-0:21 - 0:22           operand: atom
-0:21 - 0:22             pattern_character
-0:21 - 0:22               source_character `f`
-0:22 - 0:24           quantifier: quantifier
-0:22 - 0:23             quantifier_prefix
-0:22 - 0:23               "?"
-0:23 - 0:24             "?"
-
-==================
-each group form can be a repetition operand
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(ab|c)+(?<x>d)?(?:e)*(?i:f){2}
-------------------
-
-0:0  - 0:30   pattern
-0:0  - 0:30     body: disjunction
-0:0  - 0:30       alternative
-0:0  - 0:7          term
-0:0  - 0:6            operand: atom
-0:0  - 0:1              "("
-0:1  - 0:5              body: disjunction
-0:1  - 0:3                alternative
-0:1  - 0:2                  term
-0:1  - 0:2                    operand: atom
-0:1  - 0:2                      pattern_character
-0:1  - 0:2                        source_character `a`
-0:2  - 0:3                  term
-0:2  - 0:3                    operand: atom
-0:2  - 0:3                      pattern_character
-0:2  - 0:3                        source_character `b`
-0:3  - 0:4                "|"
-0:4  - 0:5                alternative
-0:4  - 0:5                  term
-0:4  - 0:5                    operand: atom
-0:4  - 0:5                      pattern_character
-0:4  - 0:5                        source_character `c`
-0:5  - 0:6              ")"
-0:6  - 0:7            quantifier: quantifier
-0:6  - 0:7              quantifier_prefix
-0:6  - 0:7                "+"
-0:7  - 0:15         term
-0:7  - 0:14           operand: atom
-0:7  - 0:8              "("
-0:8  - 0:12             group_specifier
-0:8  - 0:9                "?"
-0:9  - 0:12               group_name
-0:9  - 0:10                 "<"
-0:10 - 0:11                 name: reg_exp_identifier_name
-0:10 - 0:11                   reg_exp_identifier_start
-0:10 - 0:11                     identifier_start_char
-0:10 - 0:11                       unicode_id_start `x`
-0:11 - 0:12                 ">"
-0:12 - 0:13             body: disjunction
-0:12 - 0:13               alternative
-0:12 - 0:13                 term
-0:12 - 0:13                   operand: atom
-0:12 - 0:13                     pattern_character
-0:12 - 0:13                       source_character `d`
-0:13 - 0:14             ")"
-0:14 - 0:15           quantifier: quantifier
-0:14 - 0:15             quantifier_prefix
-0:14 - 0:15               "?"
-0:15 - 0:21         term
-0:15 - 0:20           operand: atom
-0:15 - 0:16             "("
-0:16 - 0:17             "?"
-0:17 - 0:18             ":"
-0:18 - 0:19             body: disjunction
-0:18 - 0:19               alternative
-0:18 - 0:19                 term
-0:18 - 0:19                   operand: atom
-0:18 - 0:19                     pattern_character
-0:18 - 0:19                       source_character `e`
-0:19 - 0:20             ")"
-0:20 - 0:21           quantifier: quantifier
-0:20 - 0:21             quantifier_prefix
-0:20 - 0:21               "*"
-0:21 - 0:30         term
-0:21 - 0:27           operand: atom
-0:21 - 0:22             "("
-0:22 - 0:23             "?"
-0:23 - 0:24             enable: regular_expression_modifiers
-0:23 - 0:24               regular_expression_modifier `i`
-0:24 - 0:25             ":"
-0:25 - 0:26             body: disjunction
-0:25 - 0:26               alternative
-0:25 - 0:26                 term
-0:25 - 0:26                   operand: atom
-0:25 - 0:26                     pattern_character
-0:25 - 0:26                       source_character `f`
-0:26 - 0:27             ")"
-0:27 - 0:30           quantifier: quantifier
-0:27 - 0:30             quantifier_prefix
-0:27 - 0:28               "{"
-0:28 - 0:29               count: decimal_digits
-0:28 - 0:29                 decimal_digit `2`
-0:29 - 0:30               "}"
-
-==================
-interval bounds retain spelling and leave value checks to the consumer
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-a{0}b{2,}c{2,4}?d{4,2}e{01,002}
-------------------
-
-0:0  - 0:31   pattern
-0:0  - 0:31     body: disjunction
-0:0  - 0:31       alternative
-0:0  - 0:4          term
-0:0  - 0:1            operand: atom
-0:0  - 0:1              pattern_character
-0:0  - 0:1                source_character `a`
-0:1  - 0:4            quantifier: quantifier
-0:1  - 0:4              quantifier_prefix
-0:1  - 0:2                "{"
-0:2  - 0:3                count: decimal_digits
-0:2  - 0:3                  decimal_digit `0`
-0:3  - 0:4                "}"
-0:4  - 0:9          term
-0:4  - 0:5            operand: atom
-0:4  - 0:5              pattern_character
-0:4  - 0:5                source_character `b`
-0:5  - 0:9            quantifier: quantifier
-0:5  - 0:9              quantifier_prefix
-0:5  - 0:6                "{"
-0:6  - 0:7                minimum: decimal_digits
-0:6  - 0:7                  decimal_digit `2`
-0:7  - 0:8                ","
-0:8  - 0:9                "}"
-0:9  - 0:16         term
-0:9  - 0:10           operand: atom
-0:9  - 0:10             pattern_character
-0:9  - 0:10               source_character `c`
-0:10 - 0:16           quantifier: quantifier
-0:10 - 0:15             quantifier_prefix
-0:10 - 0:11               "{"
-0:11 - 0:12               minimum: decimal_digits
-0:11 - 0:12                 decimal_digit `2`
-0:12 - 0:13               ","
-0:13 - 0:14               maximum: decimal_digits
-0:13 - 0:14                 decimal_digit `4`
-0:14 - 0:15               "}"
-0:15 - 0:16             "?"
-0:16 - 0:22         term
-0:16 - 0:17           operand: atom
-0:16 - 0:17             pattern_character
-0:16 - 0:17               source_character `d`
-0:17 - 0:22           quantifier: quantifier
-0:17 - 0:22             quantifier_prefix
-0:17 - 0:18               "{"
-0:18 - 0:19               minimum: decimal_digits
-0:18 - 0:19                 decimal_digit `4`
-0:19 - 0:20               ","
-0:20 - 0:21               maximum: decimal_digits
-0:20 - 0:21                 decimal_digit `2`
-0:21 - 0:22               "}"
-0:22 - 0:31         term
-0:22 - 0:23           operand: atom
-0:22 - 0:23             pattern_character
-0:22 - 0:23               source_character `e`
-0:23 - 0:31           quantifier: quantifier
-0:23 - 0:31             quantifier_prefix
-0:23 - 0:24               "{"
-0:24 - 0:26               minimum: decimal_digits
-0:24 - 0:25                 decimal_digit `0`
-0:25 - 0:26                 decimal_digit `1`
-0:26 - 0:27               ","
-0:27 - 0:30               maximum: decimal_digits
-0:27 - 0:28                 decimal_digit `0`
-0:28 - 0:29                 decimal_digit `0`
-0:29 - 0:30                 decimal_digit `2`
-0:30 - 0:31               "}"
-
-==================
-a quantified non-BMP source character keeps its complete byte range
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-😀+
-------------------
-
-0:0 - 0:5   pattern
-0:0 - 0:5     body: disjunction
-0:0 - 0:5       alternative
-0:0 - 0:5         term
-0:0 - 0:4           operand: atom
-0:0 - 0:4             pattern_character
-0:0 - 0:4               source_character `😀`
-0:4 - 0:5           quantifier: quantifier
-0:4 - 0:5             quantifier_prefix
-0:4 - 0:5               "+"
-
-==================
-a lookahead cannot be quantified in Unicode modes
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-(?=a)+b
-------------------
-
-
-
-==================
-a complete interval without an operand cannot become literal braces
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-{2}
-------------------
-
-
-
-==================
-a second complete interval cannot become literal braces after a quantifier
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-a{1}{2}
-------------------
-
-
-
-==================
-a complete interval cannot quantify an anchor
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-^{2}
-------------------
-
-
-
-==================
-a noninterval opening brace requires recovery in Unicode modes
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-{a}
-------------------
-
-
-
-==================
-an unclosed interval requires recovery in Unicode modes
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-a{2
-------------------
-
-
-
-==================
-an operandless quantifier inside nested groups requires recovery
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-((())((?:?))
-------------------
-
-
-
-==================
-every complete orphan quantifier including its lazy suffix remains an error
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-(*)(+)(?=)?(?:*?)(?:+?)(?:??)(?:{2})(?:{2,})(?:{2,3}?)(?:{3,2})
-------------------
-
-
-
-==================
-an invalid lookahead quantifier does not move the real inner group closer
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-(-((?!)?&)
 ------------------
 
 
@@ -1787,7 +1359,6 @@ a{1, 2}
 ==================
 simple interval and modified quantifiers share one repetition shape
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 a*b+?c?+d{2}e{2,4}?f{2,}+g{,4}h{,}\
 
@@ -1830,7 +1401,6 @@ a*b+?c?+d{2}e{2,4}?f{2,}+g{,4}h{,}\
 ==================
 quantifiers own count bounds punctuation and lazy modifiers
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 a{2}b{3,}c{4,5}?d*e+?f??
@@ -1879,7 +1449,6 @@ a{2}b{3,}c{4,5}?d*e+?f??
 ==================
 representative consuming atom categories can be quantified
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 .*\d+[ab]?(?x:c){2}\1+\
 
@@ -1916,7 +1485,6 @@ representative consuming atom categories can be quantified
 ==================
 comment group layout joins the following quantifier relation only
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 a(?#gap)b(?#gap)*\
 
@@ -1938,7 +1506,6 @@ a(?#gap)b(?#gap)*\
 ==================
 scoped verbose layout belongs to the following quantifier relation
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?x:a # gap
  *)\
@@ -1963,7 +1530,6 @@ scoped verbose layout belongs to the following quantifier relation
 ==================
 quantifier bounds retain source spelling without semantic validation
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 a{0002}b{4,2}c{12345678901234567890}\
 
@@ -1990,7 +1556,6 @@ a{0002}b{4,2}c{12345678901234567890}\
 ==================
 quantifier punctuation remains ordinary inside a character class
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 [*+?{}]\
 
@@ -2010,7 +1575,6 @@ quantifier punctuation remains ordinary inside a character class
 ==================
 incomplete interval-like spellings remain ordinary characters
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 a{2|b{2,|c{2,3,}|d{}|e}f\
 
@@ -2048,7 +1612,6 @@ a{2|b{2,|c{2,3,}|d{}|e}f\
 ==================
 Python question modifiers leave a following P literal
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 a?P|b*?P|c??P
@@ -2082,7 +1645,6 @@ a?P|b*?P|c??P
 ==================
 Python Unicode operand and verbose layout belong to repetition
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?x:é #c
@@ -2113,7 +1675,6 @@ Python Unicode operand and verbose layout belong to repetition
 ==================
 pyregex: malformed orphan and nested quantifiers uses standard recovery — "*a|{2}b|c**d|e*?+f|g{2}*h\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 *a|{2}b|c**d|e*?+f|g{2}*h\
@@ -2125,7 +1686,6 @@ pyregex: malformed orphan and nested quantifiers uses standard recovery — "*a|
 ==================
 pyregex: malformed zero-width atoms do not become repetition operands uses standard recovery — "^*a|$+b|\\A?c|\\b{2}d\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 ^*a|$+b|\A?c|\b{2}d\
@@ -2135,15 +1695,17 @@ pyregex: malformed zero-width atoms do not become repetition operands uses stand
 
 
 ==================
-initial verbose layout belongs to the following quantifier relation
-:language(pyregex_verbose)
+inline verbose layout belongs to the following quantifier relation
+:language(pyregex)
 ==================
-a # gap
+(?x)a # gap
  *\
 
 ------------------
 
 (pattern
+  (global_flags
+    flags: (flag_set))
   body: (alternation
     (concatenation
       (repetition
@@ -2155,10 +1717,10 @@ a # gap
       (literal_escape))))
 
 ==================
-pyregex_verbose: malformed whitespace inside a quantifier modifier uses standard recovery — "a{ 2}|a* ?b|c\\\n"
-:language(pyregex_verbose)
+pyregex: malformed whitespace inside a quantifier modifier uses standard recovery — "(?x)a{ 2}|a* ?b|c\\\n"
+:language(pyregex)
 :error
 ==================
-a{ 2}|a* ?b|c\
+(?x)a{ 2}|a* ?b|c\
 
 ------------------

@@ -89,6 +89,65 @@ groups and lookarounds retain body fields and literal boundaries
 0:31 - 0:32             ")"
 
 ==================
+ECMAScript Unicode 18 identifier characters retain their roles in definitions and references
+:language(ecmaregex)
+:cst
+==================
+(?<՘׈>a)\k<՘׈>
+------------------
+
+0:0  - 0:18   pattern
+0:0  - 0:18     body: disjunction
+0:0  - 0:18       alternative
+0:0  - 0:10         term
+0:0  - 0:10           operand: extended_atom
+0:0  - 0:1              "("
+0:1  - 0:8              group_specifier
+0:1  - 0:2                "?"
+0:2  - 0:8                group_name
+0:2  - 0:3                  "<"
+0:3  - 0:7                  name: reg_exp_identifier_name
+0:3  - 0:5                    reg_exp_identifier_start
+0:3  - 0:5                      identifier_start_char
+0:3  - 0:5                        unicode_id_start `՘`
+0:5  - 0:7                    reg_exp_identifier_part
+0:5  - 0:7                      identifier_part_char
+0:5  - 0:7                        unicode_id_continue `׈`
+0:7  - 0:8                  ">"
+0:8  - 0:9              body: disjunction
+0:8  - 0:9                alternative
+0:8  - 0:9                  term
+0:8  - 0:9                    operand: extended_atom
+0:8  - 0:9                      extended_pattern_character
+0:8  - 0:9                        source_character `a`
+0:9  - 0:10             ")"
+0:10 - 0:18         term
+0:10 - 0:18           operand: extended_atom
+0:10 - 0:11             "\\"
+0:11 - 0:18             atom_escape
+0:11 - 0:12               "k"
+0:12 - 0:18               group_name
+0:12 - 0:13                 "<"
+0:13 - 0:17                 name: reg_exp_identifier_name
+0:13 - 0:15                   reg_exp_identifier_start
+0:13 - 0:15                     identifier_start_char
+0:13 - 0:15                       unicode_id_start `՘`
+0:15 - 0:17                   reg_exp_identifier_part
+0:15 - 0:17                     identifier_part_char
+0:15 - 0:17                       unicode_id_continue `׈`
+0:17 - 0:18                 ">"
+
+==================
+ECMAScript Unicode 18 continuation mark U+05C8 cannot start a group name
+:language(ecmaregex)
+:error
+==================
+(?<׈>a)
+------------------
+
+
+
+==================
 unescaped group names accept Unicode identifiers and dollar underscore
 :language(ecmaregex)
 :cst
@@ -612,8 +671,6 @@ ecmaregex: supplementary identifier 􏿿
 ==================
 an unescaped group name cannot start with an ASCII digit
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?<0>a)
@@ -624,8 +681,6 @@ an unescaped group name cannot start with an ASCII digit
 ==================
 group names cannot use hexadecimal character escapes
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?<\x61>a)
@@ -636,8 +691,6 @@ group names cannot use hexadecimal character escapes
 ==================
 out-of-range code point escapes in group names require recovery
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?<\u0030>x)(?<\u{110000}>y)
@@ -648,8 +701,6 @@ out-of-range code point escapes in group names require recovery
 ==================
 an extra closing parenthesis requires recovery before following text
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (a))b
@@ -660,8 +711,6 @@ an extra closing parenthesis requires recovery before following text
 ==================
 an unterminated capturing group requires recovery
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (ab
@@ -672,8 +721,6 @@ an unterminated capturing group requires recovery
 ==================
 a named group without its closing parenthesis requires recovery
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?<x>a
@@ -684,8 +731,6 @@ a named group without its closing parenthesis requires recovery
 ==================
 a named group without its name terminator requires recovery
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?<x)a|b
@@ -696,8 +741,6 @@ a named group without its name terminator requires recovery
 ==================
 an incomplete Unicode escape in a group name remains erroneous
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?<\u12>a)
@@ -708,8 +751,6 @@ an incomplete Unicode escape in a group name remains erroneous
 ==================
 the real closer belongs to the inner group and the missing closer to the outer group
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 ((a)
@@ -720,8 +761,6 @@ the real closer belongs to the inner group and the missing closer to the outer g
 ==================
 raw identifier characters respect the BMP boundary and supplementary extremes — "(?<￿>)(?<a￿>)"
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?<￿>)(?<a￿>)
@@ -732,601 +771,11 @@ raw identifier characters respect the BMP boundary and supplementary extremes �
 ==================
 an opening parenthesis alone remains an incomplete construct
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :language(pcre2)
 :language(posix_ere)
 :error
 ==================
 (
-------------------
-
-
-
-==================
-groups and lookarounds retain body fields and literal boundaries
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(a|b)(?:c)(?=d)(?!e)(?<=f)(?<!g)
-------------------
-
-0:0  - 0:32   pattern
-0:0  - 0:32     body: disjunction
-0:0  - 0:32       alternative
-0:0  - 0:5          term
-0:0  - 0:5            operand: atom
-0:0  - 0:1              "("
-0:1  - 0:4              body: disjunction
-0:1  - 0:2                alternative
-0:1  - 0:2                  term
-0:1  - 0:2                    operand: atom
-0:1  - 0:2                      pattern_character
-0:1  - 0:2                        source_character `a`
-0:2  - 0:3                "|"
-0:3  - 0:4                alternative
-0:3  - 0:4                  term
-0:3  - 0:4                    operand: atom
-0:3  - 0:4                      pattern_character
-0:3  - 0:4                        source_character `b`
-0:4  - 0:5              ")"
-0:5  - 0:10         term
-0:5  - 0:10           operand: atom
-0:5  - 0:6              "("
-0:6  - 0:7              "?"
-0:7  - 0:8              ":"
-0:8  - 0:9              body: disjunction
-0:8  - 0:9                alternative
-0:8  - 0:9                  term
-0:8  - 0:9                    operand: atom
-0:8  - 0:9                      pattern_character
-0:8  - 0:9                        source_character `c`
-0:9  - 0:10             ")"
-0:10 - 0:15         term
-0:10 - 0:15           assertion
-0:10 - 0:11             "("
-0:11 - 0:12             "?"
-0:12 - 0:13             "="
-0:13 - 0:14             body: disjunction
-0:13 - 0:14               alternative
-0:13 - 0:14                 term
-0:13 - 0:14                   operand: atom
-0:13 - 0:14                     pattern_character
-0:13 - 0:14                       source_character `d`
-0:14 - 0:15             ")"
-0:15 - 0:20         term
-0:15 - 0:20           assertion
-0:15 - 0:16             "("
-0:16 - 0:17             "?"
-0:17 - 0:18             "!"
-0:18 - 0:19             body: disjunction
-0:18 - 0:19               alternative
-0:18 - 0:19                 term
-0:18 - 0:19                   operand: atom
-0:18 - 0:19                     pattern_character
-0:18 - 0:19                       source_character `e`
-0:19 - 0:20             ")"
-0:20 - 0:26         term
-0:20 - 0:26           assertion
-0:20 - 0:21             "("
-0:21 - 0:22             "?"
-0:22 - 0:24             "<="
-0:24 - 0:25             body: disjunction
-0:24 - 0:25               alternative
-0:24 - 0:25                 term
-0:24 - 0:25                   operand: atom
-0:24 - 0:25                     pattern_character
-0:24 - 0:25                       source_character `f`
-0:25 - 0:26             ")"
-0:26 - 0:32         term
-0:26 - 0:32           assertion
-0:26 - 0:27             "("
-0:27 - 0:28             "?"
-0:28 - 0:30             "<!"
-0:30 - 0:31             body: disjunction
-0:30 - 0:31               alternative
-0:30 - 0:31                 term
-0:30 - 0:31                   operand: atom
-0:30 - 0:31                     pattern_character
-0:30 - 0:31                       source_character `g`
-0:31 - 0:32             ")"
-
-==================
-unescaped group names accept Unicode identifiers and dollar underscore
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?<名>a)(?<𐐀x>b)(?<$_0>c)
-------------------
-
-0:0  - 0:29   pattern
-0:0  - 0:29     body: disjunction
-0:0  - 0:29       alternative
-0:0  - 0:9          term
-0:0  - 0:9            operand: atom
-0:0  - 0:1              "("
-0:1  - 0:7              group_specifier
-0:1  - 0:2                "?"
-0:2  - 0:7                group_name
-0:2  - 0:3                  "<"
-0:3  - 0:6                  name: reg_exp_identifier_name
-0:3  - 0:6                    reg_exp_identifier_start
-0:3  - 0:6                      identifier_start_char
-0:3  - 0:6                        unicode_id_start `名`
-0:6  - 0:7                  ">"
-0:7  - 0:8              body: disjunction
-0:7  - 0:8                alternative
-0:7  - 0:8                  term
-0:7  - 0:8                    operand: atom
-0:7  - 0:8                      pattern_character
-0:7  - 0:8                        source_character `a`
-0:8  - 0:9              ")"
-0:9  - 0:20         term
-0:9  - 0:20           operand: atom
-0:9  - 0:10             "("
-0:10 - 0:18             group_specifier
-0:10 - 0:11               "?"
-0:11 - 0:18               group_name
-0:11 - 0:12                 "<"
-0:12 - 0:17                 name: reg_exp_identifier_name
-0:12 - 0:16                   reg_exp_identifier_start
-0:12 - 0:16                     identifier_start_char
-0:12 - 0:16                       unicode_id_start `𐐀`
-0:16 - 0:17                   reg_exp_identifier_part
-0:16 - 0:17                     identifier_part_char
-0:16 - 0:17                       unicode_id_continue `x`
-0:17 - 0:18                 ">"
-0:18 - 0:19             body: disjunction
-0:18 - 0:19               alternative
-0:18 - 0:19                 term
-0:18 - 0:19                   operand: atom
-0:18 - 0:19                     pattern_character
-0:18 - 0:19                       source_character `b`
-0:19 - 0:20             ")"
-0:20 - 0:29         term
-0:20 - 0:29           operand: atom
-0:20 - 0:21             "("
-0:21 - 0:27             group_specifier
-0:21 - 0:22               "?"
-0:22 - 0:27               group_name
-0:22 - 0:23                 "<"
-0:23 - 0:26                 name: reg_exp_identifier_name
-0:23 - 0:24                   reg_exp_identifier_start
-0:23 - 0:24                     identifier_start_char
-0:23 - 0:24                       "$"
-0:24 - 0:25                   reg_exp_identifier_part
-0:24 - 0:25                     identifier_part_char
-0:24 - 0:25                       unicode_id_continue `_`
-0:25 - 0:26                   reg_exp_identifier_part
-0:25 - 0:26                     identifier_part_char
-0:25 - 0:26                       unicode_id_continue `0`
-0:26 - 0:27                 ">"
-0:27 - 0:28             body: disjunction
-0:27 - 0:28               alternative
-0:27 - 0:28                 term
-0:27 - 0:28                   operand: atom
-0:27 - 0:28                     pattern_character
-0:27 - 0:28                       source_character `c`
-0:28 - 0:29             ")"
-
-==================
-group names accept braced escapes and surrogate pairs in every ECMAScript mode
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?<\u0061\u{62}_0>c)(?<\uD801\uDC00>d)
-------------------
-
-0:0  - 0:38   pattern
-0:0  - 0:38     body: disjunction
-0:0  - 0:38       alternative
-0:0  - 0:20         term
-0:0  - 0:20           operand: atom
-0:0  - 0:1              "("
-0:1  - 0:18             group_specifier
-0:1  - 0:2                "?"
-0:2  - 0:18               group_name
-0:2  - 0:3                  "<"
-0:3  - 0:17                 name: reg_exp_identifier_name
-0:3  - 0:9                    reg_exp_identifier_start
-0:3  - 0:4                      "\\"
-0:4  - 0:9                      reg_exp_unicode_escape_sequence
-0:4  - 0:5                        "u"
-0:5  - 0:9                        hex_non_surrogate
-0:5  - 0:9                          hex4_digits
-0:5  - 0:6                            hex_digit `0`
-0:6  - 0:7                            hex_digit `0`
-0:7  - 0:8                            hex_digit `6`
-0:8  - 0:9                            hex_digit `1`
-0:9  - 0:15                   reg_exp_identifier_part
-0:9  - 0:10                     "\\"
-0:10 - 0:15                     reg_exp_unicode_escape_sequence
-0:10 - 0:11                       "u"
-0:11 - 0:12                       "{"
-0:12 - 0:14                       code_point
-0:12 - 0:14                         hex_digits
-0:12 - 0:13                           hex_digit `6`
-0:13 - 0:14                           hex_digit `2`
-0:14 - 0:15                       "}"
-0:15 - 0:16                   reg_exp_identifier_part
-0:15 - 0:16                     identifier_part_char
-0:15 - 0:16                       unicode_id_continue `_`
-0:16 - 0:17                   reg_exp_identifier_part
-0:16 - 0:17                     identifier_part_char
-0:16 - 0:17                       unicode_id_continue `0`
-0:17 - 0:18                 ">"
-0:18 - 0:19             body: disjunction
-0:18 - 0:19               alternative
-0:18 - 0:19                 term
-0:18 - 0:19                   operand: atom
-0:18 - 0:19                     pattern_character
-0:18 - 0:19                       source_character `c`
-0:19 - 0:20             ")"
-0:20 - 0:38         term
-0:20 - 0:38           operand: atom
-0:20 - 0:21             "("
-0:21 - 0:36             group_specifier
-0:21 - 0:22               "?"
-0:22 - 0:36               group_name
-0:22 - 0:23                 "<"
-0:23 - 0:35                 name: reg_exp_identifier_name
-0:23 - 0:35                   reg_exp_identifier_start
-0:23 - 0:24                     "\\"
-0:24 - 0:35                     reg_exp_unicode_escape_sequence
-0:24 - 0:25                       "u"
-0:25 - 0:29                       hex_lead_surrogate
-0:25 - 0:29                         hex4_digits
-0:25 - 0:26                           hex_digit `D`
-0:26 - 0:27                           hex_digit `8`
-0:27 - 0:28                           hex_digit `0`
-0:28 - 0:29                           hex_digit `1`
-0:29 - 0:31                       "\\u"
-0:31 - 0:35                       hex_trail_surrogate
-0:31 - 0:35                         hex4_digits
-0:31 - 0:32                           hex_digit `D`
-0:32 - 0:33                           hex_digit `C`
-0:33 - 0:34                           hex_digit `0`
-0:34 - 0:35                           hex_digit `0`
-0:35 - 0:36                 ">"
-0:36 - 0:37             body: disjunction
-0:36 - 0:37               alternative
-0:36 - 0:37                 term
-0:36 - 0:37                   operand: atom
-0:36 - 0:37                     pattern_character
-0:36 - 0:37                       source_character `d`
-0:37 - 0:38             ")"
-
-==================
-nested groups retain their own alternatives
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(a(?:b|c))
-------------------
-
-0:0  - 0:10   pattern
-0:0  - 0:10     body: disjunction
-0:0  - 0:10       alternative
-0:0  - 0:10         term
-0:0  - 0:10           operand: atom
-0:0  - 0:1              "("
-0:1  - 0:9              body: disjunction
-0:1  - 0:9                alternative
-0:1  - 0:2                  term
-0:1  - 0:2                    operand: atom
-0:1  - 0:2                      pattern_character
-0:1  - 0:2                        source_character `a`
-0:2  - 0:9                  term
-0:2  - 0:9                    operand: atom
-0:2  - 0:3                      "("
-0:3  - 0:4                      "?"
-0:4  - 0:5                      ":"
-0:5  - 0:8                      body: disjunction
-0:5  - 0:6                        alternative
-0:5  - 0:6                          term
-0:5  - 0:6                            operand: atom
-0:5  - 0:6                              pattern_character
-0:5  - 0:6                                source_character `b`
-0:6  - 0:7                        "|"
-0:7  - 0:8                        alternative
-0:7  - 0:8                          term
-0:7  - 0:8                            operand: atom
-0:7  - 0:8                              pattern_character
-0:7  - 0:8                                source_character `c`
-0:8  - 0:9                      ")"
-0:9  - 0:10             ")"
-
-==================
-named identifiers support Unicode 17 start and continuation code points
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?<𑶰𑷠>x)
-------------------
-
-0:0  - 0:14   pattern
-0:0  - 0:14     body: disjunction
-0:0  - 0:14       alternative
-0:0  - 0:14         term
-0:0  - 0:14           operand: atom
-0:0  - 0:1              "("
-0:1  - 0:12             group_specifier
-0:1  - 0:2                "?"
-0:2  - 0:12               group_name
-0:2  - 0:3                  "<"
-0:3  - 0:11                 name: reg_exp_identifier_name
-0:3  - 0:7                    reg_exp_identifier_start
-0:3  - 0:7                      identifier_start_char
-0:3  - 0:7                        unicode_id_start `𑶰`
-0:7  - 0:11                   reg_exp_identifier_part
-0:7  - 0:11                     identifier_part_char
-0:7  - 0:11                       unicode_id_continue `𑷠`
-0:11 - 0:12                 ">"
-0:12 - 0:13             body: disjunction
-0:12 - 0:13               alternative
-0:12 - 0:13                 term
-0:12 - 0:13                   operand: atom
-0:12 - 0:13                     pattern_character
-0:12 - 0:13                       source_character `x`
-0:13 - 0:14             ")"
-
-==================
-group names allow join control characters after the first character
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?<a‌‍b>c)
-------------------
-
-0:0  - 0:14   pattern
-0:0  - 0:14     body: disjunction
-0:0  - 0:14       alternative
-0:0  - 0:14         term
-0:0  - 0:14           operand: atom
-0:0  - 0:1              "("
-0:1  - 0:12             group_specifier
-0:1  - 0:2                "?"
-0:2  - 0:12               group_name
-0:2  - 0:3                  "<"
-0:3  - 0:11                 name: reg_exp_identifier_name
-0:3  - 0:4                    reg_exp_identifier_start
-0:3  - 0:4                      identifier_start_char
-0:3  - 0:4                        unicode_id_start `a`
-0:4  - 0:7                    reg_exp_identifier_part
-0:4  - 0:7                      identifier_part_char
-0:4  - 0:7                        unicode_id_continue `‌`
-0:7  - 0:10                   reg_exp_identifier_part
-0:7  - 0:10                     identifier_part_char
-0:7  - 0:10                       unicode_id_continue `‍`
-0:10 - 0:11                   reg_exp_identifier_part
-0:10 - 0:11                     identifier_part_char
-0:10 - 0:11                       unicode_id_continue `b`
-0:11 - 0:12                 ">"
-0:12 - 0:13             body: disjunction
-0:12 - 0:13               alternative
-0:12 - 0:13                 term
-0:12 - 0:13                   operand: atom
-0:12 - 0:13                     pattern_character
-0:12 - 0:13                       source_character `c`
-0:13 - 0:14             ")"
-
-==================
-escaped identifier code points preserve syntax before identifier validity checks
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?<\u0030>x)
-------------------
-
-0:0  - 0:12   pattern
-0:0  - 0:12     body: disjunction
-0:0  - 0:12       alternative
-0:0  - 0:12         term
-0:0  - 0:12           operand: atom
-0:0  - 0:1              "("
-0:1  - 0:10             group_specifier
-0:1  - 0:2                "?"
-0:2  - 0:10               group_name
-0:2  - 0:3                  "<"
-0:3  - 0:9                  name: reg_exp_identifier_name
-0:3  - 0:9                    reg_exp_identifier_start
-0:3  - 0:4                      "\\"
-0:4  - 0:9                      reg_exp_unicode_escape_sequence
-0:4  - 0:5                        "u"
-0:5  - 0:9                        hex_non_surrogate
-0:5  - 0:9                          hex4_digits
-0:5  - 0:6                            hex_digit `0`
-0:6  - 0:7                            hex_digit `0`
-0:7  - 0:8                            hex_digit `3`
-0:8  - 0:9                            hex_digit `0`
-0:9  - 0:10                 ">"
-0:10 - 0:11             body: disjunction
-0:10 - 0:11               alternative
-0:10 - 0:11                 term
-0:10 - 0:11                   operand: atom
-0:10 - 0:11                     pattern_character
-0:10 - 0:11                       source_character `x`
-0:11 - 0:12             ")"
-
-==================
-empty groups and lookarounds own their introducers and closers
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-()(?:)(?=)(?!)(?<=)(?<!)
-------------------
-
-0:0  - 0:24   pattern
-0:0  - 0:24     body: disjunction
-0:0  - 0:24       alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: atom
-0:0  - 0:1              "("
-0:1  - 0:2              ")"
-0:2  - 0:6          term
-0:2  - 0:6            operand: atom
-0:2  - 0:3              "("
-0:3  - 0:4              "?"
-0:4  - 0:5              ":"
-0:5  - 0:6              ")"
-0:6  - 0:10         term
-0:6  - 0:10           assertion
-0:6  - 0:7              "("
-0:7  - 0:8              "?"
-0:8  - 0:9              "="
-0:9  - 0:10             ")"
-0:10 - 0:14         term
-0:10 - 0:14           assertion
-0:10 - 0:11             "("
-0:11 - 0:12             "?"
-0:12 - 0:13             "!"
-0:13 - 0:14             ")"
-0:14 - 0:19         term
-0:14 - 0:19           assertion
-0:14 - 0:15             "("
-0:15 - 0:16             "?"
-0:16 - 0:18             "<="
-0:18 - 0:19             ")"
-0:19 - 0:24         term
-0:19 - 0:24           assertion
-0:19 - 0:20             "("
-0:20 - 0:21             "?"
-0:21 - 0:23             "<!"
-0:23 - 0:24             ")"
-
-==================
-empty group bodies are absent in every group form
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-()(?:)(?<name>)(?ims:)(?-im:)
-------------------
-
-0:0  - 0:29   pattern
-0:0  - 0:29     body: disjunction
-0:0  - 0:29       alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: atom
-0:0  - 0:1              "("
-0:1  - 0:2              ")"
-0:2  - 0:6          term
-0:2  - 0:6            operand: atom
-0:2  - 0:3              "("
-0:3  - 0:4              "?"
-0:4  - 0:5              ":"
-0:5  - 0:6              ")"
-0:6  - 0:15         term
-0:6  - 0:15           operand: atom
-0:6  - 0:7              "("
-0:7  - 0:14             group_specifier
-0:7  - 0:8                "?"
-0:8  - 0:14               group_name
-0:8  - 0:9                  "<"
-0:9  - 0:13                 name: reg_exp_identifier_name
-0:9  - 0:10                   reg_exp_identifier_start
-0:9  - 0:10                     identifier_start_char
-0:9  - 0:10                       unicode_id_start `n`
-0:10 - 0:11                   reg_exp_identifier_part
-0:10 - 0:11                     identifier_part_char
-0:10 - 0:11                       unicode_id_continue `a`
-0:11 - 0:12                   reg_exp_identifier_part
-0:11 - 0:12                     identifier_part_char
-0:11 - 0:12                       unicode_id_continue `m`
-0:12 - 0:13                   reg_exp_identifier_part
-0:12 - 0:13                     identifier_part_char
-0:12 - 0:13                       unicode_id_continue `e`
-0:13 - 0:14                 ">"
-0:14 - 0:15             ")"
-0:15 - 0:22         term
-0:15 - 0:22           operand: atom
-0:15 - 0:16             "("
-0:16 - 0:17             "?"
-0:17 - 0:20             enable: regular_expression_modifiers
-0:17 - 0:18               regular_expression_modifier `i`
-0:18 - 0:19               regular_expression_modifier `m`
-0:19 - 0:20               regular_expression_modifier `s`
-0:20 - 0:21             ":"
-0:21 - 0:22             ")"
-0:22 - 0:29         term
-0:22 - 0:29           operand: atom
-0:22 - 0:23             "("
-0:23 - 0:24             "?"
-0:24 - 0:25             "-"
-0:25 - 0:27             disable: regular_expression_modifiers
-0:25 - 0:26               regular_expression_modifier `i`
-0:26 - 0:27               regular_expression_modifier `m`
-0:27 - 0:28             ":"
-0:28 - 0:29             ")"
-
-==================
-supplementary identifier 𐀀
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-==================
-(?<𐀀>)(?<a𐀀>)
-------------------
-
-(pattern
-  body: (disjunction
-    (alternative
-      (term
-        operand: (atom
-          (group_specifier
-            (group_name
-              name: (reg_exp_identifier_name
-                (reg_exp_identifier_start
-                  (identifier_start_char
-                    (unicode_id_start))))))))
-      (term
-        operand: (atom
-          (group_specifier
-            (group_name
-              name: (reg_exp_identifier_name
-                (reg_exp_identifier_start
-                  (identifier_start_char
-                    (unicode_id_start)))
-                (reg_exp_identifier_part
-                  (identifier_part_char
-                    (unicode_id_continue)))))))))))
-
-==================
-Unicode modes reject a raw supplementary non-identifier at the start of a name
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-(?<😀>)
-------------------
-
-
-
-==================
-Unicode modes reject a raw supplementary non-identifier inside a name
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-(?<a😀>)
-------------------
-
-
-
-==================
-raw identifier characters respect the BMP boundary and supplementary extremes — "(?<􏿿>)(?<a􏿿>)"
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:error
-==================
-(?<􏿿>)(?<a􏿿>)
 ------------------
 
 
@@ -1413,6 +862,16 @@ PCRE2 atomic and script run groups retain their kinds
         body: (alternation
           (concatenation
             (literal_character)))))))
+
+==================
+PCRE2 Unicode 17 group names reject Unicode 18 letter U+0558
+:language(pcre2)
+:error
+==================
+(?<՘>a)
+------------------
+
+
 
 ==================
 PCRE2 Unicode 17 names retain definitions and references
@@ -1819,7 +1278,6 @@ a(z|q
 ==================
 groups and lookarounds retain body fields and literal boundaries
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (a|b)(?:c)(?=d)(?!e)(?<=f)(?<!g)
@@ -1881,7 +1339,6 @@ groups and lookarounds retain body fields and literal boundaries
 ==================
 nested groups share the expression hierarchy
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (a|(?:b|c))(?P<name>d)\
 
@@ -1911,7 +1368,6 @@ nested groups share the expression hierarchy
 ==================
 all consuming group categories can be quantified
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (a)*(?:b){2}(?P<n>c)+\
 
@@ -1945,7 +1401,6 @@ all consuming group categories can be quantified
 ==================
 group names retain source spelling without semantic validation
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?P<a-b>x)(?P<a b>y)\
 
@@ -1969,7 +1424,6 @@ group names retain source spelling without semantic validation
 ==================
 empty groups and lookarounds own their introducers and closers
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 ()(?:)(?=)(?!)(?<=)(?<!)
@@ -2010,7 +1464,6 @@ empty groups and lookarounds own their introducers and closers
 ==================
 empty bodies preserve each group category
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 ()(?:)(?P<n>)\
 
@@ -2028,7 +1481,6 @@ empty bodies preserve each group category
 ==================
 comment groups expose named content with UTF-8 ranges and omit empty content
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?#é)(?#)
@@ -2050,7 +1502,6 @@ comment groups expose named content with UTF-8 ranges and omit empty content
 ==================
 comment content skips an escaped parenthesis
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?#\)a)b\
 
@@ -2067,7 +1518,6 @@ comment content skips an escaped parenthesis
 ==================
 an escaped backslash leaves the comment group closer structural
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?#a\\)b\
 
@@ -2084,7 +1534,6 @@ an escaped backslash leaves the comment group closer structural
 ==================
 comment content can begin with a brace
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?#{} )a\
 
@@ -2101,7 +1550,6 @@ comment content can begin with a brace
 ==================
 verbose comment skips an escaped newline
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?x:#a\
 b
@@ -2124,7 +1572,6 @@ z)\
 ==================
 an escaped backslash leaves the verbose comment newline structural
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?x:#a\\
 b)\
@@ -2146,7 +1593,6 @@ b)\
 ==================
 Python escaped angle closer remains in the capture name
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?P<a\>>x)
@@ -2169,7 +1615,6 @@ Python escaped angle closer remains in the capture name
 ==================
 Python NUL remains inside a capture name
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?P<a b>x)
@@ -2192,7 +1637,6 @@ Python NUL remains inside a capture name
 ==================
 pyregex: malformed incomplete inline flag header uses standard recovery — "(?x a#b\nc|d\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?x a#b
@@ -2205,7 +1649,6 @@ c|d
 ==================
 pyregex: malformed layout cannot separate the noncapture introducer from its separator uses standard recovery — "(? :a)"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (? :a)
@@ -2216,7 +1659,6 @@ pyregex: malformed layout cannot separate the noncapture introducer from its sep
 ==================
 pyregex: malformed unterminated group uses standard recovery — "a(\\x41|z\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 a(\x41|z\
@@ -2228,7 +1670,6 @@ a(\x41|z\
 ==================
 pyregex: malformed capturing group without a name uses standard recovery — "(?P<>a)\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?P<>a)\
@@ -2240,7 +1681,6 @@ pyregex: malformed capturing group without a name uses standard recovery — "(?
 ==================
 pyregex: malformed capturing group without its closer uses standard recovery — "(a|b\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (a|b\
@@ -2252,7 +1692,6 @@ pyregex: malformed capturing group without its closer uses standard recovery —
 ==================
 pyregex: malformed non-capturing group without its closer uses standard recovery — "(?:a\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?:a\
@@ -2264,7 +1703,6 @@ pyregex: malformed non-capturing group without its closer uses standard recovery
 ==================
 pyregex: malformed named group without its closer uses standard recovery — "(?P<n>a\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?P<n>a\
@@ -2276,7 +1714,6 @@ pyregex: malformed named group without its closer uses standard recovery — "(?
 ==================
 pyregex: malformed nested groups without their closers uses standard recovery — "((a\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 ((a\
@@ -2288,7 +1725,6 @@ pyregex: malformed nested groups without their closers uses standard recovery �
 ==================
 pyregex: malformed named group without its name terminator uses standard recovery — "((?P<]a)|z\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 ((?P<]a)|z\
@@ -2300,7 +1736,6 @@ pyregex: malformed named group without its name terminator uses standard recover
 ==================
 pyregex: malformed atomic group without its closer uses standard recovery — "(?>a\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?>a\
@@ -2312,7 +1747,6 @@ pyregex: malformed atomic group without its closer uses standard recovery — "(
 ==================
 pyregex: EOF does not complete "(?-x:"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?-x:
@@ -2323,7 +1757,6 @@ pyregex: EOF does not complete "(?-x:"
 ==================
 pyregex: EOF does not complete "(?-x:a"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?-x:a
@@ -2334,7 +1767,6 @@ pyregex: EOF does not complete "(?-x:a"
 ==================
 pyregex: EOF does not complete "(?-x:\u0000"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?-x: 

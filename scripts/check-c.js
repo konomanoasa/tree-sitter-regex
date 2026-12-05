@@ -14,6 +14,11 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, isAbsolute, join } from "node:path";
 import { grammars, packageName, root } from "./tree-sitter.js";
 
+const scannerKinds = {
+  ecmaregex: "ECMAREGEX_SCANNER",
+  pcre2: "PCRE2_SCANNER",
+  pyregex: "PYREGEX_SCANNER",
+};
 const enumerators = {};
 const tokenCount = "ERROR_SENTINEL + 1";
 
@@ -42,7 +47,9 @@ const variants = grammars.map((grammar) => {
     headers,
     contractArguments: [
       ...definitions,
-      ...(grammar.name === "pcre2" ? ["-DPCRE2_SCANNER"] : []),
+      ...(scannerKinds[grammar.name]
+        ? [`-D${scannerKinds[grammar.name]}`]
+        : []),
       `-DREGEX_SCANNER_SOURCE="${source.replaceAll("\\", "/")}"`,
     ],
     reuseAllocator: [source, ...headers].some((file) =>

@@ -12,20 +12,6 @@ fn parses_valid_source() {
       "pattern",
     ),
     (
-      grammar::LANGUAGE_ECMAREGEX_U,
-      grammar::NODE_TYPES_ECMAREGEX_U,
-      grammar::HIGHLIGHTS_QUERY_ECMAREGEX_U,
-      r"\u{1F600}",
-      "pattern",
-    ),
-    (
-      grammar::LANGUAGE_ECMAREGEX_V,
-      grammar::NODE_TYPES_ECMAREGEX_V,
-      grammar::HIGHLIGHTS_QUERY_ECMAREGEX_V,
-      r"[\q{ab|cd}]",
-      "pattern",
-    ),
-    (
       grammar::LANGUAGE_PCRE2,
       grammar::NODE_TYPES_PCRE2,
       grammar::HIGHLIGHTS_QUERY_PCRE2,
@@ -51,13 +37,6 @@ fn parses_valid_source() {
       grammar::NODE_TYPES_PYREGEX,
       grammar::HIGHLIGHTS_QUERY_PYREGEX,
       "(?P<name>a+)(?P=name)",
-      "pattern",
-    ),
-    (
-      grammar::LANGUAGE_PYREGEX_VERBOSE,
-      grammar::NODE_TYPES_PYREGEX_VERBOSE,
-      grammar::HIGHLIGHTS_QUERY_PYREGEX_VERBOSE,
-      "a # comment\n b",
       "pattern",
     ),
   ] {

@@ -1,5 +1,6 @@
 The generated Unicode character ranges are obtained through
-@unicode/unicode-17.0.0. The following notice applies to these data.
+@unicode/unicode-18.0.0 for ECMAScript and @unicode/unicode-17.0.0 for PCRE2.
+The following notice applies to these data.
 
 UNICODE LICENSE V3
 

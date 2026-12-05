@@ -126,8 +126,6 @@ modifier spelling remains structural before flag validity checks
 ==================
 modifier groups accept only i m and s
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?x:a)
@@ -138,8 +136,6 @@ modifier groups accept only i m and s
 ==================
 an incomplete modifier group requires recovery
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?i:
@@ -150,142 +146,12 @@ an incomplete modifier group requires recovery
 ==================
 nested modifier groups require all closing parentheses
 :language(ecmaregex)
-:language(ecmaregex_u)
-:language(ecmaregex_v)
 :error
 ==================
 (?i:a(?-m:b)
 ------------------
 
 
-
-==================
-nested modifier groups preserve enable disable and body fields
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?im-s:a(?s-i:b)c)
-------------------
-
-0:0  - 0:18   pattern
-0:0  - 0:18     body: disjunction
-0:0  - 0:18       alternative
-0:0  - 0:18         term
-0:0  - 0:18           operand: atom
-0:0  - 0:1              "("
-0:1  - 0:2              "?"
-0:2  - 0:4              enable: regular_expression_modifiers
-0:2  - 0:3                regular_expression_modifier `i`
-0:3  - 0:4                regular_expression_modifier `m`
-0:4  - 0:5              "-"
-0:5  - 0:6              disable: regular_expression_modifiers
-0:5  - 0:6                regular_expression_modifier `s`
-0:6  - 0:7              ":"
-0:7  - 0:17             body: disjunction
-0:7  - 0:17               alternative
-0:7  - 0:8                  term
-0:7  - 0:8                    operand: atom
-0:7  - 0:8                      pattern_character
-0:7  - 0:8                        source_character `a`
-0:8  - 0:16                 term
-0:8  - 0:16                   operand: atom
-0:8  - 0:9                      "("
-0:9  - 0:10                     "?"
-0:10 - 0:11                     enable: regular_expression_modifiers
-0:10 - 0:11                       regular_expression_modifier `s`
-0:11 - 0:12                     "-"
-0:12 - 0:13                     disable: regular_expression_modifiers
-0:12 - 0:13                       regular_expression_modifier `i`
-0:13 - 0:14                     ":"
-0:14 - 0:15                     body: disjunction
-0:14 - 0:15                       alternative
-0:14 - 0:15                         term
-0:14 - 0:15                           operand: atom
-0:14 - 0:15                             pattern_character
-0:14 - 0:15                               source_character `b`
-0:15 - 0:16                     ")"
-0:16 - 0:17                 term
-0:16 - 0:17                   operand: atom
-0:16 - 0:17                     pattern_character
-0:16 - 0:17                       source_character `c`
-0:17 - 0:18             ")"
-
-==================
-modifier consistency is left to the consumer
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?ii-i:a)(?-:)
-------------------
-
-0:0  - 0:14   pattern
-0:0  - 0:14     body: disjunction
-0:0  - 0:14       alternative
-0:0  - 0:9          term
-0:0  - 0:9            operand: atom
-0:0  - 0:1              "("
-0:1  - 0:2              "?"
-0:2  - 0:4              enable: regular_expression_modifiers
-0:2  - 0:3                regular_expression_modifier `i`
-0:3  - 0:4                regular_expression_modifier `i`
-0:4  - 0:5              "-"
-0:5  - 0:6              disable: regular_expression_modifiers
-0:5  - 0:6                regular_expression_modifier `i`
-0:6  - 0:7              ":"
-0:7  - 0:8              body: disjunction
-0:7  - 0:8                alternative
-0:7  - 0:8                  term
-0:7  - 0:8                    operand: atom
-0:7  - 0:8                      pattern_character
-0:7  - 0:8                        source_character `a`
-0:8  - 0:9              ")"
-0:9  - 0:14         term
-0:9  - 0:14           operand: atom
-0:9  - 0:10             "("
-0:10 - 0:11             "?"
-0:11 - 0:12             "-"
-0:12 - 0:13             ":"
-0:13 - 0:14             ")"
-
-==================
-modifier spelling remains structural before flag validity checks
-:language(ecmaregex_u)
-:language(ecmaregex_v)
-:cst
-==================
-(?ii-m:x)(?-:)
-------------------
-
-0:0  - 0:14   pattern
-0:0  - 0:14     body: disjunction
-0:0  - 0:14       alternative
-0:0  - 0:9          term
-0:0  - 0:9            operand: atom
-0:0  - 0:1              "("
-0:1  - 0:2              "?"
-0:2  - 0:4              enable: regular_expression_modifiers
-0:2  - 0:3                regular_expression_modifier `i`
-0:3  - 0:4                regular_expression_modifier `i`
-0:4  - 0:5              "-"
-0:5  - 0:6              disable: regular_expression_modifiers
-0:5  - 0:6                regular_expression_modifier `m`
-0:6  - 0:7              ":"
-0:7  - 0:8              body: disjunction
-0:7  - 0:8                alternative
-0:7  - 0:8                  term
-0:7  - 0:8                    operand: atom
-0:7  - 0:8                      pattern_character
-0:7  - 0:8                        source_character `x`
-0:8  - 0:9              ")"
-0:9  - 0:14         term
-0:9  - 0:14           operand: atom
-0:9  - 0:10             "("
-0:10 - 0:11             "?"
-0:11 - 0:12             "-"
-0:12 - 0:13             ":"
-0:13 - 0:14             ")"
 
 ==================
 PCRE2 property names allow loose spacing before negation and the L& name
@@ -1429,7 +1295,6 @@ b
 ==================
 completed global flags change the remaining prefix mode
 :language(pyregex)
-:language(pyregex_verbose)
 ==================
 (?#p)(?i)(?x) a#c
 d
@@ -1455,7 +1320,6 @@ d
 ==================
 Python disabled verbose scope retains NUL and escaped NUL
 :language(pyregex)
-:language(pyregex_verbose)
 :cst
 ==================
 (?-x: \ )
@@ -1479,7 +1343,6 @@ Python disabled verbose scope retains NUL and escaped NUL
 ==================
 pyregex: malformed incomplete hexadecimal escape before a scoped group closer uses standard recovery — "(?x:\\x0)\\\n"
 :language(pyregex)
-:language(pyregex_verbose)
 :error
 ==================
 (?x:\x0)\
@@ -1489,15 +1352,17 @@ pyregex: malformed incomplete hexadecimal escape before a scoped group closer us
 
 
 ==================
-initial verbose mode retains ignored source as layout
-:language(pyregex_verbose)
+inline verbose mode retains ignored source as layout
+:language(pyregex)
 ==================
-a b#c
+(?x)a b#c
 d
 
 ------------------
 
 (pattern
+  (global_flags
+    flags: (flag_set))
   body: (alternation
     (concatenation
       (literal_character)
@@ -1510,14 +1375,16 @@ d
 
 ==================
 scoped x disable restores verbose mode
-:language(pyregex_verbose)
+:language(pyregex)
 ==================
-(?-x:a b#c)d #e
+(?x)(?-x:a b#c)d #e
 f
 
 ------------------
 
 (pattern
+  (global_flags
+    flags: (flag_set))
   body: (alternation
     (concatenation
       (scoped_flags_group
@@ -1538,13 +1405,15 @@ f
 
 ==================
 x enabled and disabled together keeps verbose mode
-:language(pyregex_verbose)
+:language(pyregex)
 ==================
-(?x-x:a b)c
+(?x)(?x-x:a b)c
 
 ------------------
 
 (pattern
+  (global_flags
+    flags: (flag_set))
   body: (alternation
     (concatenation
       (scoped_flags_group
@@ -1559,22 +1428,27 @@ x enabled and disabled together keeps verbose mode
       (verbose_whitespace))))
 
 ==================
-Python initial verbose mode retains layout at the root
-:language(pyregex_verbose)
+Python inline verbose mode retains layout at the root
+:language(pyregex)
 :cst
 ==================
- #x
+(?x) #x
 ------------------
 
-0:0 - 0:3   pattern
-0:0 - 0:1     verbose_whitespace ` `
-0:1 - 0:3     verbose_comment `#x`
+0:0 - 0:7   pattern
+0:0 - 0:4     global_flags
+0:0 - 0:1       "("
+0:1 - 0:2       "?"
+0:2 - 0:3       flags: flag_set `x`
+0:3 - 0:4       ")"
+0:4 - 0:5     verbose_whitespace ` `
+0:5 - 0:7     verbose_comment `#x`
 
 ==================
-pyregex_verbose: malformed verbose layout cannot split a scoped flag header uses standard recovery — "(? x:a|b\n"
-:language(pyregex_verbose)
+pyregex: malformed verbose layout cannot split a scoped flag header uses standard recovery — "(?x)(? x:a|b\n"
+:language(pyregex)
 :error
 ==================
-(? x:a|b
+(?x)(? x:a|b
 
 ------------------

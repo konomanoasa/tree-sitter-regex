@@ -3,30 +3,12 @@
   "grammars": [
     {
       "name": "ecmaregex",
-      "title": "ECMAScript regex literal body",
+      "title": "ECMAScript regex pattern body",
       "scope": "source.ecmaregex",
       "path": "ecmascript/ecmaregex",
       "injection-regex": "^ecmaregex$",
       "highlights": "ecmascript/ecmaregex/queries/highlights.scm",
-      "external-files": ["ecmascript/common/scanner.h"]
-    },
-    {
-      "name": "ecmaregex_u",
-      "title": "ECMAScript regex literal body (u)",
-      "scope": "source.ecmaregex.u",
-      "path": "ecmascript/ecmaregex_u",
-      "injection-regex": "^ecmaregex_u$",
-      "highlights": "ecmascript/ecmaregex_u/queries/highlights.scm",
-      "external-files": ["ecmascript/common/scanner.h"]
-    },
-    {
-      "name": "ecmaregex_v",
-      "title": "ECMAScript regex literal body (v)",
-      "scope": "source.ecmaregex.v",
-      "path": "ecmascript/ecmaregex_v",
-      "injection-regex": "^ecmaregex_v$",
-      "highlights": "ecmascript/ecmaregex_v/queries/highlights.scm",
-      "external-files": ["ecmascript/common/scanner.h"]
+      "external-files": ["unicode/ecmascript.json", "unicode/ranges.js"]
     },
     {
       "name": "pcre2",
@@ -34,7 +16,8 @@
       "scope": "source.pcre2",
       "path": "pcre2",
       "injection-regex": "^pcre2$",
-      "highlights": "pcre2/queries/highlights.scm"
+      "highlights": "pcre2/queries/highlights.scm",
+      "external-files": ["unicode/pcre2.json", "unicode/ranges.js"]
     },
     {
       "name": "posix_bre",
@@ -60,17 +43,7 @@
       "scope": "source.pyregex",
       "path": "python/pyregex",
       "injection-regex": "^pyregex$",
-      "highlights": "python/pyregex/queries/highlights.scm",
-      "external-files": ["python/common/scanner.h"]
-    },
-    {
-      "name": "pyregex_verbose",
-      "title": "Python re (VERBOSE)",
-      "scope": "source.pyregex.verbose",
-      "path": "python/pyregex_verbose",
-      "injection-regex": "^pyregex_verbose$",
-      "highlights": "python/pyregex_verbose/queries/highlights.scm",
-      "external-files": ["python/common/scanner.h"]
+      "highlights": "python/pyregex/queries/highlights.scm"
     }
   ],
   "metadata": {

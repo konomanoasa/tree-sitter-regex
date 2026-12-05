@@ -45,12 +45,7 @@ const grammars = Object.freeze(
       }),
   ),
 );
-const grammarDependencies = [
-  "ecmascript/common",
-  "pcre2/unicode.js",
-  "posix/common",
-  "python/common",
-];
+const grammarDependencies = ["unicode", "posix/common"];
 const commandOutputLimitBytes = 256 * 1024 * 1024;
 const fuzzOutputLimitBytes = 16 * 1024 * 1024;
 const fuzzTimeoutMs = 600_000;

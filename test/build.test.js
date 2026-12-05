@@ -13,16 +13,14 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import {
-  unicodeIdContinue,
-  unicodeIdStart,
-} from "../ecmascript/common/unicode.js";
-import {
   copyFiles,
   createTreeSitter,
   grammarDependencies,
   packageName,
   root,
 } from "../scripts/tree-sitter.js";
+import data from "../unicode/properties.json" with { type: "json" };
+import { characterClass } from "../unicode/ranges.js";
 
 const commandTimeoutMs = 60_000;
 const archiveTimeoutMs = 120_000;
@@ -284,9 +282,12 @@ test("npm archives contain reproducible grammars for every language", () => {
   }
 });
 
-const start = new RegExp(`^${unicodeIdStart}$`, "u");
+const start = new RegExp(`^${characterClass(data.properties.ID_Start)}$`, "u");
 
-const continuation = new RegExp(`^${unicodeIdContinue}$`, "u");
+const continuation = new RegExp(
+  `^${characterClass(data.properties.ID_Continue)}$`,
+  "u",
+);
 
 test("regex: Unicode 17 identifiers include the new scripts and distinguish letters, marks, digits, and gaps", () => {
   const cases = [

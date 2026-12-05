@@ -16,7 +16,7 @@ dev = [
     "setuptools==84.2.1",
     "tree-sitter==0.27.0",
     "twine==7.0.0",
-    "ty==0.0.111",
+    "ty==0.0.112",
 ]
 
 [build-system]
@@ -28,36 +28,27 @@ include-package-data = false
 packages = [
     "tree_sitter_regex",
     "tree_sitter_regex.queries_ecmaregex",
-    "tree_sitter_regex.queries_ecmaregex_u",
-    "tree_sitter_regex.queries_ecmaregex_v",
     "tree_sitter_regex.queries_pcre2",
     "tree_sitter_regex.queries_posix_bre",
     "tree_sitter_regex.queries_posix_ere",
     "tree_sitter_regex.queries_pyregex",
-    "tree_sitter_regex.queries_pyregex_verbose",
 ]
 
 [tool.setuptools.package-dir]
 tree_sitter_regex = "bindings/python"
 "tree_sitter_regex.queries_ecmaregex" = "ecmascript/ecmaregex/queries"
-"tree_sitter_regex.queries_ecmaregex_u" = "ecmascript/ecmaregex_u/queries"
-"tree_sitter_regex.queries_ecmaregex_v" = "ecmascript/ecmaregex_v/queries"
 "tree_sitter_regex.queries_pcre2" = "pcre2/queries"
 "tree_sitter_regex.queries_posix_bre" = "posix/bre/queries"
 "tree_sitter_regex.queries_posix_ere" = "posix/ere/queries"
 "tree_sitter_regex.queries_pyregex" = "python/pyregex/queries"
-"tree_sitter_regex.queries_pyregex_verbose" = "python/pyregex_verbose/queries"
 
 [tool.setuptools.package-data]
 tree_sitter_regex = ["*.pyi", "py.typed"]
 "tree_sitter_regex.queries_ecmaregex" = ["*.scm"]
-"tree_sitter_regex.queries_ecmaregex_u" = ["*.scm"]
-"tree_sitter_regex.queries_ecmaregex_v" = ["*.scm"]
 "tree_sitter_regex.queries_pcre2" = ["*.scm"]
 "tree_sitter_regex.queries_posix_bre" = ["*.scm"]
 "tree_sitter_regex.queries_posix_ere" = ["*.scm"]
 "tree_sitter_regex.queries_pyregex" = ["*.scm"]
-"tree_sitter_regex.queries_pyregex_verbose" = ["*.scm"]
 
 [tool.poe]
 executor.type = "simple"

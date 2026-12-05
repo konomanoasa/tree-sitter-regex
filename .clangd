@@ -23,8 +23,8 @@ CompileFlags:
 ---
 If:
   PathMatch:
-    - ecmascript/ecmaregex(_u|_v)?/src/.*
-    - python/pyregex(_verbose)?/src/.*
+    - ecmascript/ecmaregex/src/.*
+    - python/pyregex/src/.*
     - posix/(bre|ere)/src/.*
 CompileFlags:
   Add:
@@ -32,29 +32,10 @@ CompileFlags:
 
 ---
 If:
-  PathMatch:
-    - ecmascript/ecmaregex(_u|_v)?/src/scanner\.c
-    - python/pyregex(_verbose)?/src/scanner\.c
-    - posix/(bre|ere)/src/scanner\.c
+  PathMatch: posix/(bre|ere)/src/scanner\.c
 CompileFlags:
   Add:
     - -Wno-unused-function
-
----
-If:
-  PathMatch: ecmascript/common/scanner\.h
-CompileFlags:
-  Add:
-    - -DECMAREGEX_MODE=0
-    - -I../ecmaregex/src
-
----
-If:
-  PathMatch: python/common/scanner\.h
-CompileFlags:
-  Add:
-    - -DPYREGEX_LANGUAGE=pyregex
-    - -I../pyregex/src
 
 ---
 If:
@@ -69,6 +50,7 @@ If:
   PathMatch: test/scanner\.test\.c
 CompileFlags:
   Add:
+    - -DPYREGEX_SCANNER
     - -DREGEX_SCANNER_SOURCE="../python/pyregex/src/scanner.c"
     - -I../python/pyregex/src
 

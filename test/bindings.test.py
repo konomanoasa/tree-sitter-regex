@@ -16,20 +16,6 @@ class BindingsTest(unittest.TestCase):
                 "pattern",
             ),
             (
-                "ecmaregex_u",
-                grammar.language_ecmaregex_u,
-                grammar.HIGHLIGHTS_QUERY_ECMAREGEX_U,
-                b"\\u{1F600}",
-                "pattern",
-            ),
-            (
-                "ecmaregex_v",
-                grammar.language_ecmaregex_v,
-                grammar.HIGHLIGHTS_QUERY_ECMAREGEX_V,
-                b"[\\q{ab|cd}]",
-                "pattern",
-            ),
-            (
                 "pcre2",
                 grammar.language_pcre2,
                 grammar.HIGHLIGHTS_QUERY_PCRE2,
@@ -55,13 +41,6 @@ class BindingsTest(unittest.TestCase):
                 grammar.language_pyregex,
                 grammar.HIGHLIGHTS_QUERY_PYREGEX,
                 b"(?P<name>a+)(?P=name)",
-                "pattern",
-            ),
-            (
-                "pyregex_verbose",
-                grammar.language_pyregex_verbose,
-                grammar.HIGHLIGHTS_QUERY_PYREGEX_VERBOSE,
-                b"a # comment\n b",
                 "pattern",
             ),
         ]:

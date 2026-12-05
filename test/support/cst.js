@@ -2,13 +2,10 @@ import assert from "node:assert/strict";
 
 const rootNodes = {
   ecmaregex: "pattern",
-  ecmaregex_u: "pattern",
-  ecmaregex_v: "pattern",
   pcre2: "pattern",
   posix_bre: "basic_reg_exp",
   posix_ere: "extended_reg_exp",
   pyregex: "pattern",
-  pyregex_verbose: "pattern",
 };
 
 function sourceEndPoint(source) {
