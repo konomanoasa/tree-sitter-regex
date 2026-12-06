@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
+  appendFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -12,100 +14,90 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import {
-  copyFiles,
-  createTreeSitter,
-  grammarDependencies,
-  packageName,
-  root,
-} from "../scripts/tree-sitter.js";
-import data from "../unicode/properties.json" with { type: "json" };
+import { grammarDependencies, root } from "../scripts/tree-sitter.js";
+import data from "../unicode/ecmascript.json" with { type: "json" };
 import { characterClass } from "../unicode/ranges.js";
+import {
+  assertArchiveGrammars,
+  checkGenerated,
+  configuration,
+  referencePlatform,
+  unpackNpmArchive,
+} from "./support/build.js";
 
-const commandTimeoutMs = 60_000;
-const archiveTimeoutMs = 120_000;
-const archiveOutputLimitBytes = 64 * 1024 * 1024;
+test("npm metadata matches the grammar and license", {
+  skip: !referencePlatform,
+}, () => {
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const lock = JSON.parse(
+    readFileSync(join(root, "package-lock.json"), "utf8"),
+  );
+  const { metadata } = configuration;
+  assert.equal(pkg.name, "@konomanoasa/tree-sitter-regex");
+  for (const key of ["version", "description", "license"])
+    assert.equal(pkg[key], metadata[key], key);
+  assert.equal(pkg.repository, `git+${metadata.links.repository}.git`);
+  assert.equal(lock.packages[""].name, pkg.name);
+  assert.equal(lock.packages[""].version, pkg.version);
+  assert.ok(
+    readFileSync(join(root, "LICENSE"), "utf8").startsWith(
+      `${pkg.license} License`,
+    ),
+  );
+});
 
-const configuration = JSON.parse(
-  readFileSync(join(root, "tree-sitter.json"), "utf8"),
-);
-const grammars = configuration.grammars.map((grammar) => ({
-  ...grammar,
-  externalFiles: [].concat(grammar["external-files"] ?? []),
-}));
-
-const language = packageName.slice("tree-sitter-".length).replaceAll("-", "_");
-
-test(`${language}: generated checks reject stale and missing files without rewriting them`, {
-  skip: Boolean(process.env.CI) && process.platform !== "darwin",
+test("generation reports stale and missing files without rewriting them", {
+  skip: !referencePlatform,
 }, () => {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
-  const directory = mkdtempSync(join(cache, `${packageName}-generated-check-`));
+  const directory = mkdtempSync(join(cache, "generated-check-"));
   try {
-    copyFiles(
-      [
-        "package.json",
-        "tree-sitter.json",
-        "scripts",
-        ...grammarDependencies,
-        ...grammars.flatMap(({ path, externalFiles }) => [
-          join(path, "grammar.js"),
-          join(path, "src"),
-          ...externalFiles,
-        ]),
-      ],
-      directory,
+    const paths = new Set([
+      "package.json",
+      "scripts",
+      "tree-sitter.json",
+      ...grammarDependencies,
+    ]);
+    for (const { path, "external-files": files } of configuration.grammars) {
+      paths.add(join(path, "grammar.js"));
+      paths.add(join(path, "src"));
+      for (const file of files ?? []) paths.add(file);
+    }
+    for (const path of paths)
+      cpSync(join(root, path), join(directory, path), { recursive: true });
+
+    checkGenerated(directory, 0);
+    const staleFiles = configuration.grammars.map(({ path }) =>
+      join(path, "src", "node-types.json"),
     );
+    const missingFiles = configuration.grammars.map(({ path }) =>
+      join(path, "src", "parser.c"),
+    );
+    for (const file of staleFiles) appendFileSync(join(directory, file), "\n");
+    for (const file of missingFiles) rmSync(join(directory, file));
 
-    function check() {
-      const result = spawnSync(
-        process.execPath,
-        ["scripts/check-generated.js"],
-        {
-          cwd: directory,
-          encoding: "utf8",
-          timeout: commandTimeoutMs,
-          killSignal: "SIGKILL",
-        },
+    const diagnostic = checkGenerated(directory, 1);
+    for (const file of staleFiles) {
+      assert.ok(diagnostic.includes(file), diagnostic);
+      assert.equal(
+        readFileSync(join(directory, file), "utf8"),
+        `${readFileSync(join(root, file), "utf8")}\n`,
       );
-      assert.ifError(result.error);
-      return result;
     }
-
-    const clean = check();
-    assert.equal(clean.status, 0, clean.stdout + clean.stderr);
-    const changedFiles = [];
-    const missingFiles = [];
-    for (const { path } of grammars) {
-      const nodeTypes = join(path, "src", "node-types.json");
-      const changed = `${readFileSync(join(directory, nodeTypes), "utf8")}\n`;
-      writeFileSync(join(directory, nodeTypes), changed);
-      changedFiles.push([nodeTypes, changed]);
-      const parser = join(path, "src", "parser.c");
-      rmSync(join(directory, parser));
-      missingFiles.push(parser);
-    }
-
-    const stale = check();
-    assert.equal(stale.status, 1, stale.stdout + stale.stderr);
-    for (const [path, expected] of changedFiles) {
-      assert.ok(stale.stderr.includes(path), stale.stderr);
-      assert.equal(readFileSync(join(directory, path), "utf8"), expected);
-    }
-    for (const path of missingFiles) {
-      assert.ok(stale.stderr.includes(path), stale.stderr);
-      assert.equal(existsSync(join(directory, path)), false);
+    for (const file of missingFiles) {
+      assert.ok(diagnostic.includes(file), diagnostic);
+      assert.equal(existsSync(join(directory, file)), false);
     }
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test(`${language}: corpus fuzz propagates CLI failures even when its exit status is zero`, () => {
+test("fuzz-all reports failed corpus cases and CLI failures", () => {
   const directory = mkdtempSync(join(tmpdir(), "tree-sitter-fuzz-exit-#-"));
   const preload = join(directory, "cli.mjs");
-  const script = join(import.meta.dirname, "..", "scripts", "tree-sitter.js");
+  const script = join(root, "scripts", "tree-sitter.js");
   const fixtures = [
     {
       name: "successful CLI output",
@@ -172,7 +164,7 @@ syncBuiltinESMExports();
         ["--import", pathToFileURL(preload).href, script, "fuzz-all"],
         {
           encoding: "utf8",
-          timeout: commandTimeoutMs,
+          timeout: 60_000,
           killSignal: "SIGKILL",
         },
       );
@@ -185,7 +177,7 @@ syncBuiltinESMExports();
       assert.equal(
         result.stdout,
         fixture.stdout.repeat(
-          fixture.expectedStatus === 0 ? grammars.length : 1,
+          fixture.expectedStatus === 0 ? configuration.grammars.length : 1,
         ),
         `${fixture.name}: CLI stdout differs`,
       );
@@ -200,84 +192,12 @@ syncBuiltinESMExports();
   }
 });
 
-test(`${language}: package metadata matches the grammar and license`, {
-  skip: Boolean(process.env.CI) && process.platform !== "darwin",
-}, () => {
-  const { metadata } = configuration;
-  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  for (const key of ["version", "license", "description"])
-    assert.equal(pkg[key], metadata[key]);
-  assert.equal(pkg.repository, `git+${metadata.links.repository}.git`);
-  assert.ok(
-    readFileSync(join(root, "LICENSE"), "utf8").startsWith(
-      `${pkg.license} License`,
-    ),
-  );
-});
-
-function run(command, arguments_, cwd = root) {
-  const result = spawnSync(command, arguments_, {
-    cwd,
-    encoding: "utf8",
-    timeout: archiveTimeoutMs,
-    maxBuffer: archiveOutputLimitBytes,
-    killSignal: "SIGKILL",
-  });
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  return result.stdout;
-}
-
 test("npm archives contain reproducible grammars for every language", () => {
-  const cache = join(root, "node_modules", ".cache");
-  mkdirSync(cache, { recursive: true });
-  const directory = mkdtempSync(join(cache, `${packageName}-distribution-`));
-  const runner = createTreeSitter();
+  const directory = mkdtempSync(join(tmpdir(), "grammar-dist-"));
   try {
-    const npm = process.env.npm_execpath;
-    assert.ok(npm, "Run distribution checks through npm test.");
-    const [archive] = Object.values(
-      JSON.parse(
-        run(process.execPath, [
-          npm,
-          "pack",
-          "--json",
-          "--ignore-scripts",
-          "--pack-destination",
-          directory,
-        ]),
-      ),
-    );
-    const npmRoot = join(directory, "npm");
-    mkdirSync(npmRoot);
-    run("tar", ["-xf", archive.filename, "-C", "npm"], directory);
-    const npmSource = join(npmRoot, "package");
-    for (const { name, path } of grammars) {
-      const output = join(directory, "generated", name);
-      mkdirSync(output, { recursive: true });
-      const result = runner.run(
-        [
-          "generate",
-          join(npmSource, path, "grammar.js"),
-          "--abi",
-          "latest",
-          "--output",
-          output,
-        ],
-        { cwd: npmSource },
-      );
-      assert.ifError(result.error);
-      assert.equal(result.status, 0, result.stdout + result.stderr);
-      for (const file of ["parser.c", "grammar.json", "node-types.json"]) {
-        assert.deepEqual(
-          readFileSync(join(output, file)),
-          readFileSync(join(npmSource, path, "src", file)),
-          `${name}: ${file}`,
-        );
-      }
-    }
+    const source = unpackNpmArchive(directory);
+    assertArchiveGrammars(source, directory);
   } finally {
-    runner.close();
     rmSync(directory, { recursive: true, force: true });
   }
 });
@@ -289,8 +209,10 @@ const continuation = new RegExp(
   "u",
 );
 
-test("regex: Unicode 17 identifiers include the new scripts and distinguish letters, marks, digits, and gaps", () => {
+test("regex: Unicode 18 identifiers distinguish letters, marks, digits, and gaps", () => {
   const cases = [
+    { codePoint: 0x0558, expectedStart: true, expectedContinue: true },
+    { codePoint: 0x05c8, expectedStart: false, expectedContinue: true },
     { codePoint: 0x10940, expectedStart: true, expectedContinue: true },
     { codePoint: 0x10959, expectedStart: true, expectedContinue: true },
     { codePoint: 0x1095a, expectedStart: false, expectedContinue: false },
@@ -311,6 +233,9 @@ test("regex: Unicode 17 identifiers include the new scripts and distinguish lett
     { codePoint: 0x323b0, expectedStart: true, expectedContinue: true },
     { codePoint: 0x33479, expectedStart: true, expectedContinue: true },
     { codePoint: 0x3347a, expectedStart: false, expectedContinue: false },
+    { codePoint: 0x3d000, expectedStart: true, expectedContinue: true },
+    { codePoint: 0x3fc3f, expectedStart: true, expectedContinue: true },
+    { codePoint: 0x3fc40, expectedStart: false, expectedContinue: false },
   ];
   for (const { codePoint, expectedStart, expectedContinue } of cases) {
     const character = String.fromCodePoint(codePoint);
@@ -353,7 +278,7 @@ test("regex: Unicode properties preserve the distinction from ECMAScript identif
   }
 });
 
-test("regex: generated classes contain the published Unicode 17 property totals", () => {
+test("regex: generated classes contain the published Unicode 18 identifier totals", () => {
   let starts = 0;
   let continuations = 0;
   for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
@@ -361,6 +286,6 @@ test("regex: generated classes contain the published Unicode 17 property totals"
     if (start.test(character)) starts += 1;
     if (continuation.test(character)) continuations += 1;
   }
-  assert.equal(starts, 145_916);
-  assert.equal(continuations, 149_240);
+  assert.equal(starts, 158_739);
+  assert.equal(continuations, 162_100);
 });

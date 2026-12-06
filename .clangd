@@ -7,7 +7,8 @@ CompileFlags:
 
 ---
 If:
-  PathMatch: .*\.(c|h)
+  PathMatch:
+    - .*\.(c|h)
 CompileFlags:
   Add:
     - -std=c17
@@ -15,7 +16,8 @@ CompileFlags:
 
 ---
 If:
-  PathMatch: .*\.h
+  PathMatch:
+    - .*\.h
 CompileFlags:
   Add:
     - -xc-header
@@ -24,22 +26,24 @@ CompileFlags:
 If:
   PathMatch:
     - ecmascript/ecmaregex/src/.*
-    - python/pyregex/src/.*
     - posix/(bre|ere)/src/.*
+    - python/pyregex/src/.*
 CompileFlags:
   Add:
     - -I.
 
 ---
 If:
-  PathMatch: posix/(bre|ere)/src/scanner\.c
+  PathMatch:
+    - posix/(bre|ere)/src/scanner\.c
 CompileFlags:
   Add:
     - -Wno-unused-function
 
 ---
 If:
-  PathMatch: posix/common/scanner\.h
+  PathMatch:
+    - posix/common/scanner\.h
 CompileFlags:
   Add:
     - -DPOSIX_REGEX_MODE=0
@@ -47,7 +51,8 @@ CompileFlags:
 
 ---
 If:
-  PathMatch: test/scanner\.test\.c
+  PathMatch:
+    - test/scanner\.test\.c
 CompileFlags:
   Add:
     - -DPYREGEX_SCANNER
@@ -56,7 +61,8 @@ CompileFlags:
 
 ---
 If:
-  PathMatch: bindings/node/.*\.cc
+  PathMatch:
+    - bindings/node/.*\.cc
 CompileFlags:
   CompilationDatabase: build/Release
   Add:

@@ -46,10 +46,11 @@ for (const { name, language, source, rootType } of cases) {
   test(`Node.js ${name} parses its syntax and exposes node metadata and highlights`, () => {
     const parser = new Parser();
     parser.setLanguage(language);
-    const tree = parser.parse(source);
-    assert.equal(tree.rootNode.type, rootType);
-    assert.equal(tree.rootNode.hasError, false);
-    assert.equal(tree.rootNode.text, source);
+    assert.equal(parser.getLanguage(), language);
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.type, rootType);
+    assert.equal(root.hasError, false);
+    assert.equal(root.text, source);
     assert.ok(
       language.nodeTypeInfo.some(
         (node) => node.type === rootType && node.named,

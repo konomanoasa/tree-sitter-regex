@@ -6,44 +6,56 @@
       "title": "ECMAScript regex pattern body",
       "scope": "source.ecmaregex",
       "path": "ecmascript/ecmaregex",
-      "injection-regex": "^ecmaregex$",
       "highlights": "ecmascript/ecmaregex/queries/highlights.scm",
-      "external-files": ["unicode/ecmascript.json", "unicode/ranges.js"]
+      "external-files": [
+        "ecmascript/ecmaregex/src/tokens.h",
+        "unicode/ecmascript.json",
+        "unicode/ranges.js"
+      ]
     },
     {
       "name": "pcre2",
       "title": "PCRE2",
       "scope": "source.pcre2",
       "path": "pcre2",
-      "injection-regex": "^pcre2$",
       "highlights": "pcre2/queries/highlights.scm",
-      "external-files": ["unicode/pcre2.json", "unicode/ranges.js"]
+      "external-files": [
+        "pcre2/src/tokens.h",
+        "unicode/pcre2.json",
+        "unicode/ranges.js"
+      ]
     },
     {
       "name": "posix_bre",
       "title": "POSIX BRE",
       "scope": "source.posix-bre",
       "path": "posix/bre",
-      "injection-regex": "^posix_bre$",
       "highlights": "posix/bre/queries/highlights.scm",
-      "external-files": ["posix/common/scanner.h"]
+      "external-files": [
+        "posix/bre/src/tokens.h",
+        "posix/common/scanner.h"
+      ]
     },
     {
       "name": "posix_ere",
       "title": "POSIX ERE",
       "scope": "source.posix-ere",
       "path": "posix/ere",
-      "injection-regex": "^posix_ere$",
       "highlights": "posix/ere/queries/highlights.scm",
-      "external-files": ["posix/common/scanner.h"]
+      "external-files": [
+        "posix/common/scanner.h",
+        "posix/ere/src/tokens.h"
+      ]
     },
     {
       "name": "pyregex",
       "title": "Python re",
       "scope": "source.pyregex",
       "path": "python/pyregex",
-      "injection-regex": "^pyregex$",
-      "highlights": "python/pyregex/queries/highlights.scm"
+      "highlights": "python/pyregex/queries/highlights.scm",
+      "external-files": [
+        "python/pyregex/src/tokens.h"
+      ]
     }
   ],
   "metadata": {

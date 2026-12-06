@@ -1,10 +1,10 @@
 ==================
-concatenation retains individual literal characters
+Concatenation retains individual literal characters (ECMAScript)
 :language(ecmaregex)
 :cst
 ==================
 abc
-------------------
+---
 
 0:0 - 0:3   pattern
 0:0 - 0:3     body: disjunction
@@ -23,44 +23,58 @@ abc
 0:2 - 0:3               source_character `c`
 
 ==================
-whitespace and hash characters remain literals
-:language(ecmaregex)
+Concatenation retains individual literal characters (POSIX BRE)
+:language(posix_bre)
 :cst
 ==================
-a # b
-------------------
+abc
+---
 
-0:0 - 0:5   pattern
-0:0 - 0:5     body: disjunction
-0:0 - 0:5       alternative
-0:0 - 0:1         term
-0:0 - 0:1           operand: extended_atom
-0:0 - 0:1             extended_pattern_character
-0:0 - 0:1               source_character `a`
-0:1 - 0:2         term
-0:1 - 0:2           operand: extended_atom
-0:1 - 0:2             extended_pattern_character
-0:1 - 0:2               source_character ` `
-0:2 - 0:3         term
-0:2 - 0:3           operand: extended_atom
-0:2 - 0:3             extended_pattern_character
-0:2 - 0:3               source_character `#`
-0:3 - 0:4         term
-0:3 - 0:4           operand: extended_atom
-0:3 - 0:4             extended_pattern_character
-0:3 - 0:4               source_character ` `
-0:4 - 0:5         term
-0:4 - 0:5           operand: extended_atom
-0:4 - 0:5             extended_pattern_character
-0:4 - 0:5               source_character `b`
+0:0 - 0:3   basic_reg_exp
+0:0 - 0:3     bre_branch
+0:0 - 0:1       bre_expression
+0:0 - 0:1         simple_bre
+0:0 - 0:1           nondupl_bre
+0:0 - 0:1             one_char_or_coll_elem_bre
+0:0 - 0:1               ordinary_character `a`
+0:1 - 0:2       bre_expression
+0:1 - 0:2         simple_bre
+0:1 - 0:2           nondupl_bre
+0:1 - 0:2             one_char_or_coll_elem_bre
+0:1 - 0:2               ordinary_character `b`
+0:2 - 0:3       bre_expression
+0:2 - 0:3         simple_bre
+0:2 - 0:3           nondupl_bre
+0:2 - 0:3             one_char_or_coll_elem_bre
+0:2 - 0:3               ordinary_character `c`
 
 ==================
-concatenation binds more tightly than alternation
+Concatenation retains individual literal characters (POSIX ERE)
+:language(posix_ere)
+:cst
+==================
+abc
+---
+
+0:0 - 0:3   extended_reg_exp
+0:0 - 0:3     ere_branch
+0:0 - 0:1       ere_expression
+0:0 - 0:1         one_char_or_coll_elem_ere
+0:0 - 0:1           ordinary_character `a`
+0:1 - 0:2       ere_expression
+0:1 - 0:2         one_char_or_coll_elem_ere
+0:1 - 0:2           ordinary_character `b`
+0:2 - 0:3       ere_expression
+0:2 - 0:3         one_char_or_coll_elem_ere
+0:2 - 0:3           ordinary_character `c`
+
+==================
+Concatenation binds more tightly than alternation
 :language(ecmaregex)
 :cst
 ==================
 ab|c.d
-------------------
+---
 
 0:0 - 0:6   pattern
 0:0 - 0:6     body: disjunction
@@ -88,12 +102,79 @@ ab|c.d
 0:5 - 0:6               source_character `d`
 
 ==================
-a quantifier after a space applies to that space
+Empty alternatives retain separators without empty concatenations (ECMAScript)
+:language(ecmaregex)
+:cst
+==================
+|a||
+---
+
+0:0 - 0:4   pattern
+0:0 - 0:4     body: disjunction
+0:0 - 0:1       "|"
+0:1 - 0:2       alternative
+0:1 - 0:2         term
+0:1 - 0:2           operand: extended_atom
+0:1 - 0:2             extended_pattern_character
+0:1 - 0:2               source_character `a`
+0:2 - 0:3       "|"
+0:3 - 0:4       "|"
+
+==================
+Empty alternatives retain separators without empty concatenations (Python)
+:language(pyregex)
+:cst
+==================
+|a||
+---
+
+0:0 - 0:4   pattern
+0:0 - 0:4     body: alternation
+0:0 - 0:1       "|"
+0:1 - 0:2       concatenation
+0:1 - 0:2         literal_character `a`
+0:2 - 0:3       "|"
+0:3 - 0:4       "|"
+
+==================
+Whitespace and hash characters remain literals
+:language(ecmaregex)
+:cst
+==================
+a # b
+---
+
+0:0 - 0:5   pattern
+0:0 - 0:5     body: disjunction
+0:0 - 0:5       alternative
+0:0 - 0:1         term
+0:0 - 0:1           operand: extended_atom
+0:0 - 0:1             extended_pattern_character
+0:0 - 0:1               source_character `a`
+0:1 - 0:2         term
+0:1 - 0:2           operand: extended_atom
+0:1 - 0:2             extended_pattern_character
+0:1 - 0:2               source_character ` `
+0:2 - 0:3         term
+0:2 - 0:3           operand: extended_atom
+0:2 - 0:3             extended_pattern_character
+0:2 - 0:3               source_character `#`
+0:3 - 0:4         term
+0:3 - 0:4           operand: extended_atom
+0:3 - 0:4             extended_pattern_character
+0:3 - 0:4               source_character ` `
+0:4 - 0:5         term
+0:4 - 0:5           operand: extended_atom
+0:4 - 0:5             extended_pattern_character
+0:4 - 0:5               source_character `b`
+
+==================
+A quantifier after a space applies to that space
 :language(ecmaregex)
 :cst
 ==================
 a ?
-------------------
+---
 
 0:0 - 0:3   pattern
 0:0 - 0:3     body: disjunction
@@ -111,12 +192,12 @@ a ?
 0:2 - 0:3               "?"
 
 ==================
-anchors negated classes and lazy quantifiers share the same token ownership
+Anchors negated classes and lazy quantifiers share the same token ownership
 :language(ecmaregex)
 :cst
 ==================
 ^[^a]+?$
-------------------
+---
 
 0:0 - 0:8   pattern
 0:0 - 0:8     body: disjunction
@@ -143,12 +224,428 @@ anchors negated classes and lazy quantifiers share the same token ownership
 0:7 - 0:8             "$"
 
 ==================
-groups modifiers assertions escapes and repetition share the same structure in every ECMAScript mode
+Anchors negated classes and lazy quantifiers retain Python token ownership
+:language(pyregex)
+:cst
+==================
+^[^a]+?$
+---
+
+0:0 - 0:8   pattern
+0:0 - 0:8     body: alternation
+0:0 - 0:8       concatenation
+0:0 - 0:1         start_anchor `^`
+0:1 - 0:7         repetition
+0:1 - 0:5           operand: character_class
+0:1 - 0:2             "["
+0:2 - 0:3             "^"
+0:3 - 0:4             class_character `a`
+0:4 - 0:5             "]"
+0:5 - 0:7           quantifier: quantifier
+0:5 - 0:6             "+"
+0:6 - 0:7             "?"
+0:7 - 0:8         end_anchor `$`
+
+==================
+A quoted pipe stays in the same branch
+:language(posix_bre)
+:cst
+==================
+ab\|c
+---
+
+0:0 - 0:5   basic_reg_exp
+0:0 - 0:5     bre_branch
+0:0 - 0:1       bre_expression
+0:0 - 0:1         simple_bre
+0:0 - 0:1           nondupl_bre
+0:0 - 0:1             one_char_or_coll_elem_bre
+0:0 - 0:1               ordinary_character `a`
+0:1 - 0:2       bre_expression
+0:1 - 0:2         simple_bre
+0:1 - 0:2           nondupl_bre
+0:1 - 0:2             one_char_or_coll_elem_bre
+0:1 - 0:2               ordinary_character `b`
+0:2 - 0:4       bre_expression
+0:2 - 0:4         simple_bre
+0:2 - 0:4           nondupl_bre
+0:2 - 0:4             one_char_or_coll_elem_bre
+0:2 - 0:4               quoted_character `\\|`
+0:4 - 0:5       bre_expression
+0:4 - 0:5         simple_bre
+0:4 - 0:5           nondupl_bre
+0:4 - 0:5             one_char_or_coll_elem_bre
+0:4 - 0:5               ordinary_character `c`
+
+==================
+Anchors attach to the expressions they bound
+:language(posix_bre)
+:cst
+==================
+^ab$
+---
+
+0:0 - 0:4   basic_reg_exp
+0:0 - 0:4     bre_branch
+0:0 - 0:2       bre_expression
+0:0 - 0:1         "^"
+0:1 - 0:2         simple_bre
+0:1 - 0:2           nondupl_bre
+0:1 - 0:2             one_char_or_coll_elem_bre
+0:1 - 0:2               ordinary_character `a`
+0:2 - 0:4       bre_expression
+0:2 - 0:3         simple_bre
+0:2 - 0:3           nondupl_bre
+0:2 - 0:3             one_char_or_coll_elem_bre
+0:2 - 0:3               ordinary_character `b`
+0:3 - 0:4         "$"
+
+==================
+Anchors are ordinary characters inside a subexpression
+:language(posix_bre)
+:cst
+==================
+\(^a$\|^b$\)
+---
+
+0:0  - 0:12   basic_reg_exp
+0:0  - 0:12     bre_branch
+0:0  - 0:12       bre_expression
+0:0  - 0:12         simple_bre
+0:0  - 0:12           nondupl_bre
+0:0  - 0:2              "\\("
+0:2  - 0:10             expression: basic_reg_exp
+0:2  - 0:10               bre_branch
+0:2  - 0:3                  bre_expression
+0:2  - 0:3                    simple_bre
+0:2  - 0:3                      nondupl_bre
+0:2  - 0:3                        one_char_or_coll_elem_bre
+0:2  - 0:3                          ordinary_character `^`
+0:3  - 0:4                  bre_expression
+0:3  - 0:4                    simple_bre
+0:3  - 0:4                      nondupl_bre
+0:3  - 0:4                        one_char_or_coll_elem_bre
+0:3  - 0:4                          ordinary_character `a`
+0:4  - 0:5                  bre_expression
+0:4  - 0:5                    simple_bre
+0:4  - 0:5                      nondupl_bre
+0:4  - 0:5                        one_char_or_coll_elem_bre
+0:4  - 0:5                          ordinary_character `$`
+0:5  - 0:7                  bre_expression
+0:5  - 0:7                    simple_bre
+0:5  - 0:7                      nondupl_bre
+0:5  - 0:7                        one_char_or_coll_elem_bre
+0:5  - 0:7                          quoted_character `\\|`
+0:7  - 0:8                  bre_expression
+0:7  - 0:8                    simple_bre
+0:7  - 0:8                      nondupl_bre
+0:7  - 0:8                        one_char_or_coll_elem_bre
+0:7  - 0:8                          ordinary_character `^`
+0:8  - 0:9                  bre_expression
+0:8  - 0:9                    simple_bre
+0:8  - 0:9                      nondupl_bre
+0:8  - 0:9                        one_char_or_coll_elem_bre
+0:8  - 0:9                          ordinary_character `b`
+0:9  - 0:10                 bre_expression
+0:9  - 0:10                   simple_bre
+0:9  - 0:10                     nondupl_bre
+0:9  - 0:10                       one_char_or_coll_elem_bre
+0:9  - 0:10                         ordinary_character `$`
+0:10 - 0:12             "\\)"
+
+==================
+A quoted pipe does not introduce anchor positions
+:language(posix_bre)
+:cst
+==================
+^a$\|^b$
+---
+
+0:0 - 0:8   basic_reg_exp
+0:0 - 0:8     bre_branch
+0:0 - 0:2       bre_expression
+0:0 - 0:1         "^"
+0:1 - 0:2         simple_bre
+0:1 - 0:2           nondupl_bre
+0:1 - 0:2             one_char_or_coll_elem_bre
+0:1 - 0:2               ordinary_character `a`
+0:2 - 0:3       bre_expression
+0:2 - 0:3         simple_bre
+0:2 - 0:3           nondupl_bre
+0:2 - 0:3             one_char_or_coll_elem_bre
+0:2 - 0:3               ordinary_character `$`
+0:3 - 0:5       bre_expression
+0:3 - 0:5         simple_bre
+0:3 - 0:5           nondupl_bre
+0:3 - 0:5             one_char_or_coll_elem_bre
+0:3 - 0:5               quoted_character `\\|`
+0:5 - 0:6       bre_expression
+0:5 - 0:6         simple_bre
+0:5 - 0:6           nondupl_bre
+0:5 - 0:6             one_char_or_coll_elem_bre
+0:5 - 0:6               ordinary_character `^`
+0:6 - 0:8       bre_expression
+0:6 - 0:7         simple_bre
+0:6 - 0:7           nondupl_bre
+0:6 - 0:7             one_char_or_coll_elem_bre
+0:6 - 0:7               ordinary_character `b`
+0:7 - 0:8         "$"
+
+==================
+Alternation separates branches
+:language(posix_ere)
+:cst
+==================
+ab|c
+---
+
+0:0 - 0:4   extended_reg_exp
+0:0 - 0:2     ere_branch
+0:0 - 0:1       ere_expression
+0:0 - 0:1         one_char_or_coll_elem_ere
+0:0 - 0:1           ordinary_character `a`
+0:1 - 0:2       ere_expression
+0:1 - 0:2         one_char_or_coll_elem_ere
+0:1 - 0:2           ordinary_character `b`
+0:2 - 0:3     "|"
+0:3 - 0:4     ere_branch
+0:3 - 0:4       ere_expression
+0:3 - 0:4         one_char_or_coll_elem_ere
+0:3 - 0:4           ordinary_character `c`
+
+==================
+Unmatched closing punctuation is ordinary
+:language(posix_ere)
+:cst
+==================
+)]}
+---
+
+0:0 - 0:3   extended_reg_exp
+0:0 - 0:3     ere_branch
+0:0 - 0:1       ere_expression
+0:0 - 0:1         one_char_or_coll_elem_ere
+0:0 - 0:1           ordinary_character `)`
+0:1 - 0:2       ere_expression
+0:1 - 0:2         one_char_or_coll_elem_ere
+0:1 - 0:2           ordinary_character `]`
+0:2 - 0:3       ere_expression
+0:2 - 0:3         one_char_or_coll_elem_ere
+0:2 - 0:3           ordinary_character `}`
+
+==================
+Normal mode preserves expression hierarchy and basic atoms
+:language(pyregex)
+==================
+ab|.^$-
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (literal_character))
+    (concatenation
+      (wildcard)
+      (start_anchor)
+      (end_anchor)
+      (literal_character)
+      (literal_character))))
+
+==================
+Closing bracket is ordinary outside a character class
+:language(pyregex)
+==================
+a]b\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_escape))))
+
+==================
+Verbose mode preserves expression hierarchy and basic atoms
+:language(pyregex)
+==================
+(?x)ab|.^$-
+
+---
+
+(pattern
+  (global_flags
+    flags: (flag_set))
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (literal_character))
+    (concatenation
+      (wildcard)
+      (start_anchor)
+      (end_anchor)
+      (literal_character)
+      (verbose_whitespace))))
+
+==================
+An alternation of empty branches retains only the separator
+:language(ecmaregex)
+:cst
+==================
+|
+---
+
+0:0 - 0:1   pattern
+0:0 - 0:1     body: disjunction
+0:0 - 0:1       "|"
+
+==================
+Empty input has no body or zero-width children
+:language(ecmaregex)
+:language(pyregex)
+:cst
+==================
+
+---
+
+0:0 - 0:0   pattern
+
+==================
+A subexpression owns its delimiters and nested regular expression
+:language(posix_bre)
+:cst
+==================
+\(a\|b\)
+---
+
+0:0 - 0:8   basic_reg_exp
+0:0 - 0:8     bre_branch
+0:0 - 0:8       bre_expression
+0:0 - 0:8         simple_bre
+0:0 - 0:8           nondupl_bre
+0:0 - 0:2             "\\("
+0:2 - 0:6             expression: basic_reg_exp
+0:2 - 0:6               bre_branch
+0:2 - 0:3                 bre_expression
+0:2 - 0:3                   simple_bre
+0:2 - 0:3                     nondupl_bre
+0:2 - 0:3                       one_char_or_coll_elem_bre
+0:2 - 0:3                         ordinary_character `a`
+0:3 - 0:5                 bre_expression
+0:3 - 0:5                   simple_bre
+0:3 - 0:5                     nondupl_bre
+0:3 - 0:5                       one_char_or_coll_elem_bre
+0:3 - 0:5                         quoted_character `\\|`
+0:5 - 0:6                 bre_expression
+0:5 - 0:6                   simple_bre
+0:5 - 0:6                     nondupl_bre
+0:5 - 0:6                       one_char_or_coll_elem_bre
+0:5 - 0:6                         ordinary_character `b`
+0:6 - 0:8             "\\)"
+
+==================
+Empty alternatives retain a normal trailing newline
+:language(pyregex)
+==================
+|a|
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character))
+    (concatenation
+      (literal_character))))
+
+==================
+Empty alternatives retain a verbose trailing newline
+:language(pyregex)
+==================
+(?x)|a|
+
+---
+
+(pattern
+  (global_flags
+    flags: (flag_set))
+  body: (alternation
+    (concatenation
+      (literal_character))
+    (concatenation
+      (verbose_whitespace))))
+
+==================
+Rejects incomplete structures using standard recovery
+:language(pcre2)
+:language(pyregex)
+:error
+==================
+\
+---
+
+==================
+Malformed trailing backslash uses standard recovery
+:language(posix_bre)
+:language(posix_ere)
+:language(pyregex)
+:error
+==================
+a\
+---
+
+==================
+POSIX ERE — Leading empty alternative
+:language(posix_ere)
+:error
+==================
+|a
+---
+
+==================
+POSIX ERE — Trailing empty alternative
+:language(posix_ere)
+:error
+==================
+a|
+---
+
+==================
+POSIX ERE — Empty middle alternative
+:language(posix_ere)
+:error
+==================
+a||b
+---
+
+==================
+POSIX ERE — Duplication symbol without an operand
+:language(posix_ere)
+:error
+==================
+*a
+---
+
+==================
+Python — Unexpected closer
+:language(pyregex)
+:error
+==================
+a)b|c\
+
+---
+
+==================
+Groups modifiers assertions escapes and repetition share the same structure in every ECMAScript mode
 :language(ecmaregex)
 :cst
 ==================
 ^(?<名>(?im-s:a|b){1,3}?)(?=\k<名>)[\d\-]\1$
-------------------
+---
 
 0:0  - 0:46   pattern
 0:0  - 0:46     body: disjunction
@@ -257,12 +754,58 @@ groups modifiers assertions escapes and repetition share the same structure in e
 0:45 - 0:46             "$"
 
 ==================
-literal characters and named group quantifiers retain Unicode byte ranges
+Unescaped grouping punctuation is ordinary
+:language(posix_bre)
+:cst
+==================
+(){}|+?
+---
+
+0:0 - 0:7   basic_reg_exp
+0:0 - 0:7     bre_branch
+0:0 - 0:1       bre_expression
+0:0 - 0:1         simple_bre
+0:0 - 0:1           nondupl_bre
+0:0 - 0:1             one_char_or_coll_elem_bre
+0:0 - 0:1               ordinary_character `(`
+0:1 - 0:2       bre_expression
+0:1 - 0:2         simple_bre
+0:1 - 0:2           nondupl_bre
+0:1 - 0:2             one_char_or_coll_elem_bre
+0:1 - 0:2               ordinary_character `)`
+0:2 - 0:3       bre_expression
+0:2 - 0:3         simple_bre
+0:2 - 0:3           nondupl_bre
+0:2 - 0:3             one_char_or_coll_elem_bre
+0:2 - 0:3               ordinary_character `{`
+0:3 - 0:4       bre_expression
+0:3 - 0:4         simple_bre
+0:3 - 0:4           nondupl_bre
+0:3 - 0:4             one_char_or_coll_elem_bre
+0:3 - 0:4               ordinary_character `}`
+0:4 - 0:5       bre_expression
+0:4 - 0:5         simple_bre
+0:4 - 0:5           nondupl_bre
+0:4 - 0:5             one_char_or_coll_elem_bre
+0:4 - 0:5               ordinary_character `|`
+0:5 - 0:6       bre_expression
+0:5 - 0:6         simple_bre
+0:5 - 0:6           nondupl_bre
+0:5 - 0:6             one_char_or_coll_elem_bre
+0:5 - 0:6               ordinary_character `+`
+0:6 - 0:7       bre_expression
+0:6 - 0:7         simple_bre
+0:6 - 0:7           nondupl_bre
+0:6 - 0:7             one_char_or_coll_elem_bre
+0:6 - 0:7               ordinary_character `?`
+
+==================
+Literal characters and named group quantifiers retain Unicode byte ranges
 :language(ecmaregex)
 :cst
 ==================
 é😀(?<名>a){2,3}?|b
-------------------
+---
 
 0:0  - 0:23   pattern
 0:0  - 0:23     body: disjunction
@@ -312,12 +855,12 @@ literal characters and named group quantifiers retain Unicode byte ranges
 0:22 - 0:23               source_character `b`
 
 ==================
-group alternatives and repetition retain complete Unicode byte ranges
+Group alternatives and repetition retain complete Unicode byte ranges (ECMAScript)
 :language(ecmaregex)
 :cst
 ==================
 (?:é|😀){2,3}?
-------------------
+---
 
 0:0  - 0:17   pattern
 0:0  - 0:17     body: disjunction
@@ -352,596 +895,12 @@ group alternatives and repetition retain complete Unicode byte ranges
 0:16 - 0:17             "?"
 
 ==================
-empty alternatives retain separators without empty concatenations
-:language(ecmaregex)
-:cst
-==================
-|a||
-------------------
-
-0:0 - 0:4   pattern
-0:0 - 0:4     body: disjunction
-0:0 - 0:1       "|"
-0:1 - 0:2       alternative
-0:1 - 0:2         term
-0:1 - 0:2           operand: extended_atom
-0:1 - 0:2             extended_pattern_character
-0:1 - 0:2               source_character `a`
-0:2 - 0:3       "|"
-0:3 - 0:4       "|"
-
-==================
-an alternation of empty branches retains only the separator
-:language(ecmaregex)
-:cst
-==================
-|
-------------------
-
-0:0 - 0:1   pattern
-0:0 - 0:1     body: disjunction
-0:0 - 0:1       "|"
-
-==================
-empty input has no body or zero-width children
-:language(ecmaregex)
-:language(pyregex)
-:cst
-==================
-
-------------------
-
-0:0 - 0:0   pattern
-
-==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "\\j"
-:language(pcre2)
-:error
-==================
-\j
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "a(**)"
-:language(pcre2)
-:error
-==================
-a(**)
-------------------
-
-
-
-==================
-rejects incomplete structures using standard recovery — "\\"
-:language(pcre2)
-:language(pyregex)
-:error
-==================
-\
-------------------
-
-
-
-==================
-concatenation retains individual literal characters
-:language(posix_bre)
-:cst
-==================
-abc
-------------------
-
-0:0 - 0:3   basic_reg_exp
-0:0 - 0:3     bre_branch
-0:0 - 0:1       bre_expression
-0:0 - 0:1         simple_bre
-0:0 - 0:1           nondupl_bre
-0:0 - 0:1             one_char_or_coll_elem_bre
-0:0 - 0:1               ordinary_character `a`
-0:1 - 0:2       bre_expression
-0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
-0:1 - 0:2             one_char_or_coll_elem_bre
-0:1 - 0:2               ordinary_character `b`
-0:2 - 0:3       bre_expression
-0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
-0:2 - 0:3             one_char_or_coll_elem_bre
-0:2 - 0:3               ordinary_character `c`
-
-==================
-a quoted pipe stays in the same branch
-:language(posix_bre)
-:cst
-==================
-ab\|c
-------------------
-
-0:0 - 0:5   basic_reg_exp
-0:0 - 0:5     bre_branch
-0:0 - 0:1       bre_expression
-0:0 - 0:1         simple_bre
-0:0 - 0:1           nondupl_bre
-0:0 - 0:1             one_char_or_coll_elem_bre
-0:0 - 0:1               ordinary_character `a`
-0:1 - 0:2       bre_expression
-0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
-0:1 - 0:2             one_char_or_coll_elem_bre
-0:1 - 0:2               ordinary_character `b`
-0:2 - 0:4       bre_expression
-0:2 - 0:4         simple_bre
-0:2 - 0:4           nondupl_bre
-0:2 - 0:4             one_char_or_coll_elem_bre
-0:2 - 0:4               quoted_character `\\|`
-0:4 - 0:5       bre_expression
-0:4 - 0:5         simple_bre
-0:4 - 0:5           nondupl_bre
-0:4 - 0:5             one_char_or_coll_elem_bre
-0:4 - 0:5               ordinary_character `c`
-
-==================
-anchors attach to the expressions they bound
-:language(posix_bre)
-:cst
-==================
-^ab$
-------------------
-
-0:0 - 0:4   basic_reg_exp
-0:0 - 0:4     bre_branch
-0:0 - 0:2       bre_expression
-0:0 - 0:1         "^"
-0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
-0:1 - 0:2             one_char_or_coll_elem_bre
-0:1 - 0:2               ordinary_character `a`
-0:2 - 0:4       bre_expression
-0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
-0:2 - 0:3             one_char_or_coll_elem_bre
-0:2 - 0:3               ordinary_character `b`
-0:3 - 0:4         "$"
-
-==================
-anchors are ordinary characters inside a subexpression
-:language(posix_bre)
-:cst
-==================
-\(^a$\|^b$\)
-------------------
-
-0:0  - 0:12   basic_reg_exp
-0:0  - 0:12     bre_branch
-0:0  - 0:12       bre_expression
-0:0  - 0:12         simple_bre
-0:0  - 0:12           nondupl_bre
-0:0  - 0:2              "\\("
-0:2  - 0:10             expression: basic_reg_exp
-0:2  - 0:10               bre_branch
-0:2  - 0:3                  bre_expression
-0:2  - 0:3                    simple_bre
-0:2  - 0:3                      nondupl_bre
-0:2  - 0:3                        one_char_or_coll_elem_bre
-0:2  - 0:3                          ordinary_character `^`
-0:3  - 0:4                  bre_expression
-0:3  - 0:4                    simple_bre
-0:3  - 0:4                      nondupl_bre
-0:3  - 0:4                        one_char_or_coll_elem_bre
-0:3  - 0:4                          ordinary_character `a`
-0:4  - 0:5                  bre_expression
-0:4  - 0:5                    simple_bre
-0:4  - 0:5                      nondupl_bre
-0:4  - 0:5                        one_char_or_coll_elem_bre
-0:4  - 0:5                          ordinary_character `$`
-0:5  - 0:7                  bre_expression
-0:5  - 0:7                    simple_bre
-0:5  - 0:7                      nondupl_bre
-0:5  - 0:7                        one_char_or_coll_elem_bre
-0:5  - 0:7                          quoted_character `\\|`
-0:7  - 0:8                  bre_expression
-0:7  - 0:8                    simple_bre
-0:7  - 0:8                      nondupl_bre
-0:7  - 0:8                        one_char_or_coll_elem_bre
-0:7  - 0:8                          ordinary_character `^`
-0:8  - 0:9                  bre_expression
-0:8  - 0:9                    simple_bre
-0:8  - 0:9                      nondupl_bre
-0:8  - 0:9                        one_char_or_coll_elem_bre
-0:8  - 0:9                          ordinary_character `b`
-0:9  - 0:10                 bre_expression
-0:9  - 0:10                   simple_bre
-0:9  - 0:10                     nondupl_bre
-0:9  - 0:10                       one_char_or_coll_elem_bre
-0:9  - 0:10                         ordinary_character `$`
-0:10 - 0:12             "\\)"
-
-==================
-a subexpression owns its delimiters and nested regular expression
-:language(posix_bre)
-:cst
-==================
-\(a\|b\)
-------------------
-
-0:0 - 0:8   basic_reg_exp
-0:0 - 0:8     bre_branch
-0:0 - 0:8       bre_expression
-0:0 - 0:8         simple_bre
-0:0 - 0:8           nondupl_bre
-0:0 - 0:2             "\\("
-0:2 - 0:6             expression: basic_reg_exp
-0:2 - 0:6               bre_branch
-0:2 - 0:3                 bre_expression
-0:2 - 0:3                   simple_bre
-0:2 - 0:3                     nondupl_bre
-0:2 - 0:3                       one_char_or_coll_elem_bre
-0:2 - 0:3                         ordinary_character `a`
-0:3 - 0:5                 bre_expression
-0:3 - 0:5                   simple_bre
-0:3 - 0:5                     nondupl_bre
-0:3 - 0:5                       one_char_or_coll_elem_bre
-0:3 - 0:5                         quoted_character `\\|`
-0:5 - 0:6                 bre_expression
-0:5 - 0:6                   simple_bre
-0:5 - 0:6                     nondupl_bre
-0:5 - 0:6                       one_char_or_coll_elem_bre
-0:5 - 0:6                         ordinary_character `b`
-0:6 - 0:8             "\\)"
-
-==================
-unescaped grouping punctuation is ordinary
-:language(posix_bre)
-:cst
-==================
-(){}|+?
-------------------
-
-0:0 - 0:7   basic_reg_exp
-0:0 - 0:7     bre_branch
-0:0 - 0:1       bre_expression
-0:0 - 0:1         simple_bre
-0:0 - 0:1           nondupl_bre
-0:0 - 0:1             one_char_or_coll_elem_bre
-0:0 - 0:1               ordinary_character `(`
-0:1 - 0:2       bre_expression
-0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
-0:1 - 0:2             one_char_or_coll_elem_bre
-0:1 - 0:2               ordinary_character `)`
-0:2 - 0:3       bre_expression
-0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
-0:2 - 0:3             one_char_or_coll_elem_bre
-0:2 - 0:3               ordinary_character `{`
-0:3 - 0:4       bre_expression
-0:3 - 0:4         simple_bre
-0:3 - 0:4           nondupl_bre
-0:3 - 0:4             one_char_or_coll_elem_bre
-0:3 - 0:4               ordinary_character `}`
-0:4 - 0:5       bre_expression
-0:4 - 0:5         simple_bre
-0:4 - 0:5           nondupl_bre
-0:4 - 0:5             one_char_or_coll_elem_bre
-0:4 - 0:5               ordinary_character `|`
-0:5 - 0:6       bre_expression
-0:5 - 0:6         simple_bre
-0:5 - 0:6           nondupl_bre
-0:5 - 0:6             one_char_or_coll_elem_bre
-0:5 - 0:6               ordinary_character `+`
-0:6 - 0:7       bre_expression
-0:6 - 0:7         simple_bre
-0:6 - 0:7           nondupl_bre
-0:6 - 0:7             one_char_or_coll_elem_bre
-0:6 - 0:7               ordinary_character `?`
-
-==================
-a quoted pipe does not introduce anchor positions
-:language(posix_bre)
-:cst
-==================
-^a$\|^b$
-------------------
-
-0:0 - 0:8   basic_reg_exp
-0:0 - 0:8     bre_branch
-0:0 - 0:2       bre_expression
-0:0 - 0:1         "^"
-0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
-0:1 - 0:2             one_char_or_coll_elem_bre
-0:1 - 0:2               ordinary_character `a`
-0:2 - 0:3       bre_expression
-0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
-0:2 - 0:3             one_char_or_coll_elem_bre
-0:2 - 0:3               ordinary_character `$`
-0:3 - 0:5       bre_expression
-0:3 - 0:5         simple_bre
-0:3 - 0:5           nondupl_bre
-0:3 - 0:5             one_char_or_coll_elem_bre
-0:3 - 0:5               quoted_character `\\|`
-0:5 - 0:6       bre_expression
-0:5 - 0:6         simple_bre
-0:5 - 0:6           nondupl_bre
-0:5 - 0:6             one_char_or_coll_elem_bre
-0:5 - 0:6               ordinary_character `^`
-0:6 - 0:8       bre_expression
-0:6 - 0:7         simple_bre
-0:6 - 0:7           nondupl_bre
-0:6 - 0:7             one_char_or_coll_elem_bre
-0:6 - 0:7               ordinary_character `b`
-0:7 - 0:8         "$"
-
-==================
-malformed trailing backslash uses standard recovery — "a\\"
-:language(posix_bre)
-:language(posix_ere)
-:language(pyregex)
-:error
-==================
-a\
-------------------
-
-
-
-==================
-concatenation retains individual literal characters
-:language(posix_ere)
-:cst
-==================
-abc
-------------------
-
-0:0 - 0:3   extended_reg_exp
-0:0 - 0:3     ere_branch
-0:0 - 0:1       ere_expression
-0:0 - 0:1         one_char_or_coll_elem_ere
-0:0 - 0:1           ordinary_character `a`
-0:1 - 0:2       ere_expression
-0:1 - 0:2         one_char_or_coll_elem_ere
-0:1 - 0:2           ordinary_character `b`
-0:2 - 0:3       ere_expression
-0:2 - 0:3         one_char_or_coll_elem_ere
-0:2 - 0:3           ordinary_character `c`
-
-==================
-alternation separates branches
-:language(posix_ere)
-:cst
-==================
-ab|c
-------------------
-
-0:0 - 0:4   extended_reg_exp
-0:0 - 0:2     ere_branch
-0:0 - 0:1       ere_expression
-0:0 - 0:1         one_char_or_coll_elem_ere
-0:0 - 0:1           ordinary_character `a`
-0:1 - 0:2       ere_expression
-0:1 - 0:2         one_char_or_coll_elem_ere
-0:1 - 0:2           ordinary_character `b`
-0:2 - 0:3     "|"
-0:3 - 0:4     ere_branch
-0:3 - 0:4       ere_expression
-0:3 - 0:4         one_char_or_coll_elem_ere
-0:3 - 0:4           ordinary_character `c`
-
-==================
-anchors and the wildcard are expression bases
-:language(posix_ere)
-:cst
-==================
-^.$
-------------------
-
-0:0 - 0:3   extended_reg_exp
-0:0 - 0:3     ere_branch
-0:0 - 0:1       ere_expression
-0:0 - 0:1         "^"
-0:1 - 0:2       ere_expression
-0:1 - 0:2         one_char_or_coll_elem_ere
-0:1 - 0:2           "."
-0:2 - 0:3       ere_expression
-0:2 - 0:3         "$"
-
-==================
-a group owns its delimiters and nested regular expression
-:language(posix_ere)
-:cst
-==================
-(a|b)
-------------------
-
-0:0 - 0:5   extended_reg_exp
-0:0 - 0:5     ere_branch
-0:0 - 0:5       ere_expression
-0:0 - 0:1         "("
-0:1 - 0:4         expression: extended_reg_exp
-0:1 - 0:2           ere_branch
-0:1 - 0:2             ere_expression
-0:1 - 0:2               one_char_or_coll_elem_ere
-0:1 - 0:2                 ordinary_character `a`
-0:2 - 0:3           "|"
-0:3 - 0:4           ere_branch
-0:3 - 0:4             ere_expression
-0:3 - 0:4               one_char_or_coll_elem_ere
-0:3 - 0:4                 ordinary_character `b`
-0:4 - 0:5         ")"
-
-==================
-unmatched closing punctuation is ordinary
-:language(posix_ere)
-:cst
-==================
-)]}
-------------------
-
-0:0 - 0:3   extended_reg_exp
-0:0 - 0:3     ere_branch
-0:0 - 0:1       ere_expression
-0:0 - 0:1         one_char_or_coll_elem_ere
-0:0 - 0:1           ordinary_character `)`
-0:1 - 0:2       ere_expression
-0:1 - 0:2         one_char_or_coll_elem_ere
-0:1 - 0:2           ordinary_character `]`
-0:2 - 0:3       ere_expression
-0:2 - 0:3         one_char_or_coll_elem_ere
-0:2 - 0:3           ordinary_character `}`
-
-==================
-posix_ere: an empty group may form one branch
-:language(posix_ere)
-==================
-()|a
-------------------
-
-(extended_reg_exp
-  (ere_branch
-    (ere_expression))
-  (ere_branch
-    (ere_expression
-      (one_char_or_coll_elem_ere
-        (ordinary_character)))))
-
-==================
-posix_ere: malformed leading empty alternative uses standard recovery — "|a"
-:language(posix_ere)
-:error
-==================
-|a
-------------------
-
-
-
-==================
-posix_ere: malformed trailing empty alternative uses standard recovery — "a|"
-:language(posix_ere)
-:error
-==================
-a|
-------------------
-
-
-
-==================
-posix_ere: malformed empty middle alternative uses standard recovery — "a||b"
-:language(posix_ere)
-:error
-==================
-a||b
-------------------
-
-
-
-==================
-posix_ere: malformed duplication symbol without an operand uses standard recovery — "*a"
-:language(posix_ere)
-:error
-==================
-*a
-------------------
-
-
-
-==================
-normal mode preserves expression hierarchy and basic atoms
-:language(pyregex)
-==================
-ab|.^$-
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (literal_character)
-      (literal_character))
-    (concatenation
-      (wildcard)
-      (start_anchor)
-      (end_anchor)
-      (literal_character)
-      (literal_character))))
-
-==================
-comment group is normal-mode prefix layout
-:language(pyregex)
-==================
-(?# comment | # (? )a
-
-------------------
-
-(pattern
-  (comment_group
-    (comment_content))
-  body: (alternation
-    (concatenation
-      (literal_character)
-      (literal_character))))
-
-==================
-empty alternatives retain a normal trailing newline
-:language(pyregex)
-==================
-|a|
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (literal_character))
-    (concatenation
-      (literal_character))))
-
-==================
-closing bracket is ordinary outside a character class
-:language(pyregex)
-==================
-a]b\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (literal_character)
-      (literal_character)
-      (literal_character)
-      (literal_escape))))
-
-==================
-anchors negated classes and lazy quantifiers retain Python token ownership
-:language(pyregex)
-:cst
-==================
-^[^a]+?$
-------------------
-
-0:0 - 0:8   pattern
-0:0 - 0:8     body: alternation
-0:0 - 0:8       concatenation
-0:0 - 0:1         start_anchor `^`
-0:1 - 0:7         repetition
-0:1 - 0:5           operand: character_class
-0:1 - 0:2             "["
-0:2 - 0:3             "^"
-0:3 - 0:4             class_character `a`
-0:4 - 0:5             "]"
-0:5 - 0:7           quantifier: quantifier
-0:5 - 0:6             "+"
-0:6 - 0:7             "?"
-0:7 - 0:8         end_anchor `$`
-
-==================
-group alternatives and repetition retain complete Unicode byte ranges
+Group alternatives and repetition retain complete Unicode byte ranges (Python)
 :language(pyregex)
 :cst
 ==================
 (?:é|😀){2,3}?
-------------------
+---
 
 0:0  - 0:17   pattern
 0:0  - 0:17     body: alternation
@@ -967,58 +926,85 @@ group alternatives and repetition retain complete Unicode byte ranges
 0:16 - 0:17             "?"
 
 ==================
-empty alternatives retain separators without empty concatenations
-:language(pyregex)
+A group owns its delimiters and nested regular expression
+:language(posix_ere)
 :cst
 ==================
-|a||
-------------------
+(a|b)
+---
 
-0:0 - 0:4   pattern
-0:0 - 0:4     body: alternation
-0:0 - 0:1       "|"
-0:1 - 0:2       concatenation
-0:1 - 0:2         literal_character `a`
-0:2 - 0:3       "|"
-0:3 - 0:4       "|"
+0:0 - 0:5   extended_reg_exp
+0:0 - 0:5     ere_branch
+0:0 - 0:5       ere_expression
+0:0 - 0:1         "("
+0:1 - 0:4         expression: extended_reg_exp
+0:1 - 0:2           ere_branch
+0:1 - 0:2             ere_expression
+0:1 - 0:2               one_char_or_coll_elem_ere
+0:1 - 0:2                 ordinary_character `a`
+0:2 - 0:3           "|"
+0:3 - 0:4           ere_branch
+0:3 - 0:4             ere_expression
+0:3 - 0:4               one_char_or_coll_elem_ere
+0:3 - 0:4                 ordinary_character `b`
+0:4 - 0:5         ")"
 
 ==================
-pyregex: malformed unexpected closer uses standard recovery — "a)b|c\\\n"
+POSIX ERE — An empty group may form one branch
+:language(posix_ere)
+==================
+()|a
+---
+
+(extended_reg_exp
+  (ere_branch
+    (ere_expression))
+  (ere_branch
+    (ere_expression
+      (one_char_or_coll_elem_ere
+        (ordinary_character)))))
+
+==================
+Anchors and the wildcard are expression bases
+:language(posix_ere)
+:cst
+==================
+^.$
+---
+
+0:0 - 0:3   extended_reg_exp
+0:0 - 0:3     ere_branch
+0:0 - 0:1       ere_expression
+0:0 - 0:1         "^"
+0:1 - 0:2       ere_expression
+0:1 - 0:2         one_char_or_coll_elem_ere
+0:1 - 0:2           "."
+0:2 - 0:3       ere_expression
+0:2 - 0:3         "$"
+
+==================
+Comment group is normal-mode prefix layout
 :language(pyregex)
-:error
 ==================
-a)b|c\
+(?# comment | # (? )a
 
-------------------
-==================
-verbose mode preserves expression hierarchy and basic atoms
-:language(pyregex)
-==================
-(?x)ab|.^$-
-
-------------------
+---
 
 (pattern
-  (global_flags
-    flags: (flag_set))
+  (comment_group
+    (comment_content))
   body: (alternation
     (concatenation
       (literal_character)
-      (literal_character))
-    (concatenation
-      (wildcard)
-      (start_anchor)
-      (end_anchor)
-      (literal_character)
-      (verbose_whitespace))))
+      (literal_character))))
 
 ==================
-comment group is verbose-mode prefix layout
+Comment group is verbose-mode prefix layout
 :language(pyregex)
 ==================
 (?x)(?# comment | # (? )a
 
-------------------
+---
 
 (pattern
   (global_flags
@@ -1028,21 +1014,4 @@ comment group is verbose-mode prefix layout
   body: (alternation
     (concatenation
       (literal_character)
-      (verbose_whitespace))))
-
-==================
-empty alternatives retain a verbose trailing newline
-:language(pyregex)
-==================
-(?x)|a|
-
-------------------
-
-(pattern
-  (global_flags
-    flags: (flag_set))
-  body: (alternation
-    (concatenation
-      (literal_character))
-    (concatenation
       (verbose_whitespace))))

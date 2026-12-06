@@ -33,6 +33,7 @@ HIGHLIGHTS_QUERY_PYREGEX: str = (
     .joinpath("queries_pyregex/highlights.scm")
     .read_text("utf-8")
 )
+
 __all__ = [
     "HIGHLIGHTS_QUERY_ECMAREGEX",
     "HIGHLIGHTS_QUERY_PCRE2",

@@ -128,9 +128,11 @@ function parseCorpus(text) {
       languages.push(match[1]);
     }
     assert.ok(languages.length > 0, `${name}: missing language`);
-    const parts = sections[index + 1].split("\n------------------\n");
-    assert.equal(parts.length, 2, `${name}: expected one output separator`);
-    const source = parts[0].endsWith("\r") ? parts[0].slice(0, -1) : parts[0];
+    const body = sections[index + 1];
+    const end = body.lastIndexOf("\n---\n");
+    assert.notEqual(end, -1, `${name}: missing output separator`);
+    const input = body.slice(0, end);
+    const source = input.endsWith("\r") ? input.slice(0, -1) : input;
     cases.push({ name, languages, source });
   }
   return cases;

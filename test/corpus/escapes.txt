@@ -1,10 +1,10 @@
 ==================
-common character escapes preserve their syntactic categories
+Common character escapes preserve their syntactic categories
 :language(ecmaregex)
 :cst
 ==================
 \f\n\r\t\v\cA\cz\0\x41\u0042\d\D\s\S\w\W
-------------------
+---
 
 0:0  - 0:40   pattern
 0:0  - 0:40     body: disjunction
@@ -112,12 +112,926 @@ common character escapes preserve their syntactic categories
 0:39 - 0:40               character_class_escape `W`
 
 ==================
-hexadecimal and Unicode escapes own fixed introducers and digit fields
+Null escapes can be quantified and followed by an alternative
+:language(ecmaregex)
+:cst
+==================
+\0?|\0
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     body: disjunction
+0:0 - 0:3       alternative
+0:0 - 0:3         term
+0:0 - 0:2           operand: extended_atom
+0:0 - 0:1             "\\"
+0:1 - 0:2             atom_escape
+0:1 - 0:2               character_escape
+0:1 - 0:2                 "0"
+0:2 - 0:3           quantifier: quantifier
+0:2 - 0:3             quantifier_prefix
+0:2 - 0:3               "?"
+0:3 - 0:4       "|"
+0:4 - 0:6       alternative
+0:4 - 0:6         term
+0:4 - 0:6           operand: extended_atom
+0:4 - 0:5             "\\"
+0:5 - 0:6             atom_escape
+0:5 - 0:6               character_escape
+0:5 - 0:6                 "0"
+
+==================
+An escaped backslash prevents the following spelling from becoming an escape
+:language(ecmaregex)
+:cst
+==================
+\\b\\u0041
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: disjunction
+0:0  - 0:10       alternative
+0:0  - 0:2          term
+0:0  - 0:2            operand: extended_atom
+0:0  - 0:1              "\\"
+0:1  - 0:2              atom_escape
+0:1  - 0:2                character_escape
+0:1  - 0:2                  identity_escape
+0:1  - 0:2                    source_character_identity_escape
+0:1  - 0:2                      source_character `\\`
+0:2  - 0:3          term
+0:2  - 0:3            operand: extended_atom
+0:2  - 0:3              extended_pattern_character
+0:2  - 0:3                source_character `b`
+0:3  - 0:5          term
+0:3  - 0:5            operand: extended_atom
+0:3  - 0:4              "\\"
+0:4  - 0:5              atom_escape
+0:4  - 0:5                character_escape
+0:4  - 0:5                  identity_escape
+0:4  - 0:5                    source_character_identity_escape
+0:4  - 0:5                      source_character `\\`
+0:5  - 0:6          term
+0:5  - 0:6            operand: extended_atom
+0:5  - 0:6              extended_pattern_character
+0:5  - 0:6                source_character `u`
+0:6  - 0:7          term
+0:6  - 0:7            operand: extended_atom
+0:6  - 0:7              extended_pattern_character
+0:6  - 0:7                source_character `0`
+0:7  - 0:8          term
+0:7  - 0:8            operand: extended_atom
+0:7  - 0:8              extended_pattern_character
+0:7  - 0:8                source_character `0`
+0:8  - 0:9          term
+0:8  - 0:9            operand: extended_atom
+0:8  - 0:9              extended_pattern_character
+0:8  - 0:9                source_character `4`
+0:9  - 0:10         term
+0:9  - 0:10           operand: extended_atom
+0:9  - 0:10             extended_pattern_character
+0:9  - 0:10               source_character `1`
+
+==================
+A null escape is complete at end of input
+:language(ecmaregex)
+:cst
+==================
+\0
+---
+
+0:0 - 0:2   pattern
+0:0 - 0:2     body: disjunction
+0:0 - 0:2       alternative
+0:0 - 0:2         term
+0:0 - 0:2           operand: extended_atom
+0:0 - 0:1             "\\"
+0:1 - 0:2             atom_escape
+0:1 - 0:2               character_escape
+0:1 - 0:2                 "0"
+
+==================
+Malformed zero numeric escape uses standard recovery
+:language(posix_bre)
+:language(posix_ere)
+:error
+==================
+\0
+---
+
+==================
+Null escape lookahead preserves following nondecimal characters and escapes
+:language(ecmaregex)
+:cst
+==================
+\0a\0_\0😀\0\0
+---
+
+0:0  - 0:16   pattern
+0:0  - 0:16     body: disjunction
+0:0  - 0:16       alternative
+0:0  - 0:2          term
+0:0  - 0:2            operand: extended_atom
+0:0  - 0:1              "\\"
+0:1  - 0:2              atom_escape
+0:1  - 0:2                character_escape
+0:1  - 0:2                  "0"
+0:2  - 0:3          term
+0:2  - 0:3            operand: extended_atom
+0:2  - 0:3              extended_pattern_character
+0:2  - 0:3                source_character `a`
+0:3  - 0:5          term
+0:3  - 0:5            operand: extended_atom
+0:3  - 0:4              "\\"
+0:4  - 0:5              atom_escape
+0:4  - 0:5                character_escape
+0:4  - 0:5                  "0"
+0:5  - 0:6          term
+0:5  - 0:6            operand: extended_atom
+0:5  - 0:6              extended_pattern_character
+0:5  - 0:6                source_character `_`
+0:6  - 0:8          term
+0:6  - 0:8            operand: extended_atom
+0:6  - 0:7              "\\"
+0:7  - 0:8              atom_escape
+0:7  - 0:8                character_escape
+0:7  - 0:8                  "0"
+0:8  - 0:12         term
+0:8  - 0:12           operand: extended_atom
+0:8  - 0:12             extended_pattern_character
+0:8  - 0:12               source_character `😀`
+0:12 - 0:14         term
+0:12 - 0:14           operand: extended_atom
+0:12 - 0:13             "\\"
+0:13 - 0:14             atom_escape
+0:13 - 0:14               character_escape
+0:13 - 0:14                 "0"
+0:14 - 0:16         term
+0:14 - 0:16           operand: extended_atom
+0:14 - 0:15             "\\"
+0:15 - 0:16             atom_escape
+0:15 - 0:16               character_escape
+0:15 - 0:16                 "0"
+
+==================
+PCRE2 braced escape and reference padding remains source
+:language(pcre2)
+==================
+\x4Z\o{ 101 }\N{ U+41 }\g{ -1 }\k{ name }
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (hex_escape
+        digits: (hexadecimal_digits))
+      (literal_character)
+      (octal_escape
+        (escape_whitespace)
+        digits: (octal_digits)
+        (escape_whitespace))
+      (unicode_escape
+        (escape_whitespace)
+        digits: (hexadecimal_digits)
+        (escape_whitespace))
+      (backreference
+        (escape_whitespace)
+        group: (group_number)
+        (escape_whitespace))
+      (backreference
+        (escape_whitespace)
+        group: (group_name)
+        (escape_whitespace)))))
+
+==================
+Python \uD800 preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\uD800
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     body: alternation
+0:0 - 0:6       concatenation
+0:0 - 0:6         unicode_escape
+0:0 - 0:2           "\\u"
+0:2 - 0:6           digits: hexadecimal_digits `D800`
+
+==================
+PCRE2 rejects a four-digit \u escape spelling a surrogate
+:language(pcre2)
+:error
+==================
+\uD800
+---
+
+==================
+A back-reference keeps its spelling
+:language(posix_bre)
+:cst
+==================
+\(a\)\1
+---
+
+0:0 - 0:7   basic_reg_exp
+0:0 - 0:7     bre_branch
+0:0 - 0:5       bre_expression
+0:0 - 0:5         simple_bre
+0:0 - 0:5           nondupl_bre
+0:0 - 0:2             "\\("
+0:2 - 0:3             expression: basic_reg_exp
+0:2 - 0:3               bre_branch
+0:2 - 0:3                 bre_expression
+0:2 - 0:3                   simple_bre
+0:2 - 0:3                     nondupl_bre
+0:2 - 0:3                       one_char_or_coll_elem_bre
+0:2 - 0:3                         ordinary_character `a`
+0:3 - 0:5             "\\)"
+0:5 - 0:7       bre_expression
+0:5 - 0:7         simple_bre
+0:5 - 0:7           nondupl_bre
+0:5 - 0:7             backreference `\\1`
+
+==================
+Fixed escapes remain atoms in both Python modes
+:language(pyregex)
+==================
+\ \#\!\a\f\n\r\t\v\d\D\s\S\w\W\A\z\Z\b\B\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_escape)
+      (literal_escape)
+      (literal_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (anchor_escape)
+      (anchor_escape)
+      (anchor_escape)
+      (word_boundary_escape)
+      (word_boundary_escape)
+      (literal_escape))))
+
+==================
+Python numeric escape limits retain their digit fields
+:language(pyregex)
+==================
+\377\U0010FFFF
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (octal_escape
+        digits: (octal_digits))
+      (unicode_escape
+        digits: (hexadecimal_digits)))))
+
+==================
+Python \377 preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\3770
+---
+
+0:0 - 0:5   pattern
+0:0 - 0:5     body: alternation
+0:0 - 0:5       concatenation
+0:0 - 0:4         octal_escape
+0:0 - 0:1           "\\"
+0:1 - 0:4           digits: octal_digits `377`
+0:4 - 0:5         literal_character `0`
+
+==================
+Python \uDFFF preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\uDFFF
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     body: alternation
+0:0 - 0:6       concatenation
+0:0 - 0:6         unicode_escape
+0:0 - 0:2           "\\u"
+0:2 - 0:6           digits: hexadecimal_digits `DFFF`
+
+==================
+Python \U0000D800 preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\U0000D800
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:10       concatenation
+0:0  - 0:10         unicode_escape
+0:0  - 0:2            "\\U"
+0:2  - 0:10           digits: hexadecimal_digits `0000D800`
+
+==================
+Python \U0000DFFF preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\U0000DFFF
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:10       concatenation
+0:0  - 0:10         unicode_escape
+0:0  - 0:2            "\\U"
+0:2  - 0:10           digits: hexadecimal_digits `0000DFFF`
+
+==================
+Python \U000FFFFF preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\U000FFFFF
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:10       concatenation
+0:0  - 0:10         unicode_escape
+0:0  - 0:2            "\\U"
+0:2  - 0:10           digits: hexadecimal_digits `000FFFFF`
+
+==================
+Python \U00100000 preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\U00100000
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:10       concatenation
+0:0  - 0:10         unicode_escape
+0:0  - 0:2            "\\U"
+0:2  - 0:10           digits: hexadecimal_digits `00100000`
+
+==================
+Python \U0010FFFF preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\U0010FFFF0
+---
+
+0:0  - 0:11   pattern
+0:0  - 0:11     body: alternation
+0:0  - 0:11       concatenation
+0:0  - 0:10         unicode_escape
+0:0  - 0:2            "\\U"
+0:2  - 0:10           digits: hexadecimal_digits `0010FFFF`
+0:10 - 0:11         literal_character `0`
+
+==================
+Python \U0010ffff preserves bounded digits
+:language(pyregex)
+:cst
+==================
+\U0010ffff
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:10       concatenation
+0:0  - 0:10         unicode_escape
+0:0  - 0:2            "\\U"
+0:2  - 0:10           digits: hexadecimal_digits `0010ffff`
+
+==================
+Ordinary mode keeps surrogate escapes separate and quantifies the trailing escape
+:language(ecmaregex)
+:cst
+==================
+\uD800\uDC00+\uD800\uD801\uDC00\uDC00\uDbFf\udFff
+---
+
+0:0  - 0:49   pattern
+0:0  - 0:49     body: disjunction
+0:0  - 0:49       alternative
+0:0  - 0:6          term
+0:0  - 0:6            operand: extended_atom
+0:0  - 0:1              "\\"
+0:1  - 0:6              atom_escape
+0:1  - 0:6                character_escape
+0:1  - 0:6                  reg_exp_unicode_escape_sequence
+0:1  - 0:2                    "u"
+0:2  - 0:6                    hex4_digits
+0:2  - 0:3                      hex_digit `D`
+0:3  - 0:4                      hex_digit `8`
+0:4  - 0:5                      hex_digit `0`
+0:5  - 0:6                      hex_digit `0`
+0:6  - 0:13         term
+0:6  - 0:12           operand: extended_atom
+0:6  - 0:7              "\\"
+0:7  - 0:12             atom_escape
+0:7  - 0:12               character_escape
+0:7  - 0:12                 reg_exp_unicode_escape_sequence
+0:7  - 0:8                    "u"
+0:8  - 0:12                   hex4_digits
+0:8  - 0:9                      hex_digit `D`
+0:9  - 0:10                     hex_digit `C`
+0:10 - 0:11                     hex_digit `0`
+0:11 - 0:12                     hex_digit `0`
+0:12 - 0:13           quantifier: quantifier
+0:12 - 0:13             quantifier_prefix
+0:12 - 0:13               "+"
+0:13 - 0:19         term
+0:13 - 0:19           operand: extended_atom
+0:13 - 0:14             "\\"
+0:14 - 0:19             atom_escape
+0:14 - 0:19               character_escape
+0:14 - 0:19                 reg_exp_unicode_escape_sequence
+0:14 - 0:15                   "u"
+0:15 - 0:19                   hex4_digits
+0:15 - 0:16                     hex_digit `D`
+0:16 - 0:17                     hex_digit `8`
+0:17 - 0:18                     hex_digit `0`
+0:18 - 0:19                     hex_digit `0`
+0:19 - 0:25         term
+0:19 - 0:25           operand: extended_atom
+0:19 - 0:20             "\\"
+0:20 - 0:25             atom_escape
+0:20 - 0:25               character_escape
+0:20 - 0:25                 reg_exp_unicode_escape_sequence
+0:20 - 0:21                   "u"
+0:21 - 0:25                   hex4_digits
+0:21 - 0:22                     hex_digit `D`
+0:22 - 0:23                     hex_digit `8`
+0:23 - 0:24                     hex_digit `0`
+0:24 - 0:25                     hex_digit `1`
+0:25 - 0:31         term
+0:25 - 0:31           operand: extended_atom
+0:25 - 0:26             "\\"
+0:26 - 0:31             atom_escape
+0:26 - 0:31               character_escape
+0:26 - 0:31                 reg_exp_unicode_escape_sequence
+0:26 - 0:27                   "u"
+0:27 - 0:31                   hex4_digits
+0:27 - 0:28                     hex_digit `D`
+0:28 - 0:29                     hex_digit `C`
+0:29 - 0:30                     hex_digit `0`
+0:30 - 0:31                     hex_digit `0`
+0:31 - 0:37         term
+0:31 - 0:37           operand: extended_atom
+0:31 - 0:32             "\\"
+0:32 - 0:37             atom_escape
+0:32 - 0:37               character_escape
+0:32 - 0:37                 reg_exp_unicode_escape_sequence
+0:32 - 0:33                   "u"
+0:33 - 0:37                   hex4_digits
+0:33 - 0:34                     hex_digit `D`
+0:34 - 0:35                     hex_digit `C`
+0:35 - 0:36                     hex_digit `0`
+0:36 - 0:37                     hex_digit `0`
+0:37 - 0:43         term
+0:37 - 0:43           operand: extended_atom
+0:37 - 0:38             "\\"
+0:38 - 0:43             atom_escape
+0:38 - 0:43               character_escape
+0:38 - 0:43                 reg_exp_unicode_escape_sequence
+0:38 - 0:39                   "u"
+0:39 - 0:43                   hex4_digits
+0:39 - 0:40                     hex_digit `D`
+0:40 - 0:41                     hex_digit `b`
+0:41 - 0:42                     hex_digit `F`
+0:42 - 0:43                     hex_digit `f`
+0:43 - 0:49         term
+0:43 - 0:49           operand: extended_atom
+0:43 - 0:44             "\\"
+0:44 - 0:49             atom_escape
+0:44 - 0:49               character_escape
+0:44 - 0:49                 reg_exp_unicode_escape_sequence
+0:44 - 0:45                   "u"
+0:45 - 0:49                   hex4_digits
+0:45 - 0:46                     hex_digit `d`
+0:46 - 0:47                     hex_digit `F`
+0:47 - 0:48                     hex_digit `f`
+0:48 - 0:49                     hex_digit `f`
+
+==================
+PCRE2 quotation leaves the last character as the repeated operand
+:language(pcre2)
+==================
+\Qabc\E+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (quote_start)
+      (literal_character)
+      (literal_character)
+      (repetition
+        operand: (literal_character)
+        (quote_end)
+        quantifier: (quantifier)))))
+
+==================
+PCRE2 NUL and non-BMP characters retain their source
+:language(pcre2)
+:cst
+==================
+ \ 😀[ 😀]
+---
+
+0:0  - 0:14   pattern
+0:0  - 0:14     body: alternation
+0:0  - 0:14       concatenation
+0:0  - 0:1          literal_character `\0`
+0:1  - 0:3          literal_escape `\\\0`
+0:3  - 0:7          literal_character `😀`
+0:7  - 0:14         character_class
+0:7  - 0:8            "["
+0:8  - 0:9            class_character `\0`
+0:9  - 0:13           class_character `😀`
+0:13 - 0:14           "]"
+
+==================
+Fixed and named Unicode escapes expose their fields
+:language(pyregex)
+==================
+\u0041|\U00000042|\N{LATIN CAPITAL LETTER A}\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_escape
+        digits: (hexadecimal_digits)))
+    (concatenation
+      (unicode_escape
+        digits: (hexadecimal_digits)))
+    (concatenation
+      (named_unicode_escape
+        name: (unicode_character_name))
+      (literal_escape))))
+
+==================
+Python Unicode escapes admit surrogate code points
+:language(pyregex)
+==================
+\uD800\U0000DFFF
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_escape
+        digits: (hexadecimal_digits))
+      (unicode_escape
+        digits: (hexadecimal_digits)))))
+
+==================
+Named Unicode payload can begin with a brace
+:language(pyregex)
+==================
+\N{{}}\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_unicode_escape
+        name: (unicode_character_name))
+      (literal_character)
+      (literal_escape))))
+
+==================
+Named Unicode payload owns separators through its closing brace
+:language(pyregex)
+==================
+\N{A|B}|z\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_unicode_escape
+        name: (unicode_character_name)))
+    (concatenation
+      (literal_character)
+      (literal_escape))))
+
+==================
+Complete named Unicode escape owns an internal newline
+:language(pyregex)
+==================
+\N{A
+B}\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_unicode_escape
+        name: (unicode_character_name))
+      (literal_escape))))
+
+==================
+Python escaped NUL leaves a following literal NUL
+:language(pyregex)
+:cst
+==================
+\  
+---
+
+0:0 - 0:3   pattern
+0:0 - 0:3     body: alternation
+0:0 - 0:3       concatenation
+0:0 - 0:2         literal_escape `\\\0`
+0:2 - 0:3         literal_character `\0`
+
+==================
+PCRE2 rejects a braced \u escape above the Unicode maximum
+:language(pcre2)
+:error
+==================
+\u{110000}
+---
+
+==================
+PCRE2 rejects a four-digit \u escape for an ASCII letter
+:language(pcre2)
+:error
+==================
+\u0041
+---
+
+==================
+PCRE2 rejects a braced \u escape for an ASCII letter
+:language(pcre2)
+:error
+==================
+\u{41}
+---
+
+==================
+PCRE2 rejects a standalone \U escape
+:language(pcre2)
+:error
+==================
+\U
+---
+
+==================
+A dangling backslash inside a class requires recovery
+:language(ecmaregex)
+:error
+==================
+[a\
+---
+
+==================
+A dangling body backslash is not a complete escape
+:language(ecmaregex)
+:error
+==================
+ab\
+---
+
+==================
+Malformed unknown ASCII-letter escape uses standard recovery
+:language(posix_bre)
+:language(posix_ere)
+:error
+==================
+\q
+---
+
+==================
+A Python Unicode escape above the code point maximum requires recovery
+:language(pyregex)
+:error
+==================
+\U00110000
+---
+
+==================
+A Python class Unicode escape above the code point maximum requires recovery
+:language(pyregex)
+:error
+==================
+[\UFFFFFFFF]
+---
+
+==================
+Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "\\777"
+:language(pyregex)
+:error
+==================
+\777
+---
+
+==================
+Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "\\4000"
+:language(pyregex)
+:error
+==================
+\4000
+---
+
+==================
+Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "\\7777"
+:language(pyregex)
+:error
+==================
+\7777
+---
+
+==================
+Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "\\UFFFFFFFF"
+:language(pyregex)
+:error
+==================
+\UFFFFFFFF
+---
+
+==================
+Python — An escaped closer leaves a capturing name unterminated
+:language(pyregex)
+:error
+==================
+(?P<a\>
+---
+
+==================
+Python — An escaped closer leaves a reference name unterminated
+:language(pyregex)
+:error
+==================
+(?P=a\)
+---
+
+==================
+Python — An escaped brace leaves a Unicode character name unterminated
+:language(pyregex)
+:error
+==================
+\N{\}
+---
+
+==================
+Python — Unicode escape without a character name
+:language(pyregex)
+:error
+==================
+\N{}\
+
+---
+
+==================
+Python — Unknown ASCII-letter escape
+:language(pyregex)
+:error
+==================
+\q|z\
+
+---
+
+==================
+Python — Incomplete short Unicode escape
+:language(pyregex)
+:error
+==================
+\u123|z\
+
+---
+
+==================
+Python — Incomplete long Unicode escape
+:language(pyregex)
+:error
+==================
+\U0000000|z\
+
+---
+
+==================
+Python — Unterminated named Unicode escape
+:language(pyregex)
+:error
+==================
+\N{NAME|z\
+
+---
+
+==================
+PCRE2 rejects the unrecognized \j escape
+:language(pcre2)
+:error
+==================
+\j
+---
+
+==================
+Fixed width hexadecimal escapes leave subsequent digits as literals
+:language(ecmaregex)
+:cst
+==================
+\x412\u00423
+---
+
+0:0  - 0:12   pattern
+0:0  - 0:12     body: disjunction
+0:0  - 0:12       alternative
+0:0  - 0:4          term
+0:0  - 0:4            operand: extended_atom
+0:0  - 0:1              "\\"
+0:1  - 0:4              atom_escape
+0:1  - 0:4                character_escape
+0:1  - 0:4                  hex_escape_sequence
+0:1  - 0:2                    "x"
+0:2  - 0:3                    hex_digit `4`
+0:3  - 0:4                    hex_digit `1`
+0:4  - 0:5          term
+0:4  - 0:5            operand: extended_atom
+0:4  - 0:5              extended_pattern_character
+0:4  - 0:5                source_character `2`
+0:5  - 0:11         term
+0:5  - 0:11           operand: extended_atom
+0:5  - 0:6              "\\"
+0:6  - 0:11             atom_escape
+0:6  - 0:11               character_escape
+0:6  - 0:11                 reg_exp_unicode_escape_sequence
+0:6  - 0:7                    "u"
+0:7  - 0:11                   hex4_digits
+0:7  - 0:8                      hex_digit `0`
+0:8  - 0:9                      hex_digit `0`
+0:9  - 0:10                     hex_digit `4`
+0:10 - 0:11                     hex_digit `2`
+0:11 - 0:12         term
+0:11 - 0:12           operand: extended_atom
+0:11 - 0:12             extended_pattern_character
+0:11 - 0:12               source_character `3`
+
+==================
+PCRE2 normal hexadecimal braces form one escape
+:language(pcre2)
+==================
+\x{41}
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (hex_escape
+        (hexadecimal_digits)))))
+
+==================
+Hex escapes expose their digits in both Python modes
+:language(pyregex)
+==================
+\x00|\xAf\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (hex_escape
+        digits: (hexadecimal_digits)))
+    (concatenation
+      (hex_escape
+        digits: (hexadecimal_digits))
+      (literal_escape))))
+
+==================
+Hexadecimal and Unicode escapes own fixed introducers and digit fields (ECMAScript)
 :language(ecmaregex)
 :cst
 ==================
 \x41\u0042
-------------------
+---
 
 0:0  - 0:10   pattern
 0:0  - 0:10     body: disjunction
@@ -145,12 +1059,73 @@ hexadecimal and Unicode escapes own fixed introducers and digit fields
 0:9  - 0:10                     hex_digit `2`
 
 ==================
-every syntax character and the literal delimiter can be escaped
+Hexadecimal and Unicode escapes own fixed introducers and digit fields (Python)
+:language(pyregex)
+:cst
+==================
+\x41\u0042
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:10       concatenation
+0:0  - 0:4          hex_escape
+0:0  - 0:2            "\\x"
+0:2  - 0:4            digits: hexadecimal_digits `41`
+0:4  - 0:10         unicode_escape
+0:4  - 0:6            "\\u"
+0:6  - 0:10           digits: hexadecimal_digits `0042`
+
+==================
+PCRE2 rejects a braced hex escape above the Unicode maximum
+:language(pcre2)
+:error
+==================
+\x{110000}
+---
+
+==================
+PCRE2 rejects a braced hex escape for a surrogate
+:language(pcre2)
+:error
+==================
+\x{D800}
+---
+
+==================
+Python — Incomplete hexadecimal escape before a complete escape
+:language(pyregex)
+:error
+==================
+\x0\n\
+
+---
+
+==================
+Python — Hexadecimal escape with a nonhexadecimal digit
+:language(pyregex)
+:error
+==================
+\xG\
+
+---
+
+==================
+Python — Incomplete hexadecimal escape before an alternative
+:language(pyregex)
+:error
+==================
+\xF|z\
+
+---
+
+==================
+Every syntax character and the literal delimiter can be escaped
 :language(ecmaregex)
 :cst
 ==================
 \^\$\\\.\*\+\?\(\)\[\]\{\}\|\/
-------------------
+---
 
 0:0  - 0:30   pattern
 0:0  - 0:30     body: disjunction
@@ -277,496 +1252,11 @@ every syntax character and the literal delimiter can be escaped
 0:29 - 0:30                     source_character `/`
 
 ==================
-null escapes can be quantified and followed by an alternative
-:language(ecmaregex)
-:cst
-==================
-\0?|\0
-------------------
-
-0:0 - 0:6   pattern
-0:0 - 0:6     body: disjunction
-0:0 - 0:3       alternative
-0:0 - 0:3         term
-0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               character_escape
-0:1 - 0:2                 "0"
-0:2 - 0:3           quantifier: quantifier
-0:2 - 0:3             quantifier_prefix
-0:2 - 0:3               "?"
-0:3 - 0:4       "|"
-0:4 - 0:6       alternative
-0:4 - 0:6         term
-0:4 - 0:6           operand: extended_atom
-0:4 - 0:5             "\\"
-0:5 - 0:6             atom_escape
-0:5 - 0:6               character_escape
-0:5 - 0:6                 "0"
-
-==================
-ordinary mode keeps surrogate escapes separate and quantifies the trailing escape
-:language(ecmaregex)
-:cst
-==================
-\uD800\uDC00+\uD800\uD801\uDC00\uDC00\uDbFf\udFff
-------------------
-
-0:0  - 0:49   pattern
-0:0  - 0:49     body: disjunction
-0:0  - 0:49       alternative
-0:0  - 0:6          term
-0:0  - 0:6            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:6              atom_escape
-0:1  - 0:6                character_escape
-0:1  - 0:6                  reg_exp_unicode_escape_sequence
-0:1  - 0:2                    "u"
-0:2  - 0:6                    hex4_digits
-0:2  - 0:3                      hex_digit `D`
-0:3  - 0:4                      hex_digit `8`
-0:4  - 0:5                      hex_digit `0`
-0:5  - 0:6                      hex_digit `0`
-0:6  - 0:13         term
-0:6  - 0:12           operand: extended_atom
-0:6  - 0:7              "\\"
-0:7  - 0:12             atom_escape
-0:7  - 0:12               character_escape
-0:7  - 0:12                 reg_exp_unicode_escape_sequence
-0:7  - 0:8                    "u"
-0:8  - 0:12                   hex4_digits
-0:8  - 0:9                      hex_digit `D`
-0:9  - 0:10                     hex_digit `C`
-0:10 - 0:11                     hex_digit `0`
-0:11 - 0:12                     hex_digit `0`
-0:12 - 0:13           quantifier: quantifier
-0:12 - 0:13             quantifier_prefix
-0:12 - 0:13               "+"
-0:13 - 0:19         term
-0:13 - 0:19           operand: extended_atom
-0:13 - 0:14             "\\"
-0:14 - 0:19             atom_escape
-0:14 - 0:19               character_escape
-0:14 - 0:19                 reg_exp_unicode_escape_sequence
-0:14 - 0:15                   "u"
-0:15 - 0:19                   hex4_digits
-0:15 - 0:16                     hex_digit `D`
-0:16 - 0:17                     hex_digit `8`
-0:17 - 0:18                     hex_digit `0`
-0:18 - 0:19                     hex_digit `0`
-0:19 - 0:25         term
-0:19 - 0:25           operand: extended_atom
-0:19 - 0:20             "\\"
-0:20 - 0:25             atom_escape
-0:20 - 0:25               character_escape
-0:20 - 0:25                 reg_exp_unicode_escape_sequence
-0:20 - 0:21                   "u"
-0:21 - 0:25                   hex4_digits
-0:21 - 0:22                     hex_digit `D`
-0:22 - 0:23                     hex_digit `8`
-0:23 - 0:24                     hex_digit `0`
-0:24 - 0:25                     hex_digit `1`
-0:25 - 0:31         term
-0:25 - 0:31           operand: extended_atom
-0:25 - 0:26             "\\"
-0:26 - 0:31             atom_escape
-0:26 - 0:31               character_escape
-0:26 - 0:31                 reg_exp_unicode_escape_sequence
-0:26 - 0:27                   "u"
-0:27 - 0:31                   hex4_digits
-0:27 - 0:28                     hex_digit `D`
-0:28 - 0:29                     hex_digit `C`
-0:29 - 0:30                     hex_digit `0`
-0:30 - 0:31                     hex_digit `0`
-0:31 - 0:37         term
-0:31 - 0:37           operand: extended_atom
-0:31 - 0:32             "\\"
-0:32 - 0:37             atom_escape
-0:32 - 0:37               character_escape
-0:32 - 0:37                 reg_exp_unicode_escape_sequence
-0:32 - 0:33                   "u"
-0:33 - 0:37                   hex4_digits
-0:33 - 0:34                     hex_digit `D`
-0:34 - 0:35                     hex_digit `C`
-0:35 - 0:36                     hex_digit `0`
-0:36 - 0:37                     hex_digit `0`
-0:37 - 0:43         term
-0:37 - 0:43           operand: extended_atom
-0:37 - 0:38             "\\"
-0:38 - 0:43             atom_escape
-0:38 - 0:43               character_escape
-0:38 - 0:43                 reg_exp_unicode_escape_sequence
-0:38 - 0:39                   "u"
-0:39 - 0:43                   hex4_digits
-0:39 - 0:40                     hex_digit `D`
-0:40 - 0:41                     hex_digit `b`
-0:41 - 0:42                     hex_digit `F`
-0:42 - 0:43                     hex_digit `f`
-0:43 - 0:49         term
-0:43 - 0:49           operand: extended_atom
-0:43 - 0:44             "\\"
-0:44 - 0:49             atom_escape
-0:44 - 0:49               character_escape
-0:44 - 0:49                 reg_exp_unicode_escape_sequence
-0:44 - 0:45                   "u"
-0:45 - 0:49                   hex4_digits
-0:45 - 0:46                     hex_digit `d`
-0:46 - 0:47                     hex_digit `F`
-0:47 - 0:48                     hex_digit `f`
-0:48 - 0:49                     hex_digit `f`
-
-==================
-fixed width hexadecimal escapes leave subsequent digits as literals
-:language(ecmaregex)
-:cst
-==================
-\x412\u00423
-------------------
-
-0:0  - 0:12   pattern
-0:0  - 0:12     body: disjunction
-0:0  - 0:12       alternative
-0:0  - 0:4          term
-0:0  - 0:4            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:4              atom_escape
-0:1  - 0:4                character_escape
-0:1  - 0:4                  hex_escape_sequence
-0:1  - 0:2                    "x"
-0:2  - 0:3                    hex_digit `4`
-0:3  - 0:4                    hex_digit `1`
-0:4  - 0:5          term
-0:4  - 0:5            operand: extended_atom
-0:4  - 0:5              extended_pattern_character
-0:4  - 0:5                source_character `2`
-0:5  - 0:11         term
-0:5  - 0:11           operand: extended_atom
-0:5  - 0:6              "\\"
-0:6  - 0:11             atom_escape
-0:6  - 0:11               character_escape
-0:6  - 0:11                 reg_exp_unicode_escape_sequence
-0:6  - 0:7                    "u"
-0:7  - 0:11                   hex4_digits
-0:7  - 0:8                      hex_digit `0`
-0:8  - 0:9                      hex_digit `0`
-0:9  - 0:10                     hex_digit `4`
-0:10 - 0:11                     hex_digit `2`
-0:11 - 0:12         term
-0:11 - 0:12           operand: extended_atom
-0:11 - 0:12             extended_pattern_character
-0:11 - 0:12               source_character `3`
-
-==================
-an escaped backslash prevents the following spelling from becoming an escape
-:language(ecmaregex)
-:cst
-==================
-\\b\\u0041
-------------------
-
-0:0  - 0:10   pattern
-0:0  - 0:10     body: disjunction
-0:0  - 0:10       alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  identity_escape
-0:1  - 0:2                    source_character_identity_escape
-0:1  - 0:2                      source_character `\\`
-0:2  - 0:3          term
-0:2  - 0:3            operand: extended_atom
-0:2  - 0:3              extended_pattern_character
-0:2  - 0:3                source_character `b`
-0:3  - 0:5          term
-0:3  - 0:5            operand: extended_atom
-0:3  - 0:4              "\\"
-0:4  - 0:5              atom_escape
-0:4  - 0:5                character_escape
-0:4  - 0:5                  identity_escape
-0:4  - 0:5                    source_character_identity_escape
-0:4  - 0:5                      source_character `\\`
-0:5  - 0:6          term
-0:5  - 0:6            operand: extended_atom
-0:5  - 0:6              extended_pattern_character
-0:5  - 0:6                source_character `u`
-0:6  - 0:7          term
-0:6  - 0:7            operand: extended_atom
-0:6  - 0:7              extended_pattern_character
-0:6  - 0:7                source_character `0`
-0:7  - 0:8          term
-0:7  - 0:8            operand: extended_atom
-0:7  - 0:8              extended_pattern_character
-0:7  - 0:8                source_character `0`
-0:8  - 0:9          term
-0:8  - 0:9            operand: extended_atom
-0:8  - 0:9              extended_pattern_character
-0:8  - 0:9                source_character `4`
-0:9  - 0:10         term
-0:9  - 0:10           operand: extended_atom
-0:9  - 0:10             extended_pattern_character
-0:9  - 0:10               source_character `1`
-
-==================
-a null escape is complete at end of input
-:language(ecmaregex)
-:cst
-==================
-\0
-------------------
-
-0:0 - 0:2   pattern
-0:0 - 0:2     body: disjunction
-0:0 - 0:2       alternative
-0:0 - 0:2         term
-0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               character_escape
-0:1 - 0:2                 "0"
-
-==================
-null escape lookahead preserves following nondecimal characters and escapes
-:language(ecmaregex)
-:cst
-==================
-\0a\0_\0😀\0\0
-------------------
-
-0:0  - 0:16   pattern
-0:0  - 0:16     body: disjunction
-0:0  - 0:16       alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  "0"
-0:2  - 0:3          term
-0:2  - 0:3            operand: extended_atom
-0:2  - 0:3              extended_pattern_character
-0:2  - 0:3                source_character `a`
-0:3  - 0:5          term
-0:3  - 0:5            operand: extended_atom
-0:3  - 0:4              "\\"
-0:4  - 0:5              atom_escape
-0:4  - 0:5                character_escape
-0:4  - 0:5                  "0"
-0:5  - 0:6          term
-0:5  - 0:6            operand: extended_atom
-0:5  - 0:6              extended_pattern_character
-0:5  - 0:6                source_character `_`
-0:6  - 0:8          term
-0:6  - 0:8            operand: extended_atom
-0:6  - 0:7              "\\"
-0:7  - 0:8              atom_escape
-0:7  - 0:8                character_escape
-0:7  - 0:8                  "0"
-0:8  - 0:12         term
-0:8  - 0:12           operand: extended_atom
-0:8  - 0:12             extended_pattern_character
-0:8  - 0:12               source_character `😀`
-0:12 - 0:14         term
-0:12 - 0:14           operand: extended_atom
-0:12 - 0:13             "\\"
-0:13 - 0:14             atom_escape
-0:13 - 0:14               character_escape
-0:13 - 0:14                 "0"
-0:14 - 0:16         term
-0:14 - 0:16           operand: extended_atom
-0:14 - 0:15             "\\"
-0:15 - 0:16             atom_escape
-0:15 - 0:16               character_escape
-0:15 - 0:16                 "0"
-
-==================
-a dangling backslash inside a class requires recovery
-:language(ecmaregex)
-:error
-==================
-[a\
-------------------
-
-
-
-==================
-a dangling body backslash is not a complete escape
-:language(ecmaregex)
-:error
-==================
-ab\
-------------------
-
-
-
-==================
-PCRE2 normal hexadecimal braces form one escape
-:language(pcre2)
-==================
-\x{41}
-------------------
-
-(pattern (alternation (concatenation (hex_escape (hexadecimal_digits)))))
-
-==================
-PCRE2 ignored property prefixes are separate from negation and the property name
-:language(pcre2)
-==================
-\p{-^Lu}\p{_^Lu}
-------------------
-
-(pattern (alternation (concatenation (unicode_property (property_escape) (property_ignored) (property_name)) (unicode_property (property_escape) (property_ignored) (property_name)))))
-
-==================
-PCRE2 quotation leaves the last character as the repeated operand
-:language(pcre2)
-==================
-\Qabc\E+
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (quote_start)
-      (literal_character)
-      (literal_character)
-      (repetition
-        operand: (literal_character)
-        (quote_end)
-        quantifier: (quantifier)))))
-
-==================
-PCRE2 hexadecimal octal Unicode and property escapes keep payloads
-:language(pcre2)
-==================
-\x41\x{1F600}\o{101}\N{U+41}\p{sc: Latin}\PL
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (hex_escape
-        digits: (hexadecimal_digits))
-      (hex_escape
-        digits: (hexadecimal_digits))
-      (octal_escape
-        digits: (octal_digits))
-      (unicode_escape
-        digits: (hexadecimal_digits))
-      (unicode_property
-        (property_escape)
-        name: (property_name))
-      (unicode_property
-        (property_escape)
-        name: (property_name)))))
-
-==================
-PCRE2 control numeric and assertion escapes remain distinct
-:language(pcre2)
-==================
-\a\e\f\n\r\t\cA\0\777\8\A\b\B\K\R\X\C\N\z
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (control_escape)
-      (control_escape)
-      (control_escape)
-      (control_escape)
-      (control_escape)
-      (control_escape)
-      (control_character_escape
-        character: (control_character))
-      (octal_escape
-        digits: (octal_digits))
-      (octal_escape
-        digits: (octal_digits))
-      (numeric_backreference
-        group: (group_number))
-      (anchor_escape)
-      (word_boundary_escape)
-      (word_boundary_escape)
-      (match_reset)
-      (character_class_escape)
-      (character_class_escape)
-      (character_class_escape)
-      (character_class_escape)
-      (anchor_escape))))
-
-==================
-PCRE2 NUL and non-BMP characters retain their source
-:language(pcre2)
-:cst
-==================
- \ 😀[ 😀]
-------------------
-
-0:0  - 0:14   pattern
-0:0  - 0:14     body: alternation
-0:0  - 0:14       concatenation
-0:0  - 0:1          literal_character `\0`
-0:1  - 0:3          literal_escape `\\\0`
-0:3  - 0:7          literal_character `😀`
-0:7  - 0:14         character_class
-0:7  - 0:8            "["
-0:8  - 0:9            class_character `\0`
-0:9  - 0:13           class_character `😀`
-0:13 - 0:14           "]"
-
-==================
-PCRE2 braced escape and reference padding remains source
-:language(pcre2)
-==================
-\x4Z\o{ 101 }\N{ U+41 }\g{ -1 }\k{ name }
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (hex_escape
-        digits: (hexadecimal_digits))
-      (literal_character)
-      (octal_escape
-        (escape_whitespace)
-        digits: (octal_digits)
-        (escape_whitespace))
-      (unicode_escape
-        (escape_whitespace)
-        digits: (hexadecimal_digits)
-        (escape_whitespace))
-      (backreference
-        (escape_whitespace)
-        group: (group_number)
-        (escape_whitespace))
-      (backreference
-        (escape_whitespace)
-        group: (group_name)
-        (escape_whitespace)))))
-
-==================
-PCRE2 property names preserve ignored vertical whitespace
-:language(pcre2)
-==================
-\p{^Lu}
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (unicode_property
-        (property_escape)
-        (property_ignored)
-        name: (property_name)))))
-
-==================
 PCRE2 quoted plus remains literal after a named reference
 :language(pcre2)
 ==================
 (?<x>a)\k<x>\Q+\E
-------------------
+---
 
 (pattern
   body: (alternation
@@ -783,152 +1273,12 @@ PCRE2 quoted plus remains literal after a named reference
       (quote_end))))
 
 ==================
-PCRE2 property prefix "\\p-" precedes negation
-:language(pcre2)
-==================
-\p{-^Lu}
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (unicode_property
-        (property_escape)
-        (property_ignored)
-        name: (property_name)))))
-
-==================
-PCRE2 property prefix "\\p_" precedes negation
-:language(pcre2)
-==================
-\p{_^Lu}
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (unicode_property
-        (property_escape)
-        (property_ignored)
-        name: (property_name)))))
-
-==================
-PCRE2 property prefix "\\p_- " precedes negation
-:language(pcre2)
-==================
-\p{_- ^ _L-u}
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (unicode_property
-        (property_escape)
-        (property_ignored)
-        name: (property_name)))))
-
-==================
-PCRE2 property prefix "\\P-" precedes negation
-:language(pcre2)
-==================
-\P{-^Lu}
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (unicode_property
-        (property_escape)
-        (property_ignored)
-        name: (property_name)))))
-
-==================
-pcre2: PCRE2 property negation separates leading ignored characters from the name — "\\p{-^^Lu}"
-:language(pcre2)
-:error
-==================
-\p{-^^Lu}
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects alternate escapes and invalid Unicode scalars — "\\x{110000}"
-:language(pcre2)
-:error
-==================
-\x{110000}
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects alternate escapes and invalid Unicode scalars — "\\x{D800}"
-:language(pcre2)
-:error
-==================
-\x{D800}
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects alternate escapes and invalid Unicode scalars — "\\uD800"
-:language(pcre2)
-:error
-==================
-\uD800
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects alternate escapes and invalid Unicode scalars — "\\u{110000}"
-:language(pcre2)
-:error
-==================
-\u{110000}
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects alternate escapes and invalid Unicode scalars — "\\u0041"
-:language(pcre2)
-:error
-==================
-\u0041
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects alternate escapes and invalid Unicode scalars — "\\u{41}"
-:language(pcre2)
-:error
-==================
-\u{41}
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects alternate escapes and invalid Unicode scalars — "\\U"
-:language(pcre2)
-:error
-==================
-\U
-------------------
-
-
-
-==================
-every quoted character is a single token
+Every quoted character is a single token (POSIX BRE)
 :language(posix_bre)
 :cst
 ==================
 \?\+\|\^\.\*\[\]\$\\
-------------------
+---
 
 0:0  - 0:20   basic_reg_exp
 0:0  - 0:20     bre_branch
@@ -984,61 +1334,12 @@ every quoted character is a single token
 0:18 - 0:20               quoted_character `\\\\`
 
 ==================
-a back-reference keeps its spelling
-:language(posix_bre)
-:cst
-==================
-\(a\)\1
-------------------
-
-0:0 - 0:7   basic_reg_exp
-0:0 - 0:7     bre_branch
-0:0 - 0:5       bre_expression
-0:0 - 0:5         simple_bre
-0:0 - 0:5           nondupl_bre
-0:0 - 0:2             "\\("
-0:2 - 0:3             expression: basic_reg_exp
-0:2 - 0:3               bre_branch
-0:2 - 0:3                 bre_expression
-0:2 - 0:3                   simple_bre
-0:2 - 0:3                     nondupl_bre
-0:2 - 0:3                       one_char_or_coll_elem_bre
-0:2 - 0:3                         ordinary_character `a`
-0:3 - 0:5             "\\)"
-0:5 - 0:7       bre_expression
-0:5 - 0:7         simple_bre
-0:5 - 0:7           nondupl_bre
-0:5 - 0:7             backreference `\\1`
-
-==================
-malformed unknown ASCII-letter escape uses standard recovery — "\\q"
-:language(posix_bre)
-:language(posix_ere)
-:error
-==================
-\q
-------------------
-
-
-
-==================
-malformed zero numeric escape uses standard recovery — "\\0"
-:language(posix_bre)
-:language(posix_ere)
-:error
-==================
-\0
-------------------
-
-
-
-==================
-every quoted character is a single token
+Every quoted character is a single token (POSIX ERE)
 :language(posix_ere)
 :cst
 ==================
 \^\.\[\]\$\(\)\|\*\+\?\{\}\\
-------------------
+---
 
 0:0  - 0:28   extended_reg_exp
 0:0  - 0:28     ere_branch
@@ -1086,232 +1387,123 @@ every quoted character is a single token
 0:26 - 0:28           quoted_character `\\\\`
 
 ==================
-fixed escapes remain atoms in both Python modes
-:language(pyregex)
+PCRE2 ignored property prefixes are separate from negation and the property name
+:language(pcre2)
 ==================
-\ \#\!\a\f\n\r\t\v\d\D\s\S\w\W\A\z\Z\b\B\
+\p{-^Lu}\p{_^Lu}
+---
 
-------------------
+(pattern
+  (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        (property_name))
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        (property_name)))))
+
+==================
+PCRE2 property names preserve ignored vertical whitespace
+:language(pcre2)
+==================
+\p{^Lu}
+---
 
 (pattern
   body: (alternation
     (concatenation
-      (literal_escape)
-      (literal_escape)
-      (literal_escape)
-      (control_escape)
-      (control_escape)
-      (control_escape)
-      (control_escape)
-      (control_escape)
-      (control_escape)
-      (character_class_escape)
-      (character_class_escape)
-      (character_class_escape)
-      (character_class_escape)
-      (character_class_escape)
-      (character_class_escape)
-      (anchor_escape)
-      (anchor_escape)
-      (anchor_escape)
-      (word_boundary_escape)
-      (word_boundary_escape)
-      (literal_escape))))
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
 
 ==================
-hexadecimal and Unicode escapes own fixed introducers and digit fields
-:language(pyregex)
-:cst
+PCRE2 property prefix "\\p-" precedes negation
+:language(pcre2)
 ==================
-\x41\u0042
-------------------
+\p{-^Lu}
+---
 
-0:0  - 0:10   pattern
-0:0  - 0:10     body: alternation
-0:0  - 0:10       concatenation
-0:0  - 0:4          hex_escape
-0:0  - 0:2            "\\x"
-0:2  - 0:4            digits: hexadecimal_digits `41`
-0:4  - 0:10         unicode_escape
-0:4  - 0:6            "\\u"
-0:6  - 0:10           digits: hexadecimal_digits `0042`
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
 
 ==================
-hex escapes expose their digits in both Python modes
-:language(pyregex)
+PCRE2 property prefix "\\p_" precedes negation
+:language(pcre2)
 ==================
-\x00|\xAf\
+\p{_^Lu}
+---
 
-------------------
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
+
+==================
+PCRE2 property prefix "\\p_- " precedes negation
+:language(pcre2)
+==================
+\p{_- ^ _L-u}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
+
+==================
+PCRE2 property prefix "\\P-" precedes negation
+:language(pcre2)
+==================
+\P{-^Lu}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
+
+==================
+PCRE2 hexadecimal octal Unicode and property escapes keep payloads
+:language(pcre2)
+==================
+\x41\x{1F600}\o{101}\N{U+41}\p{sc: Latin}\PL
+---
 
 (pattern
   body: (alternation
     (concatenation
       (hex_escape
-        digits: (hexadecimal_digits)))
-    (concatenation
+        digits: (hexadecimal_digits))
       (hex_escape
         digits: (hexadecimal_digits))
-      (literal_escape))))
-
-==================
-fixed and named Unicode escapes expose their fields
-:language(pyregex)
-==================
-\u0041|\U00000042|\N{LATIN CAPITAL LETTER A}\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (unicode_escape
-        digits: (hexadecimal_digits)))
-    (concatenation
-      (unicode_escape
-        digits: (hexadecimal_digits)))
-    (concatenation
-      (named_unicode_escape
-        name: (unicode_character_name))
-      (literal_escape))))
-
-==================
-numeric escapes follow octal and backreference boundaries
-:language(pyregex)
-==================
-\0|\00|\000|\0000|\08|\1234|\128|\300|\377|\1|\12|\8|\99|\999\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (octal_escape
-        digits: (octal_digits)))
-    (concatenation
-      (octal_escape
-        digits: (octal_digits)))
-    (concatenation
-      (octal_escape
-        digits: (octal_digits)))
-    (concatenation
       (octal_escape
         digits: (octal_digits))
-      (literal_character))
-    (concatenation
-      (octal_escape
-        digits: (octal_digits))
-      (literal_character))
-    (concatenation
-      (octal_escape
-        digits: (octal_digits))
-      (literal_character))
-    (concatenation
-      (numeric_backreference
-        group: (group_id))
-      (literal_character))
-    (concatenation
-      (octal_escape
-        digits: (octal_digits)))
-    (concatenation
-      (octal_escape
-        digits: (octal_digits)))
-    (concatenation
-      (numeric_backreference
-        group: (group_id)))
-    (concatenation
-      (numeric_backreference
-        group: (group_id)))
-    (concatenation
-      (numeric_backreference
-        group: (group_id)))
-    (concatenation
-      (numeric_backreference
-        group: (group_id)))
-    (concatenation
-      (numeric_backreference
-        group: (group_id))
-      (literal_character)
-      (literal_escape))))
-
-==================
-Python numeric escape limits retain their digit fields
-:language(pyregex)
-==================
-\377\U0010FFFF
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (octal_escape
-        digits: (octal_digits))
-      (unicode_escape
-        digits: (hexadecimal_digits)))))
-
-==================
-Python Unicode escapes admit surrogate code points
-:language(pyregex)
-==================
-\uD800\U0000DFFF
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
       (unicode_escape
         digits: (hexadecimal_digits))
-      (unicode_escape
-        digits: (hexadecimal_digits)))))
-
-==================
-named Unicode payload can begin with a brace
-:language(pyregex)
-==================
-\N{{}}\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (named_unicode_escape
-        name: (unicode_character_name))
-      (literal_character)
-      (literal_escape))))
-
-==================
-named Unicode payload owns separators through its closing brace
-:language(pyregex)
-==================
-\N{A|B}|z\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (named_unicode_escape
-        name: (unicode_character_name)))
-    (concatenation
-      (literal_character)
-      (literal_escape))))
-
-==================
-complete named Unicode escape owns an internal newline
-:language(pyregex)
-==================
-\N{A
-B}\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (named_unicode_escape
-        name: (unicode_character_name))
-      (literal_escape))))
+      (unicode_property
+        (property_escape)
+        name: (property_name))
+      (unicode_property
+        (property_escape)
+        name: (property_name)))))
 
 ==================
 Python escaped brace remains in the Unicode name
@@ -1319,7 +1511,7 @@ Python escaped brace remains in the Unicode name
 :cst
 ==================
 \N{\}}
-------------------
+---
 
 0:0 - 0:6   pattern
 0:0 - 0:6     body: alternation
@@ -1331,26 +1523,12 @@ Python escaped brace remains in the Unicode name
 0:5 - 0:6           "}"
 
 ==================
-Python escaped NUL leaves a following literal NUL
-:language(pyregex)
-:cst
-==================
-\  
-------------------
-
-0:0 - 0:3   pattern
-0:0 - 0:3     body: alternation
-0:0 - 0:3       concatenation
-0:0 - 0:2         literal_escape `\\\0`
-0:2 - 0:3         literal_character `\0`
-
-==================
 Python NUL remains inside a Unicode name
 :language(pyregex)
 :cst
 ==================
 \N{A B}
-------------------
+---
 
 0:0 - 0:7   pattern
 0:0 - 0:7     body: alternation
@@ -1362,334 +1540,118 @@ Python NUL remains inside a Unicode name
 0:6 - 0:7           "}"
 
 ==================
-Python \377 preserves bounded digits
+PCRE2 property negation separates leading ignored characters from the name
+:language(pcre2)
+:error
+==================
+\p{-^^Lu}
+---
+
+==================
+PCRE2 control numeric and assertion escapes remain distinct
+:language(pcre2)
+==================
+\a\e\f\n\r\t\cA\0\777\8\A\b\B\K\R\X\C\N\z
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_character_escape
+        character: (control_character))
+      (octal_escape
+        digits: (octal_digits))
+      (octal_escape
+        digits: (octal_digits))
+      (numeric_backreference
+        group: (group_number))
+      (anchor_escape)
+      (word_boundary_escape)
+      (word_boundary_escape)
+      (match_reset)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (anchor_escape))))
+
+==================
+Numeric escapes follow octal and backreference boundaries
 :language(pyregex)
-:cst
 ==================
-\3770
-------------------
+\0|\00|\000|\0000|\08|\1234|\128|\300|\377|\1|\12|\8|\99|\999\
 
-0:0 - 0:5   pattern
-0:0 - 0:5     body: alternation
-0:0 - 0:5       concatenation
-0:0 - 0:4         octal_escape
-0:0 - 0:1           "\\"
-0:1 - 0:4           digits: octal_digits `377`
-0:4 - 0:5         literal_character `0`
+---
 
-==================
-Python \uD800 preserves bounded digits
-:language(pyregex)
-:cst
-==================
-\uD800
-------------------
-
-0:0 - 0:6   pattern
-0:0 - 0:6     body: alternation
-0:0 - 0:6       concatenation
-0:0 - 0:6         unicode_escape
-0:0 - 0:2           "\\u"
-0:2 - 0:6           digits: hexadecimal_digits `D800`
-
-==================
-Python \uDFFF preserves bounded digits
-:language(pyregex)
-:cst
-==================
-\uDFFF
-------------------
-
-0:0 - 0:6   pattern
-0:0 - 0:6     body: alternation
-0:0 - 0:6       concatenation
-0:0 - 0:6         unicode_escape
-0:0 - 0:2           "\\u"
-0:2 - 0:6           digits: hexadecimal_digits `DFFF`
-
-==================
-Python \U0000D800 preserves bounded digits
-:language(pyregex)
-:cst
-==================
-\U0000D800
-------------------
-
-0:0  - 0:10   pattern
-0:0  - 0:10     body: alternation
-0:0  - 0:10       concatenation
-0:0  - 0:10         unicode_escape
-0:0  - 0:2            "\\U"
-0:2  - 0:10           digits: hexadecimal_digits `0000D800`
+(pattern
+  body: (alternation
+    (concatenation
+      (octal_escape
+        digits: (octal_digits)))
+    (concatenation
+      (octal_escape
+        digits: (octal_digits)))
+    (concatenation
+      (octal_escape
+        digits: (octal_digits)))
+    (concatenation
+      (octal_escape
+        digits: (octal_digits))
+      (literal_character))
+    (concatenation
+      (octal_escape
+        digits: (octal_digits))
+      (literal_character))
+    (concatenation
+      (octal_escape
+        digits: (octal_digits))
+      (literal_character))
+    (concatenation
+      (numeric_backreference
+        group: (group_id))
+      (literal_character))
+    (concatenation
+      (octal_escape
+        digits: (octal_digits)))
+    (concatenation
+      (octal_escape
+        digits: (octal_digits)))
+    (concatenation
+      (numeric_backreference
+        group: (group_id)))
+    (concatenation
+      (numeric_backreference
+        group: (group_id)))
+    (concatenation
+      (numeric_backreference
+        group: (group_id)))
+    (concatenation
+      (numeric_backreference
+        group: (group_id)))
+    (concatenation
+      (numeric_backreference
+        group: (group_id))
+      (literal_character)
+      (literal_escape))))
 
 ==================
-Python \U0000DFFF preserves bounded digits
-:language(pyregex)
-:cst
-==================
-\U0000DFFF
-------------------
-
-0:0  - 0:10   pattern
-0:0  - 0:10     body: alternation
-0:0  - 0:10       concatenation
-0:0  - 0:10         unicode_escape
-0:0  - 0:2            "\\U"
-0:2  - 0:10           digits: hexadecimal_digits `0000DFFF`
-
-==================
-Python \U000FFFFF preserves bounded digits
-:language(pyregex)
-:cst
-==================
-\U000FFFFF
-------------------
-
-0:0  - 0:10   pattern
-0:0  - 0:10     body: alternation
-0:0  - 0:10       concatenation
-0:0  - 0:10         unicode_escape
-0:0  - 0:2            "\\U"
-0:2  - 0:10           digits: hexadecimal_digits `000FFFFF`
-
-==================
-Python \U00100000 preserves bounded digits
-:language(pyregex)
-:cst
-==================
-\U00100000
-------------------
-
-0:0  - 0:10   pattern
-0:0  - 0:10     body: alternation
-0:0  - 0:10       concatenation
-0:0  - 0:10         unicode_escape
-0:0  - 0:2            "\\U"
-0:2  - 0:10           digits: hexadecimal_digits `00100000`
-
-==================
-Python \U0010FFFF preserves bounded digits
-:language(pyregex)
-:cst
-==================
-\U0010FFFF0
-------------------
-
-0:0  - 0:11   pattern
-0:0  - 0:11     body: alternation
-0:0  - 0:11       concatenation
-0:0  - 0:10         unicode_escape
-0:0  - 0:2            "\\U"
-0:2  - 0:10           digits: hexadecimal_digits `0010FFFF`
-0:10 - 0:11         literal_character `0`
-
-==================
-Python \U0010ffff preserves bounded digits
-:language(pyregex)
-:cst
-==================
-\U0010ffff
-------------------
-
-0:0  - 0:10   pattern
-0:0  - 0:10     body: alternation
-0:0  - 0:10       concatenation
-0:0  - 0:10         unicode_escape
-0:0  - 0:2            "\\U"
-0:2  - 0:10           digits: hexadecimal_digits `0010ffff`
-
-==================
-a Python octal escape above the byte maximum requires recovery
+A Python octal escape above the byte maximum requires recovery
 :language(pyregex)
 :error
 ==================
 \400
-------------------
-
-
+---
 
 ==================
-a Python class octal escape above the byte maximum requires recovery
+A Python class octal escape above the byte maximum requires recovery
 :language(pyregex)
 :error
 ==================
 [\777]
-------------------
-
-
-
-==================
-a Python Unicode escape above the code point maximum requires recovery
-:language(pyregex)
-:error
-==================
-\U00110000
-------------------
-
-
-
-==================
-a Python class Unicode escape above the code point maximum requires recovery
-:language(pyregex)
-:error
-==================
-[\UFFFFFFFF]
-------------------
-
-
-
-==================
-pyregex: out-of-range numeric escapes cannot split into shorter escapes or references — "\\777"
-:language(pyregex)
-:error
-==================
-\777
-------------------
-
-
-
-==================
-pyregex: out-of-range numeric escapes cannot split into shorter escapes or references — "\\4000"
-:language(pyregex)
-:error
-==================
-\4000
-------------------
-
-
-
-==================
-pyregex: out-of-range numeric escapes cannot split into shorter escapes or references — "\\7777"
-:language(pyregex)
-:error
-==================
-\7777
-------------------
-
-
-
-==================
-pyregex: out-of-range numeric escapes cannot split into shorter escapes or references — "\\UFFFFFFFF"
-:language(pyregex)
-:error
-==================
-\UFFFFFFFF
-------------------
-
-
-
-==================
-pyregex: malformed an escaped closer leaves a capturing name unterminated uses standard recovery — "(?P<a\\>"
-:language(pyregex)
-:error
-==================
-(?P<a\>
-------------------
-
-
-
-==================
-pyregex: malformed an escaped closer leaves a reference name unterminated uses standard recovery — "(?P=a\\)"
-:language(pyregex)
-:error
-==================
-(?P=a\)
-------------------
-
-
-
-==================
-pyregex: malformed an escaped brace leaves a Unicode character name unterminated uses standard recovery — "\\N{\\}"
-:language(pyregex)
-:error
-==================
-\N{\}
-------------------
-
-
-
-==================
-pyregex: malformed incomplete hexadecimal escape before a complete escape uses standard recovery — "\\x0\\n\\\n"
-:language(pyregex)
-:error
-==================
-\x0\n\
-
-------------------
-
-
-
-==================
-pyregex: malformed hexadecimal escape with a nonhexadecimal digit uses standard recovery — "\\xG\\\n"
-:language(pyregex)
-:error
-==================
-\xG\
-
-------------------
-
-
-
-==================
-pyregex: malformed Unicode escape without a character name uses standard recovery — "\\N{}\\\n"
-:language(pyregex)
-:error
-==================
-\N{}\
-
-------------------
-
-
-
-==================
-pyregex: malformed unknown ASCII-letter escape uses standard recovery — "\\q|z\\\n"
-:language(pyregex)
-:error
-==================
-\q|z\
-
-------------------
-
-
-
-==================
-pyregex: malformed incomplete hexadecimal escape before an alternative uses standard recovery — "\\xF|z\\\n"
-:language(pyregex)
-:error
-==================
-\xF|z\
-
-------------------
-
-
-
-==================
-pyregex: malformed incomplete short Unicode escape uses standard recovery — "\\u123|z\\\n"
-:language(pyregex)
-:error
-==================
-\u123|z\
-
-------------------
-
-
-
-==================
-pyregex: malformed incomplete long Unicode escape uses standard recovery — "\\U0000000|z\\\n"
-:language(pyregex)
-:error
-==================
-\U0000000|z\
-
-------------------
-
-
-
-==================
-pyregex: malformed unterminated named Unicode escape uses standard recovery — "\\N{NAME|z\\\n"
-:language(pyregex)
-:error
-==================
-\N{NAME|z\
-
-------------------
+---

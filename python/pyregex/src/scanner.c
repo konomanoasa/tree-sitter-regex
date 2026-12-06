@@ -1,17 +1,9 @@
+#include "tokens.h"
 #include "tree_sitter/parser.h"
 
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
-enum TokenType {
-  OPEN_BRACE,
-  LITERAL_OPEN_BRACE,
-  NUL_CHARACTER,
-  ESCAPED_NUL_CHARACTER,
-  NUMERIC_ESCAPE_START,
-  ERROR_SENTINEL,
-};
 
 static void advance(TSLexer *lexer) {
   lexer->advance(lexer, false);

@@ -15,19 +15,23 @@ include = [
   "/bindings/rust/*.rs",
   "/ecmascript/**/queries/*.scm",
   "/ecmascript/**/src/*.c",
+  "/ecmascript/**/src/*.h",
   "/ecmascript/**/src/node-types.json",
   "/ecmascript/**/src/tree_sitter/*.h",
   "/pcre2/queries/*.scm",
   "/pcre2/src/*.c",
+  "/pcre2/src/*.h",
   "/pcre2/src/node-types.json",
   "/pcre2/src/tree_sitter/*.h",
   "/posix/**/queries/*.scm",
   "/posix/**/src/*.c",
+  "/posix/**/src/*.h",
   "/posix/**/src/node-types.json",
   "/posix/**/src/tree_sitter/*.h",
   "/posix/common/*.h",
   "/python/**/queries/*.scm",
   "/python/**/src/*.c",
+  "/python/**/src/*.h",
   "/python/**/src/node-types.json",
   "/python/**/src/tree_sitter/*.h",
   "/test/bindings.test.rs",
@@ -47,4 +51,4 @@ tree-sitter-language = "=0.1.9"
 tree-sitter = "=0.27.2"
 
 [build-dependencies]
-cc = "=1.12.0"
+cc = "=1.13.0"

@@ -1,10 +1,240 @@
 ==================
-anchors word boundaries and lookarounds remain assertions
+PCRE2 symbolic lookaround introducers remain separate
+:language(pcre2)
+==================
+(?=a)(?!b)(?<=c)(?<!d)(?*e)(?<*f)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (positive_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (positive_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (non_atomic_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (non_atomic_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+PCRE2 word lookaround names remain separate
+:language(pcre2)
+==================
+(*pla:a)(*nla:b)(*plb:c)(*nlb:d)(*napla:e)(*naplb:f)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (positive_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (positive_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (non_atomic_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (non_atomic_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+PCRE2 substring scanning retains the group list before its body
+:language(pcre2)
+==================
+(*scs:(1,<name>)a)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (scan_substring_assertion
+        (group_list
+          (group_number)
+          (group_name))
+        body: (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+Lookaround direction polarity and atomic groups have distinct public nodes
+:language(pyregex)
+==================
+(?=a)(?!b)(?<=c)(?<!d)(?>e)\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (positive_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (positive_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (atomic_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (literal_escape))))
+
+==================
+Assertions and atomic groups can be repetition operands
+:language(pyregex)
+==================
+(?=a)*(?!b)+(?<=c)?(?<!d){2}(?>e)*\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (positive_lookahead_assertion
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        quantifier: (quantifier))
+      (repetition
+        operand: (negative_lookahead_assertion
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        quantifier: (quantifier))
+      (repetition
+        operand: (positive_lookbehind_assertion
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        quantifier: (quantifier))
+      (repetition
+        operand: (negative_lookbehind_assertion
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        quantifier: (quantifier
+          count: (decimal_digits)))
+      (repetition
+        operand: (atomic_group
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        quantifier: (quantifier))
+      (literal_escape))))
+
+==================
+Scoped verbose mode flows through assertion and atomic bodies
+:language(pyregex)
+==================
+(?x:(?= a # gap
+ b)(?> c ))\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (scoped_flags_group
+        enable: (flag_set)
+        body: (alternation
+          (concatenation
+            (positive_lookahead_assertion
+              body: (alternation
+                (concatenation
+                  (verbose_whitespace)
+                  (literal_character)
+                  (verbose_whitespace)
+                  (verbose_comment)
+                  (verbose_whitespace)
+                  (literal_character))))
+            (atomic_group
+              body: (alternation
+                (concatenation
+                  (verbose_whitespace)
+                  (literal_character)
+                  (verbose_whitespace)))))))
+      (literal_escape))))
+
+==================
+Lookbehind length and atomic matching semantics remain outside the CST
+:language(pyregex)
+==================
+(?<=a*)(?<!a|bc)(?>a|b)\
+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (positive_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (repetition
+              operand: (literal_character)
+              quantifier: (quantifier)))))
+      (negative_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))
+          (concatenation
+            (literal_character)
+            (literal_character))))
+      (atomic_group
+        body: (alternation
+          (concatenation
+            (literal_character))
+          (concatenation
+            (literal_character))))
+      (literal_escape))))
+
+==================
+Anchors word boundaries and lookarounds remain assertions
 :language(ecmaregex)
 :cst
 ==================
 ^\ba\B$(?=b)(?!c)(?<=d)(?<!e)
-------------------
+---
 
 0:0  - 0:29   pattern
 0:0  - 0:29     body: disjunction
@@ -77,12 +307,12 @@ anchors word boundaries and lookarounds remain assertions
 0:28 - 0:29             ")"
 
 ==================
-every lookaround supports an empty body
+Every lookaround supports an empty body
 :language(ecmaregex)
 :cst
 ==================
 (?=)(?!)(?<=)(?<!)
-------------------
+---
 
 0:0  - 0:18   pattern
 0:0  - 0:18     body: disjunction
@@ -119,16 +349,25 @@ PCRE2 quantified compatibility word boundaries preserve the source operands
 :language(pcre2)
 ==================
 [[:<:]]*[[:>:]]{0}
-------------------
+---
 
-(pattern (alternation (concatenation (repetition (word_boundary_assertion) (quantifier)) (repetition (word_boundary_assertion) (quantifier (decimal_digits))))))
+(pattern
+  (alternation
+    (concatenation
+      (repetition
+        (word_boundary_assertion)
+        (quantifier))
+      (repetition
+        (word_boundary_assertion)
+        (quantifier
+          (decimal_digits))))))
 
 ==================
 PCRE2 compatibility boundaries surround literal text
 :language(pcre2)
 ==================
 [[:<:]]word[[:>:]]
-------------------
+---
 
 (pattern
   body: (alternation
@@ -141,99 +380,11 @@ PCRE2 compatibility boundaries surround literal text
       (word_boundary_assertion))))
 
 ==================
-PCRE2 symbolic lookaround introducers remain separate
-:language(pcre2)
-==================
-(?=a)(?!b)(?<=c)(?<!d)(?*e)(?<*f)
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (positive_lookahead_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (negative_lookahead_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (positive_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (negative_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (non_atomic_lookahead_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (non_atomic_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character)))))))
-
-==================
-PCRE2 word lookaround names remain separate
-:language(pcre2)
-==================
-(*pla:a)(*nla:b)(*plb:c)(*nlb:d)(*napla:e)(*naplb:f)
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (positive_lookahead_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (negative_lookahead_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (positive_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (negative_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (non_atomic_lookahead_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (non_atomic_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character)))))))
-
-==================
-PCRE2 substring scanning retains the group list before its body
-:language(pcre2)
-==================
-(*scs:(1,<name>)a)
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (scan_substring_assertion
-        (group_list
-          (group_number)
-          (group_name))
-        body: (alternation
-          (concatenation
-            (literal_character)))))))
-
-==================
 PCRE2 word boundary < accepts *
 :language(pcre2)
 ==================
 [[:<:]]*
-------------------
+---
 
 (pattern
   body: (alternation
@@ -247,7 +398,7 @@ PCRE2 word boundary > accepts +
 :language(pcre2)
 ==================
 [[:>:]]+
-------------------
+---
 
 (pattern
   body: (alternation
@@ -261,7 +412,7 @@ PCRE2 word boundary < accepts {0}
 :language(pcre2)
 ==================
 [[:<:]]{0}
-------------------
+---
 
 (pattern
   body: (alternation
@@ -276,7 +427,7 @@ PCRE2 word boundary > accepts ??
 :language(pcre2)
 ==================
 [[:>:]]??
-------------------
+---
 
 (pattern
   body: (alternation
@@ -290,7 +441,7 @@ PCRE2 verbose layout remains inside word-boundary repetition
 :language(pcre2)
 ==================
 (?x)[[:<:]] (?#c){1,2}+
-------------------
+---
 
 (pattern
   body: (alternation
@@ -307,122 +458,12 @@ PCRE2 verbose layout remains inside word-boundary repetition
           maximum: (decimal_digits))))))
 
 ==================
-lookaround direction polarity and atomic groups have distinct public nodes
-:language(pyregex)
-==================
-(?=a)(?!b)(?<=c)(?<!d)(?>e)\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (positive_lookahead_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (negative_lookahead_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (positive_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (negative_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (atomic_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (literal_escape))))
-
-==================
-assertions and atomic groups can be repetition operands
-:language(pyregex)
-==================
-(?=a)*(?!b)+(?<=c)?(?<!d){2}(?>e)*\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (repetition
-        operand: (positive_lookahead_assertion
-          body: (alternation
-            (concatenation
-              (literal_character))))
-        quantifier: (quantifier))
-      (repetition
-        operand: (negative_lookahead_assertion
-          body: (alternation
-            (concatenation
-              (literal_character))))
-        quantifier: (quantifier))
-      (repetition
-        operand: (positive_lookbehind_assertion
-          body: (alternation
-            (concatenation
-              (literal_character))))
-        quantifier: (quantifier))
-      (repetition
-        operand: (negative_lookbehind_assertion
-          body: (alternation
-            (concatenation
-              (literal_character))))
-        quantifier: (quantifier
-          count: (decimal_digits)))
-      (repetition
-        operand: (atomic_group
-          body: (alternation
-            (concatenation
-              (literal_character))))
-        quantifier: (quantifier))
-      (literal_escape))))
-
-==================
-scoped verbose mode flows through assertion and atomic bodies
-:language(pyregex)
-==================
-(?x:(?= a # gap
- b)(?> c ))\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (scoped_flags_group
-        enable: (flag_set)
-        body: (alternation
-          (concatenation
-            (positive_lookahead_assertion
-              body: (alternation
-                (concatenation
-                  (verbose_whitespace)
-                  (literal_character)
-                  (verbose_whitespace)
-                  (verbose_comment)
-                  (verbose_whitespace)
-                  (literal_character))))
-            (atomic_group
-              body: (alternation
-                (concatenation
-                  (verbose_whitespace)
-                  (literal_character)
-                  (verbose_whitespace)))))))
-      (literal_escape))))
-
-==================
-empty bodies preserve every assertion and atomic category
+Empty bodies preserve every assertion and atomic category
 :language(pyregex)
 ==================
 (?=)(?!)(?<=)(?<!)(?>)\
 
-------------------
+---
 
 (pattern
   body: (alternation
@@ -435,64 +476,28 @@ empty bodies preserve every assertion and atomic category
       (literal_escape))))
 
 ==================
-lookbehind length and atomic matching semantics remain outside the CST
-:language(pyregex)
-==================
-(?<=a*)(?<!a|bc)(?>a|b)\
-
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (positive_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (repetition
-              operand: (literal_character)
-              quantifier: (quantifier)))))
-      (negative_lookbehind_assertion
-        body: (alternation
-          (concatenation
-            (literal_character))
-          (concatenation
-            (literal_character)
-            (literal_character))))
-      (atomic_group
-        body: (alternation
-          (concatenation
-            (literal_character))
-          (concatenation
-            (literal_character))))
-      (literal_escape))))
-
-==================
-pyregex: malformed lookahead assertion without its closer uses standard recovery — "(?=a\\\n"
+Python — Lookahead assertion without its closer
 :language(pyregex)
 :error
 ==================
 (?=a\
 
-------------------
-
-
+---
 
 ==================
-pyregex: malformed lookbehind assertion without its closer uses standard recovery — "(?<=a\\\n"
+Python — Lookbehind assertion without its closer
 :language(pyregex)
 :error
 ==================
 (?<=a\
 
-------------------
-
-
+---
 
 ==================
-pyregex: malformed verbose layout cannot split a lookbehind introducer uses standard recovery — "(?x)(?< =a)|z\\\n"
+Python — Verbose layout cannot split a lookbehind introducer
 :language(pyregex)
 :error
 ==================
 (?x)(?< =a)|z\
 
-------------------
+---

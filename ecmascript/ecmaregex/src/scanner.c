@@ -1,3 +1,4 @@
+#include "tokens.h"
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
 
@@ -5,34 +6,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-
-enum TokenType {
-  PATTERN_START,
-  DECIMAL_START,
-  OCTAL_ZERO,
-  OCTAL_NONZERO,
-  OCTAL_ZERO_TWO,
-  OCTAL_FOUR_TWO,
-  OCTAL_ZERO_THREE,
-  IDENTITY_SOURCE,
-  NULL_ZERO,
-  HEX_START,
-  UNICODE_FIXED_START,
-  UNICODE_PAIR_START,
-  UNICODE_LEAD_START,
-  UNICODE_TRAIL_START,
-  UNICODE_NON_SURROGATE_START,
-  UNICODE_CODE_POINT_START,
-  CONTROL_START,
-  CLASS_CONTROL_START,
-  NAMED_REFERENCE_START,
-  LITERAL_BACKSLASH,
-  CLASS_LITERAL_BACKSLASH,
-  LITERAL_OPEN_BRACE,
-  QUANTIFIER_OPEN,
-  UNICODE_PAIR_SEPARATOR,
-  ERROR_SENTINEL,
-};
 
 typedef struct {
   uint32_t capture_count;

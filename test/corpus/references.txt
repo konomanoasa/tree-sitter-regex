@@ -1,10 +1,10 @@
 ==================
-numeric references use the total capture count including later captures
+Numeric references use the total capture count including later captures
 :language(ecmaregex)
 :cst
 ==================
 \2(a)(b)\1
-------------------
+---
 
 0:0  - 0:10   pattern
 0:0  - 0:10     body: disjunction
@@ -43,12 +43,102 @@ numeric references use the total capture count including later captures
 0:9  - 0:10                 non_zero_digit `1`
 
 ==================
-named references keep the same delimiter ownership in all ECMAScript modes
+Named captures in separate alternatives also contribute to numeric classification
+:language(ecmaregex)
+:cst
+==================
+\2(?<x>a)|(?<x>b)
+---
+
+0:0  - 0:17   pattern
+0:0  - 0:17     body: disjunction
+0:0  - 0:9        alternative
+0:0  - 0:2          term
+0:0  - 0:2            operand: extended_atom
+0:0  - 0:1              "\\"
+0:1  - 0:2              atom_escape
+0:1  - 0:2                decimal_escape
+0:1  - 0:2                  non_zero_digit `2`
+0:2  - 0:9          term
+0:2  - 0:9            operand: extended_atom
+0:2  - 0:3              "("
+0:3  - 0:7              group_specifier
+0:3  - 0:4                "?"
+0:4  - 0:7                group_name
+0:4  - 0:5                  "<"
+0:5  - 0:6                  name: reg_exp_identifier_name
+0:5  - 0:6                    reg_exp_identifier_start
+0:5  - 0:6                      identifier_start_char
+0:5  - 0:6                        unicode_id_start `x`
+0:6  - 0:7                  ">"
+0:7  - 0:8              body: disjunction
+0:7  - 0:8                alternative
+0:7  - 0:8                  term
+0:7  - 0:8                    operand: extended_atom
+0:7  - 0:8                      extended_pattern_character
+0:7  - 0:8                        source_character `a`
+0:8  - 0:9              ")"
+0:9  - 0:10       "|"
+0:10 - 0:17       alternative
+0:10 - 0:17         term
+0:10 - 0:17           operand: extended_atom
+0:10 - 0:11             "("
+0:11 - 0:15             group_specifier
+0:11 - 0:12               "?"
+0:12 - 0:15               group_name
+0:12 - 0:13                 "<"
+0:13 - 0:14                 name: reg_exp_identifier_name
+0:13 - 0:14                   reg_exp_identifier_start
+0:13 - 0:14                     identifier_start_char
+0:13 - 0:14                       unicode_id_start `x`
+0:14 - 0:15                 ">"
+0:15 - 0:16             body: disjunction
+0:15 - 0:16               alternative
+0:15 - 0:16                 term
+0:15 - 0:16                   operand: extended_atom
+0:15 - 0:16                     extended_pattern_character
+0:15 - 0:16                       source_character `b`
+0:16 - 0:17             ")"
+
+==================
+A numeric reference before an unclosed capture requires recovery
+:language(ecmaregex)
+:error
+==================
+\1(
+---
+
+==================
+A numeric reference before an incomplete group introducer requires recovery
+:language(ecmaregex)
+:error
+==================
+\1(?
+---
+
+==================
+An unexpected closer before a numeric reference requires recovery
+:language(ecmaregex)
+:error
+==================
+)\1(a)
+---
+
+==================
+A numeric reference before an unclosed named capture requires recovery
+:language(ecmaregex)
+:error
+==================
+\1(?<x>a
+---
+
+==================
+Named references keep the same delimiter ownership in all ECMAScript modes
 :language(ecmaregex)
 :cst
 ==================
 \k<x>(?<x>a)
-------------------
+---
 
 0:0  - 0:12   pattern
 0:0  - 0:12     body: disjunction
@@ -86,12 +176,12 @@ named references keep the same delimiter ownership in all ECMAScript modes
 0:11 - 0:12             ")"
 
 ==================
-named references preserve forward and escaped names
+Named references preserve forward and escaped names
 :language(ecmaregex)
 :cst
 ==================
 \k<x>(?<x>a)\k<\u0078>?
-------------------
+---
 
 0:0  - 0:23   pattern
 0:0  - 0:23     body: disjunction
@@ -151,12 +241,12 @@ named references preserve forward and escaped names
 0:22 - 0:23               "?"
 
 ==================
-lookarounds noncapturing groups and modifier groups do not increase the capture count
+Lookarounds noncapturing groups and modifier groups do not increase the capture count
 :language(ecmaregex)
 :cst
 ==================
 \1(?:)(?=)(?!)(?<=)(?<!)(?i:)
-------------------
+---
 
 0:0  - 0:29   pattern
 0:0  - 0:29     body: disjunction
@@ -211,12 +301,12 @@ lookarounds noncapturing groups and modifier groups do not increase the capture 
 0:28 - 0:29             ")"
 
 ==================
-captures inside every lookaround and modifier body contribute to the total
+Captures inside every lookaround and modifier body contribute to the total
 :language(ecmaregex)
 :cst
 ==================
 \5\6(?=(a))(?!(b))(?<=(c))(?<!(d))(?i:(e))
-------------------
+---
 
 0:0  - 0:42   pattern
 0:0  - 0:42     body: disjunction
@@ -331,70 +421,12 @@ captures inside every lookaround and modifier body contribute to the total
 0:41 - 0:42             ")"
 
 ==================
-named captures in separate alternatives also contribute to numeric classification
-:language(ecmaregex)
-:cst
-==================
-\2(?<x>a)|(?<x>b)
-------------------
-
-0:0  - 0:17   pattern
-0:0  - 0:17     body: disjunction
-0:0  - 0:9        alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
-0:1  - 0:2                  non_zero_digit `2`
-0:2  - 0:9          term
-0:2  - 0:9            operand: extended_atom
-0:2  - 0:3              "("
-0:3  - 0:7              group_specifier
-0:3  - 0:4                "?"
-0:4  - 0:7                group_name
-0:4  - 0:5                  "<"
-0:5  - 0:6                  name: reg_exp_identifier_name
-0:5  - 0:6                    reg_exp_identifier_start
-0:5  - 0:6                      identifier_start_char
-0:5  - 0:6                        unicode_id_start `x`
-0:6  - 0:7                  ">"
-0:7  - 0:8              body: disjunction
-0:7  - 0:8                alternative
-0:7  - 0:8                  term
-0:7  - 0:8                    operand: extended_atom
-0:7  - 0:8                      extended_pattern_character
-0:7  - 0:8                        source_character `a`
-0:8  - 0:9              ")"
-0:9  - 0:10       "|"
-0:10 - 0:17       alternative
-0:10 - 0:17         term
-0:10 - 0:17           operand: extended_atom
-0:10 - 0:11             "("
-0:11 - 0:15             group_specifier
-0:11 - 0:12               "?"
-0:12 - 0:15               group_name
-0:12 - 0:13                 "<"
-0:13 - 0:14                 name: reg_exp_identifier_name
-0:13 - 0:14                   reg_exp_identifier_start
-0:13 - 0:14                     identifier_start_char
-0:13 - 0:14                       unicode_id_start `x`
-0:14 - 0:15                 ">"
-0:15 - 0:16             body: disjunction
-0:15 - 0:16               alternative
-0:15 - 0:16                 term
-0:15 - 0:16                   operand: extended_atom
-0:15 - 0:16                     extended_pattern_character
-0:15 - 0:16                       source_character `b`
-0:16 - 0:17             ")"
-
-==================
-without named captures k is an identity escape inside and outside classes
+Without named captures k is an identity escape inside and outside classes
 :language(ecmaregex)
 :cst
 ==================
 \k<x>[\k]\k
-------------------
+---
 
 0:0  - 0:11   pattern
 0:0  - 0:11     body: disjunction
@@ -443,12 +475,12 @@ without named captures k is an identity escape inside and outside classes
 0:10 - 0:11                     source_character `k`
 
 ==================
-a named group spelling in a class cannot enable named references
+A named group spelling in a class cannot enable named references
 :language(ecmaregex)
 :cst
 ==================
 \k<x>[(?<x>)]
-------------------
+---
 
 0:0  - 0:13   pattern
 0:0  - 0:13     body: disjunction
@@ -496,12 +528,12 @@ a named group spelling in a class cannot enable named references
 0:12 - 0:13               "]"
 
 ==================
-an escaped named group spelling cannot enable named references
+An escaped named group spelling cannot enable named references
 :language(ecmaregex)
 :cst
 ==================
 \k<x>\(\?<x>\)
-------------------
+---
 
 0:0  - 0:14   pattern
 0:0  - 0:14     body: disjunction
@@ -564,12 +596,12 @@ an escaped named group spelling cannot enable named references
 0:13 - 0:14                     source_character `)`
 
 ==================
-escaped parentheses do not create captures
+Escaped parentheses do not create captures
 :language(ecmaregex)
 :cst
 ==================
 \1\(a\)
-------------------
+---
 
 0:0 - 0:7   pattern
 0:0 - 0:7     body: disjunction
@@ -604,12 +636,12 @@ escaped parentheses do not create captures
 0:6 - 0:7                     source_character `)`
 
 ==================
-parentheses inside a basic class do not create captures
+Parentheses inside a basic class do not create captures
 :language(ecmaregex)
 :cst
 ==================
 \1[(a)]
-------------------
+---
 
 0:0 - 0:7   pattern
 0:0 - 0:7     body: disjunction
@@ -639,12 +671,12 @@ parentheses inside a basic class do not create captures
 0:6 - 0:7               "]"
 
 ==================
-encoded parentheses do not create source captures
+Encoded parentheses do not create source captures
 :language(ecmaregex)
 :cst
 ==================
 \1\u0028\x28
-------------------
+---
 
 0:0  - 0:12   pattern
 0:0  - 0:12     body: disjunction
@@ -680,12 +712,12 @@ encoded parentheses do not create source captures
 0:11 - 0:12                   hex_digit `8`
 
 ==================
-an escaped backslash leaves the following parenthesis available to open a capture
+An escaped backslash leaves the following parenthesis available to open a capture
 :language(ecmaregex)
 :cst
 ==================
 \1\\(a)
-------------------
+---
 
 0:0 - 0:7   pattern
 0:0 - 0:7     body: disjunction
@@ -716,12 +748,12 @@ an escaped backslash leaves the following parenthesis available to open a captur
 0:6 - 0:7             ")"
 
 ==================
-the entire decimal value is tested before falling back to octal
+The entire decimal value is tested before falling back to octal
 :language(ecmaregex)
 :cst
 ==================
 \11\18(a)
-------------------
+---
 
 0:0 - 0:9   pattern
 0:0 - 0:9     body: disjunction
@@ -758,82 +790,12 @@ the entire decimal value is tested before falling back to octal
 0:8 - 0:9             ")"
 
 ==================
-eight becomes a reference only when all digits fit the total capture count
-:language(ecmaregex)
-:cst
-==================
-\8\81\9()()()()()()()()
-------------------
-
-0:0  - 0:23   pattern
-0:0  - 0:23     body: disjunction
-0:0  - 0:23       alternative
-0:0  - 0:2          term
-0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
-0:1  - 0:2                  non_zero_digit `8`
-0:2  - 0:4          term
-0:2  - 0:4            operand: extended_atom
-0:2  - 0:3              "\\"
-0:3  - 0:4              atom_escape
-0:3  - 0:4                character_escape
-0:3  - 0:4                  identity_escape
-0:3  - 0:4                    source_character_identity_escape
-0:3  - 0:4                      source_character `8`
-0:4  - 0:5          term
-0:4  - 0:5            operand: extended_atom
-0:4  - 0:5              extended_pattern_character
-0:4  - 0:5                source_character `1`
-0:5  - 0:7          term
-0:5  - 0:7            operand: extended_atom
-0:5  - 0:6              "\\"
-0:6  - 0:7              atom_escape
-0:6  - 0:7                character_escape
-0:6  - 0:7                  identity_escape
-0:6  - 0:7                    source_character_identity_escape
-0:6  - 0:7                      source_character `9`
-0:7  - 0:9          term
-0:7  - 0:9            operand: extended_atom
-0:7  - 0:8              "("
-0:8  - 0:9              ")"
-0:9  - 0:11         term
-0:9  - 0:11           operand: extended_atom
-0:9  - 0:10             "("
-0:10 - 0:11             ")"
-0:11 - 0:13         term
-0:11 - 0:13           operand: extended_atom
-0:11 - 0:12             "("
-0:12 - 0:13             ")"
-0:13 - 0:15         term
-0:13 - 0:15           operand: extended_atom
-0:13 - 0:14             "("
-0:14 - 0:15             ")"
-0:15 - 0:17         term
-0:15 - 0:17           operand: extended_atom
-0:15 - 0:16             "("
-0:16 - 0:17             ")"
-0:17 - 0:19         term
-0:17 - 0:19           operand: extended_atom
-0:17 - 0:18             "("
-0:18 - 0:19             ")"
-0:19 - 0:21         term
-0:19 - 0:21           operand: extended_atom
-0:19 - 0:20             "("
-0:20 - 0:21             ")"
-0:21 - 0:23         term
-0:21 - 0:23           operand: extended_atom
-0:21 - 0:22             "("
-0:22 - 0:23             ")"
-
-==================
-nine and multidigit decimal references are recognized with enough captures
+Nine and multidigit decimal references are recognized with enough captures
 :language(ecmaregex)
 :cst
 ==================
 \9\10()()()()()()()()()()
-------------------
+---
 
 0:0  - 0:25   pattern
 0:0  - 0:25     body: disjunction
@@ -894,12 +856,12 @@ nine and multidigit decimal references are recognized with enough captures
 0:24 - 0:25             ")"
 
 ==================
-references octal prefixes and remaining digits own distinct source ranges
+References octal prefixes and remaining digits own distinct source ranges
 :language(ecmaregex)
 :cst
 ==================
 \1(a)\1234\8
-------------------
+---
 
 0:0  - 0:12   pattern
 0:0  - 0:12     body: disjunction
@@ -943,12 +905,12 @@ references octal prefixes and remaining digits own distinct source ranges
 0:11 - 0:12                     source_character `8`
 
 ==================
-named reference classification does not resolve the requested name
+Named reference classification does not resolve the requested name
 :language(ecmaregex)
 :cst
 ==================
 \k<other>(?<x>a)
-------------------
+---
 
 0:0  - 0:16   pattern
 0:0  - 0:16     body: disjunction
@@ -998,12 +960,12 @@ named reference classification does not resolve the requested name
 0:15 - 0:16             ")"
 
 ==================
-an escaped class closer keeps apparent captures inside the class
+An escaped class closer keeps apparent captures inside the class
 :language(ecmaregex)
 :cst
 ==================
 \1[^\](a)]
-------------------
+---
 
 0:0  - 0:10   pattern
 0:0  - 0:10     body: disjunction
@@ -1041,39 +1003,12 @@ an escaped class closer keeps apparent captures inside the class
 0:9  - 0:10               "]"
 
 ==================
-the first unescaped closer ends an empty class before a capture
-:language(ecmaregex)
-:cst
-==================
-\1[]()
-------------------
-
-0:0 - 0:6   pattern
-0:0 - 0:6     body: disjunction
-0:0 - 0:6       alternative
-0:0 - 0:2         term
-0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               decimal_escape
-0:1 - 0:2                 non_zero_digit `1`
-0:2 - 0:4         term
-0:2 - 0:4           operand: extended_atom
-0:2 - 0:4             character_class
-0:2 - 0:3               "["
-0:3 - 0:4               "]"
-0:4 - 0:6         term
-0:4 - 0:6           operand: extended_atom
-0:4 - 0:5             "("
-0:5 - 0:6             ")"
-
-==================
-an incomplete control escape does not hide the following capture
+An incomplete control escape does not hide the following capture
 :language(ecmaregex)
 :cst
 ==================
 \1\c(a)
-------------------
+---
 
 0:0 - 0:7   pattern
 0:0 - 0:7     body: disjunction
@@ -1103,101 +1038,11 @@ an incomplete control escape does not hide the following capture
 0:6 - 0:7             ")"
 
 ==================
-a numeric reference before an unclosed capture requires recovery
-:language(ecmaregex)
-:error
-==================
-\1(
-------------------
-
-
-
-==================
-a numeric reference before an incomplete group introducer requires recovery
-:language(ecmaregex)
-:error
-==================
-\1(?
-------------------
-
-
-
-==================
-a named reference before an incomplete named group requires recovery
-:language(ecmaregex)
-:error
-==================
-\k<x>(?<
-------------------
-
-
-
-==================
-apparent captures inside an unclosed class require recovery
-:language(ecmaregex)
-:error
-==================
-\1[(a)
-------------------
-
-
-
-==================
-a named capture disables the k identity escape inside a class
-:language(ecmaregex)
-:error
-==================
-[\k](?<x>a)
-------------------
-
-
-
-==================
-a named capture requires the body k escape to introduce a group name
-:language(ecmaregex)
-:error
-==================
-\k(?<x>a)
-------------------
-
-
-
-==================
-an unexpected closer before a numeric reference requires recovery
-:language(ecmaregex)
-:error
-==================
-)\1(a)
-------------------
-
-
-
-==================
-a malformed reference before a complete named capture requires recovery
-:language(ecmaregex)
-:error
-==================
-(\k<x)(?<x>a)
-------------------
-
-
-
-==================
-a numeric reference before an unclosed named capture requires recovery
-:language(ecmaregex)
-:error
-==================
-\1(?<x>a
-------------------
-
-
-
-==================
 PCRE2 named capture and reference keep their names
 :language(pcre2)
 ==================
 (?<foo>a)\k<foo>
-------------------
+---
 
 (pattern
   body: (alternation
@@ -1215,7 +1060,7 @@ PCRE2 branch reset with too few captures leaves an octal escape
 :language(pcre2)
 ==================
 (?|(a)|(b)(c))\11
-------------------
+---
 
 (pattern
   body: (alternation
@@ -1240,72 +1085,11 @@ PCRE2 branch reset with too few captures leaves an octal escape
         digits: (octal_digits)))))
 
 ==================
-PCRE2 backreference spellings retain numbers and names
-:language(pcre2)
-==================
-\g{-1}\g2\g{name}\k'name'
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (backreference
-        group: (group_number))
-      (backreference
-        group: (group_number))
-      (backreference
-        group: (group_name))
-      (backreference
-        group: (group_name)))))
-
-==================
-PCRE2 subroutine calls preserve their source forms
-:language(pcre2)
-==================
-(?R)(?0)(?-1)(?+2)(?&name)(?P>name)\g<name>\g'1'
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (subroutine_call)
-      (subroutine_call
-        group: (group_number))
-      (subroutine_call
-        group: (group_number))
-      (subroutine_call
-        group: (group_number))
-      (subroutine_call
-        group: (group_name))
-      (subroutine_call
-        group: (group_name))
-      (subroutine_call
-        group: (group_name))
-      (subroutine_call
-        group: (group_number)))))
-
-==================
-PCRE2 recursive calls retain their group lists
-:language(pcre2)
-==================
-(?R(1,<name>,'other'))
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (subroutine_call
-        (group_list
-          (group_number)
-          (group_name)
-          (group_name))))))
-
-==================
 PCRE2 a three-digit octal escape wins over an eleven-capture prefix
 :language(pcre2)
 ==================
 (a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)\118
-------------------
+---
 
 (pattern
   body: (alternation
@@ -1359,68 +1143,11 @@ PCRE2 a three-digit octal escape wins over an eleven-capture prefix
       (literal_character))))
 
 ==================
-PCRE2 two-digit backreference uses eleven preceding captures
-:language(pcre2)
-==================
-(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)\11
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (capturing_group
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (numeric_backreference
-        group: (group_number)))))
-
-==================
 PCRE2 branch reset counts the largest branch of 11 captures
 :language(pcre2)
 ==================
 (?|()()()()()()()()()()()|())\11
-------------------
+---
 
 (pattern
   body: (alternation
@@ -1449,7 +1176,7 @@ PCRE2 branch reset counts the largest branch of 10 captures
 :language(pcre2)
 ==================
 (?|()()()()()()()()()()|())\11
-------------------
+---
 
 (pattern
   body: (alternation
@@ -1477,7 +1204,7 @@ PCRE2 three-digit reference uses 118 preceding captures
 :language(pcre2)
 ==================
 ()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()\118
-------------------
+---
 
 (pattern
   body: (alternation
@@ -1609,7 +1336,7 @@ PCRE2 name and decimal leaves preserve nonempty source
 :cst
 ==================
 (?<name>a){012}(?(VERSION=1001.01001)b)\k<name>
-------------------
+---
 
 0:0  - 0:47   pattern
 0:0  - 0:47     body: alternation
@@ -1650,76 +1377,12 @@ PCRE2 name and decimal leaves preserve nonempty source
 0:46 - 0:47           ">"
 
 ==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "\\k<1>"
-:language(pcre2)
-:error
-==================
-\k<1>
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "\\k'-1'"
-:language(pcre2)
-:error
-==================
-\k'-1'
-------------------
-
-
-
-==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "\\k{ +1 }"
-:language(pcre2)
-:error
-==================
-\k{ +1 }
-------------------
-
-
-
-==================
-PCRE2 missing name or number in "\\k<>"
-:language(pcre2)
-:error
-==================
-\k<>
-------------------
-==================
-posix_bre: empty capture may be referenced
-:language(posix_bre)
-==================
-\(\)\1
-------------------
-
-(basic_reg_exp
-  (bre_branch
-    (bre_expression
-      (simple_bre
-        (nondupl_bre)))
-    (bre_expression
-      (simple_bre
-        (nondupl_bre
-          (backreference))))))
-
-==================
-posix_ere: malformed backreference extension uses standard recovery — "\\1"
-:language(posix_ere)
-:error
-==================
-\1
-------------------
-
-
-
-==================
-named reference introducer and operator own separate source ranges
+Named reference introducer and operator own separate source ranges
 :language(pyregex)
 :cst
 ==================
 (?P=name)
-------------------
+---
 
 0:0 - 0:9   pattern
 0:0 - 0:9     body: alternation
@@ -1732,12 +1395,12 @@ named reference introducer and operator own separate source ranges
 0:8 - 0:9           ")"
 
 ==================
-reference spelling remains structural without semantic validation
+Reference spelling remains structural without semantic validation
 :language(pyregex)
 ==================
 (?P<a-b>x)(?P=a-b)(?(12x)y|z)(?(000)q)\
 
-------------------
+---
 
 (pattern
   body: (alternation
@@ -1762,12 +1425,12 @@ reference spelling remains structural without semantic validation
       (literal_escape))))
 
 ==================
-group and reference payloads can begin with a brace
+Group and reference payloads can begin with a brace
 :language(pyregex)
 ==================
 (?P<{>a)(?P={})(?({)a|b)\
 
-------------------
+---
 
 (pattern
   body: (alternation
@@ -1792,9 +1455,24 @@ Python escaped closers remain in names until the next unescaped delimiter
 :language(pyregex)
 ==================
 (?P<a\>>x)(?P=a\))(?(a\))b)\N{\}}
-------------------
+---
 
-(pattern (alternation (concatenation (named_capturing_group (group_name) (alternation (concatenation (literal_character)))) (named_backreference (group_name)) (conditional_group (group_name) (concatenation (literal_character))) (named_unicode_escape (unicode_character_name)))))
+(pattern
+  (alternation
+    (concatenation
+      (named_capturing_group
+        (group_name)
+        (alternation
+          (concatenation
+            (literal_character))))
+      (named_backreference
+        (group_name))
+      (conditional_group
+        (group_name)
+        (concatenation
+          (literal_character)))
+      (named_unicode_escape
+        (unicode_character_name)))))
 
 ==================
 Python escaped parenthesis remains in the reference name
@@ -1802,7 +1480,7 @@ Python escaped parenthesis remains in the reference name
 :cst
 ==================
 (?P=a\))
-------------------
+---
 
 0:0 - 0:8   pattern
 0:0 - 0:8     body: alternation
@@ -1815,12 +1493,126 @@ Python escaped parenthesis remains in the reference name
 0:7 - 0:8           ")"
 
 ==================
+Eight becomes a reference only when all digits fit the total capture count
+:language(ecmaregex)
+:cst
+==================
+\8\81\9()()()()()()()()
+---
+
+0:0  - 0:23   pattern
+0:0  - 0:23     body: disjunction
+0:0  - 0:23       alternative
+0:0  - 0:2          term
+0:0  - 0:2            operand: extended_atom
+0:0  - 0:1              "\\"
+0:1  - 0:2              atom_escape
+0:1  - 0:2                decimal_escape
+0:1  - 0:2                  non_zero_digit `8`
+0:2  - 0:4          term
+0:2  - 0:4            operand: extended_atom
+0:2  - 0:3              "\\"
+0:3  - 0:4              atom_escape
+0:3  - 0:4                character_escape
+0:3  - 0:4                  identity_escape
+0:3  - 0:4                    source_character_identity_escape
+0:3  - 0:4                      source_character `8`
+0:4  - 0:5          term
+0:4  - 0:5            operand: extended_atom
+0:4  - 0:5              extended_pattern_character
+0:4  - 0:5                source_character `1`
+0:5  - 0:7          term
+0:5  - 0:7            operand: extended_atom
+0:5  - 0:6              "\\"
+0:6  - 0:7              atom_escape
+0:6  - 0:7                character_escape
+0:6  - 0:7                  identity_escape
+0:6  - 0:7                    source_character_identity_escape
+0:6  - 0:7                      source_character `9`
+0:7  - 0:9          term
+0:7  - 0:9            operand: extended_atom
+0:7  - 0:8              "("
+0:8  - 0:9              ")"
+0:9  - 0:11         term
+0:9  - 0:11           operand: extended_atom
+0:9  - 0:10             "("
+0:10 - 0:11             ")"
+0:11 - 0:13         term
+0:11 - 0:13           operand: extended_atom
+0:11 - 0:12             "("
+0:12 - 0:13             ")"
+0:13 - 0:15         term
+0:13 - 0:15           operand: extended_atom
+0:13 - 0:14             "("
+0:14 - 0:15             ")"
+0:15 - 0:17         term
+0:15 - 0:17           operand: extended_atom
+0:15 - 0:16             "("
+0:16 - 0:17             ")"
+0:17 - 0:19         term
+0:17 - 0:19           operand: extended_atom
+0:17 - 0:18             "("
+0:18 - 0:19             ")"
+0:19 - 0:21         term
+0:19 - 0:21           operand: extended_atom
+0:19 - 0:20             "("
+0:20 - 0:21             ")"
+0:21 - 0:23         term
+0:21 - 0:23           operand: extended_atom
+0:21 - 0:22             "("
+0:22 - 0:23             ")"
+
+==================
+The first unescaped closer ends an empty class before a capture
+:language(ecmaregex)
+:cst
+==================
+\1[]()
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     body: disjunction
+0:0 - 0:6       alternative
+0:0 - 0:2         term
+0:0 - 0:2           operand: extended_atom
+0:0 - 0:1             "\\"
+0:1 - 0:2             atom_escape
+0:1 - 0:2               decimal_escape
+0:1 - 0:2                 non_zero_digit `1`
+0:2 - 0:4         term
+0:2 - 0:4           operand: extended_atom
+0:2 - 0:4             character_class
+0:2 - 0:3               "["
+0:3 - 0:4               "]"
+0:4 - 0:6         term
+0:4 - 0:6           operand: extended_atom
+0:4 - 0:5             "("
+0:5 - 0:6             ")"
+
+==================
+POSIX BRE — Empty capture may be referenced
+:language(posix_bre)
+==================
+\(\)\1
+---
+
+(basic_reg_exp
+  (bre_branch
+    (bre_expression
+      (simple_bre
+        (nondupl_bre)))
+    (bre_expression
+      (simple_bre
+        (nondupl_bre
+          (backreference))))))
+
+==================
 Python NUL remains inside a reference name
 :language(pyregex)
 :cst
 ==================
 (?P=a b)
-------------------
+---
 
 0:0 - 0:8   pattern
 0:0 - 0:8     body: alternation
@@ -1833,31 +1625,225 @@ Python NUL remains inside a reference name
 0:7 - 0:8           ")"
 
 ==================
-pyregex: malformed layout cannot separate the named reference introducer from its operator uses standard recovery — "(?P =name)"
+A named reference before an incomplete named group requires recovery
+:language(ecmaregex)
+:error
+==================
+\k<x>(?<
+---
+
+==================
+Apparent captures inside an unclosed class require recovery
+:language(ecmaregex)
+:error
+==================
+\1[(a)
+---
+
+==================
+A named capture disables the k identity escape inside a class
+:language(ecmaregex)
+:error
+==================
+[\k](?<x>a)
+---
+
+==================
+A malformed reference before a complete named capture requires recovery
+:language(ecmaregex)
+:error
+==================
+(\k<x)(?<x>a)
+---
+
+==================
+PCRE2 missing name or number in "\\k<>"
+:language(pcre2)
+:error
+==================
+\k<>
+---
+
+==================
+Python — Layout cannot separate the named reference introducer from its operator
 :language(pyregex)
 :error
 ==================
 (?P =name)
-------------------
-
-
+---
 
 ==================
-pyregex: malformed empty named backreference uses standard recovery — "(?P=)\\\n"
-:language(pyregex)
-:error
-==================
-(?P=)\
-
-------------------
-
-
-
-==================
-pyregex: malformed unterminated named reference uses standard recovery — "(?P=name|z\\\n"
+Python — Unterminated named reference
 :language(pyregex)
 :error
 ==================
 (?P=name|z\
 
-------------------
+---
+
+==================
+PCRE2 backreference spellings retain numbers and names
+:language(pcre2)
+==================
+\g{-1}\g2\g{name}\k'name'
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (backreference
+        group: (group_number))
+      (backreference
+        group: (group_number))
+      (backreference
+        group: (group_name))
+      (backreference
+        group: (group_name)))))
+
+==================
+PCRE2 two-digit backreference uses eleven preceding captures
+:language(pcre2)
+==================
+(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)\11
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (numeric_backreference
+        group: (group_number)))))
+
+==================
+PCRE2 rejects a digit as an angle-bracket backreference name
+:language(pcre2)
+:error
+==================
+\k<1>
+---
+
+==================
+PCRE2 rejects a signed number as a quoted backreference name
+:language(pcre2)
+:error
+==================
+\k'-1'
+---
+
+==================
+PCRE2 rejects a spaced signed number as a braced backreference name
+:language(pcre2)
+:error
+==================
+\k{ +1 }
+---
+
+==================
+POSIX ERE — Backreference extension
+:language(posix_ere)
+:error
+==================
+\1
+---
+
+==================
+Python — Empty named backreference
+:language(pyregex)
+:error
+==================
+(?P=)\
+
+---
+
+==================
+A named capture requires the body k escape to introduce a group name
+:language(ecmaregex)
+:error
+==================
+\k(?<x>a)
+---
+
+==================
+PCRE2 subroutine calls preserve their source forms
+:language(pcre2)
+==================
+(?R)(?0)(?-1)(?+2)(?&name)(?P>name)\g<name>\g'1'
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (subroutine_call)
+      (subroutine_call
+        group: (group_number))
+      (subroutine_call
+        group: (group_number))
+      (subroutine_call
+        group: (group_number))
+      (subroutine_call
+        group: (group_name))
+      (subroutine_call
+        group: (group_name))
+      (subroutine_call
+        group: (group_name))
+      (subroutine_call
+        group: (group_number)))))
+
+==================
+PCRE2 recursive calls retain their group lists
+:language(pcre2)
+==================
+(?R(1,<name>,'other'))
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (subroutine_call
+        (group_list
+          (group_number)
+          (group_name)
+          (group_name))))))

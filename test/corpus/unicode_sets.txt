@@ -1,46 +1,55 @@
 ==================
-a class escape cannot be a Unicode set range endpoint
-:language(pyregex)
-:error
-==================
-[\d-a]
-------------------
-
-
-
-==================
 PCRE2 class operators preserve left association and precedence
 :language(pcre2)
 ==================
 (?[[a]|[b]^[c]&![d]])
-------------------
+---
 
-(pattern (alternation (concatenation (extended_character_class (class_symmetric_difference (class_union (character_class (class_character)) (character_class (class_character))) (class_intersection (character_class (class_character)) (class_complement (character_class (class_character)))))))))
-
-==================
-PCRE2 extended classes take POSIX class operands outside nested classes
-:language(pcre2)
-==================
-(?[ [:alpha:] - [z] ])
-------------------
-
-(pattern (alternation (concatenation (extended_character_class (verbose_whitespace) (class_subtraction (posix_character_class (class_name)) (verbose_whitespace) (verbose_whitespace) (character_class (class_character))) (verbose_whitespace)))))
+(pattern
+  (alternation
+    (concatenation
+      (extended_character_class
+        (class_symmetric_difference
+          (class_union
+            (character_class
+              (class_character))
+            (character_class
+              (class_character)))
+          (class_intersection
+            (character_class
+              (class_character))
+            (class_complement
+              (character_class
+                (class_character)))))))))
 
 ==================
 PCRE2 extended classes ignore quote markers between operands
 :language(pcre2)
 ==================
 (?[\E[a]&\Q\E![b]\E])
-------------------
+---
 
-(pattern (alternation (concatenation (extended_character_class (quote_end) (class_intersection (character_class (class_character)) (quote_start) (quote_end) (class_complement (character_class (class_character)))) (quote_end)))))
+(pattern
+  (alternation
+    (concatenation
+      (extended_character_class
+        (quote_end)
+        (class_intersection
+          (character_class
+            (class_character))
+          (quote_start)
+          (quote_end)
+          (class_complement
+            (character_class
+              (class_character))))
+        (quote_end)))))
 
 ==================
 PCRE2 intersection owns a range and complemented class
 :language(pcre2)
 ==================
 (?[ [a-z] & ![q] ])
-------------------
+---
 
 (pattern
   body: (alternation
@@ -60,11 +69,49 @@ PCRE2 intersection owns a range and complemented class
         (verbose_whitespace)))))
 
 ==================
+PCRE2 an incomplete collating prefix remains an ordinary class operand
+:language(pcre2)
+==================
+(?[ [.a] ])
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (extended_character_class
+        (verbose_whitespace)
+        expression: (character_class
+          (class_character)
+          (class_character))
+        (verbose_whitespace)))))
+
+==================
+PCRE2 extended classes take POSIX class operands outside nested classes
+:language(pcre2)
+==================
+(?[ [:alpha:] - [z] ])
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (extended_character_class
+        (verbose_whitespace)
+        (class_subtraction
+          (posix_character_class
+            (class_name))
+          (verbose_whitespace)
+          (verbose_whitespace)
+          (character_class
+            (class_character)))
+        (verbose_whitespace)))))
+
+==================
 PCRE2 set expressions preserve nested subtraction and symmetric difference
 :language(pcre2)
 ==================
 (?[ \p{L} | (\d - [3]) ^ [a] ])
-------------------
+---
 
 (pattern
   body: (alternation
@@ -92,108 +139,83 @@ PCRE2 set expressions preserve nested subtraction and symmetric difference
         (verbose_whitespace)))))
 
 ==================
-PCRE2 an incomplete collating prefix remains an ordinary class operand
-:language(pcre2)
+A class escape cannot be a Unicode set range endpoint
+:language(pyregex)
+:error
 ==================
-(?[ [.a] ])
-------------------
-
-(pattern
-  body: (alternation
-    (concatenation
-      (extended_character_class
-        (verbose_whitespace)
-        expression: (character_class
-          (class_character)
-          (class_character))
-        (verbose_whitespace)))))
+[\d-a]
+---
 
 ==================
-pcre2: PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "(?[[[=a=]]])"
+PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "(?[[[=a=]]])"
 :language(pcre2)
 :error
 ==================
 (?[[[=a=]]])
-------------------
-
-
+---
 
 ==================
-pcre2: PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "(?[ [.a.] ])"
+PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "(?[ [.a.] ])"
 :language(pcre2)
 :error
 ==================
 (?[ [.a.] ])
-------------------
-
-
+---
 
 ==================
-pcre2: PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "(?[[=a=]&[b]])"
+PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "(?[[=a=]&[b]])"
 :language(pcre2)
 :error
 ==================
 (?[[=a=]&[b]])
-------------------
-
-
+---
 
 ==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "(?[a])"
+PCRE2 rejects a bare letter as an extended class operand
 :language(pcre2)
 :error
 ==================
 (?[a])
-------------------
-
-
+---
 
 ==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "(?[ [a]\n])"
+PCRE2 rejects an unescaped newline after an extended class operand
 :language(pcre2)
 :error
 ==================
 (?[ [a]
 ])
-------------------
-
-
+---
 
 ==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "(?[ [a]#c\n])"
+PCRE2 rejects a hash comment after an extended class operand
 :language(pcre2)
 :error
 ==================
 (?[ [a]#c
 ])
-------------------
-
-
+---
 
 ==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "(?[(?#c)[a]])"
+PCRE2 rejects a comment group before an extended class operand
 :language(pcre2)
 :error
 ==================
 (?[(?#c)[a]])
-------------------
-
-
+---
 
 ==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "(?[\\Qa\\E])"
+PCRE2 rejects quoted literal text as an extended class operand
 :language(pcre2)
 :error
 ==================
 (?[\Qa\E])
-------------------
-
-
+---
 
 ==================
-pcre2: PCRE2 rejects incomplete structures using standard recovery — "(?[[a]\\Q&\\E[b]])"
+PCRE2 rejects a quoted ampersand between extended class operands
 :language(pcre2)
 :error
 ==================
 (?[[a]\Q&\E[b]])
-------------------
+---

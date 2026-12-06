@@ -10,10 +10,12 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { generateParsers, grammars, packageName, root } from "./tree-sitter.js";
 
+const unicodeCheckTimeoutMs = 60_000;
 const generatedPaths = [
   "grammar.json",
   "node-types.json",
   "parser.c",
+  "tokens.h",
   join("tree_sitter", "alloc.h"),
   join("tree_sitter", "array.h"),
   join("tree_sitter", "parser.h"),
@@ -138,15 +140,20 @@ function checkParser(grammar, generatedRoot) {
   return metrics.LANGUAGE_VERSION;
 }
 
-function main(arguments_) {
-  if (arguments_.length !== 0) {
+function main(args) {
+  if (args.length !== 0) {
     throw new Error("Usage: node scripts/check-generated.js");
   }
 
   const unicode = spawnSync(
     process.execPath,
     [join(root, "scripts", "generate-unicode.js"), "--check"],
-    { cwd: root, stdio: "inherit", timeout: 60_000, killSignal: "SIGKILL" },
+    {
+      cwd: root,
+      stdio: "inherit",
+      timeout: unicodeCheckTimeoutMs,
+      killSignal: "SIGKILL",
+    },
   );
   if (unicode.error) throw unicode.error;
   if (unicode.status !== 0) return 1;

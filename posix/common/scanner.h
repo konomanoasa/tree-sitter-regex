@@ -12,8 +12,10 @@
 #endif
 
 #if POSIX_REGEX_MODE == 0
+#include "../bre/src/tokens.h"
 #define POSIX_REGEX_LANGUAGE posix_bre
 #elif POSIX_REGEX_MODE == 1
+#include "../ere/src/tokens.h"
 #define POSIX_REGEX_LANGUAGE posix_ere
 #else
 #error "POSIX_REGEX_MODE must be 0 for BRE or 1 for ERE"
@@ -25,20 +27,6 @@
   REGEX_SCANNER_ENTRY_INNER(language, suffix)
 
 #define REGEX_SCANNER(suffix) REGEX_SCANNER_ENTRY(POSIX_REGEX_LANGUAGE, suffix)
-
-enum TokenType {
-  COLLATING_SYMBOL_SINGLE,
-  COLLATING_SYMBOL_MULTI,
-  COLLATING_SYMBOL_META,
-  EQUIVALENCE_CLASS_SINGLE,
-  EQUIVALENCE_CLASS_MULTI,
-  BRACKET_OPEN_CHARACTER,
-  TRAILING_BRACKET_HYPHEN,
-#if POSIX_REGEX_MODE == 0
-  BRE_RIGHT_ANCHOR,
-#endif
-  ERROR_SENTINEL,
-};
 
 typedef struct {
   int32_t terminator;

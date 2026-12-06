@@ -14,7 +14,6 @@ function leading($, name) {
   return alias($[`_leading_${name}`], $[name]);
 }
 
-// Negated classes exclude NUL.
 function nul($, name) {
   return alias("\0", $[name]);
 }
