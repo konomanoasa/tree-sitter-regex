@@ -6,10 +6,22 @@ import {
   guaranteedPcre2ScopeDepth,
   parse,
   parseSummary,
-  pyregexGrammar,
+  pyRegexGrammar,
 } from "./support/parser.js";
 
 const unfinishedEscapeTimeoutMicros = 100_000;
+
+const rustGrammar = grammars.find(({ name }) => name === "rs_regex");
+const nestedClassDepth = 1024;
+
+test("rs_regex: nested classes reach EOF and a missing closing bracket recovers", () => {
+  const nested = `${"[".repeat(nestedClassDepth)}a${"]".repeat(nestedClassDepth)}`;
+  assert.equal(parseSummary(rustGrammar, nested).successful, true);
+  assert.equal(
+    parseSummary(rustGrammar, nested.slice(0, -1)).successful,
+    false,
+  );
+});
 
 const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
 
@@ -206,24 +218,24 @@ test("PCRE2 completed nested group headers preserve fields after closing repairs
   }
 });
 
-test(`${pyregexGrammar.name}: unfinished groups and escapes finish within the parser timeout`, () => {
+test(`${pyRegexGrammar.name}: unfinished groups and escapes finish within the parser timeout`, () => {
   for (const source of ["(?-x:", "(?-x:a", "(?-x:\0", "\\", "a\\"]) {
-    parseSummary(pyregexGrammar, source, unfinishedEscapeTimeoutMicros);
+    parseSummary(pyRegexGrammar, source, unfinishedEscapeTimeoutMicros);
   }
 });
 
-test(`${pyregexGrammar.name}: a deleted scoped closer can be restored`, () => {
+test(`${pyRegexGrammar.name}: a deleted scoped closer can be restored`, () => {
   const source = "(?-x:a)";
   const deletion = { byte: 6, deleteBytes: 1, insert: "" };
   const restoration = { byte: 6, deleteBytes: 0, insert: ")" };
-  assert.equal(parse(pyregexGrammar, source, [deletion]).status, 1);
+  assert.equal(parse(pyRegexGrammar, source, [deletion]).status, 1);
   assert.deepEqual(
-    parse(pyregexGrammar, source, [deletion, restoration]),
-    parse(pyregexGrammar, source),
+    parse(pyRegexGrammar, source, [deletion, restoration]),
+    parse(pyRegexGrammar, source),
   );
 });
 
-const pyregexNumericEscapeEditCases = [
+const pyRegexNumericEscapeEditCases = [
   {
     name: "repairing an out-of-range octal escape preserves the following alternative",
     source: String.raw`\400|z`,
@@ -273,16 +285,16 @@ for (const {
   edited,
   edit,
   reverse,
-} of pyregexNumericEscapeEditCases) {
-  test(`${pyregexGrammar.name}: incremental ${name}`, () => {
+} of pyRegexNumericEscapeEditCases) {
+  test(`${pyRegexGrammar.name}: incremental ${name}`, () => {
     assert.equal(applyEdits(source, [edit]).toString(), edited);
     assert.equal(applyEdits(edited, [reverse]).toString(), source);
-    assert.equal(parse(pyregexGrammar, source).status, 1);
-    const expected = parse(pyregexGrammar, edited);
+    assert.equal(parse(pyRegexGrammar, source).status, 1);
+    const expected = parse(pyRegexGrammar, edited);
     assert.equal(expected.status, 0);
-    assert.equal(parse(pyregexGrammar, edited, [reverse]).status, 1);
-    assert.deepEqual(parse(pyregexGrammar, source, [edit]), expected);
-    assert.deepEqual(parse(pyregexGrammar, edited, [reverse, edit]), expected);
+    assert.equal(parse(pyRegexGrammar, edited, [reverse]).status, 1);
+    assert.deepEqual(parse(pyRegexGrammar, source, [edit]), expected);
+    assert.deepEqual(parse(pyRegexGrammar, edited, [reverse, edit]), expected);
   });
 }
 
@@ -306,13 +318,13 @@ test("PCRE2 serialization bounds use standard recovery without truncating scope 
   }
 });
 
-const pyregexVerboseScopeDepth = 2_048;
+const pyRegexVerboseScopeDepth = 2_048;
 
-test(`${pyregexGrammar.name}: scoped flags support ${pyregexVerboseScopeDepth} nested alternating verbose modes`, () => {
+test(`${pyRegexGrammar.name}: scoped flags support ${pyRegexVerboseScopeDepth} nested alternating verbose modes`, () => {
   const headers = Array.from(
-    { length: pyregexVerboseScopeDepth },
+    { length: pyRegexVerboseScopeDepth },
     (_, index) => (index % 2 === 0 ? "(?x:" : "(?-x:"),
   ).join("");
-  const source = `${headers}a b${") ".repeat(pyregexVerboseScopeDepth)}`;
-  assert.equal(parseSummary(pyregexGrammar, source).successful, true);
+  const source = `${headers}a b${") ".repeat(pyRegexVerboseScopeDepth)}`;
+  assert.equal(parseSummary(pyRegexGrammar, source).successful, true);
 });

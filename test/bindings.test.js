@@ -1,18 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  ecmaregex,
+  js_regex,
   pcre2,
   posix_bre,
   posix_ere,
-  pyregex,
+  py_regex,
+  rs_regex,
 } from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 
 const cases = [
   {
-    name: "ecmaregex",
-    language: ecmaregex,
+    name: "js_regex",
+    language: js_regex,
     source: String.raw`(?<name>a+)\k<name>`,
     rootType: "pattern",
   },
@@ -35,9 +36,15 @@ const cases = [
     rootType: "extended_reg_exp",
   },
   {
-    name: "pyregex",
-    language: pyregex,
+    name: "py_regex",
+    language: py_regex,
     source: "(?P<name>a+)(?P=name)",
+    rootType: "pattern",
+  },
+  {
+    name: "rs_regex",
+    language: rs_regex,
+    source: "(?x:[a-z&&[^b]]+)",
     rootType: "pattern",
   },
 ];

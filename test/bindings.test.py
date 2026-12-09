@@ -10,9 +10,9 @@ class BindingsTest(unittest.TestCase):
     def test_languages_parse_source_and_packaged_queries_capture_literals(self):
         for name, factory, highlights, source, root in [
             (
-                "ecmaregex",
-                grammar.language_ecmaregex,
-                grammar.HIGHLIGHTS_QUERY_ECMAREGEX,
+                "js_regex",
+                grammar.language_js_regex,
+                grammar.HIGHLIGHTS_QUERY_JS_REGEX,
                 b"(?<name>a+)\\k<name>",
                 "pattern",
             ),
@@ -38,10 +38,17 @@ class BindingsTest(unittest.TestCase):
                 "extended_reg_exp",
             ),
             (
-                "pyregex",
-                grammar.language_pyregex,
-                grammar.HIGHLIGHTS_QUERY_PYREGEX,
+                "py_regex",
+                grammar.language_py_regex,
+                grammar.HIGHLIGHTS_QUERY_PY_REGEX,
                 b"(?P<name>a+)(?P=name)",
+                "pattern",
+            ),
+            (
+                "rs_regex",
+                grammar.language_rs_regex,
+                grammar.HIGHLIGHTS_QUERY_RS_REGEX,
+                b"(?x:[a-z&&[^b]]+)",
                 "pattern",
             ),
         ]:

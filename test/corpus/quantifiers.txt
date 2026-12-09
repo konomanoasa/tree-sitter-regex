@@ -1,6 +1,6 @@
 ==================
 Quantifiers own count bounds punctuation and lazy modifiers (ECMAScript)
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 a{2}b{3,}c{4,5}?d*e+?f??
@@ -70,7 +70,7 @@ a{2}b{3,}c{4,5}?d*e+?f??
 
 ==================
 Quantifiers own count bounds punctuation and lazy modifiers (Python)
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 a{2}b{3,}c{4,5}?d*e+?f??
@@ -177,7 +177,7 @@ a*?b{2,3}?
 
 ==================
 Python question modifiers leave a following P literal
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 a?P|b*?P|c??P
@@ -210,7 +210,7 @@ a?P|b*?P|c??P
 
 ==================
 Simple and lazy quantifiers wrap only their operands
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 a*b+c?d*?e+?f??
@@ -280,7 +280,7 @@ POSIX ERE — Empty group may have a lazy repetition modifier
 
 ==================
 A possessive quantifier suffix is not accepted
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 a++b
@@ -288,7 +288,7 @@ a++b
 
 ==================
 Python — Whitespace inside a quantifier modifier
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?x)a{ 2}|a* ?b|c\
@@ -297,7 +297,7 @@ Python — Whitespace inside a quantifier modifier
 
 ==================
 Each group form can be a repetition operand
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (ab|c)+(?<x>d)?(?:e)*(?i:f){2}
@@ -389,7 +389,7 @@ Each group form can be a repetition operand
 
 ==================
 Positive and negative lookahead assertions can be repetition operands in ordinary mode
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?=a)+(?!b){2}?
@@ -435,7 +435,7 @@ Positive and negative lookahead assertions can be repetition operands in ordinar
 
 ==================
 A quantified non-BMP source character keeps its complete byte range
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 😀+
@@ -454,7 +454,7 @@ A quantified non-BMP source character keeps its complete byte range
 
 ==================
 Orphan braced quantifiers remain structural in Annex B
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 {2}a
@@ -692,7 +692,7 @@ a*b+c?
 
 ==================
 Representative consuming atom categories can be quantified
-:language(pyregex)
+:language(py_regex)
 ==================
 .*\d+[ab]?(?x:c){2}\1+\
 
@@ -728,7 +728,7 @@ Representative consuming atom categories can be quantified
 
 ==================
 Scoped verbose layout belongs to the following quantifier relation
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x:a # gap
  *)\
@@ -752,7 +752,7 @@ Scoped verbose layout belongs to the following quantifier relation
 
 ==================
 Quantifier punctuation remains ordinary inside a character class
-:language(pyregex)
+:language(py_regex)
 ==================
 [*+?{}]\
 
@@ -771,7 +771,7 @@ Quantifier punctuation remains ordinary inside a character class
 
 ==================
 Inline verbose layout belongs to the following quantifier relation
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x)a # gap
  *\
@@ -928,7 +928,7 @@ POSIX ERE — Nested group fields resolve directly
 
 ==================
 Comment group layout joins the following quantifier relation only
-:language(pyregex)
+:language(py_regex)
 ==================
 a(?#gap)b(?#gap)*\
 
@@ -949,7 +949,7 @@ a(?#gap)b(?#gap)*\
 
 ==================
 Python Unicode operand and verbose layout belong to repetition
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?x:é #c
@@ -979,7 +979,7 @@ Python Unicode operand and verbose layout belong to repetition
 
 ==================
 Adjacent quantifiers require recovery before following text
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 a**b
@@ -987,7 +987,7 @@ a**b
 
 ==================
 An anchor cannot be a repetition operand
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 ^*b
@@ -995,7 +995,7 @@ An anchor cannot be a repetition operand
 
 ==================
 Lookbehind assertions cannot be quantified in ECMAScript
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<=a)+
@@ -1019,7 +1019,7 @@ PCRE2 rejects an unclosed brace suffix after \N
 
 ==================
 Python — Orphan and nested quantifiers
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 *a|{2}b|c**d|e*?+f|g{2}*h\
@@ -1028,7 +1028,7 @@ Python — Orphan and nested quantifiers
 
 ==================
 Python — Zero-width atoms do not become repetition operands
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 ^*a|$+b|\A?c|\b{2}d\
@@ -1037,7 +1037,7 @@ Python — Zero-width atoms do not become repetition operands
 
 ==================
 Interval bounds retain spelling and leave value checks to the consumer
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 a{0}b{2,}c{2,4}?d{4,2}e{01,002}
@@ -1113,7 +1113,7 @@ a{0}b{2,}c{2,4}?d{4,2}e{01,002}
 
 ==================
 Raw closing brackets and noninterval braces are ordinary body characters
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 ]{x}}
@@ -1145,7 +1145,7 @@ Raw closing brackets and noninterval braces are ordinary body characters
 
 ==================
 An operandless interval retains an invalid braced quantifier node in ordinary mode
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 {2}
@@ -1164,7 +1164,7 @@ An operandless interval retains an invalid braced quantifier node in ordinary mo
 
 ==================
 A second interval retains an invalid braced quantifier node in ordinary mode
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 a{1}{2}
@@ -1193,7 +1193,7 @@ a{1}{2}
 
 ==================
 An interval after an anchor retains an invalid braced quantifier node in ordinary mode
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 ^{2}
@@ -1394,7 +1394,7 @@ a{3}b{2,}c{1,4}
 
 ==================
 Simple interval and modified quantifiers share one repetition shape
-:language(pyregex)
+:language(py_regex)
 ==================
 a*b+?c?+d{2}e{2,4}?f{2,}+g{,4}h{,}\
 
@@ -1436,7 +1436,7 @@ a*b+?c?+d{2}e{2,4}?f{2,}+g{,4}h{,}\
 
 ==================
 Quantifier bounds retain source spelling without semantic validation
-:language(pyregex)
+:language(py_regex)
 ==================
 a{0002}b{4,2}c{12345678901234567890}\
 
@@ -1462,7 +1462,7 @@ a{0002}b{4,2}c{12345678901234567890}\
 
 ==================
 Incomplete interval-like spellings remain ordinary characters
-:language(pyregex)
+:language(py_regex)
 ==================
 a{2|b{2,|c{2,3,}|d{}|e}f\
 
@@ -1499,7 +1499,7 @@ a{2|b{2,|c{2,3,}|d{}|e}f\
 
 ==================
 Incomplete intervals and omitted lower bounds are literal source characters
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 a{2|a{2,|{,2}|{}
@@ -1597,7 +1597,7 @@ POSIX ERE — Empty group may have an interval
 
 ==================
 A word boundary cannot be quantified in ECMAScript
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 \b?
@@ -1709,3 +1709,106 @@ POSIX ERE — Empty group may repeat
   (ere_branch
     (ere_expression
       (ere_dupl_symbol))))
+
+==================
+Successive repetition operators nest (Rust)
+:language(rs_regex)
+==================
+a++
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (repetition
+          operand: (literal_character)
+          quantifier: (quantifier))
+        quantifier: (quantifier)))))
+
+==================
+Interval padding does not join decimal digits (Rust)
+:language(rs_regex)
+==================
+a{ 2, 4 }
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          (interval_whitespace)
+          minimum: (decimal_number
+            (decimal_digits))
+          (interval_whitespace)
+          maximum: (decimal_number
+            (decimal_digits))
+          (interval_whitespace))))))
+
+==================
+An unscoped flag directive cannot be repeated (Rust)
+:language(rs_regex)
+:error
+==================
+(?i)+
+---
+
+==================
+Ordinary whitespace cannot follow the comma of an open repetition (Rust)
+:language(rs_regex)
+:error
+==================
+a{1, }
+---
+
+==================
+An open repetition accepts a verbose comment after the comma (Rust)
+:language(rs_regex)
+==================
+(?x)a{1,#x
+}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          minimum: (decimal_number
+            (decimal_digits))
+          (verbose_comment)
+          (verbose_whitespace))))))
+
+==================
+Verbose layout separates a short quantifier from the next repetition but a counted quantifier keeps its suffix (Rust)
+:language(rs_regex)
+==================
+(?x)a+#c
+??b{1,} ??
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (repetition
+        operand: (repetition
+          operand: (literal_character)
+          quantifier: (quantifier))
+        (verbose_comment)
+        (verbose_whitespace)
+        quantifier: (quantifier))
+      (repetition
+        operand: (repetition
+          operand: (literal_character)
+          quantifier: (quantifier
+            minimum: (decimal_number
+              (decimal_digits))
+            (verbose_whitespace)))
+        quantifier: (quantifier)))))

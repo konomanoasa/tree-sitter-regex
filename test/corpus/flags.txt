@@ -1,6 +1,6 @@
 ==================
 Modifier consistency is left to the consumer
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?ii-i:a)(?-:)
@@ -37,7 +37,7 @@ Modifier consistency is left to the consumer
 
 ==================
 Modifier spelling remains structural before flag validity checks
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?ii-m:x)(?-:)
@@ -122,7 +122,7 @@ PCRE2 a scoped no-capture flag restores ordinary captures
 
 ==================
 Scoped x enable restores normal mode
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x:a b#c
 d)e #f
@@ -150,7 +150,7 @@ d)e #f
 
 ==================
 Nested modifier groups preserve enable disable and body fields
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?im-s:a(?s-i:b)c)
@@ -236,7 +236,7 @@ PCRE2 a scoped empty disabling list preserves no-capture mode
 
 ==================
 Nested scoped modes restore in stack order
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x:a(?-x:b c#d)e #f
 )g #h
@@ -272,7 +272,7 @@ Nested scoped modes restore in stack order
 
 ==================
 Modifier groups accept only i m and s
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?x:a)
@@ -280,7 +280,7 @@ Modifier groups accept only i m and s
 
 ==================
 An incomplete modifier group requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?i:
@@ -288,7 +288,7 @@ An incomplete modifier group requires recovery
 
 ==================
 Nested modifier groups require all closing parentheses
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?i:a(?-m:b)
@@ -296,7 +296,7 @@ Nested modifier groups require all closing parentheses
 
 ==================
 Python — Global inline flags after a consuming expression
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 a(?x)b c\
@@ -305,7 +305,7 @@ a(?x)b c\
 
 ==================
 Python — Missing scoped closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?x:a #c
@@ -315,7 +315,7 @@ b
 
 ==================
 Python — Incomplete hexadecimal escape before a scoped group closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?x:\x0)\
@@ -553,7 +553,7 @@ PCRE2 reset scope restores captures and literal spaces
 
 ==================
 Enabling and disabling x together keeps normal mode
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x-x:a b)c
 
@@ -575,7 +575,7 @@ Enabling and disabling x together keeps normal mode
 
 ==================
 Python initial normal mode treats whitespace and hash as literals
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
  #x
@@ -590,7 +590,7 @@ Python initial normal mode treats whitespace and hash as literals
 
 ==================
 Completed global flags change the remaining prefix mode
-:language(pyregex)
+:language(py_regex)
 ==================
 (?#p)(?i)(?x) a#c
 d
@@ -781,7 +781,7 @@ PCRE2 scoped verbose mode restores literal spaces
 
 ==================
 Inline verbose mode retains ignored source as layout
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x)a b#c
 d
@@ -803,7 +803,7 @@ d
 
 ==================
 Scoped x disable restores verbose mode
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x)(?-x:a b#c)d #e
 f
@@ -833,7 +833,7 @@ f
 
 ==================
 Enabling and disabling x together keeps verbose mode
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x)(?x-x:a b)c
 
@@ -857,7 +857,7 @@ Enabling and disabling x together keeps verbose mode
 
 ==================
 Python inline verbose mode retains layout at the root
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?x) #x
@@ -874,7 +874,7 @@ Python inline verbose mode retains layout at the root
 
 ==================
 Python disabled verbose scope retains NUL and escaped NUL
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?-x: \ )
@@ -897,7 +897,7 @@ Python disabled verbose scope retains NUL and escaped NUL
 
 ==================
 Python — Verbose layout cannot split a scoped flag header
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?x)(? x:a|b
@@ -1322,7 +1322,7 @@ PCRE2 UTF8 preserves its spelling among UTF start options
 
 ==================
 Normal mode retains spaces comments and newlines
-:language(pyregex)
+:language(py_regex)
 ==================
 a b#c
 d
@@ -1435,4 +1435,57 @@ PCRE2 LIMIT options preserve decimal values independently of engine limits — "
 :error
 ==================
 (*LIMIT_RECURSION=1a)
+---
+
+==================
+Verbose class layout ends at the group closer (Rust)
+:language(rs_regex)
+==================
+(?x:[a b])c d
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (scoped_flags_group
+        enable: (flag_set)
+        body: (alternation
+          (concatenation
+            (character_class
+              (class_union
+                (class_character)
+                (verbose_whitespace)
+                (class_character))))))
+      (literal_character)
+      (literal_character)
+      (literal_character))))
+
+==================
+An inner flag scope restores literal whitespace (Rust)
+:language(rs_regex)
+==================
+(?x:a(?-x: )b)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (scoped_flags_group
+        enable: (flag_set)
+        body: (alternation
+          (concatenation
+            (literal_character)
+            (scoped_flags_group
+              disable: (flag_set)
+              body: (alternation
+                (concatenation
+                  (literal_character))))
+            (literal_character)))))))
+
+==================
+Duplicate inline flags require recovery (Rust)
+:language(rs_regex)
+:error
+==================
+(?x-x:a)
 ---

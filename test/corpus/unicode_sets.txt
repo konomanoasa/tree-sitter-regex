@@ -140,7 +140,7 @@ PCRE2 set expressions preserve nested subtraction and symmetric difference
 
 ==================
 A class escape cannot be a Unicode set range endpoint
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\d-a]

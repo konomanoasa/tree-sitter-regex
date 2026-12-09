@@ -1,6 +1,6 @@
 ==================
 Numeric references use the total capture count including later captures
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \2(a)(b)\1
@@ -44,7 +44,7 @@ Numeric references use the total capture count including later captures
 
 ==================
 Named captures in separate alternatives also contribute to numeric classification
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \2(?<x>a)|(?<x>b)
@@ -102,7 +102,7 @@ Named captures in separate alternatives also contribute to numeric classificatio
 
 ==================
 A numeric reference before an unclosed capture requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 \1(
@@ -110,7 +110,7 @@ A numeric reference before an unclosed capture requires recovery
 
 ==================
 A numeric reference before an incomplete group introducer requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 \1(?
@@ -118,7 +118,7 @@ A numeric reference before an incomplete group introducer requires recovery
 
 ==================
 An unexpected closer before a numeric reference requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 )\1(a)
@@ -126,7 +126,7 @@ An unexpected closer before a numeric reference requires recovery
 
 ==================
 A numeric reference before an unclosed named capture requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 \1(?<x>a
@@ -134,7 +134,7 @@ A numeric reference before an unclosed named capture requires recovery
 
 ==================
 Named references keep the same delimiter ownership in all ECMAScript modes
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \k<x>(?<x>a)
@@ -177,7 +177,7 @@ Named references keep the same delimiter ownership in all ECMAScript modes
 
 ==================
 Named references preserve forward and escaped names
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \k<x>(?<x>a)\k<\u0078>?
@@ -242,7 +242,7 @@ Named references preserve forward and escaped names
 
 ==================
 Lookarounds noncapturing groups and modifier groups do not increase the capture count
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1(?:)(?=)(?!)(?<=)(?<!)(?i:)
@@ -302,7 +302,7 @@ Lookarounds noncapturing groups and modifier groups do not increase the capture 
 
 ==================
 Captures inside every lookaround and modifier body contribute to the total
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \5\6(?=(a))(?!(b))(?<=(c))(?<!(d))(?i:(e))
@@ -422,7 +422,7 @@ Captures inside every lookaround and modifier body contribute to the total
 
 ==================
 Without named captures k is an identity escape inside and outside classes
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \k<x>[\k]\k
@@ -476,7 +476,7 @@ Without named captures k is an identity escape inside and outside classes
 
 ==================
 A named group spelling in a class cannot enable named references
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \k<x>[(?<x>)]
@@ -529,7 +529,7 @@ A named group spelling in a class cannot enable named references
 
 ==================
 An escaped named group spelling cannot enable named references
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \k<x>\(\?<x>\)
@@ -597,7 +597,7 @@ An escaped named group spelling cannot enable named references
 
 ==================
 Escaped parentheses do not create captures
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1\(a\)
@@ -637,7 +637,7 @@ Escaped parentheses do not create captures
 
 ==================
 Parentheses inside a basic class do not create captures
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1[(a)]
@@ -672,7 +672,7 @@ Parentheses inside a basic class do not create captures
 
 ==================
 Encoded parentheses do not create source captures
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1\u0028\x28
@@ -713,7 +713,7 @@ Encoded parentheses do not create source captures
 
 ==================
 An escaped backslash leaves the following parenthesis available to open a capture
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1\\(a)
@@ -749,7 +749,7 @@ An escaped backslash leaves the following parenthesis available to open a captur
 
 ==================
 The entire decimal value is tested before falling back to octal
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \11\18(a)
@@ -791,7 +791,7 @@ The entire decimal value is tested before falling back to octal
 
 ==================
 Nine and multidigit decimal references are recognized with enough captures
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \9\10()()()()()()()()()()
@@ -857,7 +857,7 @@ Nine and multidigit decimal references are recognized with enough captures
 
 ==================
 References octal prefixes and remaining digits own distinct source ranges
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1(a)\1234\8
@@ -906,7 +906,7 @@ References octal prefixes and remaining digits own distinct source ranges
 
 ==================
 Named reference classification does not resolve the requested name
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \k<other>(?<x>a)
@@ -961,7 +961,7 @@ Named reference classification does not resolve the requested name
 
 ==================
 An escaped class closer keeps apparent captures inside the class
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1[^\](a)]
@@ -1004,7 +1004,7 @@ An escaped class closer keeps apparent captures inside the class
 
 ==================
 An incomplete control escape does not hide the following capture
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1\c(a)
@@ -1378,7 +1378,7 @@ PCRE2 name and decimal leaves preserve nonempty source
 
 ==================
 Named reference introducer and operator own separate source ranges
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?P=name)
@@ -1396,7 +1396,7 @@ Named reference introducer and operator own separate source ranges
 
 ==================
 Reference spelling remains structural without semantic validation
-:language(pyregex)
+:language(py_regex)
 ==================
 (?P<a-b>x)(?P=a-b)(?(12x)y|z)(?(000)q)\
 
@@ -1426,7 +1426,7 @@ Reference spelling remains structural without semantic validation
 
 ==================
 Group and reference payloads can begin with a brace
-:language(pyregex)
+:language(py_regex)
 ==================
 (?P<{>a)(?P={})(?({)a|b)\
 
@@ -1452,7 +1452,7 @@ Group and reference payloads can begin with a brace
 
 ==================
 Python escaped closers remain in names until the next unescaped delimiter
-:language(pyregex)
+:language(py_regex)
 ==================
 (?P<a\>>x)(?P=a\))(?(a\))b)\N{\}}
 ---
@@ -1476,7 +1476,7 @@ Python escaped closers remain in names until the next unescaped delimiter
 
 ==================
 Python escaped parenthesis remains in the reference name
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?P=a\))
@@ -1494,7 +1494,7 @@ Python escaped parenthesis remains in the reference name
 
 ==================
 Eight becomes a reference only when all digits fit the total capture count
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \8\81\9()()()()()()()()
@@ -1564,7 +1564,7 @@ Eight becomes a reference only when all digits fit the total capture count
 
 ==================
 The first unescaped closer ends an empty class before a capture
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1[]()
@@ -1608,7 +1608,7 @@ POSIX BRE — Empty capture may be referenced
 
 ==================
 Python NUL remains inside a reference name
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?P=a b)
@@ -1626,7 +1626,7 @@ Python NUL remains inside a reference name
 
 ==================
 A named reference before an incomplete named group requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 \k<x>(?<
@@ -1634,7 +1634,7 @@ A named reference before an incomplete named group requires recovery
 
 ==================
 Apparent captures inside an unclosed class require recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 \1[(a)
@@ -1642,7 +1642,7 @@ Apparent captures inside an unclosed class require recovery
 
 ==================
 A named capture disables the k identity escape inside a class
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 [\k](?<x>a)
@@ -1650,7 +1650,7 @@ A named capture disables the k identity escape inside a class
 
 ==================
 A malformed reference before a complete named capture requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (\k<x)(?<x>a)
@@ -1666,7 +1666,7 @@ PCRE2 missing name or number in "\\k<>"
 
 ==================
 Python — Layout cannot separate the named reference introducer from its operator
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?P =name)
@@ -1674,7 +1674,7 @@ Python — Layout cannot separate the named reference introducer from its operat
 
 ==================
 Python — Unterminated named reference
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?P=name|z\
@@ -1791,7 +1791,7 @@ POSIX ERE — Backreference extension
 
 ==================
 Python — Empty named backreference
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?P=)\
@@ -1800,7 +1800,7 @@ Python — Empty named backreference
 
 ==================
 A named capture requires the body k escape to introduce a group name
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 \k(?<x>a)
@@ -1847,3 +1847,11 @@ PCRE2 recursive calls retain their group lists
           (group_number)
           (group_name)
           (group_name))))))
+
+==================
+Numeric backreferences are unsupported (Rust)
+:language(rs_regex)
+:error
+==================
+(a)\1
+---

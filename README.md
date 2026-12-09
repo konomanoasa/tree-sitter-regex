@@ -5,9 +5,9 @@
 [![npm](https://img.shields.io/npm/v/@konomanoasa/tree-sitter-regex)](https://www.npmjs.com/package/@konomanoasa/tree-sitter-regex)
 [![PyPI](https://img.shields.io/pypi/v/konomanoasa-tree-sitter-regex)](https://pypi.org/project/konomanoasa-tree-sitter-regex/)
 
-[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for
-ECMAScript 2026, PCRE2 10.49, POSIX.1-2024 BRE/ERE, and Python 3.15
-regular expression patterns.
+[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for regular expression patterns in
+JavaScript `RegExp` (ECMAScript 2026), PCRE2 10.49, POSIX.1-2024 BRE and ERE,
+Python 3.15’s `re` module, and Rust’s `regex` 1.13.2 crate.
 
 ## Installation
 
@@ -17,13 +17,14 @@ npm install @konomanoasa/tree-sitter-regex
 
 ## Grammars
 
-| Grammar     | Language   |
-| ----------- | ---------- |
-| `ecmaregex` | ECMAScript |
-| `pcre2`     | PCRE2      |
-| `posix_bre` | POSIX BRE  |
-| `posix_ere` | POSIX ERE  |
-| `pyregex`   | Python     |
+| Grammar ID  | Dialect             |
+| ----------- | ------------------- |
+| `js_regex`  | JavaScript `RegExp` |
+| `pcre2`     | PCRE2               |
+| `posix_bre` | POSIX BRE           |
+| `posix_ere` | POSIX ERE           |
+| `py_regex`  | Python `re` module  |
+| `rs_regex`  | Rust `regex` crate  |
 
 ## Development
 
@@ -41,6 +42,7 @@ npm test
 - [POSIX.1-2024 regular expressions](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html)
 - [Python 3.15 regular expression syntax](https://docs.python.org/3.15/library/re.html#regular-expression-syntax)
 - [Python 3.15 string and bytes literals](https://docs.python.org/3.15/reference/lexical_analysis.html#string-and-bytes-literals)
+- [Rust regex 1.13.2 syntax](https://docs.rs/regex/1.13.2/regex/#syntax)
 
 ## Licenses
 

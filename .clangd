@@ -25,9 +25,9 @@ CompileFlags:
 ---
 If:
   PathMatch:
-    - ecmascript/ecmaregex/src/.*
-    - posix/(bre|ere)/src/.*
-    - python/pyregex/src/.*
+    - js_regex/src/.*
+    - posix_(bre|ere)/src/.*
+    - py_regex/src/.*
 CompileFlags:
   Add:
     - -I.
@@ -35,7 +35,7 @@ CompileFlags:
 ---
 If:
   PathMatch:
-    - posix/(bre|ere)/src/scanner\.c
+    - posix_(bre|ere)/src/scanner\.c
 CompileFlags:
   Add:
     - -Wno-unused-function
@@ -43,11 +43,11 @@ CompileFlags:
 ---
 If:
   PathMatch:
-    - posix/common/scanner\.h
+    - common/posix/scanner\.h
 CompileFlags:
   Add:
     - -DPOSIX_REGEX_MODE=0
-    - -I../bre/src
+    - -I../../posix_bre/src
 
 ---
 If:
@@ -55,9 +55,9 @@ If:
     - test/scanner\.test\.c
 CompileFlags:
   Add:
-    - -DPYREGEX_SCANNER
-    - -DREGEX_SCANNER_SOURCE="../python/pyregex/src/scanner.c"
-    - -I../python/pyregex/src
+    - -DPY_REGEX_SCANNER
+    - -DREGEX_SCANNER_SOURCE="../py_regex/src/scanner.c"
+    - -I../py_regex/src
 
 ---
 If:

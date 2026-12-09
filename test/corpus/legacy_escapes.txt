@@ -1,6 +1,6 @@
 ==================
 Ordinary identity escapes preserve letters punctuation whitespace and non-BMP source characters
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \a\z\-\_\ \😀
@@ -60,7 +60,7 @@ Ordinary identity escapes preserve letters punctuation whitespace and non-BMP so
 
 ==================
 A class B escape is an identity character while b remains backspace
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\B\b]
@@ -92,7 +92,7 @@ A class B escape is an identity character while b remains backspace
 
 ==================
 Classes use legacy numeric escapes even when the same body escape is a reference
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (\1)[\1\8\08]
@@ -147,7 +147,7 @@ Classes use legacy numeric escapes even when the same body escape is a reference
 
 ==================
 Numeric braces quantify identity escapes in ordinary mode
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \u{2}\p{3}\q{4}
@@ -201,7 +201,7 @@ Numeric braces quantify identity escapes in ordinary mode
 
 ==================
 Escape introducers and braces remain ordinary class members in ordinary mode
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\u{2}\p{a}\q{b}]
@@ -261,7 +261,7 @@ Escape introducers and braces remain ordinary class members in ordinary mode
 
 ==================
 The c after a literal backslash can be quantified while class punctuation remains a member
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \c+[\c+]
@@ -298,7 +298,7 @@ The c after a literal backslash can be quantified while class punctuation remain
 
 ==================
 An overflowing decimal value cannot wrap into a small numeric reference
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \4294967297(a)
@@ -360,7 +360,7 @@ An overflowing decimal value cannot wrap into a small numeric reference
 
 ==================
 Without captures nonzero digits become octal or single identity escapes
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1\7\8\9
@@ -404,7 +404,7 @@ Without captures nonzero digits become octal or single identity escapes
 
 ==================
 Legacy octal uses at most three digits below four and two digits above three
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \377\400\777\1234\478\18\81\999
@@ -514,7 +514,7 @@ Legacy octal uses at most three digits below four and two digits above three
 
 ==================
 A quantifier attaches to the remaining digit after an octal or identity prefix
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \1234+\81?\7*
@@ -568,7 +568,7 @@ A quantifier attaches to the remaining digit after an octal or identity prefix
 
 ==================
 Legacy octal and class control escapes can be range endpoints
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\00-\37\c0-\c9\c_-\cA]
@@ -633,7 +633,7 @@ Legacy octal and class control escapes can be range endpoints
 
 ==================
 An escaped non-BMP source character remains whole before a quantifier and an octal prefix
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \😀+\3778
@@ -669,7 +669,7 @@ An escaped non-BMP source character remains whole before a quantifier and an oct
 
 ==================
 A leading zero distinguishes null from legacy octal even before eight or nine
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \01\00\000\08\09\0
@@ -734,7 +734,7 @@ A leading zero distinguishes null from legacy octal even before eight or nine
 
 ==================
 Invalid body control escapes preserve a literal backslash and leave c and its suffix separate
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \c1\c_\c
@@ -775,7 +775,7 @@ Invalid body control escapes preserve a literal backslash and leave c and its su
 
 ==================
 Class control prefixes and fallback backslashes preserve the real class closer
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\c1\c]
@@ -806,7 +806,7 @@ Class control prefixes and fallback backslashes preserve the real class closer
 
 ==================
 Class control escapes distinguish digits underscores letters and an incomplete spelling
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\c1\c_\cA\c]
@@ -849,7 +849,7 @@ Class control escapes distinguish digits underscores letters and an incomplete s
 
 ==================
 Incomplete hexadecimal and Unicode spellings fall back to identity escapes in the body
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \x4G\u004G
@@ -901,7 +901,7 @@ Incomplete hexadecimal and Unicode spellings fall back to identity escapes in th
 
 ==================
 Incomplete hexadecimal and Unicode spellings fall back to identity escapes in a class
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\x4G\u004G]

@@ -184,9 +184,5 @@
       "not": true
     }
   },
-  "language_retrieval_patterns": ["([^/]+)/queries/[^/]+[.]scm$"],
-  "parser_aliases": {
-    "bre": "posix_bre",
-    "ere": "posix_ere"
-  }
+  "language_retrieval_patterns": ["([^/]+)/queries/[^/]+[.]scm$"]
 }

@@ -48,7 +48,7 @@ PCRE2 property prefix inside a class precedes negation
 
 ==================
 Carets after the leading negation are ordinary class members
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [^^a][a^]
@@ -87,7 +87,7 @@ Carets after the leading negation are ordinary class members
 
 ==================
 Empty classes own separate bracket and negation tokens and a body caret stays an anchor
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [][^][a]^
@@ -131,7 +131,7 @@ Malformed negated bracket expression without content uses standard recovery
 
 ==================
 Basic classes treat doubled ampersands as ordinary members
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [a&&b]
@@ -361,7 +361,7 @@ POSIX ERE — Compound delimiters retain one-byte leaves
 
 ==================
 Verbose mode keeps class whitespace and comment spellings as members
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x:[ (?#|)
 ])\
@@ -387,7 +387,7 @@ Verbose mode keeps class whitespace and comment spellings as members
 
 ==================
 Python \377 preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\3770]
@@ -406,7 +406,7 @@ Python \377 preserves bounded digits inside a class
 
 ==================
 Python \uD800 preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\uD800]
@@ -424,7 +424,7 @@ Python \uD800 preserves bounded digits inside a class
 
 ==================
 Python \uDFFF preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\uDFFF]
@@ -442,7 +442,7 @@ Python \uDFFF preserves bounded digits inside a class
 
 ==================
 Python \U0000D800 preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\U0000D800]
@@ -460,7 +460,7 @@ Python \U0000D800 preserves bounded digits inside a class
 
 ==================
 Python \U0000DFFF preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\U0000DFFF]
@@ -478,7 +478,7 @@ Python \U0000DFFF preserves bounded digits inside a class
 
 ==================
 Python \U000FFFFF preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\U000FFFFF]
@@ -496,7 +496,7 @@ Python \U000FFFFF preserves bounded digits inside a class
 
 ==================
 Python \U00100000 preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\U00100000]
@@ -514,7 +514,7 @@ Python \U00100000 preserves bounded digits inside a class
 
 ==================
 Python \U0010FFFF preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\U0010FFFF0]
@@ -533,7 +533,7 @@ Python \U0010FFFF preserves bounded digits inside a class
 
 ==================
 Python \U0010ffff preserves bounded digits inside a class
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\U0010ffff]
@@ -551,7 +551,7 @@ Python \U0010ffff preserves bounded digits inside a class
 
 ==================
 Class boundaries preserve positional punctuation
-:language(pyregex)
+:language(py_regex)
 ==================
 [^a][]][-a][a-]\
 
@@ -574,7 +574,7 @@ Class boundaries preserve positional punctuation
 
 ==================
 Nested-set warning spellings retain current class structure
-:language(pyregex)
+:language(py_regex)
 ==================
 [[a][a&&b][a~~b][a||b][a--b]\
 
@@ -610,7 +610,7 @@ Nested-set warning spellings retain current class structure
 
 ==================
 An unclosed class inside a group requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 ([a)|b
@@ -637,7 +637,7 @@ Malformed whitespace inside the class closing delimiter uses standard recovery
 
 ==================
 Python — Missing class closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [a|)#
@@ -646,7 +646,7 @@ Python — Missing class closer
 
 ==================
 Groups alternatives whitespace and opening brackets are ordinary inside basic classes
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [()|.$*+?{}[ #]
@@ -1001,7 +1001,7 @@ Malformed unclosed bracket expression uses standard recovery
 
 ==================
 Class ranges own literal and escaped endpoints (ECMAScript)
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [a-z\x41-\u005A]
@@ -1048,7 +1048,7 @@ Class ranges own literal and escaped endpoints (ECMAScript)
 
 ==================
 Class ranges own literal and escaped endpoints (Python)
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [a-z\x41-\u005A]
@@ -1075,7 +1075,7 @@ Class ranges own literal and escaped endpoints (Python)
 
 ==================
 Hyphens can be ordinary members or range endpoints
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [-a][a-][--][--a][a--]
@@ -1146,7 +1146,7 @@ Hyphens can be ordinary members or range endpoints
 
 ==================
 Class range endpoints preserve escape kinds and leave set validation to the consumer
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\x41-\u005a\b-\cZ\d-a-z]
@@ -1214,7 +1214,7 @@ Class range endpoints preserve escape kinds and leave set validation to the cons
 
 ==================
 Ordinary mode assigns class range endpoints to individual surrogate escapes
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\uD83D\uDE00-\uD83D\uDE4F]
@@ -1282,7 +1282,7 @@ Ordinary mode assigns class range endpoints to individual surrogate escapes
 
 ==================
 Non-BMP class endpoints and null escape lookahead preserve exact byte ranges
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [😀-🙏]\0a
@@ -1523,7 +1523,7 @@ A hyphen can end a range
 
 ==================
 Ranges bind from left to right
-:language(pyregex)
+:language(py_regex)
 ==================
 [a-z][]-a][--a][a-b-c][a--b]\
 
@@ -1559,7 +1559,7 @@ Ranges bind from left to right
 
 ==================
 Consecutive class ranges retain separate endpoints
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [a-zA-Z0-9]+
@@ -1601,7 +1601,7 @@ Consecutive class ranges retain separate endpoints
 
 ==================
 Members after a completed range begin a new range only with another separator
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [a-b-c][a-b--c]
@@ -1695,7 +1695,7 @@ A nonmatching list allows a leading close bracket and a trailing hyphen
 
 ==================
 Python str profiles allow Unicode escapes as range endpoints
-:language(pyregex)
+:language(py_regex)
 ==================
 [\u0041-\N{B}]\
 
@@ -1714,7 +1714,7 @@ Python str profiles allow Unicode escapes as range endpoints
 
 ==================
 Hyphens beside class escapes remain members first, last, and after a range
-:language(pyregex)
+:language(py_regex)
 ==================
 [-\d][\d-][a-b-\d]\
 
@@ -1747,7 +1747,7 @@ Quoting the closing bracket leaves a literal range unterminated in PCRE2
 
 ==================
 A class escape cannot end a character range
-:language(pyregex)
+:language(py_regex)
 :language(pcre2)
 :error
 ==================
@@ -1774,7 +1774,7 @@ A range endpoint cannot split a compound opener — "[a-[=x=]]"
 
 ==================
 A class escape cannot be either endpoint of a range starting with an escape or a hyphen
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\d-\w][\d--][a-b--\d]
@@ -1782,7 +1782,7 @@ A class escape cannot be either endpoint of a range starting with an escape or a
 
 ==================
 Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "[\\400]"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\400]
@@ -1790,7 +1790,7 @@ Python — Out-of-range numeric escapes cannot split into shorter escapes or ref
 
 ==================
 Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "[\\4000]"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\4000]
@@ -1798,7 +1798,7 @@ Python — Out-of-range numeric escapes cannot split into shorter escapes or ref
 
 ==================
 Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "[\\7777]"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\7777]
@@ -1806,7 +1806,7 @@ Python — Out-of-range numeric escapes cannot split into shorter escapes or ref
 
 ==================
 Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "[\\U00110000]"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\U00110000]
@@ -1814,7 +1814,7 @@ Python — Out-of-range numeric escapes cannot split into shorter escapes or ref
 
 ==================
 Class escapes distinguish backspace and escaped brackets from delimiters
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 [\b\d\s\w\x41\u0042\cA\0\-\]\[]
@@ -1921,7 +1921,7 @@ PCRE2 a backslash pair leaves a closing bracket structural
 
 ==================
 Class escapes expose class-specific nodes and fields
-:language(pyregex)
+:language(py_regex)
 ==================
 [\b\1\12\1234\d\a-\x42]\
 
@@ -1965,7 +1965,7 @@ PCRE2 escaped nested bracket keeps the POSIX prefix literal
 
 ==================
 Python escaped NUL does not consume the following NUL
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 [\  ]
@@ -1982,7 +1982,7 @@ Python escaped NUL does not consume the following NUL
 
 ==================
 Python — Incomplete class escape
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\xA]|z\
@@ -1991,7 +1991,7 @@ Python — Incomplete class escape
 
 ==================
 Python — Nonoctal numeric escape in a class
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\8]
@@ -1999,7 +1999,7 @@ Python — Nonoctal numeric escape in a class
 
 ==================
 Python — Unknown escape before a class bracket
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\q[]\
@@ -2032,7 +2032,7 @@ PCRE2 rejects \N followed by braces inside a character class
 
 ==================
 An unterminated character class requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 [ab
@@ -2236,4 +2236,172 @@ Malformed unclosed equivalence class uses standard recovery
 :error
 ==================
 [[=a
+---
+
+==================
+Range and union precede left associative set operations (Rust)
+:language(rs_regex)
+==================
+[a-zb&&[^c]--d~~e]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_symmetric_difference
+          left: (class_difference
+            left: (class_intersection
+              left: (class_union
+                (class_range
+                  start: (class_character)
+                  end: (class_character))
+                (class_character))
+              right: (class_union
+                (character_class
+                  (class_union
+                    (class_character)))))
+            right: (class_union
+              (class_character)))
+          right: (class_union
+            (class_character)))))))
+
+==================
+Initial and trailing punctuation remain class members (Rust)
+:language(rs_regex)
+==================
+[]a-][--z]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_union
+          (class_character)
+          (class_character)
+          (class_character)))
+      (character_class
+        (class_union
+          (class_character)
+          (class_character)
+          (class_character))))))
+
+==================
+ASCII classes require a complete recognized name (Rust)
+:language(rs_regex)
+==================
+[[:^alpha:][:zz:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_union
+          (ascii_class
+            name: (class_name))
+          (character_class
+            (class_union
+              (class_character)
+              (class_character)
+              (class_character)
+              (class_character))))))))
+
+==================
+An omitted right operand creates no synthetic class (Rust)
+:language(rs_regex)
+==================
+[a&&]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_intersection
+          left: (class_union
+            (class_character)))))))
+
+==================
+A Perl class cannot end a character range (Rust)
+:language(rs_regex)
+:error
+==================
+[a-\d]
+---
+
+==================
+Verbose whitespace separates a literal range start from the range operator (Rust)
+:language(rs_regex)
+==================
+(?x)[a- -b]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (character_class
+        (class_union
+          (class_character)
+          (class_range
+            start: (class_character)
+            (verbose_whitespace)
+            end: (class_character)))))))
+
+==================
+A closing bracket after a verbose comment becomes the range end (Rust)
+:language(rs_regex)
+==================
+(?x)[!-#c
+]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (character_class
+        (class_union
+          (class_range
+            start: (class_character)
+            (verbose_comment)
+            (verbose_whitespace)
+            end: (class_character)))))))
+
+==================
+A hyphen after a nested class starts a range across a verbose comment (Rust)
+:language(rs_regex)
+==================
+(?x)[[b]-#c
+-0]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (character_class
+        (class_union
+          (character_class
+            (class_union
+              (class_character)))
+          (class_range
+            start: (class_character)
+            (verbose_comment)
+            (verbose_whitespace)
+            end: (class_character)))))))
+
+==================
+A bracket consumed as a range end leaves the class unclosed at EOF (Rust)
+:language(rs_regex)
+:error
+==================
+(?x)[]-#c
+-#d
+]
 ---

@@ -107,7 +107,7 @@ function parseFile(path, language, edits = []) {
   return parseCst(cst, applyEdits(readFileSync(path), edits), language, status);
 }
 
-const pyregexGrammar = grammars.find(({ name }) => name === "pyregex");
+const pyRegexGrammar = grammars.find(({ name }) => name === "py_regex");
 
 const posixGrammars = grammars.filter(({ name }) => name.startsWith("posix_"));
 
@@ -172,5 +172,5 @@ export {
   parseSequence,
   parseSummary,
   posixGrammars,
-  pyregexGrammar,
+  pyRegexGrammar,
 };

@@ -1,6 +1,6 @@
 ==================
 Groups and lookarounds retain body fields and literal boundaries (ECMAScript)
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (a|b)(?:c)(?=d)(?!e)(?<=f)(?<!g)
@@ -90,7 +90,7 @@ Groups and lookarounds retain body fields and literal boundaries (ECMAScript)
 
 ==================
 Groups and lookarounds retain body fields and literal boundaries (Python)
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (a|b)(?:c)(?=d)(?!e)(?<=f)(?<!g)
@@ -151,7 +151,7 @@ Groups and lookarounds retain body fields and literal boundaries (Python)
 
 ==================
 Empty groups and lookarounds own their introducers and closers (ECMAScript)
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 ()(?:)(?=)(?!)(?<=)(?<!)
@@ -199,7 +199,7 @@ Empty groups and lookarounds own their introducers and closers (ECMAScript)
 
 ==================
 Empty groups and lookarounds own their introducers and closers (Python)
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 ()(?:)(?=)(?!)(?<=)(?<!)
@@ -239,7 +239,7 @@ Empty groups and lookarounds own their introducers and closers (Python)
 
 ==================
 Group names accept braced escapes and surrogate pairs in every ECMAScript mode
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?<\u0061\u{62}_0>c)(?<\uD801\uDC00>d)
@@ -326,7 +326,7 @@ Group names accept braced escapes and surrogate pairs in every ECMAScript mode
 
 ==================
 Ordinary group names preserve supplementary start and continuation characters
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?<𑶰𑷠>x)
@@ -358,7 +358,7 @@ Ordinary group names preserve supplementary start and continuation characters
 
 ==================
 Escaped identifier code points preserve syntax before identifier validity checks
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?<\u0030>x)
@@ -396,7 +396,7 @@ Escaped identifier code points preserve syntax before identifier validity checks
 
 ==================
 ECMAScript — Supplementary identifier 𐀀
-:language(ecmaregex)
+:language(js_regex)
 ==================
 (?<𐀀>)(?<a𐀀>)
 ---
@@ -424,7 +424,7 @@ ECMAScript — Supplementary identifier 𐀀
 
 ==================
 ECMAScript — Supplementary identifier 􏿿
-:language(ecmaregex)
+:language(js_regex)
 ==================
 (?<􏿿>)(?<a􏿿>)
 ---
@@ -452,7 +452,7 @@ ECMAScript — Supplementary identifier 􏿿
 
 ==================
 Group names retain source spelling without semantic validation
-:language(pyregex)
+:language(py_regex)
 ==================
 (?P<a-b>x)(?P<a b>y)\
 
@@ -475,7 +475,7 @@ Group names retain source spelling without semantic validation
 
 ==================
 ECMAScript Unicode 18 identifier characters retain their roles in definitions and references
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?<՘׈>a)\k<՘׈>
@@ -524,7 +524,7 @@ ECMAScript Unicode 18 identifier characters retain their roles in definitions an
 
 ==================
 Unescaped group names accept Unicode identifiers and dollar underscore
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?<名>a)(?<𐐀x>b)(?<$_0>c)
@@ -601,7 +601,7 @@ Unescaped group names accept Unicode identifiers and dollar underscore
 
 ==================
 Group names allow join control characters after the first character
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?<a‌‍b>c)
@@ -641,7 +641,7 @@ Group names allow join control characters after the first character
 
 ==================
 Comment groups expose named content with UTF-8 ranges and omit empty content
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?#é)(?#)
@@ -662,7 +662,7 @@ Comment groups expose named content with UTF-8 ranges and omit empty content
 
 ==================
 ECMAScript Unicode 18 continuation mark U+05C8 cannot start a group name
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<׈>a)
@@ -670,7 +670,7 @@ ECMAScript Unicode 18 continuation mark U+05C8 cannot start a group name
 
 ==================
 An unescaped group name cannot start with an ASCII digit
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<0>a)
@@ -678,7 +678,7 @@ An unescaped group name cannot start with an ASCII digit
 
 ==================
 Group names cannot use hexadecimal character escapes
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<\x61>a)
@@ -686,7 +686,7 @@ Group names cannot use hexadecimal character escapes
 
 ==================
 Out-of-range code point escapes in group names require recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<\u0030>x)(?<\u{110000}>y)
@@ -694,7 +694,7 @@ Out-of-range code point escapes in group names require recovery
 
 ==================
 A named group without its closing parenthesis requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<x>a
@@ -702,7 +702,7 @@ A named group without its closing parenthesis requires recovery
 
 ==================
 A named group without its name terminator requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<x)a|b
@@ -710,7 +710,7 @@ A named group without its name terminator requires recovery
 
 ==================
 An incomplete Unicode escape in a group name remains erroneous
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<\u12>a)
@@ -718,7 +718,7 @@ An incomplete Unicode escape in a group name remains erroneous
 
 ==================
 Raw identifier characters respect the BMP boundary and supplementary extremes
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (?<￿>)(?<a￿>)
@@ -734,7 +734,7 @@ PCRE2 Unicode 17 group names reject Unicode 18 letter U+0558
 
 ==================
 Python — Named group without its closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?P<n>a\
@@ -743,7 +743,7 @@ Python — Named group without its closer
 
 ==================
 Python — Named group without its name terminator
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 ((?P<]a)|z\
@@ -868,7 +868,7 @@ POSIX ERE — Unescaped parentheses follow the dialect
 
 ==================
 Comment content skips an escaped parenthesis
-:language(pyregex)
+:language(py_regex)
 ==================
 (?#\)a)b\
 
@@ -884,7 +884,7 @@ Comment content skips an escaped parenthesis
 
 ==================
 Python escaped angle closer remains in the capture name
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?P<a\>>x)
@@ -906,7 +906,7 @@ Python escaped angle closer remains in the capture name
 
 ==================
 Python NUL remains inside a capture name
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?P<a b>x)
@@ -960,7 +960,7 @@ A superscript digit cannot continue a PCRE2 capture name
 
 ==================
 An extra closing parenthesis requires recovery before following text
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (a))b
@@ -968,7 +968,7 @@ An extra closing parenthesis requires recovery before following text
 
 ==================
 An unterminated capturing group requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 (ab
@@ -976,7 +976,7 @@ An unterminated capturing group requires recovery
 
 ==================
 An opening parenthesis alone remains an incomplete construct
-:language(ecmaregex)
+:language(js_regex)
 :language(pcre2)
 :language(posix_ere)
 :error
@@ -986,7 +986,7 @@ An opening parenthesis alone remains an incomplete construct
 
 ==================
 Python — Capturing group without a closing parenthesis
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 a(z|q
@@ -995,7 +995,7 @@ a(z|q
 
 ==================
 Python — Layout cannot separate the noncapture introducer from its separator
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (? :a)
@@ -1003,7 +1003,7 @@ Python — Layout cannot separate the noncapture introducer from its separator
 
 ==================
 Python — Capturing group without a name
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?P<>a)\
@@ -1012,7 +1012,7 @@ Python — Capturing group without a name
 
 ==================
 Python — Capturing group without its closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (a|b\
@@ -1021,7 +1021,7 @@ Python — Capturing group without its closer
 
 ==================
 Python — Non-capturing group without its closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?:a\
@@ -1030,7 +1030,7 @@ Python — Non-capturing group without its closer
 
 ==================
 Ordinary raw supplementary names preserve surrogate-pair syntax before early errors
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?<😀𐐀>)\k<😀𐐀>
@@ -1069,7 +1069,7 @@ Ordinary raw supplementary names preserve surrogate-pair syntax before early err
 
 ==================
 All consuming group categories can be quantified
-:language(pyregex)
+:language(py_regex)
 ==================
 (a)*(?:b){2}(?P<n>c)+\
 
@@ -1102,7 +1102,7 @@ All consuming group categories can be quantified
 
 ==================
 An escaped backslash leaves the comment group closer structural
-:language(pyregex)
+:language(py_regex)
 ==================
 (?#a\\)b\
 
@@ -1118,7 +1118,7 @@ An escaped backslash leaves the comment group closer structural
 
 ==================
 Comment content can begin with a brace
-:language(pyregex)
+:language(py_regex)
 ==================
 (?#{} )a\
 
@@ -1134,7 +1134,7 @@ Comment content can begin with a brace
 
 ==================
 Verbose comment skips an escaped newline
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x:#a\
 b
@@ -1156,7 +1156,7 @@ z)\
 
 ==================
 An escaped backslash leaves the verbose comment newline structural
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x:#a\\
 b)\
@@ -1177,7 +1177,7 @@ b)\
 
 ==================
 Nested groups retain their own alternatives
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (a(?:b|c))
@@ -1217,7 +1217,7 @@ Nested groups retain their own alternatives
 
 ==================
 Empty group bodies are absent in every group form
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 ()(?:)(?<name>)(?ims:)(?-im:)
@@ -1459,7 +1459,7 @@ POSIX ERE — An unmatched close after nested empty groups remains literal
 
 ==================
 Nested groups share the expression hierarchy
-:language(pyregex)
+:language(py_regex)
 ==================
 (a|(?:b|c))(?P<name>d)\
 
@@ -1488,7 +1488,7 @@ Nested groups share the expression hierarchy
 
 ==================
 Empty bodies preserve each group category
-:language(pyregex)
+:language(py_regex)
 ==================
 ()(?:)(?P<n>)\
 
@@ -1505,7 +1505,7 @@ Empty bodies preserve each group category
 
 ==================
 The real closer belongs to the inner group and the missing closer to the outer group
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 ((a)
@@ -1601,7 +1601,7 @@ POSIX ERE — Unclosed group
 
 ==================
 Python — Unterminated group
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 a(\x41|z\
@@ -1610,7 +1610,7 @@ a(\x41|z\
 
 ==================
 Python — Nested groups without their closers
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 ((a\
@@ -1619,7 +1619,7 @@ Python — Nested groups without their closers
 
 ==================
 Python — EOF does not complete "(?-x:"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?-x:
@@ -1627,7 +1627,7 @@ Python — EOF does not complete "(?-x:"
 
 ==================
 Python — EOF does not complete "(?-x:a"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?-x:a
@@ -1635,7 +1635,7 @@ Python — EOF does not complete "(?-x:a"
 
 ==================
 Python — EOF does not complete "(?-x:\u0000"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?-x: 
@@ -1685,7 +1685,7 @@ PCRE2 atomic and script run groups retain their kinds
 
 ==================
 Python — Atomic group without its closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?>a\
@@ -1694,10 +1694,73 @@ Python — Atomic group without its closer
 
 ==================
 Python — Incomplete inline flag header
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?x a#b
 c|d
 
+---
+
+==================
+Both named group introducers retain names and quantified bodies (Rust)
+:language(rs_regex)
+==================
+(?<n>\d{2})(?P<m>a{2,3}?)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (repetition
+              operand: (perl_class)
+              quantifier: (quantifier
+                count: (decimal_number
+                  (decimal_digits)))))))
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (repetition
+              operand: (literal_character)
+              quantifier: (quantifier
+                minimum: (decimal_number
+                  (decimal_digits))
+                maximum: (decimal_number
+                  (decimal_digits))))))))))
+
+==================
+Verbose mode preserves capture name adjacency (Rust)
+:language(rs_regex)
+:error
+==================
+(?x)(?< name>a)
+---
+
+==================
+Unicode 18 letter U+0558 and number U+11DE0 form a capture name (Rust)
+:language(rs_regex)
+==================
+(?<՘𑷠>a)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+Numeric U+11DE0 cannot start a capture name (Rust)
+:language(rs_regex)
+:error
+==================
+(?<𑷠a>b)
 ---

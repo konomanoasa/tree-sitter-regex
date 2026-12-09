@@ -1,11 +1,12 @@
 #include <napi.h>
 
 struct TSLanguage;
-extern "C" const TSLanguage *tree_sitter_ecmaregex();
+extern "C" const TSLanguage *tree_sitter_js_regex();
 extern "C" const TSLanguage *tree_sitter_pcre2();
 extern "C" const TSLanguage *tree_sitter_posix_bre();
 extern "C" const TSLanguage *tree_sitter_posix_ere();
-extern "C" const TSLanguage *tree_sitter_pyregex();
+extern "C" const TSLanguage *tree_sitter_py_regex();
+extern "C" const TSLanguage *tree_sitter_rs_regex();
 
 namespace {
 
@@ -20,11 +21,12 @@ struct Grammar {
 };
 
 constexpr Grammar grammars[] = {
-  {"ecmaregex", tree_sitter_ecmaregex},
+  {"js_regex", tree_sitter_js_regex},
   {"pcre2", tree_sitter_pcre2},
   {"posix_bre", tree_sitter_posix_bre},
   {"posix_ere", tree_sitter_posix_ere},
-  {"pyregex", tree_sitter_pyregex}
+  {"py_regex", tree_sitter_py_regex},
+  {"rs_regex", tree_sitter_rs_regex}
 };
 
 Napi::Object Init(Napi::Env env, Napi::Object exports) {

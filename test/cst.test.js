@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { py_regex, rs_regex } from "@konomanoasa/tree-sitter-regex";
+import Parser from "tree-sitter";
 import { grammars, root } from "../scripts/tree-sitter.js";
 import { parseCst, selectNodes } from "./support/cst.js";
 import {
@@ -9,7 +11,7 @@ import {
   parse,
   parseSummary,
   posixGrammars,
-  pyregexGrammar,
+  pyRegexGrammar,
 } from "./support/parser.js";
 
 const largeLiteralCharacters = 80_000;
@@ -20,6 +22,135 @@ const nestedGroupDepth = 2_000;
 const immediateParserTimeoutMicros = 1;
 
 const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
+
+test("rs_regex: an unbraced property name occupies one Unicode 18 Letter", () => {
+  const parser = new Parser();
+  parser.setLanguage(rs_regex);
+  for (const letter of ["L", "λ", "ǅ", "ʰ", "界", "𐐀", "\u0558"]) {
+    const root = parser.parse(`\\p${letter}x[\\P${letter}]`).rootNode;
+    assert.equal(root.hasError, false, letter);
+    assert.deepEqual(
+      root
+        .descendantsOfType("unicode_class")
+        .map((node) => node.childForFieldName("name")?.text),
+      [letter, letter],
+    );
+    assert.deepEqual(
+      root.descendantsOfType("literal_character").map((node) => node.text),
+      ["x"],
+    );
+  }
+  for (const name of ["", "1", "_", "🍄", "\u0345", "\u2160"]) {
+    assert.ok(
+      parser.parse(`\\p${name}`).rootNode.hasError,
+      JSON.stringify(name),
+    );
+    assert.ok(
+      parser.parse(`[\\P${name}]`).rootNode.hasError,
+      JSON.stringify(name),
+    );
+  }
+});
+
+test("rs_regex: only the UTF-8 body of a Rust raw string contributes source leaves", () => {
+  const source = 'r#"é+"#';
+  const parser = new Parser();
+  parser.setLanguage(rs_regex);
+  const root = parser.parse(source, undefined, {
+    includedRanges: [
+      {
+        startIndex: 3,
+        endIndex: 5,
+        startPosition: { row: 0, column: 3 },
+        endPosition: { row: 0, column: 5 },
+      },
+    ],
+  }).rootNode;
+  assert.equal(root.hasError, false);
+  assert.equal(root.text, "é+");
+  const bytes = (index) => Buffer.byteLength(source.slice(0, index));
+  assert.deepEqual([bytes(root.startIndex), bytes(root.endIndex)], [3, 6]);
+  const operand = root
+    .descendantsOfType("repetition")[0]
+    .childForFieldName("operand");
+  assert.ok(operand);
+  assert.equal(operand.text, "é");
+  assert.deepEqual(
+    [bytes(operand.startIndex), bytes(operand.endIndex)],
+    [3, 5],
+  );
+});
+
+for (const [name, language] of Object.entries({ py_regex, rs_regex })) {
+  test(`${name}: CRLF is one operand and one class endpoint at its original byte range`, () => {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    const source = "é\r\n{2}[\\\r\n-\r\n]\\r\\n";
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, false);
+    const bytes = (index) => Buffer.byteLength(source.slice(0, index));
+    const span = (node) => [
+      node.type,
+      node.text,
+      bytes(node.startIndex),
+      bytes(node.endIndex),
+    ];
+    const [repetition] = root.descendantsOfType("repetition");
+    assert.deepEqual(span(repetition.childForFieldName("operand")), [
+      "literal_character",
+      "\r\n",
+      2,
+      4,
+    ]);
+    const [range] = root.descendantsOfType("class_range");
+    assert.deepEqual(span(range.childForFieldName("start")), [
+      "literal_escape",
+      "\\\r\n",
+      8,
+      11,
+    ]);
+    assert.deepEqual(span(range.childForFieldName("end")), [
+      "class_character",
+      "\r\n",
+      12,
+      14,
+    ]);
+    assert.deepEqual(
+      root.descendantsOfType("control_escape").map((n) => n.text),
+      ["\\r", "\\n"],
+    );
+  });
+}
+
+for (const { name, language, source, comments, whitespace, literals } of [
+  {
+    name: "py_regex",
+    language: py_regex,
+    source: "(?x)#a\\\r\nb\r#c\r\nx",
+    comments: ["#a\\\r\nb", "#c"],
+    whitespace: ["\r", "\r\n"],
+    literals: ["x"],
+  },
+  {
+    name: "rs_regex",
+    language: rs_regex,
+    source: "(?x)#a\\\r\nb#c\r\nx",
+    comments: ["#a\\", "#c"],
+    whitespace: ["\r\n", "\r\n"],
+    literals: ["b", "x"],
+  },
+]) {
+  test(`${name}: verbose comments retain escaped text and leave the whole terminating newline to whitespace`, () => {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, false);
+    const texts = (type) => root.descendantsOfType(type).map((n) => n.text);
+    assert.deepEqual(texts("verbose_comment"), comments);
+    assert.deepEqual(texts("verbose_whitespace"), whitespace);
+    assert.deepEqual(texts("literal_character"), literals);
+  });
+}
 
 const cstSource = "é\n(a)";
 const cstOutput = [
@@ -38,7 +169,7 @@ const cstOutput = [
 ].join("\n");
 
 test("regex: CST helpers retain field owners and UTF-8 byte columns across lines", () => {
-  const result = parseCst(cstOutput, cstSource, "pyregex");
+  const result = parseCst(cstOutput, cstSource, "py_regex");
   assert.equal(result.status, 0);
   assert.equal(result.recovery, false);
   assert.equal(result.cst, cstOutput);
@@ -63,11 +194,11 @@ test("regex: CST helpers retain field owners and UTF-8 byte columns across lines
 
 test("regex: CST helpers reject truncated roots and misplaced root names", () => {
   assert.throws(
-    () => parseCst("", cstSource, "pyregex"),
+    () => parseCst("", cstSource, "py_regex"),
     /parser produced no CST root/,
   );
   assert.throws(
-    () => parseCst(cstOutput, `${cstSource}a`, "pyregex"),
+    () => parseCst(cstOutput, `${cstSource}a`, "py_regex"),
     /root must reach the edited source end/,
   );
   assert.throws(
@@ -75,7 +206,7 @@ test("regex: CST helpers reject truncated roots and misplaced root names", () =>
       parseCst(
         "0:0 - 0:1   wrong_root\n0:0 - 0:1     pattern",
         "a",
-        "ecmaregex",
+        "js_regex",
       ),
     assert.AssertionError,
   );
@@ -97,14 +228,14 @@ test("regex: CST recovery includes missing nodes even when the CLI exits success
     "0:0 - 0:1   pattern\n0:1 - 0:1     •MISSING",
     "0:0 - 0:1   pattern\n0:0 - 0:1     •ERROR",
   ]) {
-    assert.deepEqual(parseCst(cst, "a", "ecmaregex"), {
+    assert.deepEqual(parseCst(cst, "a", "js_regex"), {
       status: 1,
       cst,
       recovery: true,
     });
   }
   const cst = "0:0 - 0:1   ERROR";
-  assert.deepEqual(parseCst(cst, "a", "ecmaregex", 1), {
+  assert.deepEqual(parseCst(cst, "a", "js_regex", 1), {
     status: 1,
     cst,
     recovery: false,
@@ -155,14 +286,14 @@ for (const file of readdirSync(join(root, "test", "corpus")).sort()) {
   }
 }
 
-const ecmaregexGrammar = grammars.find(({ name }) => name === "ecmaregex");
+const jsRegexGrammar = grammars.find(({ name }) => name === "js_regex");
 const nodes = JSON.parse(
   readFileSync(
-    join(root, ecmaregexGrammar.path, "src", "node-types.json"),
+    join(root, jsRegexGrammar.path, "src", "node-types.json"),
     "utf8",
   ),
 );
-test(`ecmaregex: the root exposes an optional specification disjunction`, () => {
+test(`js_regex: the root exposes an optional specification disjunction`, () => {
   assert.deepEqual(
     nodes.find(({ type }) => type === "pattern"),
     {
@@ -179,7 +310,7 @@ test(`ecmaregex: the root exposes an optional specification disjunction`, () => 
     },
   );
 });
-test(`ecmaregex: public escape and set nodes follow its mode`, () => {
+test(`js_regex: public escape and set nodes follow its mode`, () => {
   const names = new Set(
     nodes.filter(({ named }) => named).map(({ type }) => type),
   );
@@ -241,7 +372,7 @@ test("PCRE2 names and decimal numbers are public terminal nodes", () => {
   );
 });
 
-test(`${pyregexGrammar.name}: names, numbers, literals, and comment content are public terminal nodes`, () => {
+test(`${pyRegexGrammar.name}: names, numbers, literals, and comment content are public terminal nodes`, () => {
   const types = [
     "comment_content",
     "decimal_digits",
@@ -250,7 +381,7 @@ test(`${pyregexGrammar.name}: names, numbers, literals, and comment content are 
     "literal_character",
   ];
   assert.deepEqual(
-    publicSchema(pyregexGrammar).filter(({ type }) => types.includes(type)),
+    publicSchema(pyRegexGrammar).filter(({ type }) => types.includes(type)),
     types.map((type) => ({ named: true, type })),
   );
 });

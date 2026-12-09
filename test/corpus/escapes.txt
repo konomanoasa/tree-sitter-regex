@@ -1,6 +1,6 @@
 ==================
 Common character escapes preserve their syntactic categories
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \f\n\r\t\v\cA\cz\0\x41\u0042\d\D\s\S\w\W
@@ -113,7 +113,7 @@ Common character escapes preserve their syntactic categories
 
 ==================
 Null escapes can be quantified and followed by an alternative
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \0?|\0
@@ -142,7 +142,7 @@ Null escapes can be quantified and followed by an alternative
 
 ==================
 An escaped backslash prevents the following spelling from becoming an escape
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \\b\\u0041
@@ -194,7 +194,7 @@ An escaped backslash prevents the following spelling from becoming an escape
 
 ==================
 A null escape is complete at end of input
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \0
@@ -221,7 +221,7 @@ Malformed zero numeric escape uses standard recovery
 
 ==================
 Null escape lookahead preserves following nondecimal characters and escapes
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \0a\0_\0😀\0\0
@@ -305,7 +305,7 @@ PCRE2 braced escape and reference padding remains source
 
 ==================
 Python \uD800 preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \uD800
@@ -355,7 +355,7 @@ A back-reference keeps its spelling
 
 ==================
 Fixed escapes remain atoms in both Python modes
-:language(pyregex)
+:language(py_regex)
 ==================
 \ \#\!\a\f\n\r\t\v\d\D\s\S\w\W\A\z\Z\b\B\
 
@@ -388,7 +388,7 @@ Fixed escapes remain atoms in both Python modes
 
 ==================
 Python numeric escape limits retain their digit fields
-:language(pyregex)
+:language(py_regex)
 ==================
 \377\U0010FFFF
 ---
@@ -403,7 +403,7 @@ Python numeric escape limits retain their digit fields
 
 ==================
 Python \377 preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \3770
@@ -419,7 +419,7 @@ Python \377 preserves bounded digits
 
 ==================
 Python \uDFFF preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \uDFFF
@@ -434,7 +434,7 @@ Python \uDFFF preserves bounded digits
 
 ==================
 Python \U0000D800 preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \U0000D800
@@ -449,7 +449,7 @@ Python \U0000D800 preserves bounded digits
 
 ==================
 Python \U0000DFFF preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \U0000DFFF
@@ -464,7 +464,7 @@ Python \U0000DFFF preserves bounded digits
 
 ==================
 Python \U000FFFFF preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \U000FFFFF
@@ -479,7 +479,7 @@ Python \U000FFFFF preserves bounded digits
 
 ==================
 Python \U00100000 preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \U00100000
@@ -494,7 +494,7 @@ Python \U00100000 preserves bounded digits
 
 ==================
 Python \U0010FFFF preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \U0010FFFF0
@@ -510,7 +510,7 @@ Python \U0010FFFF preserves bounded digits
 
 ==================
 Python \U0010ffff preserves bounded digits
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \U0010ffff
@@ -525,7 +525,7 @@ Python \U0010ffff preserves bounded digits
 
 ==================
 Ordinary mode keeps surrogate escapes separate and quantifies the trailing escape
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \uD800\uDC00+\uD800\uD801\uDC00\uDC00\uDbFf\udFff
@@ -674,7 +674,7 @@ PCRE2 NUL and non-BMP characters retain their source
 
 ==================
 Fixed and named Unicode escapes expose their fields
-:language(pyregex)
+:language(py_regex)
 ==================
 \u0041|\U00000042|\N{LATIN CAPITAL LETTER A}\
 
@@ -695,7 +695,7 @@ Fixed and named Unicode escapes expose their fields
 
 ==================
 Python Unicode escapes admit surrogate code points
-:language(pyregex)
+:language(py_regex)
 ==================
 \uD800\U0000DFFF
 ---
@@ -710,7 +710,7 @@ Python Unicode escapes admit surrogate code points
 
 ==================
 Named Unicode payload can begin with a brace
-:language(pyregex)
+:language(py_regex)
 ==================
 \N{{}}\
 
@@ -726,7 +726,7 @@ Named Unicode payload can begin with a brace
 
 ==================
 Named Unicode payload owns separators through its closing brace
-:language(pyregex)
+:language(py_regex)
 ==================
 \N{A|B}|z\
 
@@ -743,7 +743,7 @@ Named Unicode payload owns separators through its closing brace
 
 ==================
 Complete named Unicode escape owns an internal newline
-:language(pyregex)
+:language(py_regex)
 ==================
 \N{A
 B}\
@@ -759,7 +759,7 @@ B}\
 
 ==================
 Python escaped NUL leaves a following literal NUL
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \  
@@ -805,7 +805,7 @@ PCRE2 rejects a standalone \U escape
 
 ==================
 A dangling backslash inside a class requires recovery
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 [a\
@@ -813,7 +813,7 @@ A dangling backslash inside a class requires recovery
 
 ==================
 A dangling body backslash is not a complete escape
-:language(ecmaregex)
+:language(js_regex)
 :error
 ==================
 ab\
@@ -830,7 +830,7 @@ Malformed unknown ASCII-letter escape uses standard recovery
 
 ==================
 A Python Unicode escape above the code point maximum requires recovery
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \U00110000
@@ -838,7 +838,7 @@ A Python Unicode escape above the code point maximum requires recovery
 
 ==================
 A Python class Unicode escape above the code point maximum requires recovery
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\UFFFFFFFF]
@@ -846,7 +846,7 @@ A Python class Unicode escape above the code point maximum requires recovery
 
 ==================
 Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "\\777"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \777
@@ -854,7 +854,7 @@ Python — Out-of-range numeric escapes cannot split into shorter escapes or ref
 
 ==================
 Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "\\4000"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \4000
@@ -862,7 +862,7 @@ Python — Out-of-range numeric escapes cannot split into shorter escapes or ref
 
 ==================
 Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "\\7777"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \7777
@@ -870,7 +870,7 @@ Python — Out-of-range numeric escapes cannot split into shorter escapes or ref
 
 ==================
 Python — Out-of-range numeric escapes cannot split into shorter escapes or references — "\\UFFFFFFFF"
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \UFFFFFFFF
@@ -878,7 +878,7 @@ Python — Out-of-range numeric escapes cannot split into shorter escapes or ref
 
 ==================
 Python — An escaped closer leaves a capturing name unterminated
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?P<a\>
@@ -886,7 +886,7 @@ Python — An escaped closer leaves a capturing name unterminated
 
 ==================
 Python — An escaped closer leaves a reference name unterminated
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?P=a\)
@@ -894,7 +894,7 @@ Python — An escaped closer leaves a reference name unterminated
 
 ==================
 Python — An escaped brace leaves a Unicode character name unterminated
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \N{\}
@@ -902,7 +902,7 @@ Python — An escaped brace leaves a Unicode character name unterminated
 
 ==================
 Python — Unicode escape without a character name
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \N{}\
@@ -911,7 +911,7 @@ Python — Unicode escape without a character name
 
 ==================
 Python — Unknown ASCII-letter escape
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \q|z\
@@ -920,7 +920,7 @@ Python — Unknown ASCII-letter escape
 
 ==================
 Python — Incomplete short Unicode escape
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \u123|z\
@@ -929,7 +929,7 @@ Python — Incomplete short Unicode escape
 
 ==================
 Python — Incomplete long Unicode escape
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \U0000000|z\
@@ -938,7 +938,7 @@ Python — Incomplete long Unicode escape
 
 ==================
 Python — Unterminated named Unicode escape
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \N{NAME|z\
@@ -955,7 +955,7 @@ PCRE2 rejects the unrecognized \j escape
 
 ==================
 Fixed width hexadecimal escapes leave subsequent digits as literals
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \x412\u00423
@@ -1009,7 +1009,7 @@ PCRE2 normal hexadecimal braces form one escape
 
 ==================
 Hex escapes expose their digits in both Python modes
-:language(pyregex)
+:language(py_regex)
 ==================
 \x00|\xAf\
 
@@ -1027,7 +1027,7 @@ Hex escapes expose their digits in both Python modes
 
 ==================
 Hexadecimal and Unicode escapes own fixed introducers and digit fields (ECMAScript)
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \x41\u0042
@@ -1060,7 +1060,7 @@ Hexadecimal and Unicode escapes own fixed introducers and digit fields (ECMAScri
 
 ==================
 Hexadecimal and Unicode escapes own fixed introducers and digit fields (Python)
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \x41\u0042
@@ -1094,7 +1094,7 @@ PCRE2 rejects a braced hex escape for a surrogate
 
 ==================
 Python — Incomplete hexadecimal escape before a complete escape
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \x0\n\
@@ -1103,7 +1103,7 @@ Python — Incomplete hexadecimal escape before a complete escape
 
 ==================
 Python — Hexadecimal escape with a nonhexadecimal digit
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \xG\
@@ -1112,7 +1112,7 @@ Python — Hexadecimal escape with a nonhexadecimal digit
 
 ==================
 Python — Incomplete hexadecimal escape before an alternative
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \xF|z\
@@ -1121,7 +1121,7 @@ Python — Incomplete hexadecimal escape before an alternative
 
 ==================
 Every syntax character and the literal delimiter can be escaped
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 \^\$\\\.\*\+\?\(\)\[\]\{\}\|\/
@@ -1507,7 +1507,7 @@ PCRE2 hexadecimal octal Unicode and property escapes keep payloads
 
 ==================
 Python escaped brace remains in the Unicode name
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \N{\}}
@@ -1524,7 +1524,7 @@ Python escaped brace remains in the Unicode name
 
 ==================
 Python NUL remains inside a Unicode name
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 \N{A B}
@@ -1583,7 +1583,7 @@ PCRE2 control numeric and assertion escapes remain distinct
 
 ==================
 Numeric escapes follow octal and backreference boundaries
-:language(pyregex)
+:language(py_regex)
 ==================
 \0|\00|\000|\0000|\08|\1234|\128|\300|\377|\1|\12|\8|\99|\999\
 
@@ -1642,7 +1642,7 @@ Numeric escapes follow octal and backreference boundaries
 
 ==================
 A Python octal escape above the byte maximum requires recovery
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \400
@@ -1650,8 +1650,114 @@ A Python octal escape above the byte maximum requires recovery
 
 ==================
 A Python class octal escape above the byte maximum requires recovery
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 [\777]
 ---
+
+==================
+Out of range code points require recovery (Rust)
+:language(rs_regex)
+:error
+==================
+\x{110000}
+---
+
+==================
+Surrogate escapes require recovery (Rust)
+:language(rs_regex)
+:error
+==================
+\uD800
+---
+
+==================
+Fixed and braced hexadecimal escapes preserve source digits (Rust)
+:language(rs_regex)
+==================
+\x0A\U{1F600}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (hex_escape
+        (hex_digit)
+        (hex_digit))
+      (hex_escape
+        (hex_digit)
+        (hex_digit)
+        (hex_digit)
+        (hex_digit)
+        (hex_digit)))))
+
+==================
+Braced Unicode properties preserve non-ASCII name, value, and whitespace (Rust)
+:language(rs_regex)
+:cst
+==================
+\p{gあc!=L　u🦀}
+---
+
+0:0  - 0:20   pattern
+0:0  - 0:20     body: alternation
+0:0  - 0:20       concatenation
+0:0  - 0:20         unicode_class
+0:0  - 0:2            "\\p"
+0:2  - 0:3            "{"
+0:3  - 0:8            name: property_name
+0:3  - 0:8              property_text `gあc`
+0:8  - 0:10           "!="
+0:10 - 0:19           value: property_name
+0:10 - 0:11             property_text `L`
+0:11 - 0:14             property_whitespace `　`
+0:14 - 0:19             property_text `u🦀`
+0:19 - 0:20           "}"
+
+==================
+Empty and unresolved Unicode properties retain their fields only when present (Rust)
+:language(rs_regex)
+==================
+\p{}\p{gc=}\P{=A/B}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_class)
+      (unicode_class
+        name: (property_name
+          (property_text)))
+      (unicode_class
+        value: (property_name
+          (property_text))))))
+
+==================
+A Unicode property still needs its closing brace at EOF (Rust)
+:language(rs_regex)
+:error
+==================
+\p{gc=
+---
+
+==================
+Inequality takes precedence over a colon in the name and equality in the value (Rust)
+:language(rs_regex)
+:cst
+==================
+\p{a:b!=c=d}
+---
+
+0:0  - 0:12   pattern
+0:0  - 0:12     body: alternation
+0:0  - 0:12       concatenation
+0:0  - 0:12         unicode_class
+0:0  - 0:2            "\\p"
+0:2  - 0:3            "{"
+0:3  - 0:6            name: property_name
+0:3  - 0:6              property_text `a:b`
+0:6  - 0:8            "!="
+0:8  - 0:11           value: property_name
+0:8  - 0:11             property_text `c=d`
+0:11 - 0:12           "}"

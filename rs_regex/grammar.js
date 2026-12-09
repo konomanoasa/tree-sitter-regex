@@ -1,0 +1,350 @@
+import { readFileSync } from "node:fs";
+import { characterClass } from "../unicode/ranges.js";
+import data from "../unicode/rs_regex.json" with { type: "json" };
+
+const alphabetic = characterClass(data.properties.Alphabetic);
+const letter = new RegExp(
+  readFileSync(new URL("./letter.txt", import.meta.url), "utf8").trimEnd(),
+  "u",
+);
+const numeric = characterClass(data.properties.Number);
+const groupName = new RegExp(
+  `(?:_|${alphabetic})(?:[_.\\x5b\\x5d]|${alphabetic}|${numeric})*`,
+  "u",
+);
+const whitespace = /\p{White_Space}+/u;
+
+function body($) {
+  return optional(field("body", $.alternation));
+}
+
+function groupRules(mode) {
+  const open = ($) => alias($[`_open_${mode}`], "(");
+  const close = ($) => alias($[`_restore_${mode}`], ")");
+  return {
+    [`_capturing_group_${mode}`]: ($) => seq(open($), body($), close($)),
+    [`_non_capturing_group_${mode}`]: ($) =>
+      seq(open($), alias($._group_question, "?"), ":", body($), close($)),
+    [`_named_capturing_group_${mode}`]: ($) =>
+      seq(
+        open($),
+        choice(alias($._group_question, "?"), alias($._python_question, "?P")),
+        "<",
+        field("name", $.group_name),
+        alias($._name_close, ">"),
+        body($),
+        close($),
+      ),
+    [`_scoped_flags_group_${mode}`]: ($) =>
+      seq(open($), $._flags, ":", body($), close($)),
+  };
+}
+
+function group($, name) {
+  return choice(
+    ...["normal", "verbose"].map((mode) =>
+      alias($[`_${name}_${mode}`], $[name]),
+    ),
+  );
+}
+
+function binaryClass($, operator) {
+  return prec.left(
+    seq(
+      optional(field("left", $._set)),
+      operator,
+      optional(field("right", $.class_union)),
+    ),
+  );
+}
+
+function classMembers($) {
+  return choice($._after_single, $._after_other);
+}
+
+function classRange($, start) {
+  return seq(
+    field("start", start),
+    "-",
+    field(
+      "end",
+      choice(
+        $._endpoint,
+        ...["[", "]", "-"].map((c) => alias(c, $.class_character)),
+      ),
+    ),
+  );
+}
+
+function hexEscape($, prefix, marker, width) {
+  return seq(
+    alias(prefix, marker),
+    choice(
+      seq(...Array.from({ length: width }, () => $.hex_digit)),
+      seq("{", repeat1($.hex_digit), "}"),
+    ),
+  );
+}
+
+function propertyName($, separator) {
+  const text = new RegExp(`[^}#\\x00\\p{White_Space}${separator}]+`, "u");
+  const pieces = [
+    alias(text, $.property_text),
+    alias("#", $.property_text),
+    alias($._nul, $.property_text),
+    $.property_whitespace,
+  ];
+  if (separator === "!") pieces.push(alias("!", $.property_text));
+  return repeat1(choice(...pieces));
+}
+
+export default grammar({
+  name: "rs_regex",
+  externals: ($) => [
+    $._open_normal,
+    $._open_verbose,
+    $._restore_normal,
+    $._restore_verbose,
+    $._group_question,
+    $._python_question,
+    $._name_close,
+    $._flag_question,
+    $._class_open,
+    $._ascii_open,
+    $._initial_character,
+    $._literal_hyphen,
+    $._boundary_start,
+    $._nul,
+    $.literal_escape,
+    $._property_plain,
+    $._property_equal,
+    $._property_colon,
+    $._property_unequal,
+    $._property_bang,
+    $._hex_byte,
+    $._hex_short,
+    $._hex_long,
+    $._star_before_question,
+    $._plus_before_question,
+    $._question_before_question,
+    $.verbose_whitespace,
+    $.verbose_comment,
+    $._error_sentinel,
+  ],
+  extras: ($) => [$.verbose_whitespace, $.verbose_comment],
+  rules: {
+    pattern: ($) => body($),
+    alternation: ($) =>
+      choice(
+        $.concatenation,
+        seq(optional($.concatenation), repeat1($._alternative)),
+      ),
+    _alternative: ($) => seq("|", optional($.concatenation)),
+    concatenation: ($) => $._terms,
+    _terms: ($) => seq(optional($._terms), choice($._operand, $.flag_setting)),
+    _operand: ($) => choice($._atom, $.repetition),
+    repetition: ($) =>
+      prec.left(
+        seq(field("operand", $._operand), field("quantifier", $.quantifier)),
+      ),
+    quantifier: ($) =>
+      choice(
+        "*",
+        "+",
+        "?",
+        seq(
+          choice(
+            alias($._star_before_question, "*"),
+            alias($._plus_before_question, "+"),
+            alias($._question_before_question, "?"),
+          ),
+          "?",
+        ),
+        prec.right(
+          seq(
+            $._counted,
+            optional(choice("?", alias($._question_before_question, "?"))),
+          ),
+        ),
+      ),
+    _counted: ($) => {
+      const paddedNumber = (role) =>
+        seq(field(role, $.decimal_number), optional($.interval_whitespace));
+      return seq(
+        "{",
+        optional($.interval_whitespace),
+        choice(
+          paddedNumber("count"),
+          seq(
+            paddedNumber("minimum"),
+            ",",
+            optional(
+              seq(optional($.interval_whitespace), paddedNumber("maximum")),
+            ),
+          ),
+        ),
+        "}",
+      );
+    },
+    decimal_number: ($) => repeat1($.decimal_digits),
+    decimal_digits: () => /[0-9]+/,
+    interval_whitespace: () => whitespace,
+    _atom: ($) =>
+      choice(
+        $.literal_character,
+        alias($._nul, $.literal_character),
+        $.wildcard,
+        $.anchor,
+        $.word_boundary,
+        $.character_class,
+        $._escape,
+        $.perl_class,
+        $.unicode_class,
+        group($, "capturing_group"),
+        group($, "non_capturing_group"),
+        group($, "named_capturing_group"),
+        group($, "scoped_flags_group"),
+      ),
+    literal_character: () => /\r\n|[^.^$\\()\x5b*+?|{]/,
+    wildcard: () => ".",
+    anchor: () => token(choice("^", "$", "\\A", "\\z")),
+    word_boundary: ($) =>
+      choice(
+        "\\b",
+        "\\B",
+        "\\<",
+        "\\>",
+        seq(
+          alias($._boundary_start, "\\b"),
+          "{",
+          field("kind", $.word_boundary_kind),
+          "}",
+        ),
+      ),
+    word_boundary_kind: ($) => repeat1($.boundary_text),
+    boundary_text: () => /[a-z-]+/,
+    ...groupRules("normal"),
+    ...groupRules("verbose"),
+    group_name: () => groupName,
+    flag_setting: ($) =>
+      seq(
+        choice(alias($._open_normal, "("), alias($._open_verbose, "(")),
+        $._flags,
+        ")",
+      ),
+    _flags: ($) =>
+      seq(
+        alias($._flag_question, "?"),
+        choice(
+          field("enable", $.flag_set),
+          seq(
+            optional(field("enable", $.flag_set)),
+            "-",
+            field("disable", $.flag_set),
+          ),
+        ),
+      ),
+    flag_set: () => /[a-zA-Z]+/,
+    _escape: ($) => choice($.literal_escape, $.control_escape, $.hex_escape),
+    control_escape: () => /\\[afnrtv]/,
+    hex_escape: ($) =>
+      choice(
+        hexEscape($, $._hex_byte, "\\x", 2),
+        hexEscape($, $._hex_short, "\\u", 4),
+        hexEscape($, $._hex_long, "\\U", 8),
+      ),
+    hex_digit: () => /[0-9a-fA-F]/,
+    perl_class: () => /\\[dDsSwW]/,
+    unicode_class: ($) =>
+      seq(
+        choice("\\p", "\\P"),
+        choice(
+          field("name", alias(letter, $.property_text)),
+          seq(
+            alias($._property_plain, "{"),
+            optional(field("name", $.property_name)),
+            "}",
+          ),
+          ...[
+            [$._property_equal, $._equal_name, "="],
+            [$._property_colon, $._colon_name, ":"],
+            [
+              $._property_unequal,
+              $._unequal_name,
+              choice("!=", seq(alias($._property_bang, "!"), "=")),
+            ],
+          ].map(([opening, name, separator]) =>
+            seq(
+              alias(opening, "{"),
+              optional(field("name", alias(name, $.property_name))),
+              separator,
+              optional(field("value", $.property_name)),
+              "}",
+            ),
+          ),
+        ),
+      ),
+    property_name: ($) => propertyName($, ""),
+    _equal_name: ($) => propertyName($, "="),
+    _colon_name: ($) => propertyName($, ":"),
+    _unequal_name: ($) => propertyName($, "!"),
+    property_whitespace: () => whitespace,
+    character_class: ($) =>
+      seq(alias($._class_open, "["), optional("^"), $._set, "]"),
+    _set: ($) =>
+      choice(
+        $.class_union,
+        $.class_intersection,
+        $.class_difference,
+        $.class_symmetric_difference,
+      ),
+    class_intersection: ($) => binaryClass($, "&&"),
+    class_difference: ($) => binaryClass($, "--"),
+    class_symmetric_difference: ($) => binaryClass($, "~~"),
+    class_union: classMembers,
+    _after_single: ($) =>
+      seq(
+        optional(classMembers($)),
+        choice($._endpoint, $.perl_class, $.unicode_class),
+      ),
+    _after_other: ($) =>
+      choice(
+        seq(
+          optional(classMembers($)),
+          choice(
+            $.class_range,
+            $.character_class,
+            $.ascii_class,
+            alias($._initial_character, $.class_character),
+          ),
+        ),
+        seq(
+          optional($._after_other),
+          choice(
+            alias("-", $.class_character),
+            alias($._hyphen_range, $.class_range),
+          ),
+        ),
+      ),
+    class_range: ($) => classRange($, $._endpoint),
+    _hyphen_range: ($) => prec(1, classRange($, alias("-", $.class_character))),
+    _endpoint: ($) =>
+      choice(
+        $.class_character,
+        alias($._nul, $.class_character),
+        alias($._literal_hyphen, $.class_character),
+        $._escape,
+      ),
+    class_character: () => /\r\n|[^\\\x5b\x5d-]/,
+    ascii_class: ($) =>
+      seq(
+        alias($._ascii_open, "["),
+        ":",
+        optional("^"),
+        field("name", $.class_name),
+        ":",
+        "]",
+      ),
+    class_name: () => /[a-z]+/,
+  },
+});

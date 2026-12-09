@@ -88,7 +88,7 @@ PCRE2 substring scanning retains the group list before its body
 
 ==================
 Lookaround direction polarity and atomic groups have distinct public nodes
-:language(pyregex)
+:language(py_regex)
 ==================
 (?=a)(?!b)(?<=c)(?<!d)(?>e)\
 
@@ -121,7 +121,7 @@ Lookaround direction polarity and atomic groups have distinct public nodes
 
 ==================
 Assertions and atomic groups can be repetition operands
-:language(pyregex)
+:language(py_regex)
 ==================
 (?=a)*(?!b)+(?<=c)?(?<!d){2}(?>e)*\
 
@@ -165,7 +165,7 @@ Assertions and atomic groups can be repetition operands
 
 ==================
 Scoped verbose mode flows through assertion and atomic bodies
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x:(?= a # gap
  b)(?> c ))\
@@ -198,7 +198,7 @@ Scoped verbose mode flows through assertion and atomic bodies
 
 ==================
 Lookbehind length and atomic matching semantics remain outside the CST
-:language(pyregex)
+:language(py_regex)
 ==================
 (?<=a*)(?<!a|bc)(?>a|b)\
 
@@ -230,7 +230,7 @@ Lookbehind length and atomic matching semantics remain outside the CST
 
 ==================
 Anchors word boundaries and lookarounds remain assertions
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 ^\ba\B$(?=b)(?!c)(?<=d)(?<!e)
@@ -308,7 +308,7 @@ Anchors word boundaries and lookarounds remain assertions
 
 ==================
 Every lookaround supports an empty body
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?=)(?!)(?<=)(?<!)
@@ -459,7 +459,7 @@ PCRE2 verbose layout remains inside word-boundary repetition
 
 ==================
 Empty bodies preserve every assertion and atomic category
-:language(pyregex)
+:language(py_regex)
 ==================
 (?=)(?!)(?<=)(?<!)(?>)\
 
@@ -477,7 +477,7 @@ Empty bodies preserve every assertion and atomic category
 
 ==================
 Python — Lookahead assertion without its closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?=a\
@@ -486,7 +486,7 @@ Python — Lookahead assertion without its closer
 
 ==================
 Python — Lookbehind assertion without its closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?<=a\
@@ -495,9 +495,58 @@ Python — Lookbehind assertion without its closer
 
 ==================
 Python — Verbose layout cannot split a lookbehind introducer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?x)(?< =a)|z\
 
 ---
+
+==================
+A named boundary owns its braces and a Unicode class can be repeated (Rust)
+:language(rs_regex)
+==================
+\b{end}\p{sc=Greek}{2}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (word_boundary
+        kind: (word_boundary_kind
+          (boundary_text)))
+      (repetition
+        operand: (unicode_class
+          name: (property_name
+            (property_text))
+          value: (property_name
+            (property_text)))
+        quantifier: (quantifier
+          count: (decimal_number
+            (decimal_digits)))))))
+
+==================
+Lookahead is unsupported (Rust)
+:language(rs_regex)
+:error
+==================
+(?=a)
+---
+
+==================
+Verbose whitespace separates segments of a single boundary name (Rust)
+:language(rs_regex)
+==================
+(?x)\b{st art-half}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (word_boundary
+        kind: (word_boundary_kind
+          (boundary_text)
+          (verbose_whitespace)
+          (boundary_text))))))

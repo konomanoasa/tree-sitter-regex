@@ -1,18 +1,19 @@
 #include <Python.h>
 
-#include "../../ecmascript/ecmaregex/src/tree_sitter/parser.h"
+#include "../../js_regex/src/tree_sitter/parser.h"
 
-const TSLanguage *tree_sitter_ecmaregex(void);
+const TSLanguage *tree_sitter_js_regex(void);
 const TSLanguage *tree_sitter_pcre2(void);
 const TSLanguage *tree_sitter_posix_bre(void);
 const TSLanguage *tree_sitter_posix_ere(void);
-const TSLanguage *tree_sitter_pyregex(void);
+const TSLanguage *tree_sitter_py_regex(void);
+const TSLanguage *tree_sitter_rs_regex(void);
 
-static PyObject *language_ecmaregex(PyObject *self, PyObject *args) {
+static PyObject *language_js_regex(PyObject *self, PyObject *args) {
   (void)self;
   (void)args;
   return PyCapsule_New(
-    (void *)tree_sitter_ecmaregex(),
+    (void *)tree_sitter_js_regex(),
     "tree_sitter.Language",
     NULL
   );
@@ -48,21 +49,31 @@ static PyObject *language_posix_ere(PyObject *self, PyObject *args) {
   );
 }
 
-static PyObject *language_pyregex(PyObject *self, PyObject *args) {
+static PyObject *language_py_regex(PyObject *self, PyObject *args) {
   (void)self;
   (void)args;
   return PyCapsule_New(
-    (void *)tree_sitter_pyregex(),
+    (void *)tree_sitter_py_regex(),
+    "tree_sitter.Language",
+    NULL
+  );
+}
+
+static PyObject *language_rs_regex(PyObject *self, PyObject *args) {
+  (void)self;
+  (void)args;
+  return PyCapsule_New(
+    (void *)tree_sitter_rs_regex(),
     "tree_sitter.Language",
     NULL
   );
 }
 
 static PyMethodDef methods[] = {
-  {"language_ecmaregex",
-    language_ecmaregex,
+  {"language_js_regex",
+    language_js_regex,
     METH_NOARGS,
-    "Return the ecmaregex language capsule."},
+    "Return the js_regex language capsule."},
   {"language_pcre2",
     language_pcre2,
     METH_NOARGS,
@@ -75,10 +86,14 @@ static PyMethodDef methods[] = {
     language_posix_ere,
     METH_NOARGS,
     "Return the posix_ere language capsule."},
-  {"language_pyregex",
-    language_pyregex,
+  {"language_py_regex",
+    language_py_regex,
     METH_NOARGS,
-    "Return the pyregex language capsule."},
+    "Return the py_regex language capsule."},
+  {"language_rs_regex",
+    language_rs_regex,
+    METH_NOARGS,
+    "Return the rs_regex language capsule."},
   {NULL, NULL, 0, NULL},
 };
 

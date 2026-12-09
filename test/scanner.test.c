@@ -86,10 +86,12 @@ static MockLexer make_lexer(const char *source, size_t length) {
 
 #include REGEX_SCANNER_SOURCE
 
-#if defined(ECMAREGEX_SCANNER)
-#define REGEX_SCANNER(suffix) tree_sitter_ecmaregex_external_scanner_##suffix
-#elif defined(PYREGEX_SCANNER)
-#define REGEX_SCANNER(suffix) tree_sitter_pyregex_external_scanner_##suffix
+#if defined(JS_REGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_js_regex_external_scanner_##suffix
+#elif defined(RS_REGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_rs_regex_external_scanner_##suffix
+#elif defined(PY_REGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_py_regex_external_scanner_##suffix
 #elif defined(PCRE2_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_pcre2_external_scanner_##suffix
 #endif
@@ -140,7 +142,7 @@ static void assert_scans_decline(void *scanner, const bool *valid_symbols) {
 
 static void test_disabled_and_blocked_recovery_scans_preserve_state(void) {
   void *scanner = REGEX_SCANNER(create)();
-#if defined(ECMAREGEX_SCANNER)
+#if defined(JS_REGEX_SCANNER)
   *(Scanner *)scanner =
     (Scanner){.capture_count = 2, .has_named_capture = true};
 #elif defined(PCRE2_SCANNER)
@@ -155,10 +157,10 @@ static void test_disabled_and_blocked_recovery_scans_preserve_state(void) {
   REGEX_SCANNER(destroy)(scanner);
 }
 
-#if defined(ECMAREGEX_SCANNER) || defined(PCRE2_SCANNER)
+#if defined(JS_REGEX_SCANNER) || defined(PCRE2_SCANNER)
 static void test_unallocated_payload_declines_without_state(void) {
   void *scanner = REGEX_SCANNER(create)();
-#if defined(ECMAREGEX_SCANNER)
+#if defined(JS_REGEX_SCANNER)
   ((Scanner *)scanner)->capture_count = 1;
 #endif
   char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
@@ -176,7 +178,7 @@ static void test_unallocated_payload_declines_without_state(void) {
 }
 #endif
 
-#if defined(POSIX_REGEX_MODE) || defined(PYREGEX_SCANNER)
+#if defined(POSIX_REGEX_MODE) || defined(PY_REGEX_SCANNER)
 static void test_stateless_lifecycle_and_serialization(void) {
   void *scanner = REGEX_SCANNER(create)();
   assert(scanner == NULL);
@@ -192,7 +194,7 @@ static void test_stateless_lifecycle_and_serialization(void) {
 }
 #endif
 
-#if defined(ECMAREGEX_SCANNER)
+#if defined(JS_REGEX_SCANNER)
 static void check_token_bytes(
   void *scanner,
   const char *source,
@@ -504,7 +506,7 @@ static void test_literal_bracket_does_not_split_compound_openers(void) {
   }
 }
 
-#elif defined(PYREGEX_SCANNER)
+#elif defined(PY_REGEX_SCANNER)
 static void assert_token(const char *source, TSSymbol token, size_t length) {
   MockLexer mock = make_lexer(source, strlen(source));
   bool valid_symbols[TOKEN_COUNT] = {false};
@@ -819,9 +821,40 @@ static void test_pcre2_complete_state_roundtrip_and_scope_limit(void) {
 }
 #endif
 
+#ifdef RS_REGEX_SCANNER
+static void test_rust_flag_lookahead_and_restoration(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  bool valid[TOKEN_COUNT] = {[FLAG_QUESTION] = true};
+  assert_scan_declines(scanner, valid, "?x-x:", 5);
+  MockLexer flags = make_lexer("?ix:", 4);
+  assert(REGEX_SCANNER(scan)(scanner, &flags.lexer, valid));
+  assert(flags.lexer.result_symbol == FLAG_QUESTION && flags.mark == 1);
+  char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  unsigned length = serialize_state(scanner, state);
+  assert(length > 0);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  bool layout[TOKEN_COUNT] = {[VERBOSE_WHITESPACE] = true};
+  assert_scan_declines(scanner, layout, " ", 1);
+  REGEX_SCANNER(deserialize)(scanner, state, length);
+  MockLexer whitespace = make_lexer(" x", 2);
+  assert(REGEX_SCANNER(scan)(scanner, &whitespace.lexer, layout));
+  assert(
+    whitespace.lexer.result_symbol == VERBOSE_WHITESPACE &&
+    whitespace.offset == 1
+  );
+  bool close[TOKEN_COUNT] = {[RESTORE_NORMAL] = true};
+  MockLexer closer = make_lexer(")", 1);
+  assert(REGEX_SCANNER(scan)(scanner, &closer.lexer, close));
+  assert_scan_declines(scanner, layout, " ", 1);
+  REGEX_SCANNER(destroy)(scanner);
+}
+#endif
+
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
 static void test_reuse_allocator_contract(void) {
-#if defined(ECMAREGEX_SCANNER) || defined(PCRE2_SCANNER)
+#if defined(JS_REGEX_SCANNER) || \
+  defined(PCRE2_SCANNER) || \
+  defined(RS_REGEX_SCANNER)
   assert(reuse_calloc_calls > 0);
   reuse_fail_next_calloc = true;
   assert(REGEX_SCANNER(create)() == NULL);
@@ -836,10 +869,10 @@ static void test_reuse_allocator_contract(void) {
 
 int main(void) {
   test_disabled_and_blocked_recovery_scans_preserve_state();
-#if defined(ECMAREGEX_SCANNER) || defined(PCRE2_SCANNER)
+#if defined(JS_REGEX_SCANNER) || defined(PCRE2_SCANNER)
   test_unallocated_payload_declines_without_state();
 #endif
-#if defined(ECMAREGEX_SCANNER)
+#if defined(JS_REGEX_SCANNER)
   test_serialization_and_reset();
   test_capture_context_and_failed_scan();
   test_capture_context_stops_at_the_lexer_boundary();
@@ -854,7 +887,7 @@ int main(void) {
 #if POSIX_REGEX_MODE == 0
   test_right_anchor_requires_eof();
 #endif
-#elif defined(PYREGEX_SCANNER)
+#elif defined(PY_REGEX_SCANNER)
   test_stateless_lifecycle_and_serialization();
   test_token_ranges_follow_the_grammar_context();
   test_invalid_tokens_are_not_emitted();
@@ -862,6 +895,8 @@ int main(void) {
   test_pcre2_recovery_respects_serialized_lexical_context();
   test_pcre2_recovery_supplies_pattern_tokens();
   test_pcre2_complete_state_roundtrip_and_scope_limit();
+#elif defined(RS_REGEX_SCANNER)
+  test_rust_flag_lookahead_and_restoration();
 #endif
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
   test_reuse_allocator_contract();

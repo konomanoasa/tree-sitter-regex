@@ -5,9 +5,9 @@ use tree_sitter::{Parser, Query, QueryCursor, StreamingIterator};
 fn parses_source_and_exposes_node_types_and_highlights() {
   for (language, node_types, highlights, source, root_kind) in [
     (
-      grammar::LANGUAGE_ECMAREGEX,
-      grammar::NODE_TYPES_ECMAREGEX,
-      grammar::HIGHLIGHTS_QUERY_ECMAREGEX,
+      grammar::LANGUAGE_JS_REGEX,
+      grammar::NODE_TYPES_JS_REGEX,
+      grammar::HIGHLIGHTS_QUERY_JS_REGEX,
       r"(?<name>a+)\k<name>",
       "pattern",
     ),
@@ -33,10 +33,17 @@ fn parses_source_and_exposes_node_types_and_highlights() {
       "extended_reg_exp",
     ),
     (
-      grammar::LANGUAGE_PYREGEX,
-      grammar::NODE_TYPES_PYREGEX,
-      grammar::HIGHLIGHTS_QUERY_PYREGEX,
+      grammar::LANGUAGE_PY_REGEX,
+      grammar::NODE_TYPES_PY_REGEX,
+      grammar::HIGHLIGHTS_QUERY_PY_REGEX,
       "(?P<name>a+)(?P=name)",
+      "pattern",
+    ),
+    (
+      grammar::LANGUAGE_RS_REGEX,
+      grammar::NODE_TYPES_RS_REGEX,
+      grammar::HIGHLIGHTS_QUERY_RS_REGEX,
+      "(?x:[a-z&&[^b]]+)",
       "pattern",
     ),
   ] {

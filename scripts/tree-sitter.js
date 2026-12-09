@@ -46,7 +46,6 @@ const grammars = Object.freeze(
       }),
   ),
 );
-const grammarDependencies = ["posix/common"];
 const commandOutputLimitBytes = 256 * 1024 * 1024;
 const fuzzOutputLimitBytes = 16 * 1024 * 1024;
 const fuzzTimeoutMs = 600_000;
@@ -262,7 +261,6 @@ function testCorpus(args) {
     copyFiles(
       [
         "package.json",
-        ...grammarDependencies,
         ...grammars.flatMap(({ path, externalFiles, highlights }) => [
           join(path, "grammar.js"),
           join(path, "src"),
@@ -413,7 +411,6 @@ export {
   copyFiles,
   createTreeSitter,
   generateParsers,
-  grammarDependencies,
   grammars,
   packageName,
   root,

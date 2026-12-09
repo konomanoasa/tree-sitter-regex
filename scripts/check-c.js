@@ -15,9 +15,10 @@ import { delimiter, dirname, isAbsolute, join } from "node:path";
 import { grammars, packageName, root, tokenName } from "./tree-sitter.js";
 
 const scannerKinds = {
-  ecmaregex: "ECMAREGEX_SCANNER",
+  js_regex: "JS_REGEX_SCANNER",
   pcre2: "PCRE2_SCANNER",
-  pyregex: "PYREGEX_SCANNER",
+  py_regex: "PY_REGEX_SCANNER",
+  rs_regex: "RS_REGEX_SCANNER",
 };
 const tokenCount = "ERROR_SENTINEL + 1";
 

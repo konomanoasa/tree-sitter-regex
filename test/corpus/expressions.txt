@@ -1,6 +1,6 @@
 ==================
 Concatenation retains individual literal characters (ECMAScript)
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 abc
@@ -70,7 +70,7 @@ abc
 
 ==================
 Concatenation binds more tightly than alternation
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 ab|c.d
@@ -103,7 +103,7 @@ ab|c.d
 
 ==================
 Empty alternatives retain separators without empty concatenations (ECMAScript)
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 |a||
@@ -122,7 +122,7 @@ Empty alternatives retain separators without empty concatenations (ECMAScript)
 
 ==================
 Empty alternatives retain separators without empty concatenations (Python)
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 |a||
@@ -138,7 +138,7 @@ Empty alternatives retain separators without empty concatenations (Python)
 
 ==================
 Whitespace and hash characters remain literals
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 a # b
@@ -170,7 +170,7 @@ a # b
 
 ==================
 A quantifier after a space applies to that space
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 a ?
@@ -193,7 +193,7 @@ a ?
 
 ==================
 Anchors negated classes and lazy quantifiers share the same token ownership
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 ^[^a]+?$
@@ -225,7 +225,7 @@ Anchors negated classes and lazy quantifiers share the same token ownership
 
 ==================
 Anchors negated classes and lazy quantifiers retain Python token ownership
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 ^[^a]+?$
@@ -435,7 +435,7 @@ Unmatched closing punctuation is ordinary
 
 ==================
 Normal mode preserves expression hierarchy and basic atoms
-:language(pyregex)
+:language(py_regex)
 ==================
 ab|.^$-
 
@@ -455,7 +455,7 @@ ab|.^$-
 
 ==================
 Closing bracket is ordinary outside a character class
-:language(pyregex)
+:language(py_regex)
 ==================
 a]b\
 
@@ -471,7 +471,7 @@ a]b\
 
 ==================
 Verbose mode preserves expression hierarchy and basic atoms
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x)ab|.^$-
 
@@ -493,7 +493,7 @@ Verbose mode preserves expression hierarchy and basic atoms
 
 ==================
 An alternation of empty branches retains only the separator
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 |
@@ -505,8 +505,9 @@ An alternation of empty branches retains only the separator
 
 ==================
 Empty input has no body or zero-width children
-:language(ecmaregex)
-:language(pyregex)
+:language(js_regex)
+:language(py_regex)
+:language(rs_regex)
 :cst
 ==================
 
@@ -549,7 +550,7 @@ A subexpression owns its delimiters and nested regular expression
 
 ==================
 Empty alternatives retain a normal trailing newline
-:language(pyregex)
+:language(py_regex)
 ==================
 |a|
 
@@ -564,7 +565,7 @@ Empty alternatives retain a normal trailing newline
 
 ==================
 Empty alternatives retain a verbose trailing newline
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x)|a|
 
@@ -582,7 +583,7 @@ Empty alternatives retain a verbose trailing newline
 ==================
 Rejects incomplete structures using standard recovery
 :language(pcre2)
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 \
@@ -592,7 +593,7 @@ Rejects incomplete structures using standard recovery
 Malformed trailing backslash uses standard recovery
 :language(posix_bre)
 :language(posix_ere)
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 a\
@@ -632,7 +633,7 @@ POSIX ERE — Duplication symbol without an operand
 
 ==================
 Python — Unexpected closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 a)b|c\
@@ -641,7 +642,7 @@ a)b|c\
 
 ==================
 Groups modifiers assertions escapes and repetition share the same structure in every ECMAScript mode
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 ^(?<名>(?im-s:a|b){1,3}?)(?=\k<名>)[\d\-]\1$
@@ -801,7 +802,7 @@ Unescaped grouping punctuation is ordinary
 
 ==================
 Literal characters and named group quantifiers retain Unicode byte ranges
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 é😀(?<名>a){2,3}?|b
@@ -856,7 +857,7 @@ Literal characters and named group quantifiers retain Unicode byte ranges
 
 ==================
 Group alternatives and repetition retain complete Unicode byte ranges (ECMAScript)
-:language(ecmaregex)
+:language(js_regex)
 :cst
 ==================
 (?:é|😀){2,3}?
@@ -896,7 +897,7 @@ Group alternatives and repetition retain complete Unicode byte ranges (ECMAScrip
 
 ==================
 Group alternatives and repetition retain complete Unicode byte ranges (Python)
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?:é|😀){2,3}?
@@ -984,7 +985,7 @@ Anchors and the wildcard are expression bases
 
 ==================
 Comment group is normal-mode prefix layout
-:language(pyregex)
+:language(py_regex)
 ==================
 (?# comment | # (? )a
 
@@ -1000,7 +1001,7 @@ Comment group is normal-mode prefix layout
 
 ==================
 Comment group is verbose-mode prefix layout
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x)(?# comment | # (? )a
 
@@ -1015,3 +1016,33 @@ Comment group is verbose-mode prefix layout
     (concatenation
       (literal_character)
       (verbose_whitespace))))
+
+==================
+Concatenation binds more tightly than alternation (Rust)
+:language(rs_regex)
+==================
+ab|c+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (literal_character))
+    (concatenation
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier)))))
+
+==================
+Empty branches retain both source separators (Rust)
+:language(rs_regex)
+:cst
+==================
+||
+---
+
+0:0 - 0:2   pattern
+0:0 - 0:2     body: alternation
+0:0 - 0:1       "|"
+0:1 - 0:2       "|"

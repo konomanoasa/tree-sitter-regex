@@ -1,16 +1,17 @@
 from importlib.resources import files
 
 from .binding import (
-    language_ecmaregex,
+    language_js_regex,
     language_pcre2,
     language_posix_bre,
     language_posix_ere,
-    language_pyregex,
+    language_py_regex,
+    language_rs_regex,
 )
 
-HIGHLIGHTS_QUERY_ECMAREGEX: str = (
+HIGHLIGHTS_QUERY_JS_REGEX: str = (
     files(__package__)
-    .joinpath("queries_ecmaregex/highlights.scm")
+    .joinpath("queries_js_regex/highlights.scm")
     .read_text("utf-8")
 )
 HIGHLIGHTS_QUERY_PCRE2: str = (
@@ -28,21 +29,28 @@ HIGHLIGHTS_QUERY_POSIX_ERE: str = (
     .joinpath("queries_posix_ere/highlights.scm")
     .read_text("utf-8")
 )
-HIGHLIGHTS_QUERY_PYREGEX: str = (
+HIGHLIGHTS_QUERY_PY_REGEX: str = (
     files(__package__)
-    .joinpath("queries_pyregex/highlights.scm")
+    .joinpath("queries_py_regex/highlights.scm")
+    .read_text("utf-8")
+)
+HIGHLIGHTS_QUERY_RS_REGEX: str = (
+    files(__package__)
+    .joinpath("queries_rs_regex/highlights.scm")
     .read_text("utf-8")
 )
 
 __all__ = [
-    "HIGHLIGHTS_QUERY_ECMAREGEX",
+    "HIGHLIGHTS_QUERY_JS_REGEX",
     "HIGHLIGHTS_QUERY_PCRE2",
     "HIGHLIGHTS_QUERY_POSIX_BRE",
     "HIGHLIGHTS_QUERY_POSIX_ERE",
-    "HIGHLIGHTS_QUERY_PYREGEX",
-    "language_ecmaregex",
+    "HIGHLIGHTS_QUERY_PY_REGEX",
+    "HIGHLIGHTS_QUERY_RS_REGEX",
+    "language_js_regex",
     "language_pcre2",
     "language_posix_bre",
     "language_posix_ere",
-    "language_pyregex",
+    "language_py_regex",
+    "language_rs_regex",
 ]

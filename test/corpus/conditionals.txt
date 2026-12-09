@@ -451,7 +451,7 @@ PCRE2 bare R is distinct from explicit recursion
 
 ==================
 Named references and both conditional condition categories expose shared leaves
-:language(pyregex)
+:language(py_regex)
 ==================
 (?P<n>a)(?P=n)(?(12)b|c)(?(name)d)\
 
@@ -481,7 +481,7 @@ Named references and both conditional condition categories expose shared leaves
 
 ==================
 Named references and conditional groups can be repetition operands
-:language(pyregex)
+:language(py_regex)
 ==================
 (?P<n>a)(?P=n)*(?(1)b|c)+\
 
@@ -511,7 +511,7 @@ Named references and conditional groups can be repetition operands
 
 ==================
 Verbose layout belongs to conditional arms and cannot split the header
-:language(pyregex)
+:language(py_regex)
 ==================
 (?x)(a)(?(1) b # gap
  | c )\
@@ -543,7 +543,7 @@ Verbose layout belongs to conditional arms and cannot split the header
 
 ==================
 Python escaped parenthesis remains in the condition name
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?(a\))b)
@@ -564,7 +564,7 @@ Python escaped parenthesis remains in the condition name
 
 ==================
 Python branches retain yes and no ownership
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?(1)a|b)|z
@@ -687,7 +687,7 @@ PCRE2 empty quotation is ignored before an assertion condition
 
 ==================
 Conditional separator ownership excludes nested and outer alternatives
-:language(pyregex)
+:language(py_regex)
 ==================
 (a)(?(1)(?:b|c)|[|])|d\
 
@@ -718,7 +718,7 @@ Conditional separator ownership excludes nested and outer alternatives
 
 ==================
 Conditional arms can be omitted independently
-:language(pyregex)
+:language(py_regex)
 ==================
 (a)(?(1))(?(1)|)(?(1)a|)(?(1)|b)\
 
@@ -747,7 +747,7 @@ Conditional arms can be omitted independently
 
 ==================
 Python NUL prevents a name from becoming a numeric condition
-:language(pyregex)
+:language(py_regex)
 :cst
 ==================
 (?(1 a)x|y)
@@ -883,7 +883,7 @@ PCRE2 missing name or number in "(?(VERSION=10.)a)"
 
 ==================
 Python — An escaped closer leaves a conditional name unterminated
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?(a\)
@@ -891,7 +891,7 @@ Python — An escaped closer leaves a conditional name unterminated
 
 ==================
 Python — Conditional group without its closer
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?P<n>a)(?(n)b|c\
@@ -900,7 +900,7 @@ Python — Conditional group without its closer
 
 ==================
 Python — Empty conditional
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?())|z\
@@ -909,7 +909,7 @@ Python — Empty conditional
 
 ==================
 Python — Incomplete conditional condition
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?(1a|b\
@@ -918,7 +918,7 @@ Python — Incomplete conditional condition
 
 ==================
 Python — Extra conditional separator
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?(1)a|b|)\
@@ -927,7 +927,7 @@ Python — Extra conditional separator
 
 ==================
 Python — Extra separator inside nested conditional and scoped flags
-:language(pyregex)
+:language(py_regex)
 :error
 ==================
 (?x:(?(1)[a|)]|b|c)q)

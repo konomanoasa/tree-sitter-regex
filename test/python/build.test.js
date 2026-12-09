@@ -51,11 +51,14 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
       "LICENSE-UNICODE",
       "README.md",
       "bindings/python",
-      "ecmascript",
+      "common/posix",
+      "js_regex",
       "pcre2",
-      "posix",
+      "posix_bre",
+      "posix_ere",
+      "py_regex",
       "pyproject.toml",
-      "python",
+      "rs_regex",
       "setup.py",
     ]) {
       cpSync(join(root, path), join(source, path), { recursive: true });

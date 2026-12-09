@@ -1,7 +1,7 @@
 [project]
 name = "konomanoasa-tree-sitter-regex"
 version = "0.15.0"
-description = "Tree-sitter grammars for ECMAScript regex, PCRE2, POSIX BRE/ERE, and Python re."
+description = "Tree-sitter grammars for ECMAScript regex, PCRE2, POSIX BRE/ERE, Python re, and Rust regex."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-UNICODE"]
@@ -28,28 +28,31 @@ build-backend = "setuptools.build_meta"
 include-package-data = false
 packages = [
     "tree_sitter_regex",
-    "tree_sitter_regex.queries_ecmaregex",
+    "tree_sitter_regex.queries_js_regex",
     "tree_sitter_regex.queries_pcre2",
     "tree_sitter_regex.queries_posix_bre",
     "tree_sitter_regex.queries_posix_ere",
-    "tree_sitter_regex.queries_pyregex",
+    "tree_sitter_regex.queries_py_regex",
+    "tree_sitter_regex.queries_rs_regex",
 ]
 
 [tool.setuptools.package-dir]
 tree_sitter_regex = "bindings/python"
-"tree_sitter_regex.queries_ecmaregex" = "ecmascript/ecmaregex/queries"
+"tree_sitter_regex.queries_js_regex" = "js_regex/queries"
 "tree_sitter_regex.queries_pcre2" = "pcre2/queries"
-"tree_sitter_regex.queries_posix_bre" = "posix/bre/queries"
-"tree_sitter_regex.queries_posix_ere" = "posix/ere/queries"
-"tree_sitter_regex.queries_pyregex" = "python/pyregex/queries"
+"tree_sitter_regex.queries_posix_bre" = "posix_bre/queries"
+"tree_sitter_regex.queries_posix_ere" = "posix_ere/queries"
+"tree_sitter_regex.queries_py_regex" = "py_regex/queries"
+"tree_sitter_regex.queries_rs_regex" = "rs_regex/queries"
 
 [tool.setuptools.package-data]
 tree_sitter_regex = ["*.pyi", "py.typed"]
-"tree_sitter_regex.queries_ecmaregex" = ["*.scm"]
+"tree_sitter_regex.queries_js_regex" = ["*.scm"]
 "tree_sitter_regex.queries_pcre2" = ["*.scm"]
 "tree_sitter_regex.queries_posix_bre" = ["*.scm"]
 "tree_sitter_regex.queries_posix_ere" = ["*.scm"]
-"tree_sitter_regex.queries_pyregex" = ["*.scm"]
+"tree_sitter_regex.queries_py_regex" = ["*.scm"]
+"tree_sitter_regex.queries_rs_regex" = ["*.scm"]
 
 [tool.poe]
 executor.type = "simple"
@@ -81,27 +84,31 @@ cache-keys = [
     { file = "LICENSE-UNICODE" },
     { file = "README.md" },
     { file = "bindings/python/*" },
-    { file = "ecmascript/ecmaregex/queries/*.scm" },
-    { file = "ecmascript/ecmaregex/src/*.c" },
-    { file = "ecmascript/ecmaregex/src/*.h" },
-    { file = "ecmascript/ecmaregex/src/tree_sitter/*.h" },
+    { file = "common/posix/scanner.h" },
+    { file = "js_regex/queries/*.scm" },
+    { file = "js_regex/src/*.c" },
+    { file = "js_regex/src/*.h" },
+    { file = "js_regex/src/tree_sitter/*.h" },
     { file = "pcre2/queries/*.scm" },
     { file = "pcre2/src/*.c" },
     { file = "pcre2/src/*.h" },
     { file = "pcre2/src/tree_sitter/*.h" },
-    { file = "posix/bre/queries/*.scm" },
-    { file = "posix/bre/src/*.c" },
-    { file = "posix/bre/src/*.h" },
-    { file = "posix/bre/src/tree_sitter/*.h" },
-    { file = "posix/common/*.h" },
-    { file = "posix/ere/queries/*.scm" },
-    { file = "posix/ere/src/*.c" },
-    { file = "posix/ere/src/*.h" },
-    { file = "posix/ere/src/tree_sitter/*.h" },
+    { file = "posix_bre/queries/*.scm" },
+    { file = "posix_bre/src/*.c" },
+    { file = "posix_bre/src/*.h" },
+    { file = "posix_bre/src/tree_sitter/*.h" },
+    { file = "posix_ere/queries/*.scm" },
+    { file = "posix_ere/src/*.c" },
+    { file = "posix_ere/src/*.h" },
+    { file = "posix_ere/src/tree_sitter/*.h" },
+    { file = "py_regex/queries/*.scm" },
+    { file = "py_regex/src/*.c" },
+    { file = "py_regex/src/*.h" },
+    { file = "py_regex/src/tree_sitter/*.h" },
     { file = "pyproject.toml" },
-    { file = "python/pyregex/queries/*.scm" },
-    { file = "python/pyregex/src/*.c" },
-    { file = "python/pyregex/src/*.h" },
-    { file = "python/pyregex/src/tree_sitter/*.h" },
+    { file = "rs_regex/queries/*.scm" },
+    { file = "rs_regex/src/*.c" },
+    { file = "rs_regex/src/*.h" },
+    { file = "rs_regex/src/tree_sitter/*.h" },
     { file = "setup.py" },
 ]

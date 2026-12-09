@@ -2,14 +2,14 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
-      "name": "ecmaregex",
+      "name": "js_regex",
       "title": "ECMAScript regex pattern body",
-      "scope": "source.ecmaregex",
-      "path": "ecmascript/ecmaregex",
-      "highlights": "ecmascript/ecmaregex/queries/highlights.scm",
+      "scope": "source.js.regex",
+      "path": "js_regex",
+      "highlights": "js_regex/queries/highlights.scm",
       "external-files": [
-        "ecmascript/ecmaregex/src/tokens.h",
-        "unicode/ecmascript.json",
+        "js_regex/src/tokens.h",
+        "unicode/js_regex.json",
         "unicode/ranges.js"
       ]
     },
@@ -28,40 +28,55 @@
     {
       "name": "posix_bre",
       "title": "POSIX BRE",
-      "scope": "source.posix-bre",
-      "path": "posix/bre",
-      "highlights": "posix/bre/queries/highlights.scm",
+      "scope": "source.posix.bre",
+      "path": "posix_bre",
+      "highlights": "posix_bre/queries/highlights.scm",
       "external-files": [
-        "posix/bre/src/tokens.h",
-        "posix/common/scanner.h"
+        "common/posix/grammar.js",
+        "common/posix/scanner.h",
+        "posix_bre/src/tokens.h"
       ]
     },
     {
       "name": "posix_ere",
       "title": "POSIX ERE",
-      "scope": "source.posix-ere",
-      "path": "posix/ere",
-      "highlights": "posix/ere/queries/highlights.scm",
+      "scope": "source.posix.ere",
+      "path": "posix_ere",
+      "highlights": "posix_ere/queries/highlights.scm",
       "external-files": [
-        "posix/common/scanner.h",
-        "posix/ere/src/tokens.h"
+        "common/posix/grammar.js",
+        "common/posix/scanner.h",
+        "posix_ere/src/tokens.h"
       ]
     },
     {
-      "name": "pyregex",
+      "name": "py_regex",
       "title": "Python re",
-      "scope": "source.pyregex",
-      "path": "python/pyregex",
-      "highlights": "python/pyregex/queries/highlights.scm",
+      "scope": "source.py.regex",
+      "path": "py_regex",
+      "highlights": "py_regex/queries/highlights.scm",
       "external-files": [
-        "python/pyregex/src/tokens.h"
+        "py_regex/src/tokens.h"
+      ]
+    },
+    {
+      "name": "rs_regex",
+      "title": "Rust regex",
+      "scope": "source.rs.regex",
+      "path": "rs_regex",
+      "highlights": "rs_regex/queries/highlights.scm",
+      "external-files": [
+        "rs_regex/letter.txt",
+        "rs_regex/src/tokens.h",
+        "unicode/ranges.js",
+        "unicode/rs_regex.json"
       ]
     }
   ],
   "metadata": {
     "version": "0.15.0",
     "license": "MIT",
-    "description": "Tree-sitter grammars for ECMAScript regex, PCRE2, POSIX BRE/ERE, and Python re.",
+    "description": "Tree-sitter grammars for ECMAScript regex, PCRE2, POSIX BRE/ERE, Python re, and Rust regex.",
     "links": {
       "repository": "https://github.com/konomanoasa/tree-sitter-regex"
     }

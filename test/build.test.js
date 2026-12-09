@@ -14,8 +14,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { grammarDependencies, root } from "../scripts/tree-sitter.js";
-import data from "../unicode/ecmascript.json" with { type: "json" };
+import { root } from "../scripts/tree-sitter.js";
+import data from "../unicode/js_regex.json" with { type: "json" };
 import { characterClass } from "../unicode/ranges.js";
 import {
   assertArchiveGrammars,
@@ -24,6 +24,22 @@ import {
   referencePlatform,
   unpackNpmArchive,
 } from "./support/build.js";
+
+test("grammar IDs select their root directories and dotted CLI scopes", () => {
+  const locations = configuration.grammars.map(({ name, path, scope }) => [
+    name,
+    path,
+    scope,
+  ]);
+  assert.deepEqual(locations, [
+    ["js_regex", "js_regex", "source.js.regex"],
+    ["pcre2", "pcre2", "source.pcre2"],
+    ["posix_bre", "posix_bre", "source.posix.bre"],
+    ["posix_ere", "posix_ere", "source.posix.ere"],
+    ["py_regex", "py_regex", "source.py.regex"],
+    ["rs_regex", "rs_regex", "source.rs.regex"],
+  ]);
+});
 
 test("npm metadata matches the grammar and license", {
   skip: !referencePlatform,
@@ -53,12 +69,7 @@ test("generation reports stale and missing files without rewriting them", {
   mkdirSync(cache, { recursive: true });
   const directory = mkdtempSync(join(cache, "generated-check-"));
   try {
-    const paths = new Set([
-      "package.json",
-      "scripts",
-      "tree-sitter.json",
-      ...grammarDependencies,
-    ]);
+    const paths = new Set(["package.json", "scripts", "tree-sitter.json"]);
     for (const { path, "external-files": files } of configuration.grammars) {
       paths.add(join(path, "grammar.js"));
       paths.add(join(path, "src"));

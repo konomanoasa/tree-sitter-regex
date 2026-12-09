@@ -1,19 +1,20 @@
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
-  fn tree_sitter_ecmaregex() -> *const ();
+  fn tree_sitter_js_regex() -> *const ();
   fn tree_sitter_pcre2() -> *const ();
   fn tree_sitter_posix_bre() -> *const ();
   fn tree_sitter_posix_ere() -> *const ();
-  fn tree_sitter_pyregex() -> *const ();
+  fn tree_sitter_py_regex() -> *const ();
+  fn tree_sitter_rs_regex() -> *const ();
 }
 
-pub const LANGUAGE_ECMAREGEX: LanguageFn =
-  unsafe { LanguageFn::from_raw(tree_sitter_ecmaregex) };
-pub const NODE_TYPES_ECMAREGEX: &str =
-  include_str!("../../ecmascript/ecmaregex/src/node-types.json");
-pub const HIGHLIGHTS_QUERY_ECMAREGEX: &str =
-  include_str!("../../ecmascript/ecmaregex/queries/highlights.scm");
+pub const LANGUAGE_JS_REGEX: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_js_regex) };
+pub const NODE_TYPES_JS_REGEX: &str =
+  include_str!("../../js_regex/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_JS_REGEX: &str =
+  include_str!("../../js_regex/queries/highlights.scm");
 
 pub const LANGUAGE_PCRE2: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_pcre2) };
@@ -25,20 +26,27 @@ pub const HIGHLIGHTS_QUERY_PCRE2: &str =
 pub const LANGUAGE_POSIX_BRE: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_posix_bre) };
 pub const NODE_TYPES_POSIX_BRE: &str =
-  include_str!("../../posix/bre/src/node-types.json");
+  include_str!("../../posix_bre/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_POSIX_BRE: &str =
-  include_str!("../../posix/bre/queries/highlights.scm");
+  include_str!("../../posix_bre/queries/highlights.scm");
 
 pub const LANGUAGE_POSIX_ERE: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_posix_ere) };
 pub const NODE_TYPES_POSIX_ERE: &str =
-  include_str!("../../posix/ere/src/node-types.json");
+  include_str!("../../posix_ere/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_POSIX_ERE: &str =
-  include_str!("../../posix/ere/queries/highlights.scm");
+  include_str!("../../posix_ere/queries/highlights.scm");
 
-pub const LANGUAGE_PYREGEX: LanguageFn =
-  unsafe { LanguageFn::from_raw(tree_sitter_pyregex) };
-pub const NODE_TYPES_PYREGEX: &str =
-  include_str!("../../python/pyregex/src/node-types.json");
-pub const HIGHLIGHTS_QUERY_PYREGEX: &str =
-  include_str!("../../python/pyregex/queries/highlights.scm");
+pub const LANGUAGE_PY_REGEX: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_py_regex) };
+pub const NODE_TYPES_PY_REGEX: &str =
+  include_str!("../../py_regex/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_PY_REGEX: &str =
+  include_str!("../../py_regex/queries/highlights.scm");
+
+pub const LANGUAGE_RS_REGEX: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_rs_regex) };
+pub const NODE_TYPES_RS_REGEX: &str =
+  include_str!("../../rs_regex/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_RS_REGEX: &str =
+  include_str!("../../rs_regex/queries/highlights.scm");
