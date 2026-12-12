@@ -71,6 +71,13 @@ static bool scan_escape(TSLexer *lexer, const bool *valid) {
 
 static bool scan(TSLexer *lexer, const bool *valid) {
   if (valid[ERROR_SENTINEL] || lexer->eof(lexer)) return false;
+  if (lexer->lookahead == '(' && valid[COMMENT_OPEN]) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    if (lexer->lookahead != '?') return false;
+    advance(lexer);
+    return lexer->lookahead == '#' && emit(lexer, valid, COMMENT_OPEN);
+  }
   if (
     lexer->lookahead == '{' && (valid[OPEN_BRACE] || valid[LITERAL_OPEN_BRACE])
   )

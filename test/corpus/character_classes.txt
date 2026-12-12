@@ -2373,6 +2373,26 @@ A closing bracket after a verbose comment becomes the range end (Rust)
             end: (class_character)))))))
 
 ==================
+An empty verbose comment leaves a hyphen before the closing bracket literal (Rust)
+:language(rs_regex)
+==================
+(?x)[a-#
+]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (character_class
+        (class_union
+          (class_character)
+          (class_character))
+        (verbose_comment)
+        (verbose_whitespace)))))
+
+==================
 A hyphen after a nested class starts a range across a verbose comment (Rust)
 :language(rs_regex)
 ==================

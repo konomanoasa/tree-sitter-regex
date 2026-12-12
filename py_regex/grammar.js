@@ -230,6 +230,7 @@ function modeRules(verbose) {
 export default grammar({
   name: "py_regex",
   externals: ($) => [
+    $._comment_open,
     $._open_brace,
     $._literal_open_brace,
     $._nul_character,
@@ -237,9 +238,17 @@ export default grammar({
     $._numeric_escape_start,
     $._error_sentinel,
   ],
+  inline: ($) => [
+    $._term_normal,
+    $._term_verbose,
+    $._atom_normal,
+    $._atom_verbose,
+  ],
   conflicts: ($) => [
-    [$._atom_normal, $._repetition_normal],
-    [$._atom_verbose, $._repetition_verbose],
+    [$._root_concatenation_normal, $._repetition_normal],
+    [$._root_concatenation_verbose, $._repetition_verbose],
+    [$._concatenation_normal, $._repetition_normal],
+    [$._concatenation_verbose, $._repetition_verbose],
   ],
   extras: () => [],
   rules: {
@@ -401,7 +410,7 @@ export default grammar({
     _unicode_character_name: () => token(repeat1(textUnit("}"))),
     comment_group: ($) =>
       seq(
-        "(",
+        alias($._comment_open, "("),
         "?",
         "#",
         optional(alias($._parenthesized_text, $.comment_content)),

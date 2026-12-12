@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { rs_regex } from "@konomanoasa/tree-sitter-regex";
+import { js_regex, py_regex, rs_regex } from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 import { grammars } from "../scripts/tree-sitter.js";
 import { hasRecovery, selectNodes } from "./support/cst.js";
@@ -17,6 +17,32 @@ import {
 } from "./support/parser.js";
 
 const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
+
+for (const [name, language] of Object.entries({ js_regex, py_regex })) {
+  test(`${name}: editing one capture reuses group openers on both sides`, () => {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    const source = "(a)(a)(a)(a)(a)(a)(a)";
+    const edited = "(a)(a)(a)(b)(a)(a)(a)";
+    const tree = parser.parse(source);
+    tree.edit({
+      startIndex: 10,
+      oldEndIndex: 11,
+      newEndIndex: 11,
+      startPosition: { row: 0, column: 10 },
+      oldEndPosition: { row: 0, column: 11 },
+      newEndPosition: { row: 0, column: 11 },
+    });
+    const root = parser.parse(edited, tree).rootNode;
+    assert.equal(root.hasError, false);
+    assert.equal(root.toString(), parser.parse(edited).rootNode.toString());
+    for (const index of [3, 12, 15]) {
+      const opener = root.descendantForIndex(index);
+      assert.equal(opener.type, "(");
+      assert.equal(opener.id, tree.rootNode.descendantForIndex(index).id);
+    }
+  });
+}
 
 test("rs_regex: moving an empty raw string range places the fresh root at the new delimiter", () => {
   const parser = new Parser();
@@ -164,6 +190,36 @@ for (const { name, source, edits, expected } of [
     ],
   },
   {
+    name: "deleting bytes across two characters extends the preceding verbose whitespace",
+    source: "(?x)\t\u180e\u1680a",
+    edits: [{ byte: 6, deleteBytes: 3, insert: "" }],
+    expected: [["(?x)\t\u1680a", 0]],
+  },
+  {
+    name: "deleting bytes across two characters extends the preceding group name",
+    source: "(?<a\u00b4\u00b2>b)",
+    edits: [{ byte: 5, deleteBytes: 2, insert: "" }],
+    expected: [["(?<a\u00b2>b)", 0]],
+  },
+  {
+    name: "deleting bytes across two characters extends the preceding interval whitespace",
+    source: "a{ \u0084\u00851}",
+    edits: [{ byte: 4, deleteBytes: 2, insert: "" }],
+    expected: [["a{ \u00851}", 0]],
+  },
+  {
+    name: "deleting bytes across two characters extends the preceding property text",
+    source: "\\p{a\u0085\u0084L}",
+    edits: [{ byte: 5, deleteBytes: 2, insert: "" }],
+    expected: [["\\p{a\u0084L}", 0]],
+  },
+  {
+    name: "deleting bytes across two characters extends the preceding property whitespace",
+    source: "\\p{ \u0084\u0085L}",
+    edits: [{ byte: 5, deleteBytes: 2, insert: "" }],
+    expected: [["\\p{ \u0085L}", 0]],
+  },
+  {
     name: "repairing a nested class restores set precedence",
     source: "[ab&&[^c]]",
     edits: [
@@ -173,6 +229,18 @@ for (const { name, source, edits, expected } of [
     expected: [
       ["[ab&&[^c]", 1],
       ["[ab&&[^c]]", 0],
+    ],
+  },
+  {
+    name: "repairing a broken count restores the escapes, group closer, and outer layout after it",
+    source: String.raw`(?x:a{2}\)\# ) b`,
+    edits: [
+      { byte: 6, deleteBytes: 2, insert: "" },
+      { byte: 6, deleteBytes: 0, insert: "2}" },
+    ],
+    expected: [
+      [String.raw`(?x:a{\)\# ) b`, 1],
+      [String.raw`(?x:a{2}\)\# ) b`, 0],
     ],
   },
 ]) {
@@ -404,6 +472,22 @@ test("regex: fixed-seed generated histories converge", (context) => {
 });
 
 const jsRegexEditCases = [
+  {
+    name: "introducing a numeric escape uses the existing capture count",
+    before: "(a)1",
+    after: String.raw`(a)\1`,
+    byte: 3,
+    deleteBytes: 0,
+    insert: "\\",
+  },
+  {
+    name: "introducing a k escape uses the existing named capture",
+    before: "(?<x>a)k<x>",
+    after: String.raw`(?<x>a)\k<x>`,
+    byte: 7,
+    deleteBytes: 0,
+    insert: "\\",
+  },
   {
     name: "editing an empty pattern initializes capture information from the new source",
     before: "",
@@ -1171,6 +1255,13 @@ for (const grammar of posixGrammars) {
 }
 
 const pyRegexEditCases = [
+  {
+    name: "turning a non-capturing group into a comment moves the quantifier to the preceding atom",
+    source: "a(?:b)+",
+    edited: "a(?#b)+",
+    edit: { byte: 3, deleteBytes: 1, insert: "#" },
+    reverse: { byte: 3, deleteBytes: 1, insert: ":" },
+  },
   {
     name: "pairing a trailing backslash completes a verbose comment",
     source: "(?x)#\\",

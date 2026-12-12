@@ -12,7 +12,6 @@ const groupName = new RegExp(
   `(?:_|${alphabetic})(?:[_.\\x5b\\x5d]|${alphabetic}|${numeric})*`,
   "u",
 );
-const whitespace = /\p{White_Space}+/u;
 
 function body($) {
   return optional(field("body", $.alternation));
@@ -20,7 +19,8 @@ function body($) {
 
 function groupRules(mode) {
   const open = ($) => alias($[`_open_${mode}`], "(");
-  const close = ($) => alias($[`_restore_${mode}`], ")");
+  // Valid closers come from the scanner; only recovery uses the plain ")".
+  const close = ($) => choice(alias($[`_restore_${mode}`], ")"), ")");
   return {
     [`_capturing_group_${mode}`]: ($) => seq(open($), body($), close($)),
     [`_non_capturing_group_${mode}`]: ($) =>
@@ -86,16 +86,23 @@ function hexEscape($, prefix, marker, width) {
   );
 }
 
-function propertyName($, separator) {
-  const text = new RegExp(`[^}#\\x00\\p{White_Space}${separator}]+`, "u");
-  const pieces = [
-    alias(text, $.property_text),
-    alias("#", $.property_text),
-    alias($._nul, $.property_text),
-    $.property_whitespace,
-  ];
-  if (separator === "!") pieces.push(alias("!", $.property_text));
-  return repeat1(choice(...pieces));
+function propertyName($, ...texts) {
+  return repeat1(
+    choice(
+      ...[...texts, "#", $._nul].map((text) => alias(text, $.property_text)),
+      $.property_whitespace,
+    ),
+  );
+}
+
+function propertyPair($, opening, name, separator) {
+  return seq(
+    alias(opening, "{"),
+    optional(field("name", alias(name, $.property_name))),
+    separator,
+    optional(field("value", $.property_name)),
+    "}",
+  );
 }
 
 export default grammar({
@@ -107,6 +114,7 @@ export default grammar({
     $._restore_verbose,
     $._group_question,
     $._python_question,
+    $.group_name,
     $._name_close,
     $._flag_question,
     $._class_open,
@@ -121,6 +129,11 @@ export default grammar({
     $._property_colon,
     $._property_unequal,
     $._property_bang,
+    $._plain_text,
+    $._equal_text,
+    $._colon_text,
+    $._unequal_text,
+    $._whitespace,
     $._hex_byte,
     $._hex_short,
     $._hex_long,
@@ -188,7 +201,9 @@ export default grammar({
     },
     decimal_number: ($) => repeat1($.decimal_digits),
     decimal_digits: () => /[0-9]+/,
-    interval_whitespace: () => whitespace,
+    interval_whitespace: ($) => $._whitespace,
+    // Valid whitespace comes from the scanner; only recovery uses this.
+    _whitespace: () => /\p{White_Space}+/u,
     _atom: ($) =>
       choice(
         $.literal_character,
@@ -265,30 +280,21 @@ export default grammar({
             optional(field("name", $.property_name)),
             "}",
           ),
-          ...[
-            [$._property_equal, $._equal_name, "="],
-            [$._property_colon, $._colon_name, ":"],
-            [
-              $._property_unequal,
-              $._unequal_name,
-              choice("!=", seq(alias($._property_bang, "!"), "=")),
-            ],
-          ].map(([opening, name, separator]) =>
-            seq(
-              alias(opening, "{"),
-              optional(field("name", alias(name, $.property_name))),
-              separator,
-              optional(field("value", $.property_name)),
-              "}",
-            ),
+          propertyPair($, $._property_equal, $._equal_name, "="),
+          propertyPair($, $._property_colon, $._colon_name, ":"),
+          propertyPair(
+            $,
+            $._property_unequal,
+            $._unequal_name,
+            choice("!=", seq(alias($._property_bang, "!"), "=")),
           ),
         ),
       ),
-    property_name: ($) => propertyName($, ""),
-    _equal_name: ($) => propertyName($, "="),
-    _colon_name: ($) => propertyName($, ":"),
-    _unequal_name: ($) => propertyName($, "!"),
-    property_whitespace: () => whitespace,
+    property_name: ($) => propertyName($, $._plain_text),
+    _equal_name: ($) => propertyName($, $._equal_text),
+    _colon_name: ($) => propertyName($, $._colon_text),
+    _unequal_name: ($) => propertyName($, $._unequal_text, "!"),
+    property_whitespace: ($) => $._whitespace,
     character_class: ($) =>
       seq(alias($._class_open, "["), optional("^"), $._set, "]"),
     _set: ($) =>

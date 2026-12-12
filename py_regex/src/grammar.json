@@ -4345,7 +4345,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_comment_open"
+          },
+          "named": false,
           "value": "("
         },
         {
@@ -4449,16 +4454,28 @@
   "extras": [],
   "conflicts": [
     [
-      "_atom_normal",
+      "_root_concatenation_normal",
       "_repetition_normal"
     ],
     [
-      "_atom_verbose",
+      "_root_concatenation_verbose",
+      "_repetition_verbose"
+    ],
+    [
+      "_concatenation_normal",
+      "_repetition_normal"
+    ],
+    [
+      "_concatenation_verbose",
       "_repetition_verbose"
     ]
   ],
   "precedences": [],
   "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "_comment_open"
+    },
     {
       "type": "SYMBOL",
       "name": "_open_brace"
@@ -4484,7 +4501,12 @@
       "name": "_error_sentinel"
     }
   ],
-  "inline": [],
+  "inline": [
+    "_term_normal",
+    "_term_verbose",
+    "_atom_normal",
+    "_atom_verbose"
+  ],
   "supertypes": [],
   "reserved": {}
 }

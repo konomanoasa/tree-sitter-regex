@@ -9,16 +9,25 @@
 typedef struct {
   bool verbose;
   bool initial_class_character;
-  bool in_group_name;
 } Scanner;
 
 static void advance(TSLexer *lexer) {
   lexer->advance(lexer, false);
 }
 
+static void consume(TSLexer *lexer) {
+  advance(lexer);
+  lexer->mark_end(lexer);
+}
+
 static bool emit(TSLexer *lexer, enum TokenType token) {
   lexer->result_symbol = token;
   return true;
+}
+
+static bool emit_character(TSLexer *lexer, enum TokenType token) {
+  consume(lexer);
+  return emit(lexer, token);
 }
 
 static bool is_space(int32_t c) {
@@ -33,6 +42,12 @@ static bool is_space(int32_t c) {
     c == 0x202f ||
     c == 0x205f ||
     c == 0x3000;
+}
+
+static bool is_alphanumeric(int32_t c) {
+  return (c >= '0' && c <= '9') ||
+    (c >= 'A' && c <= 'Z') ||
+    (c >= 'a' && c <= 'z');
 }
 
 static void read_comment(TSLexer *lexer, bool mark_end) {
@@ -62,8 +77,7 @@ static void skip_layout(TSLexer *lexer, bool verbose) {
 static bool property_open(TSLexer *lexer, bool verbose, const bool *valid) {
   enum TokenType opening = PROPERTY_PLAIN;
   bool bang = false;
-  advance(lexer);
-  lexer->mark_end(lexer);
+  consume(lexer);
   for (;;) {
     skip_layout(lexer, verbose);
     int32_t c = lexer->lookahead;
@@ -116,8 +130,7 @@ static bool ascii_class_tail(TSLexer *lexer) {
 }
 
 static bool class_open(Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  advance(lexer);
-  lexer->mark_end(lexer);
+  consume(lexer);
   bool colon = lexer->lookahead == ':';
   if (colon && valid[ASCII_OPEN] && ascii_class_tail(lexer))
     return emit(lexer, ASCII_OPEN);
@@ -165,29 +178,22 @@ static bool flag_question(Scanner *scanner, TSLexer *lexer) {
 
 static bool
 group_question(Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  advance(lexer);
-  lexer->mark_end(lexer);
-  if (lexer->lookahead == ':')
-    return valid[GROUP_QUESTION] && emit(lexer, GROUP_QUESTION);
-  enum TokenType introducer = GROUP_QUESTION;
+  consume(lexer);
+  enum TokenType token = GROUP_QUESTION;
   if (lexer->lookahead == 'P') {
-    introducer = PYTHON_QUESTION;
-    advance(lexer);
-    lexer->mark_end(lexer);
+    token = PYTHON_QUESTION;
+    consume(lexer);
     if (lexer->lookahead != '<') return false;
   }
-  if (lexer->lookahead == '<') {
-    if (!valid[introducer]) return false;
-    scanner->in_group_name = true;
-    return emit(lexer, introducer);
-  }
+  if (lexer->lookahead == '<' || lexer->lookahead == ':')
+    return valid[token] && emit(lexer, token);
   return valid[FLAG_QUESTION] && flag_question(scanner, lexer);
 }
 
 static bool
 before_question(TSLexer *lexer, const bool *valid, enum TokenType token) {
   if (!valid[token]) return false;
-  advance(lexer);
+  consume(lexer);
   return lexer->lookahead == '?' && emit(lexer, token);
 }
 
@@ -200,8 +206,7 @@ static int hex_value(int32_t c) {
 
 static bool
 hex_prefix(TSLexer *lexer, bool verbose, enum TokenType token, unsigned width) {
-  advance(lexer);
-  lexer->mark_end(lexer);
+  consume(lexer);
   skip_layout(lexer, verbose);
   bool braced = lexer->lookahead == '{';
   if (braced) {
@@ -224,8 +229,7 @@ hex_prefix(TSLexer *lexer, bool verbose, enum TokenType token, unsigned width) {
 }
 
 static bool boundary_prefix(TSLexer *lexer, bool verbose) {
-  advance(lexer);
-  lexer->mark_end(lexer);
+  consume(lexer);
   if (lexer->lookahead != '{') return false;
   advance(lexer);
   char kind[sizeof("start-half")];
@@ -257,65 +261,96 @@ static bool escape(TSLexer *lexer, bool verbose, const bool *valid) {
     return hex_prefix(lexer, verbose, HEX_SHORT, 4);
   if (c == 'U' && valid[HEX_LONG])
     return hex_prefix(lexer, verbose, HEX_LONG, 8);
-  if (c == 'b' && valid[BOUNDARY_START]) return boundary_prefix(lexer, verbose);
+  // Recovery takes a plain \b from the generated lexer, without the lookahead.
+  if (c == 'b' && valid[BOUNDARY_START] && !valid[ERROR_SENTINEL])
+    return boundary_prefix(lexer, verbose);
   if (
     valid[LITERAL_ESCAPE] &&
     c >= 0 &&
     c <= 0x7f &&
-    !(c >= 'A' && c <= 'Z') &&
-    !(c >= 'a' && c <= 'z') &&
-    !(c >= '0' && c <= '9') &&
+    !is_alphanumeric(c) &&
     c != '<' &&
     c != '>'
   ) {
     advance(lexer);
     if (c == '\r' && lexer->lookahead == '\n') advance(lexer);
+    lexer->mark_end(lexer);
     return emit(lexer, LITERAL_ESCAPE);
   }
   return false;
 }
 
-bool tree_sitter_rs_regex_external_scanner_scan(
-  void *payload,
-  TSLexer *lexer,
-  const bool *valid
-) {
-  Scanner *scanner = payload;
-  if (!scanner || valid[ERROR_SENTINEL] || lexer->eof(lexer)) return false;
-  int32_t c = lexer->lookahead;
-  if (c == '>' && valid[NAME_CLOSE]) {
-    scanner->in_group_name = false;
+// The generated lexer recognizes the name. Reading at least as far keeps the
+// character that ends it within its lookahead.
+static bool group_name(TSLexer *lexer) {
+  for (;;) {
+    int32_t c = lexer->lookahead;
+    if (
+      c <= 0x7f &&
+      !is_alphanumeric(c) &&
+      c != '_' &&
+      c != '.' &&
+      c != '[' &&
+      c != ']'
+    )
+      return false;
     advance(lexer);
-    return emit(lexer, NAME_CLOSE);
   }
-  bool layout = scanner->verbose && !scanner->in_group_name;
-  if (layout && is_space(c) && valid[VERBOSE_WHITESPACE]) {
+}
+
+static bool
+property_text(TSLexer *lexer, enum TokenType token, int32_t separator) {
+  bool found = false;
+  for (;;) {
+    int32_t c = lexer->lookahead;
+    if (c == 0 || c == '}' || c == '#' || c == separator || is_space(c))
+      return found && emit(lexer, token);
+    consume(lexer);
+    found = true;
+  }
+}
+
+static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
+  int32_t c = lexer->lookahead;
+  bool verbose = scanner->verbose;
+  // Recovery leaves every token but escapes to the generated lexer.
+  if (valid[ERROR_SENTINEL]) return c == '\\' && escape(lexer, verbose, valid);
+  if (valid[GROUP_NAME]) return group_name(lexer);
+  if (valid[NAME_CLOSE]) return c == '>' && emit_character(lexer, NAME_CLOSE);
+  if (is_space(c)) {
+    enum TokenType token = verbose ? VERBOSE_WHITESPACE : WHITESPACE;
+    if (!valid[token]) return false;
     skip_space(lexer);
-    return emit(lexer, VERBOSE_WHITESPACE);
+    lexer->mark_end(lexer);
+    return emit(lexer, token);
   }
-  if (layout && c == '#' && valid[VERBOSE_COMMENT]) {
+  if (verbose && c == '#' && valid[VERBOSE_COMMENT]) {
     read_comment(lexer, true);
     return emit(lexer, VERBOSE_COMMENT);
   }
   if (c == '{' && valid[PROPERTY_PLAIN])
-    return property_open(lexer, layout, valid);
-  if (c == '!' && layout && valid[PROPERTY_BANG]) {
-    advance(lexer);
-    lexer->mark_end(lexer);
+    return property_open(lexer, verbose, valid);
+  if (verbose && c == '!' && valid[PROPERTY_BANG]) {
+    consume(lexer);
     if (lexer->lookahead == '=') return false;
     skip_layout(lexer, true);
     return lexer->lookahead == '=' && emit(lexer, PROPERTY_BANG);
   }
+  if (c == 0 && valid[NUL]) return emit_character(lexer, NUL);
+  if (valid[PLAIN_TEXT]) return property_text(lexer, PLAIN_TEXT, '}');
+  if (valid[EQUAL_TEXT]) return property_text(lexer, EQUAL_TEXT, '=');
+  if (valid[COLON_TEXT]) return property_text(lexer, COLON_TEXT, ':');
+  if (valid[UNEQUAL_TEXT]) return property_text(lexer, UNEQUAL_TEXT, '!');
   if (c == '(') {
-    enum TokenType token = scanner->verbose ? OPEN_VERBOSE : OPEN_NORMAL;
-    if (!valid[token]) return false;
-    advance(lexer);
-    return emit(lexer, token);
+    enum TokenType token = verbose ? OPEN_VERBOSE : OPEN_NORMAL;
+    return valid[token] && emit_character(lexer, token);
   }
   if (c == ')' && (valid[RESTORE_NORMAL] || valid[RESTORE_VERBOSE])) {
     scanner->verbose = valid[RESTORE_VERBOSE];
-    advance(lexer);
-    return emit(lexer, scanner->verbose ? RESTORE_VERBOSE : RESTORE_NORMAL);
+    return emit_character(
+      lexer,
+      scanner->verbose ? RESTORE_VERBOSE : RESTORE_NORMAL
+    );
   }
   if (c == '?') {
     if (valid[GROUP_QUESTION] || valid[PYTHON_QUESTION] || valid[FLAG_QUESTION])
@@ -331,26 +366,39 @@ bool tree_sitter_rs_regex_external_scanner_scan(
     valid[INITIAL_CHARACTER] &&
     (c == '-' || c == ']')
   ) {
-    advance(lexer);
-    lexer->mark_end(lexer);
-    skip_layout(lexer, scanner->verbose);
+    consume(lexer);
+    skip_layout(lexer, verbose);
     scanner->initial_class_character = c == '-' && lexer->lookahead == '-';
     return emit(lexer, INITIAL_CHARACTER);
   }
   if (c == '-' && valid[LITERAL_HYPHEN]) {
-    advance(lexer);
-    lexer->mark_end(lexer);
+    consume(lexer);
     if (lexer->lookahead == '-') return false;
-    if (scanner->verbose) skip_space(lexer);
+    if (verbose) {
+      // This lookahead passes a lone '#', not the comment it starts.
+      skip_space(lexer);
+      if (lexer->lookahead == '#') {
+        advance(lexer);
+        skip_space(lexer);
+      }
+    }
     return (lexer->lookahead == ']' || lexer->lookahead == '-') &&
       emit(lexer, LITERAL_HYPHEN);
   }
-  if (c == 0 && valid[NUL]) {
-    advance(lexer);
-    return emit(lexer, NUL);
-  }
-  if (c == '\\') return escape(lexer, scanner->verbose, valid);
+  if (c == '\\') return escape(lexer, verbose, valid);
   return false;
+}
+
+bool tree_sitter_rs_regex_external_scanner_scan(
+  void *payload,
+  TSLexer *lexer,
+  const bool *valid
+) {
+  if (!payload || lexer->eof(lexer)) return false;
+  bool found = scan(payload, lexer, valid);
+  // Edits to later bytes of a multi-byte lookahead must invalidate the token.
+  if (lexer->lookahead > 0x7f) advance(lexer);
+  return found;
 }
 
 void *tree_sitter_rs_regex_external_scanner_create(void) {
@@ -365,9 +413,7 @@ unsigned
 tree_sitter_rs_regex_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *scanner = payload;
   if (!scanner) return 0;
-  unsigned state = scanner->verbose |
-    (scanner->initial_class_character << 1) |
-    (scanner->in_group_name << 2);
+  unsigned state = scanner->verbose | (scanner->initial_class_character << 1);
   if (!state) return 0;
   buffer[0] = (char)state;
   return 1;
@@ -382,5 +428,4 @@ void tree_sitter_rs_regex_external_scanner_deserialize(
   if (!scanner) return;
   scanner->verbose = length == 1 && (buffer[0] & 1);
   scanner->initial_class_character = length == 1 && (buffer[0] & 2);
-  scanner->in_group_name = length == 1 && (buffer[0] & 4);
 }

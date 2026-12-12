@@ -109,13 +109,19 @@ static bool expects_escaped_character(const bool *valid) {
 }
 
 static bool scan_pattern_start(Scanner *scanner, TSLexer *lexer) {
-  *scanner = (Scanner){0};
+  uint32_t capture_count = 0;
+  bool has_named_capture = false;
+  bool needs_capture_count = false;
+  bool needs_named_capture = false;
   bool in_class = false;
   lexer->mark_end(lexer);
   while (!lexer->eof(lexer)) {
     int32_t c = lexer->lookahead;
     advance(lexer);
     if (c == '\\') {
+      if (!in_class && lexer->lookahead >= '1' && lexer->lookahead <= '9')
+        needs_capture_count = true;
+      if (lexer->lookahead == 'k') needs_named_capture = true;
       if (!lexer->eof(lexer)) advance(lexer);
     } else if (in_class) {
       if (c == ']') in_class = false;
@@ -128,13 +134,14 @@ static bool scan_pattern_start(Scanner *scanner, TSLexer *lexer) {
         if (lexer->lookahead == '<') {
           advance(lexer);
           capture = lexer->lookahead != '=' && lexer->lookahead != '!';
-          scanner->has_named_capture |= capture;
+          has_named_capture |= capture;
         }
       }
-      if (capture && scanner->capture_count < UINT32_MAX)
-        scanner->capture_count++;
+      if (capture && capture_count < UINT32_MAX) capture_count++;
     }
   }
+  scanner->capture_count = needs_capture_count ? capture_count : 0;
+  scanner->has_named_capture = needs_named_capture && has_named_capture;
   lexer->result_symbol = PATTERN_START;
   return true;
 }

@@ -13,12 +13,22 @@ const unfinishedEscapeTimeoutMicros = 100_000;
 
 const rustGrammar = grammars.find(({ name }) => name === "rs_regex");
 const nestedClassDepth = 1024;
+const brokenCountRepetitions = 20_000;
+const brokenCountTimeoutMicros = 2_000_000;
 
 test("rs_regex: nested classes reach EOF and a missing closing bracket recovers", () => {
   const nested = `${"[".repeat(nestedClassDepth)}a${"]".repeat(nestedClassDepth)}`;
   assert.equal(parseSummary(rustGrammar, nested).successful, true);
   assert.equal(
     parseSummary(rustGrammar, nested.slice(0, -1)).successful,
+    false,
+  );
+});
+
+test("rs_regex: repeated broken counts recover within the parser timeout", () => {
+  const source = "a{1,bc".repeat(brokenCountRepetitions);
+  assert.equal(
+    parseSummary(rustGrammar, source, brokenCountTimeoutMicros).successful,
     false,
   );
 });
