@@ -4,18 +4,14 @@ import load from "node-gyp-build";
 
 const binding = load(fileURLToPath(new URL("../..", import.meta.url)));
 
+function read(path) {
+  return readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+}
+
 function language(name) {
   const result = binding[name];
-  result.nodeTypeInfo = JSON.parse(
-    readFileSync(
-      new URL(`../../${name}/src/node-types.json`, import.meta.url),
-      "utf8",
-    ),
-  );
-  result.HIGHLIGHTS_QUERY = readFileSync(
-    new URL(`../../${name}/queries/highlights.scm`, import.meta.url),
-    "utf8",
-  );
+  result.nodeTypeInfo = JSON.parse(read(`${name}/src/node-types.json`));
+  result.HIGHLIGHTS_QUERY = read(`${name}/queries/highlights.scm`);
   return result;
 }
 

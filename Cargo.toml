@@ -24,11 +24,16 @@ include = [
   "/pcre2/src/*.h",
   "/pcre2/src/node-types.json",
   "/pcre2/src/tree_sitter/*.h",
-  "/posix_*/queries/*.scm",
-  "/posix_*/src/*.c",
-  "/posix_*/src/*.h",
-  "/posix_*/src/node-types.json",
-  "/posix_*/src/tree_sitter/*.h",
+  "/posix_bre/queries/*.scm",
+  "/posix_bre/src/*.c",
+  "/posix_bre/src/*.h",
+  "/posix_bre/src/node-types.json",
+  "/posix_bre/src/tree_sitter/*.h",
+  "/posix_ere/queries/*.scm",
+  "/posix_ere/src/*.c",
+  "/posix_ere/src/*.h",
+  "/posix_ere/src/node-types.json",
+  "/posix_ere/src/tree_sitter/*.h",
   "/py_regex/queries/*.scm",
   "/py_regex/src/*.c",
   "/py_regex/src/*.h",
@@ -56,4 +61,4 @@ tree-sitter-language = "=0.1.9"
 tree-sitter = "=0.27.2"
 
 [build-dependencies]
-cc = "=1.13.0"
+cc = "=1.14.0"

@@ -1,12 +1,12 @@
 import type { Language } from "tree-sitter";
 
-type RegexLanguage = Language & {
+type Grammar = Language & {
   HIGHLIGHTS_QUERY: string;
 };
 
-export declare const js_regex: RegexLanguage;
-export declare const pcre2: RegexLanguage;
-export declare const posix_bre: RegexLanguage;
-export declare const posix_ere: RegexLanguage;
-export declare const py_regex: RegexLanguage;
-export declare const rs_regex: RegexLanguage;
+export declare const js_regex: Grammar;
+export declare const pcre2: Grammar;
+export declare const posix_bre: Grammar;
+export declare const posix_ere: Grammar;
+export declare const py_regex: Grammar;
+export declare const rs_regex: Grammar;

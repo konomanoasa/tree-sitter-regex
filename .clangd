@@ -35,14 +35,6 @@ CompileFlags:
 ---
 If:
   PathMatch:
-    - posix_(bre|ere)/src/scanner\.c
-CompileFlags:
-  Add:
-    - -Wno-unused-function
-
----
-If:
-  PathMatch:
     - common/posix/scanner\.h
 CompileFlags:
   Add:

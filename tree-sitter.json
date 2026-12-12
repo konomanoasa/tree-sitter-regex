@@ -75,8 +75,8 @@
   ],
   "metadata": {
     "version": "0.15.0",
-    "license": "MIT",
     "description": "Tree-sitter grammars for ECMAScript regex, PCRE2, POSIX BRE/ERE, Python re, and Rust regex.",
+    "license": "MIT",
     "links": {
       "repository": "https://github.com/konomanoasa/tree-sitter-regex"
     }

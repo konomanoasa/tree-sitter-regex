@@ -5,6 +5,7 @@
 **/src/parser.c linguist-generated=true
 **/src/tokens.h linguist-generated=true
 **/src/tree_sitter/*.h linguist-generated=true
+rs_regex/letter.txt linguist-generated=true
 unicode/*.json linguist-generated=true
 
 test/corpus/**/*.txt -text whitespace=-blank-at-eol,-space-before-tab
