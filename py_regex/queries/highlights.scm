@@ -15,7 +15,6 @@
   (hexadecimal_digits)
   (octal_digits)
   (unicode_character_name)
-  "\\"
   "\\x"
   "\\u"
   "\\U"
@@ -77,8 +76,10 @@
 (quantifier
   "?" @operator)
 
-(conditional_group
-  condition: (group_id) @label)
+(octal_escape
+  "\\" @string.escape)
+
+(group_id) @string.special.symbol
 
 (numeric_backreference
-  group: (group_id) @string.escape)
+  "\\" @string.special.symbol)

@@ -9,7 +9,8 @@
       "highlights": "js_regex/queries/highlights.scm",
       "external-files": [
         "js_regex/src/tokens.h",
-        "unicode/js_regex.json",
+        "unicode/characters.js",
+        "unicode/properties.json",
         "unicode/ranges.js"
       ]
     },
@@ -21,7 +22,8 @@
       "highlights": "pcre2/queries/highlights.scm",
       "external-files": [
         "pcre2/src/tokens.h",
-        "unicode/pcre2.json",
+        "unicode/characters.js",
+        "unicode/properties.json",
         "unicode/ranges.js"
       ]
     },
@@ -66,10 +68,10 @@
       "path": "rs_regex",
       "highlights": "rs_regex/queries/highlights.scm",
       "external-files": [
-        "rs_regex/letter.txt",
         "rs_regex/src/tokens.h",
-        "unicode/ranges.js",
-        "unicode/rs_regex.json"
+        "unicode/characters.js",
+        "unicode/properties.json",
+        "unicode/ranges.js"
       ]
     }
   ],

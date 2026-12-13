@@ -1,26 +1,19 @@
-import { readFileSync } from "node:fs";
+import {
+  rustGroupName,
+  rustLetter,
+  rustWhiteSpace,
+} from "../unicode/characters.js";
 import { characterClass } from "../unicode/ranges.js";
-import data from "../unicode/rs_regex.json" with { type: "json" };
-
-const alphabetic = characterClass(data.properties.Alphabetic);
-const letter = new RegExp(
-  readFileSync(new URL("./letter.txt", import.meta.url), "utf8").trimEnd(),
-  "u",
-);
-const numeric = characterClass(data.properties.Number);
-const groupName = new RegExp(
-  `(?:_|${alphabetic})(?:[_.\\x5b\\x5d]|${alphabetic}|${numeric})*`,
-  "u",
-);
 
 function body($) {
   return optional(field("body", $.alternation));
 }
 
 function groupRules(mode) {
-  const open = ($) => alias($[`_open_${mode}`], "(");
+  const open = ($) => field("opening", alias($[`_open_${mode}`], "("));
   // Valid closers come from the scanner; only recovery uses the plain ")".
-  const close = ($) => choice(alias($[`_restore_${mode}`], ")"), ")");
+  const close = ($) =>
+    field("closing", choice(alias($[`_restore_${mode}`], ")"), ")"));
   return {
     [`_capturing_group_${mode}`]: ($) => seq(open($), body($), close($)),
     [`_non_capturing_group_${mode}`]: ($) =>
@@ -65,7 +58,7 @@ function classMembers($) {
 function classRange($, start) {
   return seq(
     field("start", start),
-    "-",
+    field("operator", "-"),
     field(
       "end",
       choice(
@@ -80,8 +73,12 @@ function hexEscape($, prefix, marker, width) {
   return seq(
     alias(prefix, marker),
     choice(
-      seq(...Array.from({ length: width }, () => $.hex_digit)),
-      seq("{", repeat1($.hex_digit), "}"),
+      field("digits", seq(...Array.from({ length: width }, () => $.hex_digit))),
+      seq(
+        field("opening", "{"),
+        field("digits", repeat1($.hex_digit)),
+        field("closing", "}"),
+      ),
     ),
   );
 }
@@ -97,11 +94,11 @@ function propertyName($, ...texts) {
 
 function propertyPair($, opening, name, separator) {
   return seq(
-    alias(opening, "{"),
+    field("opening", alias(opening, "{")),
     optional(field("name", alias(name, $.property_name))),
     separator,
     optional(field("value", $.property_name)),
-    "}",
+    field("closing", "}"),
   );
 }
 
@@ -162,21 +159,27 @@ export default grammar({
       ),
     quantifier: ($) =>
       choice(
-        "*",
-        "+",
-        "?",
+        field("operator", choice("*", "+", "?")),
         seq(
-          choice(
-            alias($._star_before_question, "*"),
-            alias($._plus_before_question, "+"),
-            alias($._question_before_question, "?"),
+          field(
+            "operator",
+            choice(
+              alias($._star_before_question, "*"),
+              alias($._plus_before_question, "+"),
+              alias($._question_before_question, "?"),
+            ),
           ),
-          "?",
+          field("modifier", "?"),
         ),
         prec.right(
           seq(
             $._counted,
-            optional(choice("?", alias($._question_before_question, "?"))),
+            optional(
+              field(
+                "modifier",
+                choice("?", alias($._question_before_question, "?")),
+              ),
+            ),
           ),
         ),
       ),
@@ -184,7 +187,7 @@ export default grammar({
       const paddedNumber = (role) =>
         seq(field(role, $.decimal_number), optional($.interval_whitespace));
       return seq(
-        "{",
+        field("opening", "{"),
         optional($.interval_whitespace),
         choice(
           paddedNumber("count"),
@@ -196,14 +199,14 @@ export default grammar({
             ),
           ),
         ),
-        "}",
+        field("closing", "}"),
       );
     },
     decimal_number: ($) => repeat1($.decimal_digits),
     decimal_digits: () => /[0-9]+/,
     interval_whitespace: ($) => $._whitespace,
     // Valid whitespace comes from the scanner; only recovery uses this.
-    _whitespace: () => /\p{White_Space}+/u,
+    _whitespace: () => new RegExp(`${characterClass(rustWhiteSpace)}+`, "u"),
     _atom: ($) =>
       choice(
         $.literal_character,
@@ -231,21 +234,24 @@ export default grammar({
         "\\>",
         seq(
           alias($._boundary_start, "\\b"),
-          "{",
+          field("opening", "{"),
           field("kind", $.word_boundary_kind),
-          "}",
+          field("closing", "}"),
         ),
       ),
     word_boundary_kind: ($) => repeat1($.boundary_text),
     boundary_text: () => /[a-z-]+/,
     ...groupRules("normal"),
     ...groupRules("verbose"),
-    group_name: () => groupName,
+    group_name: () => rustGroupName,
     flag_setting: ($) =>
       seq(
-        choice(alias($._open_normal, "("), alias($._open_verbose, "(")),
+        field(
+          "opening",
+          choice(alias($._open_normal, "("), alias($._open_verbose, "(")),
+        ),
         $._flags,
-        ")",
+        field("closing", ")"),
       ),
     _flags: ($) =>
       seq(
@@ -274,11 +280,11 @@ export default grammar({
       seq(
         choice("\\p", "\\P"),
         choice(
-          field("name", alias(letter, $.property_text)),
+          field("name", alias(rustLetter, $.property_text)),
           seq(
-            alias($._property_plain, "{"),
+            field("opening", alias($._property_plain, "{")),
             optional(field("name", $.property_name)),
-            "}",
+            field("closing", "}"),
           ),
           propertyPair($, $._property_equal, $._equal_name, "="),
           propertyPair($, $._property_colon, $._colon_name, ":"),
@@ -296,7 +302,12 @@ export default grammar({
     _unequal_name: ($) => propertyName($, $._unequal_text, "!"),
     property_whitespace: ($) => $._whitespace,
     character_class: ($) =>
-      seq(alias($._class_open, "["), optional("^"), $._set, "]"),
+      seq(
+        field("opening", alias($._class_open, "[")),
+        optional("^"),
+        $._set,
+        field("closing", "]"),
+      ),
     _set: ($) =>
       choice(
         $.class_union,
@@ -344,12 +355,12 @@ export default grammar({
     class_character: () => /\r\n|[^\\\x5b\x5d-]/,
     ascii_class: ($) =>
       seq(
-        alias($._ascii_open, "["),
+        field("opening", alias($._ascii_open, "[")),
         ":",
         optional("^"),
         field("name", $.class_name),
         ":",
-        "]",
+        field("closing", "]"),
       ),
     class_name: () => /[a-z]+/,
   },

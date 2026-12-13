@@ -281,7 +281,7 @@ POSIX BRE — Compound delimiters retain one-byte leaves
 0:0  - 0:27     bre_branch
 0:0  - 0:27       bre_expression
 0:0  - 0:27         simple_bre
-0:0  - 0:27           nondupl_bre
+0:0  - 0:27           operand: nondupl_bre
 0:0  - 0:27             one_char_or_coll_elem_bre
 0:0  - 0:27               bracket_expression
 0:0  - 0:1                  "["
@@ -326,7 +326,7 @@ POSIX ERE — Compound delimiters retain one-byte leaves
 0:0  - 0:27   extended_reg_exp
 0:0  - 0:27     ere_branch
 0:0  - 0:27       ere_expression
-0:0  - 0:27         one_char_or_coll_elem_ere
+0:0  - 0:27         operand: one_char_or_coll_elem_ere
 0:0  - 0:27           bracket_expression
 0:0  - 0:1              "["
 0:1  - 0:26             matching_list
@@ -703,7 +703,7 @@ A bracket expression owns its outer delimiters (POSIX BRE)
 0:0 - 0:5     bre_branch
 0:0 - 0:5       bre_expression
 0:0 - 0:5         simple_bre
-0:0 - 0:5           nondupl_bre
+0:0 - 0:5           operand: nondupl_bre
 0:0 - 0:5             one_char_or_coll_elem_bre
 0:0 - 0:5               bracket_expression
 0:0 - 0:1                 "["
@@ -735,7 +735,7 @@ A bracket expression owns its outer delimiters (POSIX ERE)
 0:0 - 0:5   extended_reg_exp
 0:0 - 0:5     ere_branch
 0:0 - 0:5       ere_expression
-0:0 - 0:5         one_char_or_coll_elem_ere
+0:0 - 0:5         operand: one_char_or_coll_elem_ere
 0:0 - 0:5           bracket_expression
 0:0 - 0:1             "["
 0:1 - 0:4             matching_list
@@ -767,7 +767,7 @@ Compound bracket elements keep their own delimiters (POSIX BRE)
 0:0  - 0:22     bre_branch
 0:0  - 0:22       bre_expression
 0:0  - 0:22         simple_bre
-0:0  - 0:22           nondupl_bre
+0:0  - 0:22           operand: nondupl_bre
 0:0  - 0:22             one_char_or_coll_elem_bre
 0:0  - 0:22               bracket_expression
 0:0  - 0:1                  "["
@@ -812,7 +812,7 @@ Compound bracket elements keep their own delimiters (POSIX ERE)
 0:0  - 0:22   extended_reg_exp
 0:0  - 0:22     ere_branch
 0:0  - 0:22       ere_expression
-0:0  - 0:22         one_char_or_coll_elem_ere
+0:0  - 0:22         operand: one_char_or_coll_elem_ere
 0:0  - 0:22           bracket_expression
 0:0  - 0:1              "["
 0:1  - 0:21             matching_list
@@ -1029,8 +1029,8 @@ Class ranges own literal and escaped endpoints (ECMAScript)
 0:5  - 0:8                        character_escape
 0:5  - 0:8                          hex_escape_sequence
 0:5  - 0:6                            "x"
-0:6  - 0:7                            hex_digit `4`
-0:7  - 0:8                            hex_digit `1`
+0:6  - 0:7                            digits: hex_digit `4`
+0:7  - 0:8                            digits: hex_digit `1`
 0:8  - 0:9                  "-"
 0:9  - 0:15                 end: class_atom
 0:9  - 0:15                   class_atom_no_dash
@@ -1039,7 +1039,7 @@ Class ranges own literal and escaped endpoints (ECMAScript)
 0:10 - 0:15                       character_escape
 0:10 - 0:15                         reg_exp_unicode_escape_sequence
 0:10 - 0:11                           "u"
-0:11 - 0:15                           hex4_digits
+0:11 - 0:15                           digits: hex4_digits
 0:11 - 0:12                             hex_digit `0`
 0:12 - 0:13                             hex_digit `0`
 0:13 - 0:14                             hex_digit `5`
@@ -1167,8 +1167,8 @@ Class range endpoints preserve escape kinds and leave set validation to the cons
 0:2  - 0:5                        character_escape
 0:2  - 0:5                          hex_escape_sequence
 0:2  - 0:3                            "x"
-0:3  - 0:4                            hex_digit `4`
-0:4  - 0:5                            hex_digit `1`
+0:3  - 0:4                            digits: hex_digit `4`
+0:4  - 0:5                            digits: hex_digit `1`
 0:5  - 0:6                  "-"
 0:6  - 0:12                 end: class_atom
 0:6  - 0:12                   class_atom_no_dash
@@ -1177,7 +1177,7 @@ Class range endpoints preserve escape kinds and leave set validation to the cons
 0:7  - 0:12                       character_escape
 0:7  - 0:12                         reg_exp_unicode_escape_sequence
 0:7  - 0:8                            "u"
-0:8  - 0:12                           hex4_digits
+0:8  - 0:12                           digits: hex4_digits
 0:8  - 0:9                              hex_digit `0`
 0:9  - 0:10                             hex_digit `0`
 0:10 - 0:11                             hex_digit `5`
@@ -1235,7 +1235,7 @@ Ordinary mode assigns class range endpoints to individual surrogate escapes
 0:2  - 0:7                        character_escape
 0:2  - 0:7                          reg_exp_unicode_escape_sequence
 0:2  - 0:3                            "u"
-0:3  - 0:7                            hex4_digits
+0:3  - 0:7                            digits: hex4_digits
 0:3  - 0:4                              hex_digit `D`
 0:4  - 0:5                              hex_digit `8`
 0:5  - 0:6                              hex_digit `3`
@@ -1247,7 +1247,7 @@ Ordinary mode assigns class range endpoints to individual surrogate escapes
 0:8  - 0:13                       character_escape
 0:8  - 0:13                         reg_exp_unicode_escape_sequence
 0:8  - 0:9                            "u"
-0:9  - 0:13                           hex4_digits
+0:9  - 0:13                           digits: hex4_digits
 0:9  - 0:10                             hex_digit `D`
 0:10 - 0:11                             hex_digit `E`
 0:11 - 0:12                             hex_digit `0`
@@ -1260,7 +1260,7 @@ Ordinary mode assigns class range endpoints to individual surrogate escapes
 0:15 - 0:20                         character_escape
 0:15 - 0:20                           reg_exp_unicode_escape_sequence
 0:15 - 0:16                             "u"
-0:16 - 0:20                             hex4_digits
+0:16 - 0:20                             digits: hex4_digits
 0:16 - 0:17                               hex_digit `D`
 0:17 - 0:18                               hex_digit `8`
 0:18 - 0:19                               hex_digit `3`
@@ -1273,7 +1273,7 @@ Ordinary mode assigns class range endpoints to individual surrogate escapes
 0:21 - 0:26                           character_escape
 0:21 - 0:26                             reg_exp_unicode_escape_sequence
 0:21 - 0:22                               "u"
-0:22 - 0:26                               hex4_digits
+0:22 - 0:26                               digits: hex4_digits
 0:22 - 0:23                                 hex_digit `D`
 0:23 - 0:24                                 hex_digit `E`
 0:24 - 0:25                                 hex_digit `4`
@@ -1429,7 +1429,7 @@ POSIX BRE — Range endpoint [.z.] remains whole
   (bre_branch
     (bre_expression
       (simple_bre
-        (nondupl_bre
+        operand: (nondupl_bre
           (one_char_or_coll_elem_bre
             (bracket_expression
               (matching_list
@@ -1438,9 +1438,9 @@ POSIX BRE — Range endpoint [.z.] remains whole
                     (expression_term
                       (range_expression
                         (start_range
-                          (end_range
+                          start: (end_range
                             (collating_element_single)))
-                        (end_range
+                        end: (end_range
                           (collating_symbol
                             element: (collating_element_single)))))))))))))))
 
@@ -1454,7 +1454,7 @@ POSIX ERE — Range endpoint [.z.] remains whole
 (extended_reg_exp
   (ere_branch
     (ere_expression
-      (one_char_or_coll_elem_ere
+      operand: (one_char_or_coll_elem_ere
         (bracket_expression
           (matching_list
             (bracket_list
@@ -1462,9 +1462,9 @@ POSIX ERE — Range endpoint [.z.] remains whole
                 (expression_term
                   (range_expression
                     (start_range
-                      (end_range
+                      start: (end_range
                         (collating_element_single)))
-                    (end_range
+                    end: (end_range
                       (collating_symbol
                         element: (collating_element_single)))))))))))))
 
@@ -1479,7 +1479,7 @@ A range separator belongs to the start of the range
 0:0 - 0:5   extended_reg_exp
 0:0 - 0:5     ere_branch
 0:0 - 0:5       ere_expression
-0:0 - 0:5         one_char_or_coll_elem_ere
+0:0 - 0:5         operand: one_char_or_coll_elem_ere
 0:0 - 0:5           bracket_expression
 0:0 - 0:1             "["
 0:1 - 0:4             matching_list
@@ -1488,10 +1488,10 @@ A range separator belongs to the start of the range
 0:1 - 0:4                   expression_term
 0:1 - 0:4                     range_expression
 0:1 - 0:3                       start_range
-0:1 - 0:2                         end_range
+0:1 - 0:2                         start: end_range
 0:1 - 0:2                           collating_element_single `a`
 0:2 - 0:3                         "-"
-0:3 - 0:4                       end_range
+0:3 - 0:4                       end: end_range
 0:3 - 0:4                         collating_element_single `z`
 0:4 - 0:5             "]"
 
@@ -1506,7 +1506,7 @@ A hyphen can end a range
 0:0 - 0:5   extended_reg_exp
 0:0 - 0:5     ere_branch
 0:0 - 0:5       ere_expression
-0:0 - 0:5         one_char_or_coll_elem_ere
+0:0 - 0:5         operand: one_char_or_coll_elem_ere
 0:0 - 0:5           bracket_expression
 0:0 - 0:1             "["
 0:1 - 0:4             matching_list
@@ -1515,7 +1515,7 @@ A hyphen can end a range
 0:1 - 0:4                   expression_term
 0:1 - 0:4                     range_expression
 0:1 - 0:3                       start_range
-0:1 - 0:2                         end_range
+0:1 - 0:2                         start: end_range
 0:1 - 0:2                           collating_element_single `a`
 0:2 - 0:3                         "-"
 0:3 - 0:4                       "-"
@@ -1675,7 +1675,7 @@ A nonmatching list allows a leading close bracket and a trailing hyphen
 0:0 - 0:6   extended_reg_exp
 0:0 - 0:6     ere_branch
 0:0 - 0:6       ere_expression
-0:0 - 0:6         one_char_or_coll_elem_ere
+0:0 - 0:6         operand: one_char_or_coll_elem_ere
 0:0 - 0:6           bracket_expression
 0:0 - 0:1             "["
 0:1 - 0:5             nonmatching_list
@@ -1852,15 +1852,15 @@ Class escapes distinguish backspace and escaped brackets from delimiters
 0:10 - 0:13                       character_escape
 0:10 - 0:13                         hex_escape_sequence
 0:10 - 0:11                           "x"
-0:11 - 0:12                           hex_digit `4`
-0:12 - 0:13                           hex_digit `1`
+0:11 - 0:12                           digits: hex_digit `4`
+0:12 - 0:13                           digits: hex_digit `1`
 0:13 - 0:19                   class_atom_no_dash
 0:13 - 0:14                     "\\"
 0:14 - 0:19                     class_escape
 0:14 - 0:19                       character_escape
 0:14 - 0:19                         reg_exp_unicode_escape_sequence
 0:14 - 0:15                           "u"
-0:15 - 0:19                           hex4_digits
+0:15 - 0:19                           digits: hex4_digits
 0:15 - 0:16                             hex_digit `0`
 0:16 - 0:17                             hex_digit `0`
 0:17 - 0:18                             hex_digit `4`
@@ -2111,7 +2111,7 @@ A collating symbol can carry a meta character payload
 0:0 - 0:7   extended_reg_exp
 0:0 - 0:7     ere_branch
 0:0 - 0:7       ere_expression
-0:0 - 0:7         one_char_or_coll_elem_ere
+0:0 - 0:7         operand: one_char_or_coll_elem_ere
 0:0 - 0:7           bracket_expression
 0:0 - 0:1             "["
 0:1 - 0:6             matching_list
@@ -2140,7 +2140,7 @@ POSIX BRE — Single Unicode collating payloads retain byte ranges
 0:0  - 0:16     bre_branch
 0:0  - 0:16       bre_expression
 0:0  - 0:16         simple_bre
-0:0  - 0:16           nondupl_bre
+0:0  - 0:16           operand: nondupl_bre
 0:0  - 0:16             one_char_or_coll_elem_bre
 0:0  - 0:16               bracket_expression
 0:0  - 0:1                  "["
@@ -2177,7 +2177,7 @@ POSIX ERE — Single Unicode collating payloads retain byte ranges
 0:0  - 0:16   extended_reg_exp
 0:0  - 0:16     ere_branch
 0:0  - 0:16       ere_expression
-0:0  - 0:16         one_char_or_coll_elem_ere
+0:0  - 0:16         operand: one_char_or_coll_elem_ere
 0:0  - 0:16           bracket_expression
 0:0  - 0:1              "["
 0:1  - 0:15             matching_list

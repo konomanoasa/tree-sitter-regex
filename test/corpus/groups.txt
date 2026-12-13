@@ -260,7 +260,7 @@ Group names accept braced escapes and surrogate pairs in every ECMAScript mode
 0:3  - 0:4                      "\\"
 0:4  - 0:9                      reg_exp_unicode_escape_sequence
 0:4  - 0:5                        "u"
-0:5  - 0:9                        hex_non_surrogate
+0:5  - 0:9                        digits: hex_non_surrogate
 0:5  - 0:9                          hex4_digits
 0:5  - 0:6                            hex_digit `0`
 0:6  - 0:7                            hex_digit `0`
@@ -271,7 +271,7 @@ Group names accept braced escapes and surrogate pairs in every ECMAScript mode
 0:10 - 0:15                     reg_exp_unicode_escape_sequence
 0:10 - 0:11                       "u"
 0:11 - 0:12                       "{"
-0:12 - 0:14                       code_point
+0:12 - 0:14                       digits: code_point
 0:12 - 0:14                         hex_digits
 0:12 - 0:13                           hex_digit `6`
 0:13 - 0:14                           hex_digit `2`
@@ -302,14 +302,14 @@ Group names accept braced escapes and surrogate pairs in every ECMAScript mode
 0:23 - 0:24                     "\\"
 0:24 - 0:35                     reg_exp_unicode_escape_sequence
 0:24 - 0:25                       "u"
-0:25 - 0:29                       hex_lead_surrogate
+0:25 - 0:29                       digits: hex_lead_surrogate
 0:25 - 0:29                         hex4_digits
 0:25 - 0:26                           hex_digit `D`
 0:26 - 0:27                           hex_digit `8`
 0:27 - 0:28                           hex_digit `0`
 0:28 - 0:29                           hex_digit `1`
 0:29 - 0:31                       "\\u"
-0:31 - 0:35                       hex_trail_surrogate
+0:31 - 0:35                       digits: hex_trail_surrogate
 0:31 - 0:35                         hex4_digits
 0:31 - 0:32                           hex_digit `D`
 0:32 - 0:33                           hex_digit `C`
@@ -379,7 +379,7 @@ Escaped identifier code points preserve syntax before identifier validity checks
 0:3  - 0:4                      "\\"
 0:4  - 0:9                      reg_exp_unicode_escape_sequence
 0:4  - 0:5                        "u"
-0:5  - 0:9                        hex_non_surrogate
+0:5  - 0:9                        digits: hex_non_surrogate
 0:5  - 0:9                          hex4_digits
 0:5  - 0:6                            hex_digit `0`
 0:6  - 0:7                            hex_digit `0`
@@ -811,7 +811,7 @@ PCRE2 quote and Python capture spellings remain distinct
           (concatenation
             (literal_character))))
       (backreference
-        group: (group_name)))))
+        name: (group_name)))))
 
 ==================
 POSIX BRE — Unescaped parentheses follow the dialect
@@ -825,22 +825,22 @@ POSIX BRE — Unescaped parentheses follow the dialect
 0:0 - 0:4     bre_branch
 0:0 - 0:1       bre_expression
 0:0 - 0:1         simple_bre
-0:0 - 0:1           nondupl_bre
+0:0 - 0:1           operand: nondupl_bre
 0:0 - 0:1             one_char_or_coll_elem_bre
 0:0 - 0:1               ordinary_character `(`
 0:1 - 0:2       bre_expression
 0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
+0:1 - 0:2           operand: nondupl_bre
 0:1 - 0:2             one_char_or_coll_elem_bre
 0:1 - 0:2               ordinary_character `a`
 0:2 - 0:3       bre_expression
 0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
+0:2 - 0:3           operand: nondupl_bre
 0:2 - 0:3             one_char_or_coll_elem_bre
 0:2 - 0:3               ordinary_character `)`
 0:3 - 0:4       bre_expression
 0:3 - 0:4         simple_bre
-0:3 - 0:4           nondupl_bre
+0:3 - 0:4           operand: nondupl_bre
 0:3 - 0:4             one_char_or_coll_elem_bre
 0:3 - 0:4               ordinary_character `)`
 
@@ -856,14 +856,14 @@ POSIX ERE — Unescaped parentheses follow the dialect
 0:0 - 0:4     ere_branch
 0:0 - 0:3       ere_expression
 0:0 - 0:1         "("
-0:1 - 0:2         expression: extended_reg_exp
+0:1 - 0:2         body: extended_reg_exp
 0:1 - 0:2           ere_branch
 0:1 - 0:2             ere_expression
-0:1 - 0:2               one_char_or_coll_elem_ere
+0:1 - 0:2               operand: one_char_or_coll_elem_ere
 0:1 - 0:2                 ordinary_character `a`
 0:2 - 0:3         ")"
 0:3 - 0:4       ere_expression
-0:3 - 0:4         one_char_or_coll_elem_ere
+0:3 - 0:4         operand: one_char_or_coll_elem_ere
 0:3 - 0:4           ordinary_character `)`
 
 ==================
@@ -1295,9 +1295,9 @@ PCRE2 Unicode 17 names retain definitions and references
           (concatenation
             (literal_character))))
       (backreference
-        group: (group_name))
+        name: (group_name))
       (subroutine_call
-        group: (group_name))
+        name: (group_name))
       (conditional_group
         condition: (condition_name)
         yes_pattern: (concatenation
@@ -1315,7 +1315,7 @@ POSIX BRE — Empty group keeps actual opening and closing
 0:0 - 0:4     bre_branch
 0:0 - 0:4       bre_expression
 0:0 - 0:4         simple_bre
-0:0 - 0:4           nondupl_bre
+0:0 - 0:4           operand: nondupl_bre
 0:0 - 0:2             "\\("
 0:2 - 0:4             "\\)"
 
@@ -1353,12 +1353,12 @@ POSIX BRE — Nested empty groups
   (bre_branch
     (bre_expression
       (simple_bre
-        (nondupl_bre
-          expression: (basic_reg_exp
+        operand: (nondupl_bre
+          body: (basic_reg_exp
             (bre_branch
               (bre_expression
                 (simple_bre
-                  (nondupl_bre))))))))))
+                  operand: (nondupl_bre))))))))))
 
 ==================
 POSIX ERE — Empty group keeps actual opening and closing
@@ -1401,7 +1401,7 @@ POSIX ERE — Nested empty groups
 (extended_reg_exp
   (ere_branch
     (ere_expression
-      expression: (extended_reg_exp
+      body: (extended_reg_exp
         (ere_branch
           (ere_expression))))))
 
@@ -1415,10 +1415,10 @@ POSIX ERE — An empty group may form a nested branch
 (extended_reg_exp
   (ere_branch
     (ere_expression
-      expression: (extended_reg_exp
+      body: (extended_reg_exp
         (ere_branch
           (ere_expression
-            (one_char_or_coll_elem_ere
+            operand: (one_char_or_coll_elem_ere
               (ordinary_character))))
         (ere_branch
           (ere_expression))))))
@@ -1450,11 +1450,11 @@ POSIX ERE — An unmatched close after nested empty groups remains literal
 (extended_reg_exp
   (ere_branch
     (ere_expression
-      expression: (extended_reg_exp
+      body: (extended_reg_exp
         (ere_branch
           (ere_expression))))
     (ere_expression
-      (one_char_or_coll_elem_ere
+      operand: (one_char_or_coll_elem_ere
         (ordinary_character)))))
 
 ==================

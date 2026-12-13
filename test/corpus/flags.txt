@@ -83,9 +83,9 @@ PCRE2 scoped x restores the outer xx setting
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (scoped_flags_group
-        (flag_set)
+        enable: (flag_set)
         body: (alternation
           (concatenation
             (character_class
@@ -108,7 +108,7 @@ PCRE2 a scoped no-capture flag restores ordinary captures
   body: (alternation
     (concatenation
       (scoped_flags_group
-        (flag_set)
+        enable: (flag_set)
         body: (alternation
           (concatenation
             (non_capturing_group
@@ -225,7 +225,7 @@ PCRE2 a scoped empty disabling list preserves no-capture mode
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (scoped_flags_group
         body: (alternation
           (concatenation
@@ -357,9 +357,9 @@ PCRE2 x after xx restores literal class spacing
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (character_class
         (class_character)
         (class_character)
@@ -378,12 +378,12 @@ PCRE2 x continues across branches and restores the outer xx setting
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (non_capturing_group
         body: (alternation
           (concatenation
             (global_flags
-              (flag_set))
+              enable: (flag_set))
             (literal_character))
           (concatenation
             (character_class
@@ -406,7 +406,7 @@ PCRE2 xxix enables class spacing
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (character_class
         (class_character)
         (verbose_whitespace)
@@ -423,7 +423,7 @@ PCRE2 xixx enables class spacing
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (character_class
         (class_character)
         (verbose_whitespace)
@@ -440,7 +440,7 @@ PCRE2 xxx enables class spacing
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (character_class
         (class_character)
         (verbose_whitespace)
@@ -457,9 +457,9 @@ PCRE2 x retains the no-capture option from nxx
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (non_capturing_group
         body: (alternation
           (concatenation
@@ -483,7 +483,7 @@ PCRE2 no-capture mode continues across branches and restores outside
         body: (alternation
           (concatenation
             (global_flags
-              (flag_set))
+              enable: (flag_set))
             (non_capturing_group
               body: (alternation
                 (concatenation
@@ -509,7 +509,7 @@ PCRE2 named capture ignores no-capture mode before disabling n
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (named_capturing_group
         name: (group_name)
         body: (alternation
@@ -520,7 +520,7 @@ PCRE2 named capture ignores no-capture mode before disabling n
           (concatenation
             (literal_character))))
       (global_flags
-        (flag_set))
+        disable: (flag_set))
       (capturing_group
         body: (alternation
           (concatenation
@@ -537,7 +537,7 @@ PCRE2 reset scope restores captures and literal spaces
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (scoped_flags_group
         body: (alternation
           (concatenation
@@ -601,9 +601,9 @@ d
   (comment_group
     (comment_content))
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   (verbose_whitespace)
   body: (alternation
     (concatenation
@@ -680,7 +680,7 @@ PCRE2 an empty disabling list follows enabling flags
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (capturing_group
         body: (alternation
           (concatenation
@@ -769,7 +769,7 @@ PCRE2 scoped verbose mode restores literal spaces
   body: (alternation
     (concatenation
       (scoped_flags_group
-        (flag_set)
+        enable: (flag_set)
         body: (alternation
           (concatenation
             (literal_character)
@@ -790,7 +790,7 @@ d
 
 (pattern
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   body: (alternation
     (concatenation
       (literal_character)
@@ -812,7 +812,7 @@ f
 
 (pattern
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   body: (alternation
     (concatenation
       (scoped_flags_group
@@ -841,7 +841,7 @@ Enabling and disabling x together keeps verbose mode
 
 (pattern
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   body: (alternation
     (concatenation
       (scoped_flags_group
@@ -867,7 +867,7 @@ Python inline verbose mode retains layout at the root
 0:0 - 0:4     global_flags
 0:0 - 0:1       "("
 0:1 - 0:2       "?"
-0:2 - 0:3       flags: flag_set `x`
+0:2 - 0:3       enable: flag_set `x`
 0:3 - 0:4       ")"
 0:4 - 0:5     verbose_whitespace ` `
 0:5 - 0:7     verbose_comment `#x`
@@ -924,7 +924,7 @@ PCRE2 start options determine subsequent comment layout
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (verbose_comment)
       (literal_character))))
 

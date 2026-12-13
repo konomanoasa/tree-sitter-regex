@@ -12,6 +12,9 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { rustWhiteSpace } from "../unicode/characters.js";
+import { rangeRows } from "../unicode/ranges.js";
+
 const root = resolve(import.meta.dirname, "..");
 const packageName = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
   .name.split("/")
@@ -185,6 +188,14 @@ function tokenHeader(name, externals) {
     ...externals.map((token) => `  ${tokenName(token)},`),
     "};",
     "",
+    ...(name === "rs_regex"
+      ? [
+          "static const struct { int lo, hi; } whitespace_ranges[] = {",
+          ...rangeRows(rustWhiteSpace),
+          "};",
+          "",
+        ]
+      : []),
     "#endif",
     "",
   ].join("\n");

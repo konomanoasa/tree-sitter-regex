@@ -1,10 +1,18 @@
 (ordinary_character) @string.regexp
 
+(end_range
+  (collating_element_single) @string.regexp)
+
+(collating_symbol
+  (collating_element_single) @character.special)
+
+(equivalence_class
+  (collating_element_single) @character.special)
+
 (quoted_character) @string.escape
 
 [
   (class_name)
-  (collating_element_single)
   (collating_element_multi)
   (meta_character)
 ] @character.special
@@ -35,8 +43,10 @@
   "*"
   "+"
   "?"
-  "-"
 ] @operator
+
+(start_range
+  "-" @operator)
 
 (range_expression
   "-" @string.regexp)

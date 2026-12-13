@@ -31,17 +31,12 @@ static bool emit_character(TSLexer *lexer, enum TokenType token) {
 }
 
 static bool is_space(int32_t c) {
-  return (c >= 9 && c <= 13) ||
-    c == 0x20 ||
-    c == 0x85 ||
-    c == 0xa0 ||
-    c == 0x1680 ||
-    (c >= 0x2000 && c <= 0x200a) ||
-    c == 0x2028 ||
-    c == 0x2029 ||
-    c == 0x202f ||
-    c == 0x205f ||
-    c == 0x3000;
+  const size_t count = sizeof(whitespace_ranges) / sizeof(*whitespace_ranges);
+  for (size_t i = 0; i < count; ++i) {
+    if (c < whitespace_ranges[i].lo) return false;
+    if (c <= whitespace_ranges[i].hi) return true;
+  }
+  return false;
 }
 
 static bool is_alphanumeric(int32_t c) {

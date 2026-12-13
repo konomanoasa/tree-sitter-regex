@@ -80,8 +80,8 @@ PCRE2 substring scanning retains the group list before its body
     (concatenation
       (scan_substring_assertion
         (group_list
-          (group_number)
-          (group_name))
+          group: (group_number)
+          name: (group_name))
         body: (alternation
           (concatenation
             (literal_character)))))))
@@ -447,7 +447,7 @@ PCRE2 verbose layout remains inside word-boundary repetition
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (repetition
         operand: (word_boundary_assertion)
         (verbose_whitespace)

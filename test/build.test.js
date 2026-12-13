@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { root } from "../scripts/tree-sitter.js";
-import data from "../unicode/js_regex.json" with { type: "json" };
+import data from "../unicode/properties.json" with { type: "json" };
 import { characterClass } from "../unicode/ranges.js";
 import {
   assertArchiveGrammars,
@@ -79,6 +79,15 @@ test("generation reports stale and missing files without rewriting them", {
       cpSync(join(root, path), join(directory, path), { recursive: true });
 
     checkGenerated(directory, 0);
+    const unicode = join(directory, "unicode/properties.json");
+    const original = readFileSync(unicode, "utf8");
+    appendFileSync(unicode, "\n");
+    assert.match(
+      checkGenerated(directory, 1),
+      /unicode\/properties\.json is stale/,
+    );
+    assert.equal(readFileSync(unicode, "utf8"), `${original}\n`);
+    writeFileSync(unicode, original);
     const staleFiles = configuration.grammars.map(({ path }) =>
       join(path, "src", "node-types.json"),
     );
@@ -213,12 +222,10 @@ test("npm archives contain reproducible grammars for every language", () => {
   }
 });
 
-const start = new RegExp(`^${characterClass(data.properties.ID_Start)}$`, "u");
+const { ID_Start, ID_Continue } = data.languages.js_regex.properties;
+const start = new RegExp(`^${characterClass(ID_Start)}$`, "u");
 
-const continuation = new RegExp(
-  `^${characterClass(data.properties.ID_Continue)}$`,
-  "u",
-);
+const continuation = new RegExp(`^${characterClass(ID_Continue)}$`, "u");
 
 test("regex: Unicode 18 identifiers distinguish letters, marks, digits, and gaps", () => {
   const cases = [

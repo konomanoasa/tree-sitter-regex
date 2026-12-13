@@ -633,14 +633,14 @@ const finalCaptureCases = [
     captures: [[0, 27, "string.escape"]],
   },
   {
-    name: "numeric backreferences are escapes rather than repetition counts",
+    name: "numeric backreferences use symbol captures",
     languages: ["js_regex"],
     source: String.raw`(a)\1`,
     captures: [
       [0, 1, "punctuation.bracket"],
       [1, 2, "string.regexp"],
       [2, 3, "punctuation.bracket"],
-      [3, 5, "string.escape"],
+      [3, 5, "string.special.symbol"],
     ],
   },
   {
@@ -744,12 +744,12 @@ const finalCaptureCases = [
     ],
   },
   {
-    name: "multi-digit backreferences keep every decimal leaf escaped",
+    name: "multi-digit references classify the prefix and each decimal digit",
     languages: ["js_regex"],
     source: String.raw`()()()()()()()()()()\10`,
     captures: [
       [0, 20, "punctuation.bracket"],
-      [20, 23, "string.escape"],
+      [20, 23, "string.special.symbol"],
     ],
   },
   {
@@ -864,7 +864,10 @@ const finalCaptureCases = [
     name: "octal escapes and numeric references classify each public leaf",
     languages: ["py_regex"],
     source: String.raw`\0\077\123\1\99`,
-    captures: [[0, 15, "string.escape"]],
+    captures: [
+      [0, 10, "string.escape"],
+      [10, 15, "string.special.symbol"],
+    ],
   },
   {
     name: "capturing, non-capturing, lookaround and atomic groups separate marker roles",
@@ -917,14 +920,14 @@ const finalCaptureCases = [
     ],
   },
   {
-    name: "conditional numeric and named references use labels",
+    name: "conditional references distinguish numbers and names",
     languages: ["py_regex"],
     source: "(?(12)a|b)(?(name)c|d)",
     captures: [
       [0, 1, "punctuation.bracket"],
       [1, 2, "punctuation.special"],
       [2, 3, "punctuation.bracket"],
-      [3, 5, "label"],
+      [3, 5, "string.special.symbol"],
       [5, 6, "punctuation.bracket"],
       [6, 7, "string.regexp"],
       [7, 8, "operator"],
@@ -1176,9 +1179,9 @@ const finalCaptureCases = [
     captures: [
       [0, 1, "punctuation.bracket"],
       [1, 2, "operator"],
-      [2, 4, "character.special"],
+      [2, 4, "string.regexp"],
       [4, 5, "operator"],
-      [5, 6, "character.special"],
+      [5, 6, "string.regexp"],
       [6, 7, "string.regexp"],
       [7, 8, "punctuation.bracket"],
     ],
@@ -1264,14 +1267,14 @@ const finalCaptureCases = [
     ],
   },
   {
-    name: "an opening bracket range endpoint retains its element capture",
+    name: "an opening bracket range endpoint retains its literal capture",
     languages: ["posix_bre", "posix_ere"],
     source: "[a-[]",
     captures: [
       [0, 1, "punctuation.bracket"],
-      [1, 2, "character.special"],
+      [1, 2, "string.regexp"],
       [2, 3, "operator"],
-      [3, 4, "character.special"],
+      [3, 4, "string.regexp"],
       [4, 5, "punctuation.bracket"],
     ],
   },

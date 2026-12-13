@@ -286,7 +286,7 @@ PCRE2 verbose layout precedes an assertion condition
   body: (alternation
     (concatenation
       (global_flags
-        (flag_set))
+        enable: (flag_set))
       (conditional_group
         (comment_group
           (comment_content))
@@ -520,7 +520,7 @@ Verbose layout belongs to conditional arms and cannot split the header
 
 (pattern
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   body: (alternation
     (concatenation
       (capturing_group

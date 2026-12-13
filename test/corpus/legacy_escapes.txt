@@ -110,7 +110,7 @@ Classes use legacy numeric escapes even when the same body escape is a reference
 0:1  - 0:3                    operand: extended_atom
 0:1  - 0:2                      "\\"
 0:2  - 0:3                      atom_escape
-0:2  - 0:3                        decimal_escape
+0:2  - 0:3                        group: decimal_escape
 0:2  - 0:3                          non_zero_digit `1`
 0:3  - 0:4              ")"
 0:4  - 0:13         term
@@ -124,7 +124,7 @@ Classes use legacy numeric escapes even when the same body escape is a reference
 0:6  - 0:7                      class_escape
 0:6  - 0:7                        character_escape
 0:6  - 0:7                          legacy_octal_escape_sequence
-0:6  - 0:7                            non_zero_octal_digit
+0:6  - 0:7                            digits: non_zero_octal_digit
 0:6  - 0:7                              octal_digit `1`
 0:7  - 0:12                 nonempty_class_ranges_no_dash
 0:7  - 0:9                    class_atom_no_dash
@@ -313,8 +313,8 @@ An overflowing decimal value cannot wrap into a small numeric reference
 0:1  - 0:3              atom_escape
 0:1  - 0:3                character_escape
 0:1  - 0:3                  legacy_octal_escape_sequence
-0:1  - 0:2                    four_to_seven `4`
-0:2  - 0:3                    octal_digit `2`
+0:1  - 0:2                    digits: four_to_seven `4`
+0:2  - 0:3                    digits: octal_digit `2`
 0:3  - 0:4          term
 0:3  - 0:4            operand: extended_atom
 0:3  - 0:4              extended_pattern_character
@@ -375,7 +375,7 @@ Without captures nonzero digits become octal or single identity escapes
 0:1 - 0:2             atom_escape
 0:1 - 0:2               character_escape
 0:1 - 0:2                 legacy_octal_escape_sequence
-0:1 - 0:2                   non_zero_octal_digit
+0:1 - 0:2                   digits: non_zero_octal_digit
 0:1 - 0:2                     octal_digit `1`
 0:2 - 0:4         term
 0:2 - 0:4           operand: extended_atom
@@ -383,7 +383,7 @@ Without captures nonzero digits become octal or single identity escapes
 0:3 - 0:4             atom_escape
 0:3 - 0:4               character_escape
 0:3 - 0:4                 legacy_octal_escape_sequence
-0:3 - 0:4                   non_zero_octal_digit
+0:3 - 0:4                   digits: non_zero_octal_digit
 0:3 - 0:4                     octal_digit `7`
 0:4 - 0:6         term
 0:4 - 0:6           operand: extended_atom
@@ -419,17 +419,17 @@ Legacy octal uses at most three digits below four and two digits above three
 0:1  - 0:4              atom_escape
 0:1  - 0:4                character_escape
 0:1  - 0:4                  legacy_octal_escape_sequence
-0:1  - 0:2                    zero_to_three `3`
-0:2  - 0:3                    octal_digit `7`
-0:3  - 0:4                    octal_digit `7`
+0:1  - 0:2                    digits: zero_to_three `3`
+0:2  - 0:3                    digits: octal_digit `7`
+0:3  - 0:4                    digits: octal_digit `7`
 0:4  - 0:7          term
 0:4  - 0:7            operand: extended_atom
 0:4  - 0:5              "\\"
 0:5  - 0:7              atom_escape
 0:5  - 0:7                character_escape
 0:5  - 0:7                  legacy_octal_escape_sequence
-0:5  - 0:6                    four_to_seven `4`
-0:6  - 0:7                    octal_digit `0`
+0:5  - 0:6                    digits: four_to_seven `4`
+0:6  - 0:7                    digits: octal_digit `0`
 0:7  - 0:8          term
 0:7  - 0:8            operand: extended_atom
 0:7  - 0:8              extended_pattern_character
@@ -440,8 +440,8 @@ Legacy octal uses at most three digits below four and two digits above three
 0:9  - 0:11             atom_escape
 0:9  - 0:11               character_escape
 0:9  - 0:11                 legacy_octal_escape_sequence
-0:9  - 0:10                   four_to_seven `7`
-0:10 - 0:11                   octal_digit `7`
+0:9  - 0:10                   digits: four_to_seven `7`
+0:10 - 0:11                   digits: octal_digit `7`
 0:11 - 0:12         term
 0:11 - 0:12           operand: extended_atom
 0:11 - 0:12             extended_pattern_character
@@ -452,9 +452,9 @@ Legacy octal uses at most three digits below four and two digits above three
 0:13 - 0:16             atom_escape
 0:13 - 0:16               character_escape
 0:13 - 0:16                 legacy_octal_escape_sequence
-0:13 - 0:14                   zero_to_three `1`
-0:14 - 0:15                   octal_digit `2`
-0:15 - 0:16                   octal_digit `3`
+0:13 - 0:14                   digits: zero_to_three `1`
+0:14 - 0:15                   digits: octal_digit `2`
+0:15 - 0:16                   digits: octal_digit `3`
 0:16 - 0:17         term
 0:16 - 0:17           operand: extended_atom
 0:16 - 0:17             extended_pattern_character
@@ -465,8 +465,8 @@ Legacy octal uses at most three digits below four and two digits above three
 0:18 - 0:20             atom_escape
 0:18 - 0:20               character_escape
 0:18 - 0:20                 legacy_octal_escape_sequence
-0:18 - 0:19                   four_to_seven `4`
-0:19 - 0:20                   octal_digit `7`
+0:18 - 0:19                   digits: four_to_seven `4`
+0:19 - 0:20                   digits: octal_digit `7`
 0:20 - 0:21         term
 0:20 - 0:21           operand: extended_atom
 0:20 - 0:21             extended_pattern_character
@@ -477,7 +477,7 @@ Legacy octal uses at most three digits below four and two digits above three
 0:22 - 0:23             atom_escape
 0:22 - 0:23               character_escape
 0:22 - 0:23                 legacy_octal_escape_sequence
-0:22 - 0:23                   non_zero_octal_digit
+0:22 - 0:23                   digits: non_zero_octal_digit
 0:22 - 0:23                     octal_digit `1`
 0:23 - 0:24         term
 0:23 - 0:24           operand: extended_atom
@@ -529,9 +529,9 @@ A quantifier attaches to the remaining digit after an octal or identity prefix
 0:1  - 0:4              atom_escape
 0:1  - 0:4                character_escape
 0:1  - 0:4                  legacy_octal_escape_sequence
-0:1  - 0:2                    zero_to_three `1`
-0:2  - 0:3                    octal_digit `2`
-0:3  - 0:4                    octal_digit `3`
+0:1  - 0:2                    digits: zero_to_three `1`
+0:2  - 0:3                    digits: octal_digit `2`
+0:3  - 0:4                    digits: octal_digit `3`
 0:4  - 0:6          term
 0:4  - 0:5            operand: extended_atom
 0:4  - 0:5              extended_pattern_character
@@ -560,7 +560,7 @@ A quantifier attaches to the remaining digit after an octal or identity prefix
 0:11 - 0:12             atom_escape
 0:11 - 0:12               character_escape
 0:11 - 0:12                 legacy_octal_escape_sequence
-0:11 - 0:12                   non_zero_octal_digit
+0:11 - 0:12                   digits: non_zero_octal_digit
 0:11 - 0:12                     octal_digit `7`
 0:12 - 0:13           quantifier: quantifier
 0:12 - 0:13             quantifier_prefix
@@ -588,8 +588,8 @@ Legacy octal and class control escapes can be range endpoints
 0:2  - 0:4                      class_escape
 0:2  - 0:4                        character_escape
 0:2  - 0:4                          legacy_octal_escape_sequence
-0:2  - 0:3                            zero_to_three `0`
-0:3  - 0:4                            octal_digit `0`
+0:2  - 0:3                            digits: zero_to_three `0`
+0:3  - 0:4                            digits: octal_digit `0`
 0:4  - 0:5                  "-"
 0:5  - 0:8                  end: class_atom
 0:5  - 0:8                    class_atom_no_dash
@@ -597,8 +597,8 @@ Legacy octal and class control escapes can be range endpoints
 0:6  - 0:8                      class_escape
 0:6  - 0:8                        character_escape
 0:6  - 0:8                          legacy_octal_escape_sequence
-0:6  - 0:7                            zero_to_three `3`
-0:7  - 0:8                            octal_digit `7`
+0:6  - 0:7                            digits: zero_to_three `3`
+0:7  - 0:8                            digits: octal_digit `7`
 0:8  - 0:11                 start: class_atom
 0:8  - 0:11                   class_atom_no_dash
 0:8  - 0:9                      "\\"
@@ -659,9 +659,9 @@ An escaped non-BMP source character remains whole before a quantifier and an oct
 0:7  - 0:10             atom_escape
 0:7  - 0:10               character_escape
 0:7  - 0:10                 legacy_octal_escape_sequence
-0:7  - 0:8                    zero_to_three `3`
-0:8  - 0:9                    octal_digit `7`
-0:9  - 0:10                   octal_digit `7`
+0:7  - 0:8                    digits: zero_to_three `3`
+0:8  - 0:9                    digits: octal_digit `7`
+0:9  - 0:10                   digits: octal_digit `7`
 0:10 - 0:11         term
 0:10 - 0:11           operand: extended_atom
 0:10 - 0:11             extended_pattern_character
@@ -684,25 +684,25 @@ A leading zero distinguishes null from legacy octal even before eight or nine
 0:1  - 0:3              atom_escape
 0:1  - 0:3                character_escape
 0:1  - 0:3                  legacy_octal_escape_sequence
-0:1  - 0:2                    zero_to_three `0`
-0:2  - 0:3                    octal_digit `1`
+0:1  - 0:2                    digits: zero_to_three `0`
+0:2  - 0:3                    digits: octal_digit `1`
 0:3  - 0:6          term
 0:3  - 0:6            operand: extended_atom
 0:3  - 0:4              "\\"
 0:4  - 0:6              atom_escape
 0:4  - 0:6                character_escape
 0:4  - 0:6                  legacy_octal_escape_sequence
-0:4  - 0:5                    zero_to_three `0`
-0:5  - 0:6                    octal_digit `0`
+0:4  - 0:5                    digits: zero_to_three `0`
+0:5  - 0:6                    digits: octal_digit `0`
 0:6  - 0:10         term
 0:6  - 0:10           operand: extended_atom
 0:6  - 0:7              "\\"
 0:7  - 0:10             atom_escape
 0:7  - 0:10               character_escape
 0:7  - 0:10                 legacy_octal_escape_sequence
-0:7  - 0:8                    zero_to_three `0`
-0:8  - 0:9                    octal_digit `0`
-0:9  - 0:10                   octal_digit `0`
+0:7  - 0:8                    digits: zero_to_three `0`
+0:8  - 0:9                    digits: octal_digit `0`
+0:9  - 0:10                   digits: octal_digit `0`
 0:10 - 0:12         term
 0:10 - 0:12           operand: extended_atom
 0:10 - 0:11             "\\"

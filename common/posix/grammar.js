@@ -38,10 +38,16 @@ function rightAnchor($) {
 
 function interval($, opening, closing) {
   return seq(
-    opening,
-    field("minimum", $.duplication_count),
-    optional(seq(",", optional(field("maximum", $.duplication_count)))),
-    closing,
+    field("opening", opening),
+    choice(
+      field("count", $.duplication_count),
+      seq(
+        field("minimum", $.duplication_count),
+        ",",
+        optional(field("maximum", $.duplication_count)),
+      ),
+    ),
+    field("closing", closing),
   );
 }
 
@@ -89,8 +95,15 @@ function breRules() {
     _nested_leading_bre_expression: ($) => leading($, "simple_bre"),
     _nested_bre_expression: ($) => $.simple_bre,
     _leading_simple_bre: ($) =>
-      seq(leading($, "nondupl_bre"), optional($.bre_dupl_symbol)),
-    simple_bre: ($) => seq($.nondupl_bre, optional($.bre_dupl_symbol)),
+      seq(
+        field("operand", leading($, "nondupl_bre")),
+        optional(field("quantifier", $.bre_dupl_symbol)),
+      ),
+    simple_bre: ($) =>
+      seq(
+        field("operand", $.nondupl_bre),
+        optional(field("quantifier", $.bre_dupl_symbol)),
+      ),
     _leading_nondupl_bre: ($) =>
       choice(
         leading($, "one_char_or_coll_elem_bre"),
@@ -107,7 +120,7 @@ function breRules() {
       seq(
         field("opening", "\\("),
         optional(
-          field("expression", alias($._nested_basic_reg_exp, $.basic_reg_exp)),
+          field("body", alias($._nested_basic_reg_exp, $.basic_reg_exp)),
         ),
         field("closing", "\\)"),
       ),
@@ -118,7 +131,8 @@ function breRules() {
       ),
     one_char_or_coll_elem_bre: ($) =>
       oneCharOrCollElem($, $.ordinary_character),
-    bre_dupl_symbol: ($) => choice("*", interval($, "\\{", "\\}")),
+    bre_dupl_symbol: ($) =>
+      choice(field("operator", "*"), interval($, "\\{", "\\}")),
     backreference: () => BACKREFERENCE,
     ordinary_character: () => BRE_ORDINARY_CHARACTER,
     quoted_character: () => BRE_QUOTED_CHARACTER,
@@ -143,21 +157,21 @@ function ereLevelRules(nested) {
     [name("ere_expression")]: ($) =>
       seq(
         choice(
-          reference($, "one_char_or_coll_elem_ere"),
+          field("operand", reference($, "one_char_or_coll_elem_ere")),
           "^",
           "$",
           seq(
             field("opening", "("),
             optional(
               field(
-                "expression",
+                "body",
                 alias($._nested_extended_reg_exp, $.extended_reg_exp),
               ),
             ),
             field("closing", ")"),
           ),
         ),
-        repeat($.ere_dupl_symbol),
+        repeat(field("quantifier", $.ere_dupl_symbol)),
       ),
     [name("one_char_or_coll_elem_ere")]: ($) =>
       oneCharOrCollElem(
@@ -175,7 +189,10 @@ function ereRules() {
     ere_dupl_symbol: ($) =>
       prec.right(
         seq(
-          choice("*", "+", "?", interval($, "{", "}")),
+          choice(
+            field("operator", choice("*", "+", "?")),
+            interval($, "{", "}"),
+          ),
           optional(field("modifier", alias("?", $.repetition_modifier))),
         ),
       ),
@@ -196,8 +213,9 @@ function expressionTermRules(first) {
     [name("single_expression")]: ($) =>
       choice(reference($, "end_range"), $.character_class, $.equivalence_class),
     [name("range_expression")]: ($) =>
-      seq(reference($, "start_range"), choice($.end_range, "-")),
-    [name("start_range")]: ($) => seq(reference($, "end_range"), "-"),
+      seq(reference($, "start_range"), field("end", choice($.end_range, "-"))),
+    [name("start_range")]: ($) =>
+      seq(field("start", reference($, "end_range")), field("operator", "-")),
     [name("end_range")]: ($) =>
       choice(
         first
@@ -215,7 +233,11 @@ function sharedRules() {
     duplication_count: () => DUPLICATION_COUNT,
 
     bracket_expression: ($) =>
-      seq("[", choice($.matching_list, $.nonmatching_list), "]"),
+      seq(
+        field("opening", "["),
+        choice($.matching_list, $.nonmatching_list),
+        field("closing", "]"),
+      ),
     matching_list: ($) => $.bracket_list,
     nonmatching_list: ($) => seq("^", $.bracket_list),
     bracket_list: ($) =>

@@ -159,15 +159,15 @@ a*?b{2,3}?
 0:0  - 0:10   extended_reg_exp
 0:0  - 0:10     ere_branch
 0:0  - 0:3        ere_expression
-0:0  - 0:1          one_char_or_coll_elem_ere
+0:0  - 0:1          operand: one_char_or_coll_elem_ere
 0:0  - 0:1            ordinary_character `a`
-0:1  - 0:3          ere_dupl_symbol
+0:1  - 0:3          quantifier: ere_dupl_symbol
 0:1  - 0:2            "*"
 0:2  - 0:3            modifier: repetition_modifier `?`
 0:3  - 0:10       ere_expression
-0:3  - 0:4          one_char_or_coll_elem_ere
+0:3  - 0:4          operand: one_char_or_coll_elem_ere
 0:3  - 0:4            ordinary_character `b`
-0:4  - 0:10         ere_dupl_symbol
+0:4  - 0:10         quantifier: ere_dupl_symbol
 0:4  - 0:5            "{"
 0:5  - 0:6            minimum: duplication_count `2`
 0:6  - 0:7            ","
@@ -275,7 +275,7 @@ POSIX ERE — Empty group may have a lazy repetition modifier
 (extended_reg_exp
   (ere_branch
     (ere_expression
-      (ere_dupl_symbol
+      quantifier: (ere_dupl_symbol
         modifier: (repetition_modifier)))))
 
 ==================
@@ -507,29 +507,29 @@ a*b\+c\?
 0:0 - 0:8     bre_branch
 0:0 - 0:2       bre_expression
 0:0 - 0:2         simple_bre
-0:0 - 0:1           nondupl_bre
+0:0 - 0:1           operand: nondupl_bre
 0:0 - 0:1             one_char_or_coll_elem_bre
 0:0 - 0:1               ordinary_character `a`
-0:1 - 0:2           bre_dupl_symbol
+0:1 - 0:2           quantifier: bre_dupl_symbol
 0:1 - 0:2             "*"
 0:2 - 0:3       bre_expression
 0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
+0:2 - 0:3           operand: nondupl_bre
 0:2 - 0:3             one_char_or_coll_elem_bre
 0:2 - 0:3               ordinary_character `b`
 0:3 - 0:5       bre_expression
 0:3 - 0:5         simple_bre
-0:3 - 0:5           nondupl_bre
+0:3 - 0:5           operand: nondupl_bre
 0:3 - 0:5             one_char_or_coll_elem_bre
 0:3 - 0:5               quoted_character `\\+`
 0:5 - 0:6       bre_expression
 0:5 - 0:6         simple_bre
-0:5 - 0:6           nondupl_bre
+0:5 - 0:6           operand: nondupl_bre
 0:5 - 0:6             one_char_or_coll_elem_bre
 0:5 - 0:6               ordinary_character `c`
 0:6 - 0:8       bre_expression
 0:6 - 0:8         simple_bre
-0:6 - 0:8           nondupl_bre
+0:6 - 0:8           operand: nondupl_bre
 0:6 - 0:8             one_char_or_coll_elem_bre
 0:6 - 0:8               quoted_character `\\?`
 
@@ -545,16 +545,16 @@ An asterisk after a subexpression caret is a duplication symbol
 0:0 - 0:6     bre_branch
 0:0 - 0:6       bre_expression
 0:0 - 0:6         simple_bre
-0:0 - 0:6           nondupl_bre
+0:0 - 0:6           operand: nondupl_bre
 0:0 - 0:2             "\\("
-0:2 - 0:4             expression: basic_reg_exp
+0:2 - 0:4             body: basic_reg_exp
 0:2 - 0:4               bre_branch
 0:2 - 0:4                 bre_expression
 0:2 - 0:4                   simple_bre
-0:2 - 0:3                     nondupl_bre
+0:2 - 0:3                     operand: nondupl_bre
 0:2 - 0:3                       one_char_or_coll_elem_bre
 0:2 - 0:3                         ordinary_character `^`
-0:3 - 0:4                     bre_dupl_symbol
+0:3 - 0:4                     quantifier: bre_dupl_symbol
 0:3 - 0:4                       "*"
 0:4 - 0:6             "\\)"
 
@@ -570,29 +570,29 @@ A quoted pipe does not restart a branch
 0:0 - 0:7     bre_branch
 0:0 - 0:1       bre_expression
 0:0 - 0:1         simple_bre
-0:0 - 0:1           nondupl_bre
+0:0 - 0:1           operand: nondupl_bre
 0:0 - 0:1             one_char_or_coll_elem_bre
 0:0 - 0:1               ordinary_character `*`
 0:1 - 0:2       bre_expression
 0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
+0:1 - 0:2           operand: nondupl_bre
 0:1 - 0:2             one_char_or_coll_elem_bre
 0:1 - 0:2               ordinary_character `a`
 0:2 - 0:4       bre_expression
 0:2 - 0:4         simple_bre
-0:2 - 0:4           nondupl_bre
+0:2 - 0:4           operand: nondupl_bre
 0:2 - 0:4             one_char_or_coll_elem_bre
 0:2 - 0:4               quoted_character `\\|`
 0:4 - 0:6       bre_expression
 0:4 - 0:6         simple_bre
-0:4 - 0:5           nondupl_bre
+0:4 - 0:5           operand: nondupl_bre
 0:4 - 0:5             one_char_or_coll_elem_bre
 0:4 - 0:5               ordinary_character `^`
-0:5 - 0:6           bre_dupl_symbol
+0:5 - 0:6           quantifier: bre_dupl_symbol
 0:5 - 0:6             "*"
 0:6 - 0:7       bre_expression
 0:6 - 0:7         simple_bre
-0:6 - 0:7           nondupl_bre
+0:6 - 0:7           operand: nondupl_bre
 0:6 - 0:7             one_char_or_coll_elem_bre
 0:6 - 0:7               ordinary_character `b`
 
@@ -608,26 +608,26 @@ Quoted question mark plus and pipe accept duplication symbols
 0:0  - 0:13     bre_branch
 0:0  - 0:3        bre_expression
 0:0  - 0:3          simple_bre
-0:0  - 0:2            nondupl_bre
+0:0  - 0:2            operand: nondupl_bre
 0:0  - 0:2              one_char_or_coll_elem_bre
 0:0  - 0:2                quoted_character `\\?`
-0:2  - 0:3            bre_dupl_symbol
+0:2  - 0:3            quantifier: bre_dupl_symbol
 0:2  - 0:3              "*"
 0:3  - 0:10       bre_expression
 0:3  - 0:10         simple_bre
-0:3  - 0:5            nondupl_bre
+0:3  - 0:5            operand: nondupl_bre
 0:3  - 0:5              one_char_or_coll_elem_bre
 0:3  - 0:5                quoted_character `\\+`
-0:5  - 0:10           bre_dupl_symbol
+0:5  - 0:10           quantifier: bre_dupl_symbol
 0:5  - 0:7              "\\{"
-0:7  - 0:8              minimum: duplication_count `2`
+0:7  - 0:8              count: duplication_count `2`
 0:8  - 0:10             "\\}"
 0:10 - 0:13       bre_expression
 0:10 - 0:13         simple_bre
-0:10 - 0:12           nondupl_bre
+0:10 - 0:12           operand: nondupl_bre
 0:10 - 0:12             one_char_or_coll_elem_bre
 0:10 - 0:12               quoted_character `\\|`
-0:12 - 0:13           bre_dupl_symbol
+0:12 - 0:13           quantifier: bre_dupl_symbol
 0:12 - 0:13             "*"
 
 ==================
@@ -643,23 +643,23 @@ An asterisk is ordinary after an initial anchor or subexpression opener
 0:0 - 0:2       bre_expression
 0:0 - 0:1         "^"
 0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
+0:1 - 0:2           operand: nondupl_bre
 0:1 - 0:2             one_char_or_coll_elem_bre
 0:1 - 0:2               ordinary_character `*`
 0:2 - 0:8       bre_expression
 0:2 - 0:8         simple_bre
-0:2 - 0:8           nondupl_bre
+0:2 - 0:8           operand: nondupl_bre
 0:2 - 0:4             "\\("
-0:4 - 0:6             expression: basic_reg_exp
+0:4 - 0:6             body: basic_reg_exp
 0:4 - 0:6               bre_branch
 0:4 - 0:5                 bre_expression
 0:4 - 0:5                   simple_bre
-0:4 - 0:5                     nondupl_bre
+0:4 - 0:5                     operand: nondupl_bre
 0:4 - 0:5                       one_char_or_coll_elem_bre
 0:4 - 0:5                         ordinary_character `*`
 0:5 - 0:6                 bre_expression
 0:5 - 0:6                   simple_bre
-0:5 - 0:6                     nondupl_bre
+0:5 - 0:6                     operand: nondupl_bre
 0:5 - 0:6                       one_char_or_coll_elem_bre
 0:5 - 0:6                         ordinary_character `a`
 0:6 - 0:8             "\\)"
@@ -675,19 +675,19 @@ a*b+c?
 0:0 - 0:6   extended_reg_exp
 0:0 - 0:6     ere_branch
 0:0 - 0:2       ere_expression
-0:0 - 0:1         one_char_or_coll_elem_ere
+0:0 - 0:1         operand: one_char_or_coll_elem_ere
 0:0 - 0:1           ordinary_character `a`
-0:1 - 0:2         ere_dupl_symbol
+0:1 - 0:2         quantifier: ere_dupl_symbol
 0:1 - 0:2           "*"
 0:2 - 0:4       ere_expression
-0:2 - 0:3         one_char_or_coll_elem_ere
+0:2 - 0:3         operand: one_char_or_coll_elem_ere
 0:2 - 0:3           ordinary_character `b`
-0:3 - 0:4         ere_dupl_symbol
+0:3 - 0:4         quantifier: ere_dupl_symbol
 0:3 - 0:4           "+"
 0:4 - 0:6       ere_expression
-0:4 - 0:5         one_char_or_coll_elem_ere
+0:4 - 0:5         operand: one_char_or_coll_elem_ere
 0:4 - 0:5           ordinary_character `c`
-0:5 - 0:6         ere_dupl_symbol
+0:5 - 0:6         quantifier: ere_dupl_symbol
 0:5 - 0:6           "?"
 
 ==================
@@ -780,7 +780,7 @@ Inline verbose layout belongs to the following quantifier relation
 
 (pattern
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   body: (alternation
     (concatenation
       (repetition
@@ -839,24 +839,24 @@ POSIX BRE — Nested group fields resolve directly
 0:0  - 0:16     bre_branch
 0:0  - 0:16       bre_expression
 0:0  - 0:16         simple_bre
-0:0  - 0:9            nondupl_bre
+0:0  - 0:9            operand: nondupl_bre
 0:0  - 0:2              "\\("
-0:2  - 0:7              expression: basic_reg_exp
+0:2  - 0:7              body: basic_reg_exp
 0:2  - 0:7                bre_branch
 0:2  - 0:7                  bre_expression
 0:2  - 0:7                    simple_bre
-0:2  - 0:7                      nondupl_bre
+0:2  - 0:7                      operand: nondupl_bre
 0:2  - 0:4                        "\\("
-0:4  - 0:5                        expression: basic_reg_exp
+0:4  - 0:5                        body: basic_reg_exp
 0:4  - 0:5                          bre_branch
 0:4  - 0:5                            bre_expression
 0:4  - 0:5                              simple_bre
-0:4  - 0:5                                nondupl_bre
+0:4  - 0:5                                operand: nondupl_bre
 0:4  - 0:5                                  one_char_or_coll_elem_bre
 0:4  - 0:5                                    ordinary_character `a`
 0:5  - 0:7                        "\\)"
 0:7  - 0:9              "\\)"
-0:9  - 0:16           bre_dupl_symbol
+0:9  - 0:16           quantifier: bre_dupl_symbol
 0:9  - 0:11             "\\{"
 0:11 - 0:12             minimum: duplication_count `2`
 0:12 - 0:13             ","
@@ -888,11 +888,11 @@ a**
 0:0 - 0:3   extended_reg_exp
 0:0 - 0:3     ere_branch
 0:0 - 0:3       ere_expression
-0:0 - 0:1         one_char_or_coll_elem_ere
+0:0 - 0:1         operand: one_char_or_coll_elem_ere
 0:0 - 0:1           ordinary_character `a`
-0:1 - 0:2         ere_dupl_symbol
+0:1 - 0:2         quantifier: ere_dupl_symbol
 0:1 - 0:2           "*"
-0:2 - 0:3         ere_dupl_symbol
+0:2 - 0:3         quantifier: ere_dupl_symbol
 0:2 - 0:3           "*"
 
 ==================
@@ -907,18 +907,18 @@ POSIX ERE — Nested group fields resolve directly
 0:0  - 0:11     ere_branch
 0:0  - 0:11       ere_expression
 0:0  - 0:1          "("
-0:1  - 0:4          expression: extended_reg_exp
+0:1  - 0:4          body: extended_reg_exp
 0:1  - 0:4            ere_branch
 0:1  - 0:4              ere_expression
 0:1  - 0:2                "("
-0:2  - 0:3                expression: extended_reg_exp
+0:2  - 0:3                body: extended_reg_exp
 0:2  - 0:3                  ere_branch
 0:2  - 0:3                    ere_expression
-0:2  - 0:3                      one_char_or_coll_elem_ere
+0:2  - 0:3                      operand: one_char_or_coll_elem_ere
 0:2  - 0:3                        ordinary_character `a`
 0:3  - 0:4                ")"
 0:4  - 0:5          ")"
-0:5  - 0:11         ere_dupl_symbol
+0:5  - 0:11         quantifier: ere_dupl_symbol
 0:5  - 0:6            "{"
 0:6  - 0:7            minimum: duplication_count `2`
 0:7  - 0:8            ","
@@ -1328,29 +1328,29 @@ a\{3\}b\{2,\}c\{1,4\}
 0:0  - 0:21     bre_branch
 0:0  - 0:6        bre_expression
 0:0  - 0:6          simple_bre
-0:0  - 0:1            nondupl_bre
+0:0  - 0:1            operand: nondupl_bre
 0:0  - 0:1              one_char_or_coll_elem_bre
 0:0  - 0:1                ordinary_character `a`
-0:1  - 0:6            bre_dupl_symbol
+0:1  - 0:6            quantifier: bre_dupl_symbol
 0:1  - 0:3              "\\{"
-0:3  - 0:4              minimum: duplication_count `3`
+0:3  - 0:4              count: duplication_count `3`
 0:4  - 0:6              "\\}"
 0:6  - 0:13       bre_expression
 0:6  - 0:13         simple_bre
-0:6  - 0:7            nondupl_bre
+0:6  - 0:7            operand: nondupl_bre
 0:6  - 0:7              one_char_or_coll_elem_bre
 0:6  - 0:7                ordinary_character `b`
-0:7  - 0:13           bre_dupl_symbol
+0:7  - 0:13           quantifier: bre_dupl_symbol
 0:7  - 0:9              "\\{"
 0:9  - 0:10             minimum: duplication_count `2`
 0:10 - 0:11             ","
 0:11 - 0:13             "\\}"
 0:13 - 0:21       bre_expression
 0:13 - 0:21         simple_bre
-0:13 - 0:14           nondupl_bre
+0:13 - 0:14           operand: nondupl_bre
 0:13 - 0:14             one_char_or_coll_elem_bre
 0:13 - 0:14               ordinary_character `c`
-0:14 - 0:21           bre_dupl_symbol
+0:14 - 0:21           quantifier: bre_dupl_symbol
 0:14 - 0:16             "\\{"
 0:16 - 0:17             minimum: duplication_count `1`
 0:17 - 0:18             ","
@@ -1368,24 +1368,24 @@ a{3}b{2,}c{1,4}
 0:0  - 0:15   extended_reg_exp
 0:0  - 0:15     ere_branch
 0:0  - 0:4        ere_expression
-0:0  - 0:1          one_char_or_coll_elem_ere
+0:0  - 0:1          operand: one_char_or_coll_elem_ere
 0:0  - 0:1            ordinary_character `a`
-0:1  - 0:4          ere_dupl_symbol
+0:1  - 0:4          quantifier: ere_dupl_symbol
 0:1  - 0:2            "{"
-0:2  - 0:3            minimum: duplication_count `3`
+0:2  - 0:3            count: duplication_count `3`
 0:3  - 0:4            "}"
 0:4  - 0:9        ere_expression
-0:4  - 0:5          one_char_or_coll_elem_ere
+0:4  - 0:5          operand: one_char_or_coll_elem_ere
 0:4  - 0:5            ordinary_character `b`
-0:5  - 0:9          ere_dupl_symbol
+0:5  - 0:9          quantifier: ere_dupl_symbol
 0:5  - 0:6            "{"
 0:6  - 0:7            minimum: duplication_count `2`
 0:7  - 0:8            ","
 0:8  - 0:9            "}"
 0:9  - 0:15       ere_expression
-0:9  - 0:10         one_char_or_coll_elem_ere
+0:9  - 0:10         operand: one_char_or_coll_elem_ere
 0:9  - 0:10           ordinary_character `c`
-0:10 - 0:15         ere_dupl_symbol
+0:10 - 0:15         quantifier: ere_dupl_symbol
 0:10 - 0:11           "{"
 0:11 - 0:12           minimum: duplication_count `1`
 0:12 - 0:13           ","
@@ -1578,9 +1578,9 @@ POSIX BRE — Empty group may have an interval
   (bre_branch
     (bre_expression
       (simple_bre
-        (nondupl_bre)
-        (bre_dupl_symbol
-          minimum: (duplication_count))))))
+        operand: (nondupl_bre)
+        quantifier: (bre_dupl_symbol
+          count: (duplication_count))))))
 
 ==================
 POSIX ERE — Empty group may have an interval
@@ -1592,8 +1592,8 @@ POSIX ERE — Empty group may have an interval
 (extended_reg_exp
   (ere_branch
     (ere_expression
-      (ere_dupl_symbol
-        minimum: (duplication_count)))))
+      quantifier: (ere_dupl_symbol
+        count: (duplication_count)))))
 
 ==================
 A word boundary cannot be quantified in ECMAScript

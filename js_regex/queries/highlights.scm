@@ -35,7 +35,13 @@
 
 "?" @punctuation.special
 
-(decimal_digit) @number
+(quantifier_prefix
+  (decimal_digits
+    (decimal_digit) @number))
+
+(invalid_braced_quantifier
+  (decimal_digits
+    (decimal_digit) @number))
 
 (regular_expression_modifier) @keyword.modifier
 
@@ -64,7 +70,6 @@
   (ascii_letter)
   (control_escape)
   (hex_digit)
-  (non_zero_digit)
 ] @string.escape
 
 (extended_atom
@@ -73,10 +78,7 @@
 (extended_atom
   "\\" @string.escape
   (atom_escape
-    [
-      (character_escape)
-      (decimal_escape)
-    ]))
+    (character_escape)))
 
 (class_atom_no_dash
   "\\" @string.regexp)
@@ -85,9 +87,16 @@
   "\\" @string.escape
   (class_escape))
 
+(non_zero_digit) @string.special.symbol
+
+(extended_atom
+  "\\" @string.special.symbol
+  (atom_escape
+    (decimal_escape)))
+
 (decimal_escape
   (decimal_digits
-    (decimal_digit) @string.escape))
+    (decimal_digit) @string.special.symbol))
 
 (quantifier_prefix
   "?" @operator)

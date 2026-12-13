@@ -7,7 +7,7 @@ function leftSequence(previous, first, following = first) {
 }
 
 function classRange(start, end) {
-  return seq(field("start", start), "-", field("end", end));
+  return seq(field("start", start), field("operator", "-"), field("end", end));
 }
 
 function modeRule(name, verbose) {
@@ -54,7 +54,12 @@ function textUnit(excluded) {
 }
 
 function globalFlags($, flags) {
-  return seq("(", "?", field("flags", alias(flags, $.flag_set)), ")");
+  return seq(
+    field("opening", "("),
+    "?",
+    field("enable", alias(flags, $.flag_set)),
+    field("closing", ")"),
+  );
 }
 
 function scopedFlags($, outerVerbose) {
@@ -69,7 +74,7 @@ function scopedFlags($, outerVerbose) {
   ];
   const branch = (enable, disable) =>
     seq(
-      "(",
+      field("opening", "("),
       "?",
       ...(enable.flags
         ? [field("enable", alias(enable.flags, $.flag_set))]
@@ -79,7 +84,7 @@ function scopedFlags($, outerVerbose) {
         : []),
       ":",
       body($, enable.x === disable.x ? outerVerbose : enable.x),
-      ")",
+      field("closing", ")"),
     );
   return choice(
     ...enables.map((enable) => branch(enable, none)),
@@ -182,22 +187,28 @@ function modeRules(verbose) {
     ...Object.fromEntries(
       simpleGroups.map(([name, ...introducer]) => [
         rule(name),
-        ($) => seq("(", ...introducer, body($, verbose), ")"),
+        ($) =>
+          seq(
+            field("opening", "("),
+            ...introducer,
+            body($, verbose),
+            field("closing", ")"),
+          ),
       ]),
     ),
     [rule("named_capturing_group")]: ($) =>
       seq(
-        "(",
+        field("opening", "("),
         "?P",
         "<",
         field("name", alias($._angle_group_name, $.group_name)),
         ">",
         body($, verbose),
-        ")",
+        field("closing", ")"),
       ),
     [rule("conditional_group")]: ($) =>
       seq(
-        "(",
+        field("opening", "("),
         "?",
         "(",
         field(
@@ -217,7 +228,7 @@ function modeRules(verbose) {
             ),
           ),
         ),
-        ")",
+        field("closing", ")"),
       ),
     [rule("scoped_flags_group")]: ($) => scopedFlags($, verbose),
     [rule("layout")]: ($) =>
@@ -297,12 +308,12 @@ export default grammar({
     named_unicode_escape: ($) =>
       seq(
         "\\N",
-        "{",
+        field("opening", "{"),
         field(
           "name",
           alias($._unicode_character_name, $.unicode_character_name),
         ),
-        "}",
+        field("closing", "}"),
       ),
     character_class_escape: () => /\\[dDsSwW]/,
     anchor_escape: () => token(choice("\\A", "\\z", "\\Z")),
@@ -318,7 +329,13 @@ export default grammar({
         alias($._numeric_escape_start, "\\"),
         field("group", alias(/[1-9][0-9]?/, $.group_id)),
       ),
-    character_class: ($) => seq("[", optional("^"), $._class_body, "]"),
+    character_class: ($) =>
+      seq(
+        field("opening", "["),
+        optional("^"),
+        $._class_body,
+        field("closing", "]"),
+      ),
     _class_body: ($) =>
       classMembers(
         $,
@@ -370,11 +387,9 @@ export default grammar({
     quantifier: ($) =>
       seq(
         choice(
-          "*",
-          "+",
-          "?",
+          field("operator", choice("*", "+", "?")),
           seq(
-            alias($._open_brace, "{"),
+            field("opening", alias($._open_brace, "{")),
             choice(
               field("count", $.decimal_digits),
               seq(
@@ -383,19 +398,19 @@ export default grammar({
                 optional(field("maximum", $.decimal_digits)),
               ),
             ),
-            "}",
+            field("closing", "}"),
           ),
         ),
-        optional(choice("?", "+")),
+        optional(field("modifier", choice("?", "+"))),
       ),
     decimal_digits: () => /[0-9]+/,
     named_backreference: ($) =>
       seq(
-        "(",
+        field("opening", "("),
         "?P",
         "=",
         field("name", alias($._parenthesized_text, $.group_name)),
-        ")",
+        field("closing", ")"),
       ),
     _global_flags_with_x: ($) => globalFlags($, $._enable_flags_with_x),
     _global_flags_without_x: ($) => globalFlags($, $._enable_flags_without_x),
@@ -410,11 +425,11 @@ export default grammar({
     _unicode_character_name: () => token(repeat1(textUnit("}"))),
     comment_group: ($) =>
       seq(
-        alias($._comment_open, "("),
+        field("opening", alias($._comment_open, "(")),
         "?",
         "#",
         optional(alias($._parenthesized_text, $.comment_content)),
-        ")",
+        field("closing", ")"),
       ),
     verbose_whitespace: () => /[ \t\n\v\f\r]+/,
     verbose_comment: () => token(seq("#", repeat(textUnit("\r\n")))),

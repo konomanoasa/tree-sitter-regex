@@ -34,17 +34,17 @@ abc
 0:0 - 0:3     bre_branch
 0:0 - 0:1       bre_expression
 0:0 - 0:1         simple_bre
-0:0 - 0:1           nondupl_bre
+0:0 - 0:1           operand: nondupl_bre
 0:0 - 0:1             one_char_or_coll_elem_bre
 0:0 - 0:1               ordinary_character `a`
 0:1 - 0:2       bre_expression
 0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
+0:1 - 0:2           operand: nondupl_bre
 0:1 - 0:2             one_char_or_coll_elem_bre
 0:1 - 0:2               ordinary_character `b`
 0:2 - 0:3       bre_expression
 0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
+0:2 - 0:3           operand: nondupl_bre
 0:2 - 0:3             one_char_or_coll_elem_bre
 0:2 - 0:3               ordinary_character `c`
 
@@ -59,13 +59,13 @@ abc
 0:0 - 0:3   extended_reg_exp
 0:0 - 0:3     ere_branch
 0:0 - 0:1       ere_expression
-0:0 - 0:1         one_char_or_coll_elem_ere
+0:0 - 0:1         operand: one_char_or_coll_elem_ere
 0:0 - 0:1           ordinary_character `a`
 0:1 - 0:2       ere_expression
-0:1 - 0:2         one_char_or_coll_elem_ere
+0:1 - 0:2         operand: one_char_or_coll_elem_ere
 0:1 - 0:2           ordinary_character `b`
 0:2 - 0:3       ere_expression
-0:2 - 0:3         one_char_or_coll_elem_ere
+0:2 - 0:3         operand: one_char_or_coll_elem_ere
 0:2 - 0:3           ordinary_character `c`
 
 ==================
@@ -258,22 +258,22 @@ ab\|c
 0:0 - 0:5     bre_branch
 0:0 - 0:1       bre_expression
 0:0 - 0:1         simple_bre
-0:0 - 0:1           nondupl_bre
+0:0 - 0:1           operand: nondupl_bre
 0:0 - 0:1             one_char_or_coll_elem_bre
 0:0 - 0:1               ordinary_character `a`
 0:1 - 0:2       bre_expression
 0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
+0:1 - 0:2           operand: nondupl_bre
 0:1 - 0:2             one_char_or_coll_elem_bre
 0:1 - 0:2               ordinary_character `b`
 0:2 - 0:4       bre_expression
 0:2 - 0:4         simple_bre
-0:2 - 0:4           nondupl_bre
+0:2 - 0:4           operand: nondupl_bre
 0:2 - 0:4             one_char_or_coll_elem_bre
 0:2 - 0:4               quoted_character `\\|`
 0:4 - 0:5       bre_expression
 0:4 - 0:5         simple_bre
-0:4 - 0:5           nondupl_bre
+0:4 - 0:5           operand: nondupl_bre
 0:4 - 0:5             one_char_or_coll_elem_bre
 0:4 - 0:5               ordinary_character `c`
 
@@ -290,12 +290,12 @@ Anchors attach to the expressions they bound
 0:0 - 0:2       bre_expression
 0:0 - 0:1         "^"
 0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
+0:1 - 0:2           operand: nondupl_bre
 0:1 - 0:2             one_char_or_coll_elem_bre
 0:1 - 0:2               ordinary_character `a`
 0:2 - 0:4       bre_expression
 0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
+0:2 - 0:3           operand: nondupl_bre
 0:2 - 0:3             one_char_or_coll_elem_bre
 0:2 - 0:3               ordinary_character `b`
 0:3 - 0:4         "$"
@@ -312,43 +312,43 @@ Anchors are ordinary characters inside a subexpression
 0:0  - 0:12     bre_branch
 0:0  - 0:12       bre_expression
 0:0  - 0:12         simple_bre
-0:0  - 0:12           nondupl_bre
+0:0  - 0:12           operand: nondupl_bre
 0:0  - 0:2              "\\("
-0:2  - 0:10             expression: basic_reg_exp
+0:2  - 0:10             body: basic_reg_exp
 0:2  - 0:10               bre_branch
 0:2  - 0:3                  bre_expression
 0:2  - 0:3                    simple_bre
-0:2  - 0:3                      nondupl_bre
+0:2  - 0:3                      operand: nondupl_bre
 0:2  - 0:3                        one_char_or_coll_elem_bre
 0:2  - 0:3                          ordinary_character `^`
 0:3  - 0:4                  bre_expression
 0:3  - 0:4                    simple_bre
-0:3  - 0:4                      nondupl_bre
+0:3  - 0:4                      operand: nondupl_bre
 0:3  - 0:4                        one_char_or_coll_elem_bre
 0:3  - 0:4                          ordinary_character `a`
 0:4  - 0:5                  bre_expression
 0:4  - 0:5                    simple_bre
-0:4  - 0:5                      nondupl_bre
+0:4  - 0:5                      operand: nondupl_bre
 0:4  - 0:5                        one_char_or_coll_elem_bre
 0:4  - 0:5                          ordinary_character `$`
 0:5  - 0:7                  bre_expression
 0:5  - 0:7                    simple_bre
-0:5  - 0:7                      nondupl_bre
+0:5  - 0:7                      operand: nondupl_bre
 0:5  - 0:7                        one_char_or_coll_elem_bre
 0:5  - 0:7                          quoted_character `\\|`
 0:7  - 0:8                  bre_expression
 0:7  - 0:8                    simple_bre
-0:7  - 0:8                      nondupl_bre
+0:7  - 0:8                      operand: nondupl_bre
 0:7  - 0:8                        one_char_or_coll_elem_bre
 0:7  - 0:8                          ordinary_character `^`
 0:8  - 0:9                  bre_expression
 0:8  - 0:9                    simple_bre
-0:8  - 0:9                      nondupl_bre
+0:8  - 0:9                      operand: nondupl_bre
 0:8  - 0:9                        one_char_or_coll_elem_bre
 0:8  - 0:9                          ordinary_character `b`
 0:9  - 0:10                 bre_expression
 0:9  - 0:10                   simple_bre
-0:9  - 0:10                     nondupl_bre
+0:9  - 0:10                     operand: nondupl_bre
 0:9  - 0:10                       one_char_or_coll_elem_bre
 0:9  - 0:10                         ordinary_character `$`
 0:10 - 0:12             "\\)"
@@ -366,27 +366,27 @@ A quoted pipe does not introduce anchor positions
 0:0 - 0:2       bre_expression
 0:0 - 0:1         "^"
 0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
+0:1 - 0:2           operand: nondupl_bre
 0:1 - 0:2             one_char_or_coll_elem_bre
 0:1 - 0:2               ordinary_character `a`
 0:2 - 0:3       bre_expression
 0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
+0:2 - 0:3           operand: nondupl_bre
 0:2 - 0:3             one_char_or_coll_elem_bre
 0:2 - 0:3               ordinary_character `$`
 0:3 - 0:5       bre_expression
 0:3 - 0:5         simple_bre
-0:3 - 0:5           nondupl_bre
+0:3 - 0:5           operand: nondupl_bre
 0:3 - 0:5             one_char_or_coll_elem_bre
 0:3 - 0:5               quoted_character `\\|`
 0:5 - 0:6       bre_expression
 0:5 - 0:6         simple_bre
-0:5 - 0:6           nondupl_bre
+0:5 - 0:6           operand: nondupl_bre
 0:5 - 0:6             one_char_or_coll_elem_bre
 0:5 - 0:6               ordinary_character `^`
 0:6 - 0:8       bre_expression
 0:6 - 0:7         simple_bre
-0:6 - 0:7           nondupl_bre
+0:6 - 0:7           operand: nondupl_bre
 0:6 - 0:7             one_char_or_coll_elem_bre
 0:6 - 0:7               ordinary_character `b`
 0:7 - 0:8         "$"
@@ -402,15 +402,15 @@ ab|c
 0:0 - 0:4   extended_reg_exp
 0:0 - 0:2     ere_branch
 0:0 - 0:1       ere_expression
-0:0 - 0:1         one_char_or_coll_elem_ere
+0:0 - 0:1         operand: one_char_or_coll_elem_ere
 0:0 - 0:1           ordinary_character `a`
 0:1 - 0:2       ere_expression
-0:1 - 0:2         one_char_or_coll_elem_ere
+0:1 - 0:2         operand: one_char_or_coll_elem_ere
 0:1 - 0:2           ordinary_character `b`
 0:2 - 0:3     "|"
 0:3 - 0:4     ere_branch
 0:3 - 0:4       ere_expression
-0:3 - 0:4         one_char_or_coll_elem_ere
+0:3 - 0:4         operand: one_char_or_coll_elem_ere
 0:3 - 0:4           ordinary_character `c`
 
 ==================
@@ -424,13 +424,13 @@ Unmatched closing punctuation is ordinary
 0:0 - 0:3   extended_reg_exp
 0:0 - 0:3     ere_branch
 0:0 - 0:1       ere_expression
-0:0 - 0:1         one_char_or_coll_elem_ere
+0:0 - 0:1         operand: one_char_or_coll_elem_ere
 0:0 - 0:1           ordinary_character `)`
 0:1 - 0:2       ere_expression
-0:1 - 0:2         one_char_or_coll_elem_ere
+0:1 - 0:2         operand: one_char_or_coll_elem_ere
 0:1 - 0:2           ordinary_character `]`
 0:2 - 0:3       ere_expression
-0:2 - 0:3         one_char_or_coll_elem_ere
+0:2 - 0:3         operand: one_char_or_coll_elem_ere
 0:2 - 0:3           ordinary_character `}`
 
 ==================
@@ -479,7 +479,7 @@ Verbose mode preserves expression hierarchy and basic atoms
 
 (pattern
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   body: (alternation
     (concatenation
       (literal_character)
@@ -527,23 +527,23 @@ A subexpression owns its delimiters and nested regular expression
 0:0 - 0:8     bre_branch
 0:0 - 0:8       bre_expression
 0:0 - 0:8         simple_bre
-0:0 - 0:8           nondupl_bre
+0:0 - 0:8           operand: nondupl_bre
 0:0 - 0:2             "\\("
-0:2 - 0:6             expression: basic_reg_exp
+0:2 - 0:6             body: basic_reg_exp
 0:2 - 0:6               bre_branch
 0:2 - 0:3                 bre_expression
 0:2 - 0:3                   simple_bre
-0:2 - 0:3                     nondupl_bre
+0:2 - 0:3                     operand: nondupl_bre
 0:2 - 0:3                       one_char_or_coll_elem_bre
 0:2 - 0:3                         ordinary_character `a`
 0:3 - 0:5                 bre_expression
 0:3 - 0:5                   simple_bre
-0:3 - 0:5                     nondupl_bre
+0:3 - 0:5                     operand: nondupl_bre
 0:3 - 0:5                       one_char_or_coll_elem_bre
 0:3 - 0:5                         quoted_character `\\|`
 0:5 - 0:6                 bre_expression
 0:5 - 0:6                   simple_bre
-0:5 - 0:6                     nondupl_bre
+0:5 - 0:6                     operand: nondupl_bre
 0:5 - 0:6                       one_char_or_coll_elem_bre
 0:5 - 0:6                         ordinary_character `b`
 0:6 - 0:8             "\\)"
@@ -573,7 +573,7 @@ Empty alternatives retain a verbose trailing newline
 
 (pattern
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   body: (alternation
     (concatenation
       (literal_character))
@@ -748,7 +748,7 @@ Groups modifiers assertions escapes and repetition share the same structure in e
 0:43 - 0:45           operand: extended_atom
 0:43 - 0:44             "\\"
 0:44 - 0:45             atom_escape
-0:44 - 0:45               decimal_escape
+0:44 - 0:45               group: decimal_escape
 0:44 - 0:45                 non_zero_digit `1`
 0:45 - 0:46         term
 0:45 - 0:46           assertion
@@ -766,37 +766,37 @@ Unescaped grouping punctuation is ordinary
 0:0 - 0:7     bre_branch
 0:0 - 0:1       bre_expression
 0:0 - 0:1         simple_bre
-0:0 - 0:1           nondupl_bre
+0:0 - 0:1           operand: nondupl_bre
 0:0 - 0:1             one_char_or_coll_elem_bre
 0:0 - 0:1               ordinary_character `(`
 0:1 - 0:2       bre_expression
 0:1 - 0:2         simple_bre
-0:1 - 0:2           nondupl_bre
+0:1 - 0:2           operand: nondupl_bre
 0:1 - 0:2             one_char_or_coll_elem_bre
 0:1 - 0:2               ordinary_character `)`
 0:2 - 0:3       bre_expression
 0:2 - 0:3         simple_bre
-0:2 - 0:3           nondupl_bre
+0:2 - 0:3           operand: nondupl_bre
 0:2 - 0:3             one_char_or_coll_elem_bre
 0:2 - 0:3               ordinary_character `{`
 0:3 - 0:4       bre_expression
 0:3 - 0:4         simple_bre
-0:3 - 0:4           nondupl_bre
+0:3 - 0:4           operand: nondupl_bre
 0:3 - 0:4             one_char_or_coll_elem_bre
 0:3 - 0:4               ordinary_character `}`
 0:4 - 0:5       bre_expression
 0:4 - 0:5         simple_bre
-0:4 - 0:5           nondupl_bre
+0:4 - 0:5           operand: nondupl_bre
 0:4 - 0:5             one_char_or_coll_elem_bre
 0:4 - 0:5               ordinary_character `|`
 0:5 - 0:6       bre_expression
 0:5 - 0:6         simple_bre
-0:5 - 0:6           nondupl_bre
+0:5 - 0:6           operand: nondupl_bre
 0:5 - 0:6             one_char_or_coll_elem_bre
 0:5 - 0:6               ordinary_character `+`
 0:6 - 0:7       bre_expression
 0:6 - 0:7         simple_bre
-0:6 - 0:7           nondupl_bre
+0:6 - 0:7           operand: nondupl_bre
 0:6 - 0:7             one_char_or_coll_elem_bre
 0:6 - 0:7               ordinary_character `?`
 
@@ -938,15 +938,15 @@ A group owns its delimiters and nested regular expression
 0:0 - 0:5     ere_branch
 0:0 - 0:5       ere_expression
 0:0 - 0:1         "("
-0:1 - 0:4         expression: extended_reg_exp
+0:1 - 0:4         body: extended_reg_exp
 0:1 - 0:2           ere_branch
 0:1 - 0:2             ere_expression
-0:1 - 0:2               one_char_or_coll_elem_ere
+0:1 - 0:2               operand: one_char_or_coll_elem_ere
 0:1 - 0:2                 ordinary_character `a`
 0:2 - 0:3           "|"
 0:3 - 0:4           ere_branch
 0:3 - 0:4             ere_expression
-0:3 - 0:4               one_char_or_coll_elem_ere
+0:3 - 0:4               operand: one_char_or_coll_elem_ere
 0:3 - 0:4                 ordinary_character `b`
 0:4 - 0:5         ")"
 
@@ -978,7 +978,7 @@ Anchors and the wildcard are expression bases
 0:0 - 0:1       ere_expression
 0:0 - 0:1         "^"
 0:1 - 0:2       ere_expression
-0:1 - 0:2         one_char_or_coll_elem_ere
+0:1 - 0:2         operand: one_char_or_coll_elem_ere
 0:1 - 0:2           "."
 0:2 - 0:3       ere_expression
 0:2 - 0:3         "$"
@@ -1009,7 +1009,7 @@ Comment group is verbose-mode prefix layout
 
 (pattern
   (global_flags
-    flags: (flag_set))
+    enable: (flag_set))
   (comment_group
     (comment_content))
   body: (alternation

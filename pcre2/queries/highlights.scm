@@ -20,7 +20,6 @@
   (control_character)
   (hexadecimal_digits)
   (octal_digits)
-  "\\"
   "\\x"
   "\\N"
   "\\o"
@@ -30,7 +29,6 @@
 
 [
   (group_name)
-  (group_number)
   (condition_name)
   (verb_argument)
 ] @label
@@ -143,7 +141,25 @@
   "*" @operator)
 
 (numeric_backreference
-  group: (group_number) @string.escape)
+  [
+    "\\"
+    (group_number)
+  ] @string.special.symbol)
+
+(octal_escape
+  "\\" @string.escape)
+
+(backreference
+  (group_number) @string.special.symbol)
+
+(conditional_group
+  condition: (group_number) @string.special.symbol)
+
+(subroutine_call
+  (group_number) @label)
+
+(group_list
+  (group_number) @label)
 
 (callout_string
   [

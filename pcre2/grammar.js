@@ -1,9 +1,4 @@
-import data from "../unicode/pcre2.json" with { type: "json" };
-import { characterClass } from "../unicode/ranges.js";
-
-const letter = characterClass(data.properties.Letter);
-const digit = characterClass(data.properties.Decimal_Number);
-const groupName = new RegExp(`(?:_|${letter})(?:_|${letter}|${digit})*`, "u");
+import { pcre2GroupName } from "../unicode/characters.js";
 
 const LOOKAROUNDS = {
   positive_lookahead_assertion: ["=", "pla", "positive_lookahead"],
@@ -36,35 +31,46 @@ function resumePattern($, ...content) {
 function group(name, prefix) {
   const header = `_${name}_header`;
   return {
-    [name]: ($) => seq($[header], body($), alias($._scope_close, ")")),
-    [header]: ($) => resumePattern($, alias($._scope_open, "("), prefix($)),
+    [name]: ($) =>
+      seq($[header], body($), field("closing", alias($._scope_close, ")"))),
+    [header]: ($) =>
+      resumePattern($, field("opening", alias($._scope_open, "(")), prefix($)),
   };
 }
 
 function item($, ...content) {
-  return seq(alias($._item_open, "("), ...content, ")");
+  return seq(
+    field("opening", alias($._item_open, "(")),
+    ...content,
+    field("closing", ")"),
+  );
 }
 
 function braced($, ...content) {
   return [
-    "{",
+    field("opening", "{"),
     optional($._escape_space),
     ...content,
     optional($._escape_space),
-    "}",
+    field("closing", "}"),
   ];
 }
 
-function reference($, open, close, target) {
-  const group = field("group", target ?? choice($.group_name, $.group_number));
-  return seq(...(open === "{" ? braced($, group) : [open, group, close]));
+function reference($, open, close, named = false) {
+  const name = field("name", $.group_name);
+  const group = named ? name : choice(name, field("group", $.group_number));
+  return seq(
+    ...(open === "{"
+      ? braced($, group)
+      : [field("opening", open), group, field("closing", close)]),
+  );
 }
 
 function classRange($, start) {
   return seq(
     field("start", start),
     repeat($._class_layout),
-    "-",
+    field("operator", "-"),
     repeat($._class_layout),
     field("end", choice($._class_endpoint, alias("-", $.class_character))),
   );
@@ -213,15 +219,22 @@ export default grammar({
         "]",
       ),
     capturing_group: ($) =>
-      seq(alias($._capture_open, "("), body($), alias($._scope_close, ")")),
+      seq(
+        field("opening", alias($._capture_open, "(")),
+        body($),
+        field("closing", alias($._scope_close, ")")),
+      ),
     non_capturing_group: ($) =>
       seq(
-        choice(alias($._no_capture_open, "("), $._non_capturing_group_header),
+        choice(
+          field("opening", alias($._no_capture_open, "(")),
+          $._non_capturing_group_header,
+        ),
         body($),
-        alias($._scope_close, ")"),
+        field("closing", alias($._scope_close, ")")),
       ),
     _non_capturing_group_header: ($) =>
-      resumePattern($, alias($._scope_open, "("), "?", ":"),
+      resumePattern($, field("opening", alias($._scope_open, "(")), "?", ":"),
     ...group("named_capturing_group", ($) =>
       choice(
         seq(choice("?", "?P"), "<", field("name", $.group_name), ">"),
@@ -252,20 +265,28 @@ export default grammar({
       seq("*", choice("scs", "scan_substring"), ":", $.group_list),
     ),
     group_list: ($) =>
-      seq("(", $._group_list_item, repeat(seq(",", $._group_list_item)), ")"),
+      seq(
+        field("opening", "("),
+        $._group_list_item,
+        repeat(seq(",", $._group_list_item)),
+        field("closing", ")"),
+      ),
     _group_list_item: ($) =>
       choice(
-        $.group_number,
-        seq("<", $.group_name, ">"),
-        seq("'", $.group_name, "'"),
+        field("group", $.group_number),
+        seq("<", field("name", $.group_name), ">"),
+        seq("'", field("name", $.group_name), "'"),
       ),
-    group_name: () => groupName,
+    group_name: () => pcre2GroupName,
     group_number: () => /[-+]?[0-9]+/,
     global_flags: ($) => item($, "?", optional($._flags)),
     ...group("scoped_flags_group", ($) => seq("?", $._flags, ":")),
     _flags: ($) => {
-      const enable = alias($._enable_flags, $.flag_set);
-      const disable = seq("-", optional(alias($._disable_flags, $.flag_set)));
+      const enable = field("enable", alias($._enable_flags, $.flag_set));
+      const disable = seq(
+        "-",
+        optional(field("disable", alias($._disable_flags, $.flag_set))),
+      );
       return choice(
         seq(enable, optional(disable)),
         disable,
@@ -288,12 +309,12 @@ export default grammar({
             ),
           ),
         ),
-        alias($._scope_close, ")"),
+        field("closing", alias($._scope_close, ")")),
       );
     },
     _define_group_header: ($) =>
       seq(
-        alias($._scope_open, "("),
+        field("opening", alias($._scope_open, "(")),
         "?",
         alias($._condition_open, "("),
         field("condition", $.define_condition),
@@ -327,7 +348,7 @@ export default grammar({
         ),
       );
       return seq(
-        alias($._scope_open, "("),
+        field("opening", alias($._scope_open, "(")),
         "?",
         choice(
           condition(check),
@@ -377,12 +398,12 @@ export default grammar({
         seq(
           alias($._k_prefix, "\\k"),
           choice(
-            reference($, "<", ">", $.group_name),
-            reference($, "'", "'", $.group_name),
-            reference($, "{", "}", $.group_name),
+            reference($, "<", ">", true),
+            reference($, "'", "'", true),
+            reference($, "{", "}", true),
           ),
         ),
-        item($, "?P", "=", field("group", $.group_name)),
+        item($, "?P", "=", field("name", $.group_name)),
       ),
     subroutine_call: ($) =>
       choice(
@@ -395,7 +416,7 @@ export default grammar({
         item(
           $,
           choice(seq("?", "&"), seq("?P", ">")),
-          field("group", $.group_name),
+          field("name", $.group_name),
           optional($.group_list),
         ),
         seq(
@@ -459,7 +480,7 @@ export default grammar({
         choice(
           field("name", alias(/[A-Za-z]/, $.property_name)),
           seq(
-            "{",
+            field("opening", "{"),
             optional(
               seq(
                 optional(alias($._property_ignored, $.property_ignored)),
@@ -470,19 +491,24 @@ export default grammar({
               "name",
               alias(/[A-Za-z0-9_:= \t\n\v\f\r&-]+/, $.property_name),
             ),
-            "}",
+            field("closing", "}"),
           ),
         ),
       ),
     quantifier: ($) =>
       seq(
         choice(
-          alias($._quantifier_star, "*"),
-          alias($._quantifier_plus, "+"),
-          alias($._quantifier_question, "?"),
+          field(
+            "operator",
+            choice(
+              alias($._quantifier_star, "*"),
+              alias($._quantifier_plus, "+"),
+              alias($._quantifier_question, "?"),
+            ),
+          ),
           resumePattern(
             $,
-            alias($._quantifier_open, "{"),
+            field("opening", alias($._quantifier_open, "{")),
             optional($._quantifier_space),
             choice(
               field("count", $.decimal_digits),
@@ -495,15 +521,18 @@ export default grammar({
               ),
             ),
             optional($._quantifier_space),
-            "}",
+            field("closing", "}"),
           ),
         ),
         optional(
           seq(
             repeat($._layout),
-            choice(
-              alias($._quantifier_question, "?"),
-              alias($._quantifier_plus, "+"),
+            field(
+              "modifier",
+              choice(
+                alias($._quantifier_question, "?"),
+                alias($._quantifier_plus, "+"),
+              ),
             ),
           ),
         ),
@@ -512,11 +541,11 @@ export default grammar({
     decimal_digits: () => /[0-9]+/,
     character_class: ($) =>
       seq(
-        alias($._class_open, "["),
+        field("opening", alias($._class_open, "[")),
         repeat($._class_layout),
         optional(seq(alias($._class_negation, "^"), repeat($._class_layout))),
         $._class_members,
-        "]",
+        field("closing", "]"),
       ),
     _class_members: ($) =>
       choice(
@@ -581,7 +610,7 @@ export default grammar({
       classRange($, alias("-", $.class_character)),
     posix_character_class: ($) =>
       seq(
-        alias($._posix_open, "["),
+        field("opening", alias($._posix_open, "[")),
         ":",
         optional("^"),
         field(
@@ -607,10 +636,10 @@ export default grammar({
           ),
         ),
         ":",
-        "]",
+        field("closing", "]"),
       ),
     _extended_character_class_header: ($) =>
-      seq(alias($._scope_open, "("), "?", "["),
+      seq(field("opening", alias($._scope_open, "(")), "?", "["),
     extended_character_class: ($) =>
       seq(
         $._extended_character_class_header,
@@ -618,7 +647,7 @@ export default grammar({
         field("expression", $._set_expression),
         repeat($._class_layout),
         "]",
-        alias($._scope_close, ")"),
+        field("closing", alias($._scope_close, ")")),
       ),
     _set_expression: ($) =>
       choice(
@@ -641,11 +670,11 @@ export default grammar({
       ),
     class_parenthesized_expression: ($) =>
       seq(
-        "(",
+        field("opening", "("),
         repeat($._class_layout),
         $._set_expression,
         repeat($._class_layout),
-        ")",
+        field("closing", ")"),
       ),
     class_complement: ($) =>
       seq("!", repeat($._class_layout), field("operand", $._set_unary)),
@@ -699,7 +728,7 @@ export default grammar({
         ...["`", "'", '"', "^", "%", "#", "$", "{"].map((open) => {
           const close = open === "{" ? "}" : open;
           return seq(
-            open,
+            field("opening", open),
             optional(
               field(
                 "content",
@@ -717,7 +746,7 @@ export default grammar({
                 ),
               ),
             ),
-            close,
+            field("closing", close),
           );
         }),
       ),

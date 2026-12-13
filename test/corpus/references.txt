@@ -13,7 +13,7 @@ Numeric references use the total capture count including later captures
 0:0  - 0:2            operand: extended_atom
 0:0  - 0:1              "\\"
 0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
+0:1  - 0:2                group: decimal_escape
 0:1  - 0:2                  non_zero_digit `2`
 0:2  - 0:5          term
 0:2  - 0:5            operand: extended_atom
@@ -39,7 +39,7 @@ Numeric references use the total capture count including later captures
 0:8  - 0:10           operand: extended_atom
 0:8  - 0:9              "\\"
 0:9  - 0:10             atom_escape
-0:9  - 0:10               decimal_escape
+0:9  - 0:10               group: decimal_escape
 0:9  - 0:10                 non_zero_digit `1`
 
 ==================
@@ -57,7 +57,7 @@ Named captures in separate alternatives also contribute to numeric classificatio
 0:0  - 0:2            operand: extended_atom
 0:0  - 0:1              "\\"
 0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
+0:1  - 0:2                group: decimal_escape
 0:1  - 0:2                  non_zero_digit `2`
 0:2  - 0:9          term
 0:2  - 0:9            operand: extended_atom
@@ -229,7 +229,7 @@ Named references preserve forward and escaped names
 0:15 - 0:16                     "\\"
 0:16 - 0:21                     reg_exp_unicode_escape_sequence
 0:16 - 0:17                       "u"
-0:17 - 0:21                       hex_non_surrogate
+0:17 - 0:21                       digits: hex_non_surrogate
 0:17 - 0:21                         hex4_digits
 0:17 - 0:18                           hex_digit `0`
 0:18 - 0:19                           hex_digit `0`
@@ -257,7 +257,7 @@ Lookarounds noncapturing groups and modifier groups do not increase the capture 
 0:1  - 0:2              atom_escape
 0:1  - 0:2                character_escape
 0:1  - 0:2                  legacy_octal_escape_sequence
-0:1  - 0:2                    non_zero_octal_digit
+0:1  - 0:2                    digits: non_zero_octal_digit
 0:1  - 0:2                      octal_digit `1`
 0:2  - 0:6          term
 0:2  - 0:6            operand: extended_atom
@@ -315,7 +315,7 @@ Captures inside every lookaround and modifier body contribute to the total
 0:0  - 0:2            operand: extended_atom
 0:0  - 0:1              "\\"
 0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
+0:1  - 0:2                group: decimal_escape
 0:1  - 0:2                  non_zero_digit `5`
 0:2  - 0:4          term
 0:2  - 0:4            operand: extended_atom
@@ -323,7 +323,7 @@ Captures inside every lookaround and modifier body contribute to the total
 0:3  - 0:4              atom_escape
 0:3  - 0:4                character_escape
 0:3  - 0:4                  legacy_octal_escape_sequence
-0:3  - 0:4                    non_zero_octal_digit
+0:3  - 0:4                    digits: non_zero_octal_digit
 0:3  - 0:4                      octal_digit `6`
 0:4  - 0:11         term
 0:4  - 0:11           assertion
@@ -612,7 +612,7 @@ Escaped parentheses do not create captures
 0:1 - 0:2             atom_escape
 0:1 - 0:2               character_escape
 0:1 - 0:2                 legacy_octal_escape_sequence
-0:1 - 0:2                   non_zero_octal_digit
+0:1 - 0:2                   digits: non_zero_octal_digit
 0:1 - 0:2                     octal_digit `1`
 0:2 - 0:4         term
 0:2 - 0:4           operand: extended_atom
@@ -652,7 +652,7 @@ Parentheses inside a basic class do not create captures
 0:1 - 0:2             atom_escape
 0:1 - 0:2               character_escape
 0:1 - 0:2                 legacy_octal_escape_sequence
-0:1 - 0:2                   non_zero_octal_digit
+0:1 - 0:2                   digits: non_zero_octal_digit
 0:1 - 0:2                     octal_digit `1`
 0:2 - 0:7         term
 0:2 - 0:7           operand: extended_atom
@@ -687,7 +687,7 @@ Encoded parentheses do not create source captures
 0:1  - 0:2              atom_escape
 0:1  - 0:2                character_escape
 0:1  - 0:2                  legacy_octal_escape_sequence
-0:1  - 0:2                    non_zero_octal_digit
+0:1  - 0:2                    digits: non_zero_octal_digit
 0:1  - 0:2                      octal_digit `1`
 0:2  - 0:8          term
 0:2  - 0:8            operand: extended_atom
@@ -696,7 +696,7 @@ Encoded parentheses do not create source captures
 0:3  - 0:8                character_escape
 0:3  - 0:8                  reg_exp_unicode_escape_sequence
 0:3  - 0:4                    "u"
-0:4  - 0:8                    hex4_digits
+0:4  - 0:8                    digits: hex4_digits
 0:4  - 0:5                      hex_digit `0`
 0:5  - 0:6                      hex_digit `0`
 0:6  - 0:7                      hex_digit `2`
@@ -708,8 +708,8 @@ Encoded parentheses do not create source captures
 0:9  - 0:12               character_escape
 0:9  - 0:12                 hex_escape_sequence
 0:9  - 0:10                   "x"
-0:10 - 0:11                   hex_digit `2`
-0:11 - 0:12                   hex_digit `8`
+0:10 - 0:11                   digits: hex_digit `2`
+0:11 - 0:12                   digits: hex_digit `8`
 
 ==================
 An escaped backslash leaves the following parenthesis available to open a capture
@@ -726,7 +726,7 @@ An escaped backslash leaves the following parenthesis available to open a captur
 0:0 - 0:2           operand: extended_atom
 0:0 - 0:1             "\\"
 0:1 - 0:2             atom_escape
-0:1 - 0:2               decimal_escape
+0:1 - 0:2               group: decimal_escape
 0:1 - 0:2                 non_zero_digit `1`
 0:2 - 0:4         term
 0:2 - 0:4           operand: extended_atom
@@ -764,15 +764,15 @@ The entire decimal value is tested before falling back to octal
 0:1 - 0:3             atom_escape
 0:1 - 0:3               character_escape
 0:1 - 0:3                 legacy_octal_escape_sequence
-0:1 - 0:2                   zero_to_three `1`
-0:2 - 0:3                   octal_digit `1`
+0:1 - 0:2                   digits: zero_to_three `1`
+0:2 - 0:3                   digits: octal_digit `1`
 0:3 - 0:5         term
 0:3 - 0:5           operand: extended_atom
 0:3 - 0:4             "\\"
 0:4 - 0:5             atom_escape
 0:4 - 0:5               character_escape
 0:4 - 0:5                 legacy_octal_escape_sequence
-0:4 - 0:5                   non_zero_octal_digit
+0:4 - 0:5                   digits: non_zero_octal_digit
 0:4 - 0:5                     octal_digit `1`
 0:5 - 0:6         term
 0:5 - 0:6           operand: extended_atom
@@ -804,13 +804,13 @@ Nine and multidigit decimal references are recognized with enough captures
 0:0  - 0:2            operand: extended_atom
 0:0  - 0:1              "\\"
 0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
+0:1  - 0:2                group: decimal_escape
 0:1  - 0:2                  non_zero_digit `9`
 0:2  - 0:5          term
 0:2  - 0:5            operand: extended_atom
 0:2  - 0:3              "\\"
 0:3  - 0:5              atom_escape
-0:3  - 0:5                decimal_escape
+0:3  - 0:5                group: decimal_escape
 0:3  - 0:4                  non_zero_digit `1`
 0:4  - 0:5                  decimal_digits
 0:4  - 0:5                    decimal_digit `0`
@@ -870,7 +870,7 @@ References octal prefixes and remaining digits own distinct source ranges
 0:0  - 0:2            operand: extended_atom
 0:0  - 0:1              "\\"
 0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
+0:1  - 0:2                group: decimal_escape
 0:1  - 0:2                  non_zero_digit `1`
 0:2  - 0:5          term
 0:2  - 0:5            operand: extended_atom
@@ -888,9 +888,9 @@ References octal prefixes and remaining digits own distinct source ranges
 0:6  - 0:9              atom_escape
 0:6  - 0:9                character_escape
 0:6  - 0:9                  legacy_octal_escape_sequence
-0:6  - 0:7                    zero_to_three `1`
-0:7  - 0:8                    octal_digit `2`
-0:8  - 0:9                    octal_digit `3`
+0:6  - 0:7                    digits: zero_to_three `1`
+0:7  - 0:8                    digits: octal_digit `2`
+0:8  - 0:9                    digits: octal_digit `3`
 0:9  - 0:10         term
 0:9  - 0:10           operand: extended_atom
 0:9  - 0:10             extended_pattern_character
@@ -976,7 +976,7 @@ An escaped class closer keeps apparent captures inside the class
 0:1  - 0:2              atom_escape
 0:1  - 0:2                character_escape
 0:1  - 0:2                  legacy_octal_escape_sequence
-0:1  - 0:2                    non_zero_octal_digit
+0:1  - 0:2                    digits: non_zero_octal_digit
 0:1  - 0:2                      octal_digit `1`
 0:2  - 0:10         term
 0:2  - 0:10           operand: extended_atom
@@ -1017,7 +1017,7 @@ An incomplete control escape does not hide the following capture
 0:0 - 0:2           operand: extended_atom
 0:0 - 0:1             "\\"
 0:1 - 0:2             atom_escape
-0:1 - 0:2               decimal_escape
+0:1 - 0:2               group: decimal_escape
 0:1 - 0:2                 non_zero_digit `1`
 0:2 - 0:3         term
 0:2 - 0:3           operand: extended_atom
@@ -1053,7 +1053,7 @@ PCRE2 named capture and reference keep their names
           (concatenation
             (literal_character))))
       (backreference
-        group: (group_name)))))
+        name: (group_name)))))
 
 ==================
 PCRE2 branch reset with too few captures leaves an octal escape
@@ -1373,7 +1373,7 @@ PCRE2 name and decimal leaves preserve nonempty source
 0:39 - 0:47         backreference
 0:39 - 0:41           "\\k"
 0:41 - 0:42           "<"
-0:42 - 0:46           group: group_name `name`
+0:42 - 0:46           name: group_name `name`
 0:46 - 0:47           ">"
 
 ==================
@@ -1507,7 +1507,7 @@ Eight becomes a reference only when all digits fit the total capture count
 0:0  - 0:2            operand: extended_atom
 0:0  - 0:1              "\\"
 0:1  - 0:2              atom_escape
-0:1  - 0:2                decimal_escape
+0:1  - 0:2                group: decimal_escape
 0:1  - 0:2                  non_zero_digit `8`
 0:2  - 0:4          term
 0:2  - 0:4            operand: extended_atom
@@ -1577,7 +1577,7 @@ The first unescaped closer ends an empty class before a capture
 0:0 - 0:2           operand: extended_atom
 0:0 - 0:1             "\\"
 0:1 - 0:2             atom_escape
-0:1 - 0:2               decimal_escape
+0:1 - 0:2               group: decimal_escape
 0:1 - 0:2                 non_zero_digit `1`
 0:2 - 0:4         term
 0:2 - 0:4           operand: extended_atom
@@ -1696,9 +1696,9 @@ PCRE2 backreference spellings retain numbers and names
       (backreference
         group: (group_number))
       (backreference
-        group: (group_name))
+        name: (group_name))
       (backreference
-        group: (group_name)))))
+        name: (group_name)))))
 
 ==================
 PCRE2 two-digit backreference uses eleven preceding captures
@@ -1824,11 +1824,11 @@ PCRE2 subroutine calls preserve their source forms
       (subroutine_call
         group: (group_number))
       (subroutine_call
-        group: (group_name))
+        name: (group_name))
       (subroutine_call
-        group: (group_name))
+        name: (group_name))
       (subroutine_call
-        group: (group_name))
+        name: (group_name))
       (subroutine_call
         group: (group_number)))))
 
@@ -1844,9 +1844,9 @@ PCRE2 recursive calls retain their group lists
     (concatenation
       (subroutine_call
         (group_list
-          (group_number)
-          (group_name)
-          (group_name))))))
+          group: (group_number)
+          name: (group_name)
+          name: (group_name))))))
 
 ==================
 Numeric backreferences are unsupported (Rust)
