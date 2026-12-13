@@ -125,12 +125,13 @@ export default grammar({
     $._class_open,
     $._g_prefix,
     $._k_prefix,
+    $.group_name,
     $._pattern_context,
     $._error_sentinel,
   ],
   extras: () => [],
   conflicts: ($) => [
-    [$._atom, $.repetition],
+    [$._concatenation, $.repetition],
     [$._class_member, $.class_range],
     [$.quantifier],
     [$._set_expression, $.class_intersection],
@@ -150,7 +151,19 @@ export default grammar({
       ),
     concatenation: ($) => $._concatenation,
     _concatenation: ($) => {
-      const term = choice($._atom, $.repetition, resumePattern($, $._layout));
+      const term = choice(
+        $._quantifiable,
+        $.repetition,
+        $.start_anchor,
+        $.end_anchor,
+        $.anchor_escape,
+        $.word_boundary_escape,
+        $.match_reset,
+        resumePattern(
+          $,
+          choice($.global_flags, $.callout, $.control_verb, $._layout),
+        ),
+      );
       return choice(term, seq($._concatenation, term));
     },
     repetition: ($) =>
@@ -158,16 +171,6 @@ export default grammar({
         field("operand", $._quantifiable),
         repeat($._layout),
         field("quantifier", $.quantifier),
-      ),
-    _atom: ($) =>
-      choice(
-        $._quantifiable,
-        $.start_anchor,
-        $.end_anchor,
-        $.anchor_escape,
-        $.word_boundary_escape,
-        $.match_reset,
-        resumePattern($, choice($.global_flags, $.callout, $.control_verb)),
       ),
     _quantifiable: ($) =>
       choice(

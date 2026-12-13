@@ -16,6 +16,8 @@ enum {
 
 enum { SERIAL_HEADER = 11, BRANCH_RESET_SCOPE_SIZE = 9 };
 
+enum { MAX_GROUP_NAME_LENGTH = 128 };
+
 enum Newline {
   NEWLINE_LF,
   NEWLINE_CR,
@@ -363,6 +365,16 @@ static bool scan_parenthesized_text(TSLexer *lexer, const bool *valid) {
   );
 }
 
+static bool scan_group_name(TSLexer *lexer) {
+  for (unsigned length = 0; length <= MAX_GROUP_NAME_LENGTH; length++) {
+    int32_t c = lexer->lookahead;
+    if (c <= 0x7f && c != '_' && !is_ascii_letter(c) && !is_ascii_digit(c))
+      break;
+    advance(lexer);
+  }
+  return false;
+}
+
 static bool scan_property_ignored(TSLexer *lexer, const bool *valid) {
   do {
     advance(lexer);
@@ -512,7 +524,7 @@ static bool scan_quoted(
   bool in_class
 ) {
   if (!valid[QUOTE_END]) return false;
-  // Emit unrequested tokens to prevent lexer fallback inside quotes.
+  // Bypass valid[] to prevent lexer fallback in quotes.
   lexer->result_symbol = in_class ? CLASS_CHARACTER : LITERAL_CHARACTER;
   if (lexer->lookahead != '\\') {
     advance(lexer);
@@ -585,6 +597,8 @@ scan_pattern_token(Scanner *scanner, TSLexer *lexer, const bool *valid) {
       do {
         advance(lexer);
       } while (is_layout_space(lexer->lookahead));
+      lexer->mark_end(lexer);
+      if (lexer->lookahead > 0x7f) advance(lexer);
       return emit(lexer, valid, VERBOSE_WHITESPACE);
     }
     if (c == '#') return scan_comment(scanner, lexer, valid);
@@ -649,6 +663,7 @@ scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
   }
   if (valid[COMMENT_CONTENT] || valid[VERB_ARGUMENT])
     return scan_parenthesized_text(lexer, valid);
+  if (valid[GROUP_NAME]) return scan_group_name(lexer);
   const int32_t c = lexer->lookahead;
   if (valid[PROPERTY_IGNORED] && is_property_ignored(c))
     return scan_property_ignored(lexer, valid);
@@ -667,7 +682,6 @@ scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
 }
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  // EOF context changes disrupt standard recovery.
   if (
     !valid[ERROR_SENTINEL] &&
     valid[PATTERN_CONTEXT] &&

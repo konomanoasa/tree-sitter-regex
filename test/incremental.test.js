@@ -11,9 +11,9 @@ import {
   cache,
   parse,
   parseFile,
-  parseSequence,
   posixGrammars,
   pyRegexGrammar,
+  runParse,
 } from "./support/parser.js";
 
 const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
@@ -430,7 +430,7 @@ for (const grammar of grammars) {
       "the sources must cover recovery artifacts",
     );
     assert.deepEqual(
-      parseSequence([...paths, ...paths], grammar.name),
+      runParse([...paths, ...paths], grammar.name, []).cst.split("\n"),
       [...alone, ...alone],
       "an earlier source must not change a later CST",
     );
@@ -1027,6 +1027,25 @@ test("PCRE2 POSIX delimiters and Unicode group names reparse after edits", () =>
     },
   ]) {
     const expected = parse(pcre2Grammar, applyEdits(source, [edit]).toString());
+    assert.equal(expected.status, 0, expected.rows.join("\n"));
+    assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+  }
+});
+
+test("PCRE2 group names and verbose whitespace extend after edits across two characters", () => {
+  for (const { source, edit, edited } of [
+    {
+      source: "(?<a\u00b4\u00aa>b)",
+      edit: { byte: 5, deleteBytes: 2, insert: "" },
+      edited: "(?<a\u00aa>b)",
+    },
+    {
+      source: "(?x) \u0084\u0085a",
+      edit: { byte: 6, deleteBytes: 2, insert: "" },
+      edited: "(?x) \u0085a",
+    },
+  ]) {
+    const expected = parse(pcre2Grammar, edited);
     assert.equal(expected.status, 0, expected.rows.join("\n"));
     assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
   }

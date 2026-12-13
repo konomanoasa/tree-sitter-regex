@@ -187,7 +187,7 @@ function checkDiagnostics(clang, clangd, directory) {
         "-I",
         variant.includeDirectory,
         ...warningArguments,
-        // clangd misreports functions in included scanner implementations as unused.
+        // clangd falsely flags included scanner functions as unused.
         ...(source === variant.source && variant.headers.length > 0
           ? ["-Wno-unused-function"]
           : []),

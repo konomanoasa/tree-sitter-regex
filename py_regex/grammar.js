@@ -145,15 +145,19 @@ function modeRules(verbose) {
         choice($[rule("term")], $[rule("layout")]),
       ),
     [rule("term")]: ($) =>
-      choice($[rule("atom")], modeNode($, "repetition", verbose)),
+      choice(
+        prec.right(
+          seq($[rule("quantifiable_atom")], repeat($[rule("layout")])),
+        ),
+        modeNode($, "repetition", verbose),
+        $._non_quantifiable_atom,
+      ),
     [rule("repetition")]: ($) =>
       seq(
         field("operand", $[rule("quantifiable_atom")]),
         repeat($[rule("layout")]),
         field("quantifier", $.quantifier),
       ),
-    [rule("atom")]: ($) =>
-      choice($[rule("quantifiable_atom")], $._non_quantifiable_atom),
     [rule("literal_character")]: ($) =>
       choice(
         alias(
@@ -249,18 +253,7 @@ export default grammar({
     $._numeric_escape_start,
     $._error_sentinel,
   ],
-  inline: ($) => [
-    $._term_normal,
-    $._term_verbose,
-    $._atom_normal,
-    $._atom_verbose,
-  ],
-  conflicts: ($) => [
-    [$._root_concatenation_normal, $._repetition_normal],
-    [$._root_concatenation_verbose, $._repetition_verbose],
-    [$._concatenation_normal, $._repetition_normal],
-    [$._concatenation_verbose, $._repetition_verbose],
-  ],
+  inline: ($) => [$._term_normal, $._term_verbose],
   extras: () => [],
   rules: {
     pattern: ($) =>

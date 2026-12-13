@@ -256,7 +256,6 @@ static bool escape(TSLexer *lexer, bool verbose, const bool *valid) {
     return hex_prefix(lexer, verbose, HEX_SHORT, 4);
   if (c == 'U' && valid[HEX_LONG])
     return hex_prefix(lexer, verbose, HEX_LONG, 8);
-  // Recovery takes a plain \b from the generated lexer, without the lookahead.
   if (c == 'b' && valid[BOUNDARY_START] && !valid[ERROR_SENTINEL])
     return boundary_prefix(lexer, verbose);
   if (
@@ -275,8 +274,6 @@ static bool escape(TSLexer *lexer, bool verbose, const bool *valid) {
   return false;
 }
 
-// The generated lexer recognizes the name. Reading at least as far keeps the
-// character that ends it within its lookahead.
 static bool group_name(TSLexer *lexer) {
   for (;;) {
     int32_t c = lexer->lookahead;
@@ -308,7 +305,6 @@ property_text(TSLexer *lexer, enum TokenType token, int32_t separator) {
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   int32_t c = lexer->lookahead;
   bool verbose = scanner->verbose;
-  // Recovery leaves every token but escapes to the generated lexer.
   if (valid[ERROR_SENTINEL]) return c == '\\' && escape(lexer, verbose, valid);
   if (valid[GROUP_NAME]) return group_name(lexer);
   if (valid[NAME_CLOSE]) return c == '>' && emit_character(lexer, NAME_CLOSE);
@@ -370,7 +366,6 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     consume(lexer);
     if (lexer->lookahead == '-') return false;
     if (verbose) {
-      // This lookahead passes a lone '#', not the comment it starts.
       skip_space(lexer);
       if (lexer->lookahead == '#') {
         advance(lexer);
@@ -391,7 +386,6 @@ bool tree_sitter_rs_regex_external_scanner_scan(
 ) {
   if (!payload || lexer->eof(lexer)) return false;
   bool found = scan(payload, lexer, valid);
-  // Edits to later bytes of a multi-byte lookahead must invalidate the token.
   if (lexer->lookahead > 0x7f) advance(lexer);
   return found;
 }

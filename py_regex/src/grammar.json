@@ -404,8 +404,24 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_atom_normal"
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_quantifiable_atom_normal"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_layout_normal"
+                }
+              }
+            ]
+          }
         },
         {
           "type": "ALIAS",
@@ -415,6 +431,10 @@
           },
           "named": true,
           "value": "repetition"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_non_quantifiable_atom"
         }
       ]
     },
@@ -443,19 +463,6 @@
             "type": "SYMBOL",
             "name": "quantifier"
           }
-        }
-      ]
-    },
-    "_atom_normal": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_quantifiable_atom_normal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_non_quantifiable_atom"
         }
       ]
     },
@@ -1874,8 +1881,24 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_atom_verbose"
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_quantifiable_atom_verbose"
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_layout_verbose"
+                }
+              }
+            ]
+          }
         },
         {
           "type": "ALIAS",
@@ -1885,6 +1908,10 @@
           },
           "named": true,
           "value": "repetition"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_non_quantifiable_atom"
         }
       ]
     },
@@ -1913,19 +1940,6 @@
             "type": "SYMBOL",
             "name": "quantifier"
           }
-        }
-      ]
-    },
-    "_atom_verbose": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_quantifiable_atom_verbose"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_non_quantifiable_atom"
         }
       ]
     },
@@ -4805,24 +4819,7 @@
     }
   },
   "extras": [],
-  "conflicts": [
-    [
-      "_root_concatenation_normal",
-      "_repetition_normal"
-    ],
-    [
-      "_root_concatenation_verbose",
-      "_repetition_verbose"
-    ],
-    [
-      "_concatenation_normal",
-      "_repetition_normal"
-    ],
-    [
-      "_concatenation_verbose",
-      "_repetition_verbose"
-    ]
-  ],
+  "conflicts": [],
   "precedences": [],
   "externals": [
     {
@@ -4856,9 +4853,7 @@
   ],
   "inline": [
     "_term_normal",
-    "_term_verbose",
-    "_atom_normal",
-    "_atom_verbose"
+    "_term_verbose"
   ],
   "supertypes": [],
   "reserved": {}

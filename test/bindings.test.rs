@@ -3,8 +3,9 @@ use tree_sitter::{Parser, Query, QueryCursor, StreamingIterator};
 
 #[test]
 fn parses_source_and_exposes_node_types_and_highlights() {
-  for (language, node_types, highlights, source, root_kind) in [
+  for (name, language, node_types, highlights, source, root_kind) in [
     (
+      "js_regex",
       grammar::LANGUAGE_JS_REGEX,
       grammar::NODE_TYPES_JS_REGEX,
       grammar::HIGHLIGHTS_QUERY_JS_REGEX,
@@ -12,6 +13,7 @@ fn parses_source_and_exposes_node_types_and_highlights() {
       "pattern",
     ),
     (
+      "pcre2",
       grammar::LANGUAGE_PCRE2,
       grammar::NODE_TYPES_PCRE2,
       grammar::HIGHLIGHTS_QUERY_PCRE2,
@@ -19,6 +21,7 @@ fn parses_source_and_exposes_node_types_and_highlights() {
       "pattern",
     ),
     (
+      "posix_bre",
       grammar::LANGUAGE_POSIX_BRE,
       grammar::NODE_TYPES_POSIX_BRE,
       grammar::HIGHLIGHTS_QUERY_POSIX_BRE,
@@ -26,6 +29,7 @@ fn parses_source_and_exposes_node_types_and_highlights() {
       "basic_reg_exp",
     ),
     (
+      "posix_ere",
       grammar::LANGUAGE_POSIX_ERE,
       grammar::NODE_TYPES_POSIX_ERE,
       grammar::HIGHLIGHTS_QUERY_POSIX_ERE,
@@ -33,6 +37,7 @@ fn parses_source_and_exposes_node_types_and_highlights() {
       "extended_reg_exp",
     ),
     (
+      "py_regex",
       grammar::LANGUAGE_PY_REGEX,
       grammar::NODE_TYPES_PY_REGEX,
       grammar::HIGHLIGHTS_QUERY_PY_REGEX,
@@ -40,6 +45,7 @@ fn parses_source_and_exposes_node_types_and_highlights() {
       "pattern",
     ),
     (
+      "rs_regex",
       grammar::LANGUAGE_RS_REGEX,
       grammar::NODE_TYPES_RS_REGEX,
       grammar::HIGHLIGHTS_QUERY_RS_REGEX,
@@ -50,6 +56,7 @@ fn parses_source_and_exposes_node_types_and_highlights() {
     let language = language.into();
     let mut parser = Parser::new();
     parser.set_language(&language).unwrap();
+    assert_eq!(language.name(), Some(name));
     let tree = parser.parse(source, None).unwrap();
     let root = tree.root_node();
     assert_eq!(root.kind(), root_kind, "{source}");

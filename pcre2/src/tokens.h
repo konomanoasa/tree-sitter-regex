@@ -49,6 +49,7 @@ enum TokenType {
   CLASS_OPEN,
   G_PREFIX,
   K_PREFIX,
+  GROUP_NAME,
   PATTERN_CONTEXT,
   ERROR_SENTINEL,
 };

@@ -72,10 +72,13 @@
   (hex_digit)
 ] @string.escape
 
+; Anchoring avoids a pending match per open group.
 (extended_atom
+  .
   "\\" @string.regexp)
 
 (extended_atom
+  .
   "\\" @string.escape
   (atom_escape
     (character_escape)))
@@ -90,6 +93,7 @@
 (non_zero_digit) @string.special.symbol
 
 (extended_atom
+  .
   "\\" @string.special.symbol
   (atom_escape
     (decimal_escape)))
@@ -108,11 +112,13 @@
   "k" @punctuation.special)
 
 (extended_atom
+  .
   "\\" @punctuation.special
   (atom_escape
     "k"))
 
 (extended_atom
+  .
   "\\" @character.special
   (atom_escape
     (character_class_escape)))

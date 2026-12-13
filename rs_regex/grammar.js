@@ -11,7 +11,6 @@ function body($) {
 
 function groupRules(mode) {
   const open = ($) => field("opening", alias($[`_open_${mode}`], "("));
-  // Valid closers come from the scanner; only recovery uses the plain ")".
   const close = ($) =>
     field("closing", choice(alias($[`_restore_${mode}`], ")"), ")"));
   return {
@@ -205,7 +204,6 @@ export default grammar({
     decimal_number: ($) => repeat1($.decimal_digits),
     decimal_digits: () => /[0-9]+/,
     interval_whitespace: ($) => $._whitespace,
-    // Valid whitespace comes from the scanner; only recovery uses this.
     _whitespace: () => new RegExp(`${characterClass(rustWhiteSpace)}+`, "u"),
     _atom: ($) =>
       choice(

@@ -69,7 +69,7 @@ static bool expects_payload(const bool *valid, const Compound *compound) {
     valid[compound->meta];
 }
 
-// Declining at EOF makes later openers rescan the same suffix.
+// Rejecting at EOF causes quadratic rescans.
 static bool
 scan_payload(TSLexer *lexer, const bool *valid, const Compound *compound) {
   uint32_t count = 0;

@@ -787,6 +787,26 @@ static void test_pcre2_recovery_supplies_pattern_tokens(void) {
   REGEX_SCANNER(destroy)(restored);
 }
 
+static void test_pcre2_group_name_lookahead_stops_after_the_longest_name(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  static const struct {
+    size_t name;
+    size_t end;
+  } cases[] = {{1, 2}, {127, 128}, {128, 129}, {129, 129}, {300, 129}};
+  for (unsigned i = 0; i < COUNT(cases); i++) {
+    char source[302];
+    memset(source, 'a', sizeof(source));
+    source[cases[i].name] = '\xff';
+    source[cases[i].name + 1] = '>';
+    MockLexer mock = make_lexer(source, sizeof(source));
+    bool valid[TOKEN_COUNT] = {false};
+    valid[GROUP_NAME] = true;
+    assert(!REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
+    assert(mock.offset == cases[i].end);
+  }
+  REGEX_SCANNER(destroy)(scanner);
+}
+
 static void test_pcre2_complete_state_roundtrip_and_scope_limit(void) {
   const unsigned guaranteed_scope_depth = 1000;
   void *scanner = REGEX_SCANNER(create)();
@@ -962,6 +982,7 @@ int main(void) {
 #elif defined(PCRE2_SCANNER)
   test_pcre2_recovery_respects_serialized_lexical_context();
   test_pcre2_recovery_supplies_pattern_tokens();
+  test_pcre2_group_name_lookahead_stops_after_the_longest_name();
   test_pcre2_complete_state_roundtrip_and_scope_limit();
 #elif defined(RS_REGEX_SCANNER)
   test_rust_flag_lookahead_and_restoration();

@@ -64,7 +64,7 @@ function formatEdit({ byte, deleteBytes, insert }) {
   return `${byte} ${deleteBytes} ${insert}`;
 }
 
-// Replay edit prefixes because the CLI returns only the final CST.
+// The CLI returns only the final CST.
 function runParse(paths, language, edits) {
   const grammar = grammars.find(({ name }) => name === language);
   assert.ok(grammar, language);
@@ -96,10 +96,6 @@ function runParse(paths, language, edits) {
     .join("\n");
   assert.ok(cst.length > 0, result.stderr || result.stdout);
   return { cst, status: result.status };
-}
-
-function parseSequence(paths, language) {
-  return runParse(paths, language, []).cst.split("\n");
 }
 
 function parseFile(path, language, edits = []) {
@@ -169,8 +165,8 @@ export {
   guaranteedPcre2ScopeDepth,
   parse,
   parseFile,
-  parseSequence,
   parseSummary,
   posixGrammars,
   pyRegexGrammar,
+  runParse,
 };

@@ -114,18 +114,55 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_atom"
+              "name": "_quantifiable"
             },
             {
               "type": "SYMBOL",
               "name": "repetition"
             },
             {
+              "type": "SYMBOL",
+              "name": "start_anchor"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "end_anchor"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "anchor_escape"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "word_boundary_escape"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "match_reset"
+            },
+            {
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "_layout"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "global_flags"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "callout"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "control_verb"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_layout"
+                    }
+                  ]
                 },
                 {
                   "type": "CHOICE",
@@ -155,18 +192,55 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_atom"
+                  "name": "_quantifiable"
                 },
                 {
                   "type": "SYMBOL",
                   "name": "repetition"
                 },
                 {
+                  "type": "SYMBOL",
+                  "name": "start_anchor"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "end_anchor"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "anchor_escape"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "word_boundary_escape"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "match_reset"
+                },
+                {
                   "type": "SEQ",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "_layout"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "global_flags"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "callout"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "control_verb"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_layout"
+                        }
+                      ]
                     },
                     {
                       "type": "CHOICE",
@@ -213,69 +287,6 @@
             "type": "SYMBOL",
             "name": "quantifier"
           }
-        }
-      ]
-    },
-    "_atom": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_quantifiable"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "start_anchor"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "end_anchor"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "anchor_escape"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "word_boundary_escape"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "match_reset"
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "global_flags"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "callout"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "control_verb"
-                }
-              ]
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_pattern_context"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            }
-          ]
         }
       ]
     },
@@ -6173,7 +6184,7 @@
   "extras": [],
   "conflicts": [
     [
-      "_atom",
+      "_concatenation",
       "repetition"
     ],
     [
@@ -6385,6 +6396,10 @@
     {
       "type": "SYMBOL",
       "name": "_k_prefix"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "group_name"
     },
     {
       "type": "SYMBOL",
