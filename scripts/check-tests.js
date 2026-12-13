@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { posix, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -24,6 +24,9 @@ const files = new Set(
 const corpus = [...files].filter((file) => file.startsWith("corpus/"));
 const extract = files.has("support/parser-cases.json");
 const hasQueries = grammars.some((grammar) => grammar.highlights);
+const hasScanner = grammars.some(({ path }) =>
+  existsSync(resolve(root, path, "src/scanner.c")),
+);
 const performance = files.has("performance.test.js");
 const required = [
   "bindings.test.js",
@@ -33,8 +36,9 @@ const required = [
   "node/build.test.js",
   "python/build.test.js",
   "rust/build.test.js",
-  "scanner.test.c",
 ];
+if (hasScanner) required.push("scanner.test.c");
+if (extract) required.push("parser.test.js");
 if (/(?:^|\/)tree-sitter-(?:bash|dash|sh)$/.test(name)) {
   required.push("here-document.test.js", "word.test.js");
 }
@@ -60,8 +64,47 @@ assert.equal(
     ? undefined
     : "npm run tree-sitter -- fuzz-all --iterations 100 --edits 5",
 );
-assert.equal(scripts["test:sanitize"], "node scripts/check-c.js --sanitize");
-assert.equal(Boolean(scripts["check:queries"]), hasQueries);
+assert.equal(
+  scripts["test:sanitize"],
+  hasScanner ? "node scripts/check-c.js --sanitize" : undefined,
+);
+assert.equal(
+  scripts["check:queries"],
+  hasQueries ? "npm run tree-sitter -- check-queries" : undefined,
+);
+
+if (extract) {
+  const cases = JSON.parse(
+    readFileSync(resolve(directory, "support/parser-cases.json"), "utf8"),
+  );
+  assert.ok(
+    Array.isArray(cases) && cases.length > 0,
+    "missing diagnostic cases",
+  );
+  const names = new Set();
+  for (const { name, source, expected, structure, children } of cases) {
+    assert.ok(
+      typeof name === "string" && name.trim() && !names.has(name),
+      name,
+    );
+    names.add(name);
+    assert.ok(
+      typeof source === "string" ||
+        (Array.isArray(source) &&
+          source.every(
+            (byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255,
+          )),
+      name,
+    );
+    assert.ok(
+      expected !== undefined ||
+        structure !== undefined ||
+        children !== undefined,
+      name,
+    );
+    if (expected !== undefined) assert.ok(Array.isArray(expected), name);
+  }
+}
 
 const ordinary = [];
 const modules = new Map();
@@ -79,6 +122,14 @@ for (const file of files) {
   }
   if (!file.endsWith(".js")) continue;
   const source = readFileSync(resolve(directory, file), "utf8");
+  if (file.endsWith(".test.js")) {
+    assert.match(source, /^import assert from "node:assert\/strict";/m, file);
+    assert.match(
+      source,
+      /^import \{[^}]*\btest\b[^}]*\} from "node:test";/m,
+      file,
+    );
+  }
   const imports = [];
   for (const [, path] of source.matchAll(
     /^import\s+(?:[^"';]+?\s+from\s+)?["'](\.{1,2}\/[^"']+)["']/gm,
@@ -103,10 +154,8 @@ for (const [file, users] of consumers)
 
 const steps = [];
 if (!extract) steps.push("npm run tree-sitter -- test-corpus --rebuild");
-steps.push(
-  `node --test --test-concurrency=1 ${ordinary.sort().join(" ")}`,
-  "node scripts/check-c.js --test",
-);
+steps.push(`node --test --test-concurrency=1 ${ordinary.sort().join(" ")}`);
+if (hasScanner) steps.push("node scripts/check-c.js --test");
 assert.equal(
   scripts.test,
   steps.join(" && "),
@@ -138,6 +187,7 @@ function checkCorpus(file) {
     assert.match(title, /^[A-Z]/, label);
     assert.ok(!names.has(title), label);
     names.add(title);
+    assert.equal(new Set(attrs).size, attrs.length, label);
     const selected = attrs.filter((item) => item.startsWith(":language("));
     for (const attr of attrs) assert.match(attr, /^:[a-z]+(?:\(.+\))?$/, label);
     if (languages.size > 1) assert.ok(selected.length, label);
