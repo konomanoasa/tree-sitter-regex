@@ -2010,3 +2010,85 @@ An escaped non-ASCII letter requires recovery (Go)
 ==================
 \é
 ---
+
+==================
+Swift Unicode scalar sequences form a single operand
+:language(swift_regex)
+==================
+\u{65 301}+\U00000041\u0041
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (unicode_escape
+          digits: (hex_digits)
+          (escape_whitespace)
+          digits: (hex_digits))
+        quantifier: (quantifier))
+      (unicode_escape
+        digits: (hex_digits))
+      (unicode_escape
+        digits: (hex_digits)))))
+
+==================
+Swift distinguishes bare hex and octal escapes from named scalars
+:language(swift_regex)
+==================
+\x\o{177}\0777\xF\x{41}\N{SPACE}\N{U+1F600}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (hex_escape)
+      (octal_escape
+        digits: (octal_digits))
+      (octal_escape
+        digits: (octal_digits))
+      (hex_escape
+        digits: (hex_digits))
+      (hex_escape
+        digits: (hex_digits))
+      (named_unicode_escape
+        name: (character_name))
+      (named_unicode_escape
+        digits: (hex_digits)))))
+
+==================
+Swift requires a nonempty scalar sequence
+:language(swift_regex)
+:error
+==================
+\u{}
+---
+
+==================
+Swift rejects unbraced properties
+:language(swift_regex)
+:error
+==================
+\pL
+---
+
+==================
+Swift keeps property names and values separate from builtin classes
+:language(swift_regex)
+==================
+\p{sc=Greek}\P{L}\d\X\R\n\.
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_class
+        name: (property_name)
+        value: (property_name))
+      (unicode_class
+        name: (property_name))
+      (perl_class)
+      (builtin_class)
+      (builtin_class)
+      (control_escape)
+      (literal_escape))))

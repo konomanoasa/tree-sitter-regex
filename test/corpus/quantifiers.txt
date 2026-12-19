@@ -2011,3 +2011,82 @@ a\Q+\E+
 0:4 - 0:6           quote_end `\\E`
 0:6 - 0:7           quantifier: quantifier
 0:6 - 0:7             "+"
+
+==================
+Swift counted repetitions preserve omitted bounds and spaces
+:language(swift_regex)
+==================
+a{,3}+b{ 1 , 2 }?c{04}d{5,}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          maximum: (decimal_digits)))
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          (count_whitespace)
+          minimum: (decimal_digits)
+          (count_whitespace)
+          (count_whitespace)
+          maximum: (decimal_digits)
+          (count_whitespace)))
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          count: (decimal_digits)))
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          minimum: (decimal_digits))))))
+
+==================
+Swift dots inside braces remain wildcards
+:language(swift_regex)
+==================
+a{1...3}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (wildcard)
+      (wildcard)
+      (wildcard)
+      (literal_character)
+      (literal_character))))
+
+==================
+Swift rejects a count without an operand
+:language(swift_regex)
+:error
+==================
+{,3}
+---
+
+==================
+Swift keeps the original UTF-8 span of an extended grapheme before a possessive count
+:language(swift_regex)
+:cst
+==================
+é{,2}+
+---
+
+0:0 - 0:8   pattern
+0:0 - 0:8     body: alternation
+0:0 - 0:8       concatenation
+0:0 - 0:8         repetition
+0:0 - 0:3           operand: literal_character `é`
+0:3 - 0:8           quantifier: quantifier
+0:3 - 0:4             "{"
+0:4 - 0:5             ","
+0:5 - 0:6             maximum: decimal_digits `2`
+0:6 - 0:7             "}"
+0:7 - 0:8             "+"

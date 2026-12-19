@@ -15,6 +15,7 @@ fn main() {
     ("posix_ere/src", "tree-sitter-posix-ere"),
     ("py_regex/src", "tree-sitter-py-regex"),
     ("rs_regex/src", "tree-sitter-rs-regex"),
+    ("swift_regex/src", "tree-sitter-swift-regex"),
   ];
   let headers = ["common/posix/scanner.h"];
   for path in grammars

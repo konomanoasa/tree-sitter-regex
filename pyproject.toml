@@ -1,7 +1,7 @@
 [project]
 name = "konomanoasa-tree-sitter-regex"
 version = "0.16.0"
-description = "Tree-sitter grammars for ECMAScript regex, Go regexp, PCRE2, POSIX BRE/ERE, Python re, and Rust regex."
+description = "Tree-sitter grammars for ECMAScript regex, Go regexp, PCRE2, POSIX BRE/ERE, Python re, Rust regex, and Swift regex literals."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-UNICODE"]
@@ -35,6 +35,7 @@ packages = [
     "tree_sitter_regex.queries_posix_ere",
     "tree_sitter_regex.queries_py_regex",
     "tree_sitter_regex.queries_rs_regex",
+    "tree_sitter_regex.queries_swift_regex",
 ]
 
 [tool.setuptools.package-dir]
@@ -46,6 +47,7 @@ tree_sitter_regex = "bindings/python"
 "tree_sitter_regex.queries_posix_ere" = "posix_ere/queries"
 "tree_sitter_regex.queries_py_regex" = "py_regex/queries"
 "tree_sitter_regex.queries_rs_regex" = "rs_regex/queries"
+"tree_sitter_regex.queries_swift_regex" = "swift_regex/queries"
 
 [tool.setuptools.package-data]
 tree_sitter_regex = ["*.pyi", "py.typed"]
@@ -56,6 +58,7 @@ tree_sitter_regex = ["*.pyi", "py.typed"]
 "tree_sitter_regex.queries_posix_ere" = ["*.scm"]
 "tree_sitter_regex.queries_py_regex" = ["*.scm"]
 "tree_sitter_regex.queries_rs_regex" = ["*.scm"]
+"tree_sitter_regex.queries_swift_regex" = ["*.scm"]
 
 [tool.poe]
 executor.type = "simple"
@@ -118,4 +121,8 @@ cache-keys = [
     { file = "rs_regex/src/*.h" },
     { file = "rs_regex/src/tree_sitter/*.h" },
     { file = "setup.py" },
+    { file = "swift_regex/queries/*.scm" },
+    { file = "swift_regex/src/*.c" },
+    { file = "swift_regex/src/*.h" },
+    { file = "swift_regex/src/tree_sitter/*.h" },
 ]

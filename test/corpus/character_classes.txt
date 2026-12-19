@@ -2654,3 +2654,122 @@ A negation and first bracket still need a closer (Go)
 ==================
 [^]
 ---
+
+==================
+Swift set operations combine left to right outside nested unions
+:language(swift_regex)
+==================
+[a-c&&[^b]--z~~x]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        body: (class_symmetric_difference
+          left: (class_difference
+            left: (class_intersection
+              left: (class_union
+                (class_range
+                  start: (class_character)
+                  end: (class_character)))
+              right: (class_union
+                (character_class
+                  body: (class_union
+                    (class_character)))))
+            right: (class_union
+              (class_character)))
+          right: (class_union
+            (class_character)))))))
+
+==================
+Swift extended syntax ignores class layout but quoted spaces remain members
+:language(swift_regex)
+==================
+(?x)[a b\Q ]\E]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (character_class
+        body: (class_union
+          (class_character)
+          (verbose_whitespace)
+          (class_character)
+          (quoted_sequence
+            (quote_start)
+            (class_character)
+            (class_character)
+            (quote_end)))))))
+
+==================
+Swift standalone POSIX properties and nested classes keep their delimiters
+:language(swift_regex)
+==================
+[:digit:][[:^alpha:]\b\w-]\b
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (posix_class
+        name: (class_name))
+      (character_class
+        body: (class_union
+          (posix_class
+            name: (class_name))
+          (control_escape)
+          (perl_class)
+          (class_character)))
+      (word_boundary))))
+
+==================
+Swift cannot start a range with a character set
+:language(swift_regex)
+:error
+==================
+[\w-z]
+---
+
+==================
+Swift cannot end a range with a character set
+:language(swift_regex)
+:error
+==================
+[a-\d]
+---
+
+==================
+Swift requires a nonempty right operand for subtraction
+:language(swift_regex)
+:error
+==================
+[a--]
+---
+
+==================
+Swift requires a closing bracket after an incomplete range
+:language(swift_regex)
+:error
+==================
+[a-
+---
+
+==================
+Swift requires a character after class negation
+:language(swift_regex)
+:error
+==================
+[^]
+---
+
+==================
+Swift requires nonempty quoted class content
+:language(swift_regex)
+:error
+==================
+[\Q\E]
+---

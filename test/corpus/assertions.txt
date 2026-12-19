@@ -572,3 +572,37 @@ Anchors and boundaries are distinct repeatable atoms (Go)
 0:10 - 0:11           operand: anchor `$`
 0:11 - 0:12           quantifier: quantifier
 0:11 - 0:12             "+"
+
+==================
+Swift lookaround bodies and boundary assertions are separate from consuming groups
+:language(swift_regex)
+==================
+^\b(?=a)(?<!b)(?>a)\z
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (anchor)
+      (word_boundary)
+      (positive_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (atomic_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (anchor))))
+
+==================
+Swift assertions cannot be quantified
+:language(swift_regex)
+:error
+==================
+(?=a)+
+---

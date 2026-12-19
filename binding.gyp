@@ -17,7 +17,9 @@
         "py_regex/src/parser.c",
         "py_regex/src/scanner.c",
         "rs_regex/src/parser.c",
-        "rs_regex/src/scanner.c"
+        "rs_regex/src/scanner.c",
+        "swift_regex/src/parser.c",
+        "swift_regex/src/scanner.c"
       ],
       "include_dirs": [
         "go_regex/src",
@@ -26,7 +28,8 @@
         "posix_bre/src",
         "posix_ere/src",
         "py_regex/src",
-        "rs_regex/src"
+        "rs_regex/src",
+        "swift_regex/src"
       ],
       "dependencies": [
         "<!(node -p \"require('node-addon-api').targets\"):node_addon_api_except"

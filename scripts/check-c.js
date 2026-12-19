@@ -20,6 +20,7 @@ const scannerKinds = {
   pcre2: "PCRE2_SCANNER",
   py_regex: "PY_REGEX_SCANNER",
   rs_regex: "RS_REGEX_SCANNER",
+  swift_regex: "SWIFT_REGEX_SCANNER",
 };
 const tokenCount = "ERROR_SENTINEL + 1";
 

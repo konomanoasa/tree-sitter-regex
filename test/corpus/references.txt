@@ -1767,3 +1767,29 @@ Numeric backreferences are unsupported (Rust)
 ==================
 (a)\1
 ---
+
+==================
+Swift separates numeric and named references from subpattern calls
+:language(swift_regex)
+==================
+(?P<n>a)\k<n>\12\g{1}\g<n>(?P=n)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (backreference
+        name: (group_name))
+      (numeric_backreference
+        group: (group_number))
+      (backreference
+        group: (group_number))
+      (subpattern_call
+        name: (group_name))
+      (backreference
+        name: (group_name)))))

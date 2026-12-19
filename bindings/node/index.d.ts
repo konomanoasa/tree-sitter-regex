@@ -11,3 +11,4 @@ export declare const posix_bre: Grammar;
 export declare const posix_ere: Grammar;
 export declare const py_regex: Grammar;
 export declare const rs_regex: Grammar;
+export declare const swift_regex: Grammar;

@@ -16,15 +16,21 @@ npm install @konomanoasa/tree-sitter-regex
 
 ## Grammars
 
-| Grammar ID  | Dialect                                         |
-| ----------- | ----------------------------------------------- |
-| `go_regex`  | Go 1.27.5 `regexp` in raw string literals       |
-| `js_regex`  | JavaScript `RegExp` (ECMAScript 2026)           |
-| `pcre2`     | PCRE2 10.49                                     |
-| `posix_bre` | POSIX.1-2024 basic regular expressions (BRE)    |
-| `posix_ere` | POSIX.1-2024 extended regular expressions (ERE) |
-| `py_regex`  | Python 3.15.3 `re` module                       |
-| `rs_regex`  | Rust `regex` 1.13.2 crate                       |
+| Grammar ID    | Dialect                                         |
+| ------------- | ----------------------------------------------- |
+| `go_regex`    | Go 1.27.5 `regexp` in raw string literals       |
+| `js_regex`    | JavaScript `RegExp` (ECMAScript 2026)           |
+| `pcre2`       | PCRE2 10.49                                     |
+| `posix_bre`   | POSIX.1-2024 basic regular expressions (BRE)    |
+| `posix_ere`   | POSIX.1-2024 extended regular expressions (ERE) |
+| `py_regex`    | Python 3.15.3 `re` module                       |
+| `rs_regex`    | Rust `regex` 1.13.2 crate                       |
+| `swift_regex` | Swift 6.4.4 regular expression literals         |
+
+For `swift_regex`, pass the body of `/.../` or `#/.../#` as a single included
+range. Exclude the delimiters and all matching outer `#` characters. Keep
+the source escapes, indentation and line breaks. The opening line break
+enables extended syntax in multiline literals.
 
 ## Development
 
@@ -46,6 +52,10 @@ npm test
 - [Python 3.15 physical lines](https://docs.python.org/3.15/reference/lexical_analysis.html#physical-lines)
 - [Rust regex 1.13.2 syntax](https://docs.rs/regex/1.13.2/regex/#syntax)
 - [Rust CRLF normalization](https://doc.rust-lang.org/reference/input-format.html#crlf-normalization)
+- [Swift regex literals (SE-0354)](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0354-regex-literals.md)
+- [Swift regex syntax and run-time construction (SE-0355)](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0355-regex-syntax-run-time-construction.md)
+- [Swift Unicode for string processing (SE-0363)](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0363-unicode-for-string-processing.md)
+- [Unicode 17.0.0 grapheme cluster boundaries](https://www.unicode.org/reports/tr29/tr29-47.html#Grapheme_Cluster_Boundaries)
 
 ## Licenses
 

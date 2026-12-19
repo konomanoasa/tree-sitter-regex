@@ -7,6 +7,7 @@ import {
   js_regex,
   py_regex,
   rs_regex,
+  swift_regex,
 } from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 import { grammars } from "../scripts/tree-sitter.js";
@@ -27,6 +28,7 @@ for (const [name, language] of Object.entries({
   go_regex,
   js_regex,
   py_regex,
+  swift_regex,
 })) {
   test(`${name}: editing one capture reuses group openers on both sides`, () => {
     const parser = new Parser();
@@ -66,8 +68,14 @@ for (const { name, language, source, positions } of [
     source: 'r"" r#""#',
     positions: [2, 7, 2],
   },
+  {
+    name: "swift_regex",
+    language: swift_regex,
+    source: "#//# ##//##",
+    positions: [2, 8, 2],
+  },
 ]) {
-  test(`${name}: moving an empty raw string range places the fresh root at the new delimiter`, () => {
+  test(`${name}: moving an empty literal range places the fresh root at the new delimiter`, () => {
     const parser = new Parser();
     parser.setLanguage(language);
     for (const column of positions) {
@@ -90,6 +98,78 @@ for (const { name, language, source, positions } of [
     }
   });
 }
+
+test("swift_regex: moving an included body preserves its original multiline mode and capture ranges", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  const source = "let r = #/\n  e\u0301+ # note\n/#";
+  const parseBody = (prefix, tree) =>
+    parser.parse(prefix + source, tree, {
+      includedRanges: [
+        {
+          startIndex: prefix.length + 10,
+          endIndex: prefix.length + source.length - 2,
+          startPosition: { row: 0, column: prefix.length + 10 },
+          endPosition: { row: 2, column: 0 },
+        },
+      ],
+    });
+  const tree = parseBody("", undefined);
+  tree.edit({
+    startIndex: 0,
+    oldEndIndex: 0,
+    newEndIndex: 2,
+    startPosition: { row: 0, column: 0 },
+    oldEndPosition: { row: 0, column: 0 },
+    newEndPosition: { row: 0, column: 2 },
+  });
+  const query = new Parser.Query(swift_regex, swift_regex.HIGHLIGHTS_QUERY);
+  for (const result of [parseBody("  ", tree), parseBody("  ", undefined)]) {
+    const root = result.rootNode;
+    assert.equal(root.hasError, false);
+    assert.equal(root.startIndex, 12);
+    assert.equal(root.text, "\n  e\u0301+ # note\n");
+    assert.deepEqual(
+      query
+        .captures(root)
+        .map(({ node, name }) => [node.startIndex, node.endIndex, name]),
+      [
+        [15, 17, "string.regexp"],
+        [17, 18, "operator"],
+        [19, 25, "comment"],
+      ],
+    );
+  }
+});
+
+const swiftGrammar = grammars.find(({ name }) => name === "swift_regex");
+
+test("swift_regex: layout and grapheme boundaries survive edits and undo", () => {
+  for (const { source, byte, insert } of [
+    { source: "a b # note", byte: 0, insert: "\n" },
+    { source: "(?x:a (b)) c", byte: 3, insert: "n" },
+    { source: "[a-b]", byte: 2, insert: "-" },
+    { source: "[a&b]", byte: 2, insert: "&" },
+    { source: "[a b]", byte: 0, insert: "(?xx)" },
+    { source: "ae+b", byte: 2, insert: "\u0301" },
+    { source: "👩💻+", byte: 4, insert: "\u200d" },
+    { source: "  a b # note", byte: 2, insert: "\r\n" },
+    { source: "a b # note", byte: 0, insert: "(?x)" },
+    { source: "(?x)a(?i: b) c", byte: 8, insert: "-x" },
+    { source: "(?x)a # note", byte: 6, insert: "\\Q" },
+  ]) {
+    const add = { byte, deleteBytes: 0, insert };
+    const undo = { byte, deleteBytes: Buffer.byteLength(insert), insert: "" };
+    const expected = parse(swiftGrammar, applyEdits(source, [add]));
+    assert.equal(expected.status, 0, source);
+    assert.deepEqual(parse(swiftGrammar, source, [add]), expected, source);
+    assert.deepEqual(
+      parse(swiftGrammar, source, [add, undo]),
+      parse(swiftGrammar, source),
+      source,
+    );
+  }
+});
 
 const rustGrammar = grammars.find(({ name }) => name === "rs_regex");
 for (const grammar of [pyRegexGrammar, rustGrammar]) {
@@ -114,7 +194,11 @@ for (const grammar of [pyRegexGrammar, rustGrammar]) {
   });
 }
 
-for (const [name, language] of Object.entries({ go_regex, rs_regex })) {
+for (const [name, language] of Object.entries({
+  go_regex,
+  rs_regex,
+  swift_regex,
+})) {
   test(`${name}: fresh parsing after a prefix edit reclassifies a BOM at byte zero`, () => {
     const parser = new Parser();
     parser.setLanguage(language);
@@ -454,6 +538,13 @@ const reproducedSources = {
     "a{ 2}|*b",
   ],
   rs_regex: [String.raw`(?x:[a-z&&\pL]) c`, "ab|c+", "(?<n>a{2}", "[a~~"],
+  swift_regex: [
+    String.raw`(?<n>[a-z&&[^aeiou]]+)\k<n>`,
+    "\n a # c\n b",
+    "(?x:\\Q#\\E)",
+    "[a--",
+    "(?i:(b",
+  ],
   posix_bre: posixSources,
   posix_ere: posixSources,
 };
@@ -1567,6 +1658,7 @@ const unicodePayloadClosings = {
   js_regex: ['")"', "operand: extended_atom"],
   py_regex: ['")"', "operand: capturing_group"],
   rs_regex: ['")"', "operand: capturing_group"],
+  swift_regex: ['")"', "operand: capturing_group"],
   posix_bre: ["ordinary_character `)`", "one_char_or_coll_elem_bre"],
   posix_ere: ['")"', "ere_expression"],
 };

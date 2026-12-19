@@ -8,6 +8,7 @@ const rootNodes = {
   posix_ere: "extended_reg_exp",
   py_regex: "pattern",
   rs_regex: "pattern",
+  swift_regex: "pattern",
 };
 
 function sourceEndPoint(source) {

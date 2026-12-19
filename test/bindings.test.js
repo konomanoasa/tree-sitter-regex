@@ -8,6 +8,7 @@ import {
   posix_ere,
   py_regex,
   rs_regex,
+  swift_regex,
 } from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 
@@ -52,6 +53,12 @@ const cases = [
     name: "rs_regex",
     language: rs_regex,
     source: "(?x:[a-z&&[^b]]+)",
+    rootType: "pattern",
+  },
+  {
+    name: "swift_regex",
+    language: swift_regex,
+    source: String.raw`(?<n>\u{65 301}+)\k<n>`,
     rootType: "pattern",
   },
 ];

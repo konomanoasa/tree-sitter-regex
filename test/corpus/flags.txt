@@ -1527,3 +1527,46 @@ Verbose mode requires recovery (Go)
 ==================
 (?x)
 ---
+
+==================
+Swift scoped flags restore extended syntax after the closing parenthesis
+:language(swift_regex)
+==================
+(?x)a(?-x: b) c
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (literal_character)
+      (scoped_flags_group
+        disable: (flag_set)
+        body: (alternation
+          (concatenation
+            (literal_character)
+            (literal_character))))
+      (verbose_whitespace)
+      (literal_character))))
+
+==================
+Swift rejects unscoped disabling of multiline extended syntax
+:language(swift_regex)
+:error
+==================
+
+(?-x)a b
+
+---
+
+==================
+Swift rejects physical line breaks in a group with disabled extended syntax
+:language(swift_regex)
+:error
+==================
+
+(?-x:a
+b)
+
+---

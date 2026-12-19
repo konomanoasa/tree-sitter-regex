@@ -14,6 +14,7 @@ import {
   pcre2NameDigits,
   pcre2NameStart,
   rustWhiteSpace,
+  swiftGraphemeRanges,
 } from "../unicode/characters.js";
 import { rangeRows } from "../unicode/ranges.js";
 
@@ -179,6 +180,17 @@ function scannerRanges(name) {
       ...rangeRows(rustWhiteSpace),
       "};",
       "",
+    ];
+  if (name === "swift_regex")
+    return [
+      '#include "tree_sitter/parser.h"',
+      "",
+      ...swiftGraphemeRanges.flatMap(([key, ranges]) => [
+        `static const TSCharacterRange ${key.toLowerCase()}[] = {`,
+        ...rangeRows(ranges),
+        "};",
+        "",
+      ]),
     ];
   return [];
 }

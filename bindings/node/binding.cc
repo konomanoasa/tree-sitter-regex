@@ -8,6 +8,7 @@ extern "C" const TSLanguage *tree_sitter_posix_bre();
 extern "C" const TSLanguage *tree_sitter_posix_ere();
 extern "C" const TSLanguage *tree_sitter_py_regex();
 extern "C" const TSLanguage *tree_sitter_rs_regex();
+extern "C" const TSLanguage *tree_sitter_swift_regex();
 
 namespace {
 
@@ -28,7 +29,8 @@ constexpr Grammar grammars[] = {
   {"posix_bre", tree_sitter_posix_bre},
   {"posix_ere", tree_sitter_posix_ere},
   {"py_regex", tree_sitter_py_regex},
-  {"rs_regex", tree_sitter_rs_regex}
+  {"rs_regex", tree_sitter_rs_regex},
+  {"swift_regex", tree_sitter_swift_regex}
 };
 
 Napi::Object Init(Napi::Env env, Napi::Object exports) {

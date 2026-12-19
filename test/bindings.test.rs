@@ -60,6 +60,14 @@ fn parses_source_and_exposes_node_types_and_highlights() {
       "(?x:[a-z&&[^b]]+)",
       "pattern",
     ),
+    (
+      "swift_regex",
+      grammar::LANGUAGE_SWIFT_REGEX,
+      grammar::NODE_TYPES_SWIFT_REGEX,
+      grammar::HIGHLIGHTS_QUERY_SWIFT_REGEX,
+      r"(?<n>\u{65 301}+)\k<n>",
+      "pattern",
+    ),
   ] {
     let language = language.into();
     let mut parser = Parser::new();

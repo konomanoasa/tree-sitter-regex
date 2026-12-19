@@ -955,3 +955,31 @@ PCRE2 lowercase version name remains a reference
           (literal_character))
         no_pattern: (concatenation
           (literal_character))))))
+
+==================
+Swift assertion conditions keep two separate branches
+:language(swift_regex)
+==================
+(?(?=x)a|b)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (conditional_group
+        condition: (positive_lookahead_assertion
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        consequence: (concatenation
+          (literal_character))
+        alternative: (concatenation
+          (literal_character))))))
+
+==================
+Swift rejects a third conditional branch
+:language(swift_regex)
+:error
+==================
+(?(1)a|b|c)
+---

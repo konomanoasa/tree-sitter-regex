@@ -9,6 +9,7 @@ const TSLanguage *tree_sitter_posix_bre(void);
 const TSLanguage *tree_sitter_posix_ere(void);
 const TSLanguage *tree_sitter_py_regex(void);
 const TSLanguage *tree_sitter_rs_regex(void);
+const TSLanguage *tree_sitter_swift_regex(void);
 
 static PyObject *language_go_regex(PyObject *self, PyObject *args) {
   (void)self;
@@ -80,6 +81,16 @@ static PyObject *language_rs_regex(PyObject *self, PyObject *args) {
   );
 }
 
+static PyObject *language_swift_regex(PyObject *self, PyObject *args) {
+  (void)self;
+  (void)args;
+  return PyCapsule_New(
+    (void *)tree_sitter_swift_regex(),
+    "tree_sitter.Language",
+    NULL
+  );
+}
+
 static PyMethodDef methods[] = {
   {"language_go_regex",
     language_go_regex,
@@ -109,6 +120,10 @@ static PyMethodDef methods[] = {
     language_rs_regex,
     METH_NOARGS,
     "Return the rs_regex language capsule."},
+  {"language_swift_regex",
+    language_swift_regex,
+    METH_NOARGS,
+    "Return the swift_regex language capsule."},
   {NULL, NULL, 0, NULL},
 };
 

@@ -61,6 +61,7 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
       "py_regex",
       "pyproject.toml",
       "rs_regex",
+      "swift_regex",
       "setup.py",
     ]) {
       cpSync(join(root, path), join(source, path), { recursive: true });

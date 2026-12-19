@@ -29,6 +29,8 @@ setup(
                 "py_regex/src/scanner.c",
                 "rs_regex/src/parser.c",
                 "rs_regex/src/scanner.c",
+                "swift_regex/src/parser.c",
+                "swift_regex/src/scanner.c",
             ],
             include_dirs=[
                 "go_regex/src",
@@ -38,6 +40,7 @@ setup(
                 "posix_ere/src",
                 "py_regex/src",
                 "rs_regex/src",
+                "swift_regex/src",
             ],
             depends=[
                 "common/posix/scanner.h",
@@ -59,6 +62,9 @@ setup(
                 "rs_regex/src/tokens.h",
                 "rs_regex/src/tree_sitter/alloc.h",
                 "rs_regex/src/tree_sitter/parser.h",
+                "swift_regex/src/tokens.h",
+                "swift_regex/src/tree_sitter/alloc.h",
+                "swift_regex/src/tree_sitter/parser.h",
             ],
             extra_compile_args=["/std:c17", "/utf-8"]
             if sys.platform == "win32"

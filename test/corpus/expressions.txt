@@ -1068,3 +1068,26 @@ A repeated capture binds before the next branch (Go)
 0:5 - 0:6       "|"
 0:6 - 0:7       concatenation
 0:6 - 0:7         literal_character `c`
+
+==================
+Swift alternatives retain empty branches and bind repetition to the preceding atom
+:language(swift_regex)
+==================
+|ab+|
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier)))))
+
+==================
+Swift rejects a quantifier after a second quantifier
+:language(swift_regex)
+:error
+==================
+a**
+---

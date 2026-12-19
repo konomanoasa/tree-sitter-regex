@@ -46,6 +46,48 @@ test("go_regex: completing a group, escape or class restores the fresh CST", () 
   }
 });
 
+const swiftGrammar = grammars.find(({ name }) => name === "swift_regex");
+
+test("swift_regex: scope restoration, quotes and class ranges reach EOF on long inputs", () => {
+  const depth = 2000;
+  for (const source of [
+    "(?nx:(?-nx:".repeat(depth) + "a" + "))".repeat(depth),
+    "\\Q" + "[:+#".repeat(20_000),
+    "\n#" + " ".repeat(80_000) + "\r\na",
+    "[" + "a-z".repeat(20_000) + "]",
+    "[".repeat(depth) + "a" + "]".repeat(depth),
+    "e" + "\u0301".repeat(80_000) + "+",
+  ]) {
+    assert.equal(
+      parseSummary(swiftGrammar, source).successful,
+      true,
+      source.slice(0, 12),
+    );
+  }
+});
+
+test("swift_regex: recovery and subsequent repair match a fresh tree at each step", () => {
+  for (const [source, insert] of [
+    ["(?<n>\\d+", ")"],
+    ["(?x:[a-z&&[^a]", "])"],
+    ["\\u{41 42", "}"],
+    ["\\k<word", ">"],
+    ["(?#hello", ")"],
+    ["(?i", ":x)"],
+    ["[\\Q]", "\\E]"],
+  ]) {
+    const byte = Buffer.byteLength(source);
+    const fix = { byte, deleteBytes: 0, insert };
+    const undo = { byte, deleteBytes: insert.length, insert: "" };
+    const broken = parse(swiftGrammar, source);
+    const fixed = parse(swiftGrammar, source + insert);
+    assert.equal(broken.status, 1, source);
+    assert.equal(fixed.status, 0, source);
+    assert.deepEqual(parse(swiftGrammar, source, [fix]), fixed, source);
+    assert.deepEqual(parse(swiftGrammar, source, [fix, undo]), broken, source);
+  }
+});
+
 const rustGrammar = grammars.find(({ name }) => name === "rs_regex");
 const nestedClassDepth = 1024;
 const brokenCountRepetitions = 20_000;

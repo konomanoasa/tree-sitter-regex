@@ -58,6 +58,13 @@ class BindingsTest(unittest.TestCase):
                 b"(?x:[a-z&&[^b]]+)",
                 "pattern",
             ),
+            (
+                "swift_regex",
+                grammar.language_swift_regex,
+                grammar.HIGHLIGHTS_QUERY_SWIFT_REGEX,
+                rb"(?<n>\u{65 301}+)\k<n>",
+                "pattern",
+            ),
         ]:
             with self.subTest(language=name):
                 capsule = factory()

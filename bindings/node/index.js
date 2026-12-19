@@ -22,3 +22,4 @@ export const posix_bre = language("posix_bre");
 export const posix_ere = language("posix_ere");
 export const py_regex = language("py_regex");
 export const rs_regex = language("rs_regex");
+export const swift_regex = language("swift_regex");

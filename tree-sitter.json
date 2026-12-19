@@ -83,11 +83,24 @@
         "unicode/properties.json",
         "unicode/ranges.js"
       ]
+    },
+    {
+      "name": "swift_regex",
+      "title": "Swift Regex",
+      "scope": "source.swift.regex",
+      "path": "swift_regex",
+      "highlights": "swift_regex/queries/highlights.scm",
+      "external-files": [
+        "swift_regex/src/tokens.h",
+        "unicode/characters.js",
+        "unicode/properties.json",
+        "unicode/ranges.js"
+      ]
     }
   ],
   "metadata": {
     "version": "0.16.0",
-    "description": "Tree-sitter grammars for ECMAScript regex, Go regexp, PCRE2, POSIX BRE/ERE, Python re, and Rust regex.",
+    "description": "Tree-sitter grammars for ECMAScript regex, Go regexp, PCRE2, POSIX BRE/ERE, Python re, Rust regex, and Swift regex literals.",
     "license": "MIT",
     "links": {
       "repository": "https://github.com/konomanoasa/tree-sitter-regex"

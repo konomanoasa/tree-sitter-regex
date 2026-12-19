@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { go_regex, py_regex, rs_regex } from "@konomanoasa/tree-sitter-regex";
+import {
+  go_regex,
+  py_regex,
+  rs_regex,
+  swift_regex,
+} from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 import { grammars, root } from "../scripts/tree-sitter.js";
 import { parseCst, selectNodes } from "./support/cst.js";
@@ -22,6 +27,64 @@ const nestedGroupDepth = 2_000;
 const immediateParserTimeoutMicros = 1;
 
 const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
+
+test("swift_regex: included ranges keep interior delimiters and multiline indentation", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const [body, expected] of [
+    ["", []],
+    ["a/#b", ["a", "/", "#", "b"]],
+    ["a b", ["a", " ", "b"]],
+    [" \t\r\n  a b # note\r\n  ", ["a", "b"]],
+  ]) {
+    const source = `let r = ##/${body}/##`;
+    const lines = source.slice(0, -3).split("\n");
+    const root = parser.parse(source, undefined, {
+      includedRanges: [
+        {
+          startIndex: 11,
+          startPosition: { row: 0, column: 11 },
+          endIndex: source.length - 3,
+          endPosition: {
+            row: lines.length - 1,
+            column: lines[lines.length - 1].length,
+          },
+        },
+      ],
+    }).rootNode;
+    assert.equal(root.hasError, false);
+    assert.equal(root.text, body);
+    assert.deepEqual(
+      root.descendantsOfType("literal_character").map((n) => n.text),
+      expected,
+    );
+  }
+});
+
+test("swift_regex: the operand spans one whole grapheme before a quantifier", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const cluster of [
+    "e\u0301",
+    "👩🏽‍💻",
+    "🇯🇵",
+    "각",
+    "क्ष",
+    "\u0600x",
+    "का",
+  ]) {
+    const root = parser.parse(`a${cluster}+b`).rootNode;
+    assert.equal(root.hasError, false);
+    const [repetition] = root.descendantsOfType("repetition");
+    const operand = repetition.childForFieldName("operand");
+    assert.ok(operand);
+    assert.equal(operand.type, "literal_character");
+    assert.equal(operand.text, cluster);
+    assert.equal(operand.startIndex, 1);
+    assert.equal(operand.endIndex, 1 + cluster.length);
+    assert.equal(repetition.childForFieldName("quantifier")?.text, "+");
+  }
+});
 
 test("go_regex: a raw body retains its interior BOM and UTF-16 and UTF-8 positions", () => {
   const parser = new Parser();

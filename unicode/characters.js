@@ -29,3 +29,16 @@ export const rustGroupName = new RegExp(
   "u",
 );
 export const rustWhiteSpace = rust.White_Space;
+
+const swift = data.languages.swift_regex.properties;
+export const swiftGraphemeRanges = Object.entries(swift).filter(
+  ([key]) =>
+    key.startsWith("GCB_") ||
+    key.startsWith("InCB_") ||
+    key === "Extended_Pictographic",
+);
+
+const swiftAlphabetic = characterClass(swift.Alphabetic);
+const swiftNumber = characterClass(swift.Number);
+const swiftMark = characterClass(swift.Mark);
+export const swiftGroupName = `[_[${swiftAlphabetic}--[${swiftNumber}${swiftMark}]]][_${swiftAlphabetic}${swiftNumber}${swiftMark}]*`;

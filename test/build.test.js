@@ -65,6 +65,7 @@ test("Grammar names, scopes, paths and file types match the supported languages"
       ["posix_ere", "source.posix.ere", "posix_ere", undefined],
       ["py_regex", "source.py.regex", "py_regex", undefined],
       ["rs_regex", "source.rs.regex", "rs_regex", undefined],
+      ["swift_regex", "source.swift.regex", "swift_regex", undefined],
     ],
   );
 });

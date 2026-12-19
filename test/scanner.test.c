@@ -90,6 +90,8 @@ static MockLexer make_lexer(const char *source, size_t length) {
 #define REGEX_SCANNER(suffix) tree_sitter_go_regex_external_scanner_##suffix
 #elif defined(JS_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_js_regex_external_scanner_##suffix
+#elif defined(SWIFT_REGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_swift_regex_external_scanner_##suffix
 #elif defined(RS_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_rs_regex_external_scanner_##suffix
 #elif defined(PY_REGEX_SCANNER)
@@ -196,7 +198,9 @@ static void test_stateless_lifecycle_and_serialization(void) {
 }
 #endif
 
-#if defined(GO_REGEX_SCANNER) || defined(JS_REGEX_SCANNER)
+#if defined(GO_REGEX_SCANNER) || \
+  defined(JS_REGEX_SCANNER) || \
+  defined(SWIFT_REGEX_SCANNER)
 static void check_token_bytes(
   void *scanner,
   const char *source,
@@ -953,6 +957,42 @@ static void test_pcre2_complete_state_roundtrip_and_scope_limit(void) {
 }
 #endif
 
+#ifdef SWIFT_REGEX_SCANNER
+static void test_swift_layout_state(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  assert(serialize_state(scanner, buffer) == 0);
+  check_token(scanner, " \t\r\n a", MULTILINE_START, true, 4);
+  unsigned length = serialize_state(scanner, buffer);
+  assert(length == 1);
+  check_token(scanner, "?-x:a)", SCOPE_QUESTION, true, 1);
+  check_token(scanner, "(a)", OPEN_NORMAL, true, 1);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  check_token(scanner, "(a)", OPEN_VERBOSE, true, 1);
+  bool valid[TOKEN_COUNT] = {[SETTING_QUESTION] = true};
+  assert_scan_declines(scanner, valid, "?-x)", 4);
+  assert_scan_declines(scanner, valid, "?x-", 3);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  check_token(scanner, "(a)", OPEN_NORMAL, true, 1);
+  for (size_t i = 0; i < TREE_SITTER_SERIALIZATION_BUFFER_SIZE * 2; i++) {
+    check_token(scanner, "?nx:", SCOPE_QUESTION, true, 1);
+    check_token(scanner, "(", OPEN_EXPLICIT_VERBOSE, true, 1);
+  }
+  assert(serialize_state(scanner, buffer) == 1);
+  REGEX_SCANNER(deserialize)(scanner, buffer, 1);
+  check_token(scanner, "(", OPEN_EXPLICIT_VERBOSE, true, 1);
+  check_token(scanner, ")", RESTORE_NORMAL, true, 1);
+  assert(serialize_state(scanner, buffer) == 0);
+  check_token(scanner, "{ 1, 3 }", COUNT_OPEN, true, 1);
+  check_token(scanner, "{1...3}", COUNT_OPEN, false, 0);
+  check_token(scanner, "[:digit:]", POSIX_OPEN, true, 1);
+  check_token(scanner, "[-a]", POSIX_OPEN, false, 0);
+  check_token_bytes(scanner, "\0", 1, LITERAL_CHARACTER, true, 1);
+  check_token_bytes(scanner, "", 0, LITERAL_CHARACTER, false, 0);
+  REGEX_SCANNER(destroy)(scanner);
+}
+#endif
+
 #ifdef RS_REGEX_SCANNER
 static void test_rust_flag_lookahead_and_restoration(void) {
   void *scanner = REGEX_SCANNER(create)();
@@ -1048,7 +1088,8 @@ static void test_reuse_allocator_contract(void) {
 #if defined(GO_REGEX_SCANNER) || \
   defined(JS_REGEX_SCANNER) || \
   defined(PCRE2_SCANNER) || \
-  defined(RS_REGEX_SCANNER)
+  defined(RS_REGEX_SCANNER) || \
+  defined(SWIFT_REGEX_SCANNER)
   assert(reuse_calloc_calls > 0);
   reuse_fail_next_calloc = true;
   assert(REGEX_SCANNER(create)() == NULL);
@@ -1100,6 +1141,8 @@ int main(void) {
   test_rust_flag_lookahead_and_restoration();
   test_rust_group_name_does_not_disable_later_layout();
   test_rust_recovery_supplies_only_escapes();
+#elif defined(SWIFT_REGEX_SCANNER)
+  test_swift_layout_state();
 #endif
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
   test_reuse_allocator_contract();

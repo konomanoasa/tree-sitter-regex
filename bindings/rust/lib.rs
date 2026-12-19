@@ -8,6 +8,7 @@ unsafe extern "C" {
   fn tree_sitter_posix_ere() -> *const ();
   fn tree_sitter_py_regex() -> *const ();
   fn tree_sitter_rs_regex() -> *const ();
+  fn tree_sitter_swift_regex() -> *const ();
 }
 
 pub const LANGUAGE_GO_REGEX: LanguageFn =
@@ -58,3 +59,10 @@ pub const NODE_TYPES_RS_REGEX: &str =
   include_str!("../../rs_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_RS_REGEX: &str =
   include_str!("../../rs_regex/queries/highlights.scm");
+
+pub const LANGUAGE_SWIFT_REGEX: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_swift_regex) };
+pub const NODE_TYPES_SWIFT_REGEX: &str =
+  include_str!("../../swift_regex/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_SWIFT_REGEX: &str =
+  include_str!("../../swift_regex/queries/highlights.scm");

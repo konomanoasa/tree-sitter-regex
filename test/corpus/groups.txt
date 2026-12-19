@@ -1730,3 +1730,41 @@ Lookbehind requires recovery (Go)
 ==================
 (?<=x)
 ---
+
+==================
+Swift explicit capture is scoped and named groups still capture
+:language(swift_regex)
+==================
+(?n:()(?<ñ2>a))()
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (scoped_flags_group
+        enable: (flag_set)
+        body: (alternation
+          (concatenation
+            (non_capturing_group)
+            (named_capturing_group
+              name: (group_name)
+              body: (alternation
+                (concatenation
+                  (literal_character)))))))
+      (capturing_group))))
+
+==================
+Swift group names cannot begin with a number
+:language(swift_regex)
+:error
+==================
+(?<Ⅷ>a)
+---
+
+==================
+Swift requires the end of a named capture
+:language(swift_regex)
+:error
+==================
+(?<name
+---
