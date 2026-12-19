@@ -26,22 +26,6 @@ import {
   unpackNpmArchive,
 } from "./support/build.js";
 
-test("grammar IDs select their root directories and dotted CLI scopes", () => {
-  const locations = configuration.grammars.map(({ name, path, scope }) => [
-    name,
-    path,
-    scope,
-  ]);
-  assert.deepEqual(locations, [
-    ["js_regex", "js_regex", "source.js.regex"],
-    ["pcre2", "pcre2", "source.pcre2"],
-    ["posix_bre", "posix_bre", "source.posix.bre"],
-    ["posix_ere", "posix_ere", "source.posix.ere"],
-    ["py_regex", "py_regex", "source.py.regex"],
-    ["rs_regex", "rs_regex", "source.rs.regex"],
-  ]);
-});
-
 test("npm metadata matches the grammar and license", {
   skip: !referencePlatform,
 }, () => {
@@ -60,6 +44,27 @@ test("npm metadata matches the grammar and license", {
     readFileSync(join(root, "LICENSE"), "utf8").startsWith(
       `${pkg.license} License`,
     ),
+  );
+});
+
+test("Grammar names, scopes, paths and file types match the supported languages", () => {
+  assert.deepEqual(
+    configuration.grammars.map(
+      ({ name, scope, path, "file-types": fileTypes }) => [
+        name,
+        scope,
+        path,
+        fileTypes,
+      ],
+    ),
+    [
+      ["js_regex", "source.js.regex", "js_regex", undefined],
+      ["pcre2", "source.pcre2", "pcre2", undefined],
+      ["posix_bre", "source.posix.bre", "posix_bre", undefined],
+      ["posix_ere", "source.posix.ere", "posix_ere", undefined],
+      ["py_regex", "source.py.regex", "py_regex", undefined],
+      ["rs_regex", "source.rs.regex", "rs_regex", undefined],
+    ],
   );
 });
 

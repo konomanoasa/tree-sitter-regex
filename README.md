@@ -7,7 +7,7 @@
 
 [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for regular expression patterns in
 JavaScript `RegExp` (ECMAScript 2026), PCRE2 10.49, POSIX.1-2024 BRE and ERE,
-Python 3.15’s `re` module, and Rust’s `regex` 1.13.2 crate.
+Python 3.15.3’s `re` module, and Rust’s `regex` 1.13.2 crate.
 
 ## Installation
 
