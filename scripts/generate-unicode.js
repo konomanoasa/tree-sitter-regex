@@ -5,7 +5,6 @@ import alphabetic from "@unicode/unicode-18.0.0/Binary_Property/Alphabetic/code-
 import idContinue from "@unicode/unicode-18.0.0/Binary_Property/ID_Continue/code-points.mjs";
 import idStart from "@unicode/unicode-18.0.0/Binary_Property/ID_Start/code-points.mjs";
 import whiteSpace from "@unicode/unicode-18.0.0/Binary_Property/White_Space/code-points.mjs";
-import rustLetters from "@unicode/unicode-18.0.0/General_Category/Letter/code-points.mjs";
 import numbers from "@unicode/unicode-18.0.0/General_Category/Number/code-points.mjs";
 
 import { propertyRanges } from "../unicode/ranges.js";
@@ -28,7 +27,6 @@ const dataSets = {
     file: "UCD.zip",
     properties: {
       Alphabetic: alphabetic,
-      Letter: rustLetters,
       Number: numbers,
       White_Space: whiteSpace,
     },

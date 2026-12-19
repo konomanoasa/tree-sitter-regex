@@ -12,10 +12,13 @@ function regexIdentifierCharacters(ranges) {
 export const jsIdentifierStart = regexIdentifierCharacters(js.ID_Start);
 export const jsIdentifierContinue = regexIdentifierCharacters(js.ID_Continue);
 
-const letter = characterClass(pcre2.Letter);
-const digit = characterClass(pcre2.Decimal_Number);
+export const pcre2NameStart = [...pcre2.Letter, [0x5f, 0x5f]].sort(
+  ([a], [b]) => a - b,
+);
+export const pcre2NameDigits = pcre2.Decimal_Number;
+const nameStart = characterClass(pcre2NameStart);
 export const pcre2GroupName = new RegExp(
-  `(?:_|${letter})(?:_|${letter}|${digit})*`,
+  `${nameStart}(?:${nameStart}|${characterClass(pcre2NameDigits)})*`,
   "u",
 );
 
@@ -25,5 +28,4 @@ export const rustGroupName = new RegExp(
   `(?:_|${alphabetic})(?:[_.\\x5b\\x5d]|${alphabetic}|${numeric})*`,
   "u",
 );
-export const rustLetter = new RegExp(characterClass(rust.Letter), "u");
 export const rustWhiteSpace = rust.White_Space;

@@ -1,8 +1,4 @@
-import {
-  rustGroupName,
-  rustLetter,
-  rustWhiteSpace,
-} from "../unicode/characters.js";
+import { rustGroupName, rustWhiteSpace } from "../unicode/characters.js";
 import { characterClass } from "../unicode/ranges.js";
 
 function body($) {
@@ -68,14 +64,36 @@ function classRange($, start) {
   );
 }
 
+const fixedHexDigits = Object.fromEntries(
+  Array.from({ length: 8 }, (_, index) => {
+    const width = index + 1;
+    return [
+      `_hex${width}`,
+      ($) =>
+        choice(
+          ...Array.from({ length: width }, (_, i) => {
+            const size = i + 1;
+            const digits = alias(
+              new RegExp(`[0-9a-fA-F]{${size}}`),
+              $.hex_digits,
+            );
+            return size === width
+              ? digits
+              : seq(digits, $[`_hex${width - size}`]);
+          }),
+        ),
+    ];
+  }),
+);
+
 function hexEscape($, prefix, marker, width) {
   return seq(
     alias(prefix, marker),
     choice(
-      field("digits", seq(...Array.from({ length: width }, () => $.hex_digit))),
+      field("digits", $[`_hex${width}`]),
       seq(
         field("opening", "{"),
-        field("digits", repeat1($.hex_digit)),
+        field("digits", repeat1($.hex_digits)),
         field("closing", "}"),
       ),
     ),
@@ -272,13 +290,14 @@ export default grammar({
         hexEscape($, $._hex_short, "\\u", 4),
         hexEscape($, $._hex_long, "\\U", 8),
       ),
-    hex_digit: () => /[0-9a-fA-F]/,
+    ...fixedHexDigits,
+    hex_digits: () => /[0-9a-fA-F]+/,
     perl_class: () => /\\[dDsSwW]/,
     unicode_class: ($) =>
       seq(
         choice("\\p", "\\P"),
         choice(
-          field("name", alias(rustLetter, $.property_text)),
+          field("name", alias(choice(/\r\n|[^\\{]/, $._nul), $.property_text)),
           seq(
             field("opening", alias($._property_plain, "{")),
             optional(field("name", $.property_name)),

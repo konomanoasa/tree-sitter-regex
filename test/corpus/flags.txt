@@ -13,12 +13,9 @@ Modifier consistency is left to the consumer
 0:0  - 0:9            operand: extended_atom
 0:0  - 0:1              "("
 0:1  - 0:2              "?"
-0:2  - 0:4              enable: regular_expression_modifiers
-0:2  - 0:3                regular_expression_modifier `i`
-0:3  - 0:4                regular_expression_modifier `i`
+0:2  - 0:4              enable: regular_expression_modifiers `ii`
 0:4  - 0:5              "-"
-0:5  - 0:6              disable: regular_expression_modifiers
-0:5  - 0:6                regular_expression_modifier `i`
+0:5  - 0:6              disable: regular_expression_modifiers `i`
 0:6  - 0:7              ":"
 0:7  - 0:8              body: disjunction
 0:7  - 0:8                alternative
@@ -50,12 +47,9 @@ Modifier spelling remains structural before flag validity checks
 0:0  - 0:9            operand: extended_atom
 0:0  - 0:1              "("
 0:1  - 0:2              "?"
-0:2  - 0:4              enable: regular_expression_modifiers
-0:2  - 0:3                regular_expression_modifier `i`
-0:3  - 0:4                regular_expression_modifier `i`
+0:2  - 0:4              enable: regular_expression_modifiers `ii`
 0:4  - 0:5              "-"
-0:5  - 0:6              disable: regular_expression_modifiers
-0:5  - 0:6                regular_expression_modifier `m`
+0:5  - 0:6              disable: regular_expression_modifiers `m`
 0:6  - 0:7              ":"
 0:7  - 0:8              body: disjunction
 0:7  - 0:8                alternative
@@ -163,12 +157,9 @@ Nested modifier groups preserve enable disable and body fields
 0:0  - 0:18           operand: extended_atom
 0:0  - 0:1              "("
 0:1  - 0:2              "?"
-0:2  - 0:4              enable: regular_expression_modifiers
-0:2  - 0:3                regular_expression_modifier `i`
-0:3  - 0:4                regular_expression_modifier `m`
+0:2  - 0:4              enable: regular_expression_modifiers `im`
 0:4  - 0:5              "-"
-0:5  - 0:6              disable: regular_expression_modifiers
-0:5  - 0:6                regular_expression_modifier `s`
+0:5  - 0:6              disable: regular_expression_modifiers `s`
 0:6  - 0:7              ":"
 0:7  - 0:17             body: disjunction
 0:7  - 0:17               alternative
@@ -180,11 +171,9 @@ Nested modifier groups preserve enable disable and body fields
 0:8  - 0:16                   operand: extended_atom
 0:8  - 0:9                      "("
 0:9  - 0:10                     "?"
-0:10 - 0:11                     enable: regular_expression_modifiers
-0:10 - 0:11                       regular_expression_modifier `s`
+0:10 - 0:11                     enable: regular_expression_modifiers `s`
 0:11 - 0:12                     "-"
-0:12 - 0:13                     disable: regular_expression_modifiers
-0:12 - 0:13                       regular_expression_modifier `i`
+0:12 - 0:13                     disable: regular_expression_modifiers `i`
 0:13 - 0:14                     ":"
 0:14 - 0:15                     body: disjunction
 0:14 - 0:15                       alternative
@@ -340,7 +329,8 @@ u}
       (unicode_property
         (property_escape)
         (property_ignored)
-        (property_name))
+        (property_name)
+        (property_value))
       (unicode_property
         (property_escape)
         (property_ignored)

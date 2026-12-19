@@ -5,9 +5,8 @@
 [![npm](https://img.shields.io/npm/v/@konomanoasa/tree-sitter-regex)](https://www.npmjs.com/package/@konomanoasa/tree-sitter-regex)
 [![PyPI](https://img.shields.io/pypi/v/konomanoasa-tree-sitter-regex)](https://pypi.org/project/konomanoasa-tree-sitter-regex/)
 
-[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for regular expression patterns in
-JavaScript `RegExp` (ECMAScript 2026), PCRE2 10.49, POSIX.1-2024 BRE and ERE,
-Python 3.15.3’s `re` module, and Rust’s `regex` 1.13.2 crate.
+[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for
+regular expressions.
 
 ## Installation
 
@@ -17,14 +16,14 @@ npm install @konomanoasa/tree-sitter-regex
 
 ## Grammars
 
-| Grammar ID  | Dialect             |
-| ----------- | ------------------- |
-| `js_regex`  | JavaScript `RegExp` |
-| `pcre2`     | PCRE2               |
-| `posix_bre` | POSIX BRE           |
-| `posix_ere` | POSIX ERE           |
-| `py_regex`  | Python `re` module  |
-| `rs_regex`  | Rust `regex` crate  |
+| Grammar ID  | Dialect                                         |
+| ----------- | ----------------------------------------------- |
+| `js_regex`  | JavaScript `RegExp` (ECMAScript 2026)           |
+| `pcre2`     | PCRE2 10.49                                     |
+| `posix_bre` | POSIX.1-2024 basic regular expressions (BRE)    |
+| `posix_ere` | POSIX.1-2024 extended regular expressions (ERE) |
+| `py_regex`  | Python 3.15.3 `re` module                       |
+| `rs_regex`  | Rust `regex` 1.13.2 crate                       |
 
 ## Development
 
@@ -35,14 +34,15 @@ npm test
 
 ## Specifications
 
-- [ECMAScript 2026 Annex B regular expression patterns](https://tc39.es/ecma262/2026/multipage/additional-ecmascript-features-for-web-browsers.html#sec-regular-expressions-patterns)
 - [ECMAScript 2026 regular expression patterns](https://tc39.es/ecma262/2026/multipage/text-processing.html#sec-patterns)
-- [PCRE2 10.49 API options](https://raw.githubusercontent.com/PCRE2Project/pcre2/pcre2-10.49/doc/pcre2api.3)
+- [ECMAScript 2026 Annex B regular expression patterns](https://tc39.es/ecma262/2026/multipage/additional-ecmascript-features-for-web-browsers.html#sec-regular-expressions-patterns)
 - [PCRE2 10.49 pattern syntax](https://raw.githubusercontent.com/PCRE2Project/pcre2/pcre2-10.49/doc/pcre2pattern.3)
-- [POSIX.1-2024 regular expressions](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html)
+- [POSIX.1-2024 regular expressions](https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/basedefs/V1_chap09.html)
+- [POSIX.1-2024 character class names](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html#tag_07_03_01)
 - [Python 3.15 regular expression syntax](https://docs.python.org/3.15/library/re.html#regular-expression-syntax)
-- [Python 3.15 string and bytes literals](https://docs.python.org/3.15/reference/lexical_analysis.html#string-and-bytes-literals)
+- [Python 3.15 physical lines](https://docs.python.org/3.15/reference/lexical_analysis.html#physical-lines)
 - [Rust regex 1.13.2 syntax](https://docs.rs/regex/1.13.2/regex/#syntax)
+- [Rust CRLF normalization](https://doc.rust-lang.org/reference/input-format.html#crlf-normalization)
 
 ## Licenses
 

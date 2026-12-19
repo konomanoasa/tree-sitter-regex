@@ -16,8 +16,7 @@ a{2}b{3,}c{4,5}?d*e+?f??
 0:1  - 0:4            quantifier: quantifier
 0:1  - 0:4              quantifier_prefix
 0:1  - 0:2                "{"
-0:2  - 0:3                count: decimal_digits
-0:2  - 0:3                  decimal_digit `2`
+0:2  - 0:3                count: decimal_digits `2`
 0:3  - 0:4                "}"
 0:4  - 0:9          term
 0:4  - 0:5            operand: extended_atom
@@ -26,8 +25,7 @@ a{2}b{3,}c{4,5}?d*e+?f??
 0:5  - 0:9            quantifier: quantifier
 0:5  - 0:9              quantifier_prefix
 0:5  - 0:6                "{"
-0:6  - 0:7                minimum: decimal_digits
-0:6  - 0:7                  decimal_digit `3`
+0:6  - 0:7                minimum: decimal_digits `3`
 0:7  - 0:8                ","
 0:8  - 0:9                "}"
 0:9  - 0:16         term
@@ -37,11 +35,9 @@ a{2}b{3,}c{4,5}?d*e+?f??
 0:10 - 0:16           quantifier: quantifier
 0:10 - 0:15             quantifier_prefix
 0:10 - 0:11               "{"
-0:11 - 0:12               minimum: decimal_digits
-0:11 - 0:12                 decimal_digit `4`
+0:11 - 0:12               minimum: decimal_digits `4`
 0:12 - 0:13               ","
-0:13 - 0:14               maximum: decimal_digits
-0:13 - 0:14                 decimal_digit `5`
+0:13 - 0:14               maximum: decimal_digits `5`
 0:14 - 0:15               "}"
 0:15 - 0:16             "?"
 0:16 - 0:18         term
@@ -337,9 +333,7 @@ Each group form can be a repetition operand
 0:9  - 0:12               group_name
 0:9  - 0:10                 "<"
 0:10 - 0:11                 name: reg_exp_identifier_name
-0:10 - 0:11                   reg_exp_identifier_start
-0:10 - 0:11                     identifier_start_char
-0:10 - 0:11                       unicode_id_start `x`
+0:10 - 0:11                   identifier_text `x`
 0:11 - 0:12                 ">"
 0:12 - 0:13             body: disjunction
 0:12 - 0:13               alternative
@@ -370,8 +364,7 @@ Each group form can be a repetition operand
 0:21 - 0:27           operand: extended_atom
 0:21 - 0:22             "("
 0:22 - 0:23             "?"
-0:23 - 0:24             enable: regular_expression_modifiers
-0:23 - 0:24               regular_expression_modifier `i`
+0:23 - 0:24             enable: regular_expression_modifiers `i`
 0:24 - 0:25             ":"
 0:25 - 0:26             body: disjunction
 0:25 - 0:26               alternative
@@ -383,8 +376,7 @@ Each group form can be a repetition operand
 0:27 - 0:30           quantifier: quantifier
 0:27 - 0:30             quantifier_prefix
 0:27 - 0:28               "{"
-0:28 - 0:29               count: decimal_digits
-0:28 - 0:29                 decimal_digit `2`
+0:28 - 0:29               count: decimal_digits `2`
 0:29 - 0:30               "}"
 
 ==================
@@ -428,8 +420,7 @@ Positive and negative lookahead assertions can be repetition operands in ordinar
 0:11 - 0:15           quantifier: quantifier
 0:11 - 0:14             quantifier_prefix
 0:11 - 0:12               "{"
-0:12 - 0:13               count: decimal_digits
-0:12 - 0:13                 decimal_digit `2`
+0:12 - 0:13               count: decimal_digits `2`
 0:13 - 0:14               "}"
 0:14 - 0:15             "?"
 
@@ -467,8 +458,7 @@ Orphan braced quantifiers remain structural in Annex B
 0:0 - 0:3           operand: extended_atom
 0:0 - 0:3             invalid_braced_quantifier
 0:0 - 0:1               "{"
-0:1 - 0:2               count: decimal_digits
-0:1 - 0:2                 decimal_digit `2`
+0:1 - 0:2               count: decimal_digits `2`
 0:2 - 0:3               "}"
 0:3 - 0:4         term
 0:3 - 0:4           operand: extended_atom
@@ -1053,8 +1043,7 @@ a{0}b{2,}c{2,4}?d{4,2}e{01,002}
 0:1  - 0:4            quantifier: quantifier
 0:1  - 0:4              quantifier_prefix
 0:1  - 0:2                "{"
-0:2  - 0:3                count: decimal_digits
-0:2  - 0:3                  decimal_digit `0`
+0:2  - 0:3                count: decimal_digits `0`
 0:3  - 0:4                "}"
 0:4  - 0:9          term
 0:4  - 0:5            operand: extended_atom
@@ -1063,8 +1052,7 @@ a{0}b{2,}c{2,4}?d{4,2}e{01,002}
 0:5  - 0:9            quantifier: quantifier
 0:5  - 0:9              quantifier_prefix
 0:5  - 0:6                "{"
-0:6  - 0:7                minimum: decimal_digits
-0:6  - 0:7                  decimal_digit `2`
+0:6  - 0:7                minimum: decimal_digits `2`
 0:7  - 0:8                ","
 0:8  - 0:9                "}"
 0:9  - 0:16         term
@@ -1074,11 +1062,9 @@ a{0}b{2,}c{2,4}?d{4,2}e{01,002}
 0:10 - 0:16           quantifier: quantifier
 0:10 - 0:15             quantifier_prefix
 0:10 - 0:11               "{"
-0:11 - 0:12               minimum: decimal_digits
-0:11 - 0:12                 decimal_digit `2`
+0:11 - 0:12               minimum: decimal_digits `2`
 0:12 - 0:13               ","
-0:13 - 0:14               maximum: decimal_digits
-0:13 - 0:14                 decimal_digit `4`
+0:13 - 0:14               maximum: decimal_digits `4`
 0:14 - 0:15               "}"
 0:15 - 0:16             "?"
 0:16 - 0:22         term
@@ -1088,11 +1074,9 @@ a{0}b{2,}c{2,4}?d{4,2}e{01,002}
 0:17 - 0:22           quantifier: quantifier
 0:17 - 0:22             quantifier_prefix
 0:17 - 0:18               "{"
-0:18 - 0:19               minimum: decimal_digits
-0:18 - 0:19                 decimal_digit `4`
+0:18 - 0:19               minimum: decimal_digits `4`
 0:19 - 0:20               ","
-0:20 - 0:21               maximum: decimal_digits
-0:20 - 0:21                 decimal_digit `2`
+0:20 - 0:21               maximum: decimal_digits `2`
 0:21 - 0:22               "}"
 0:22 - 0:31         term
 0:22 - 0:23           operand: extended_atom
@@ -1101,14 +1085,9 @@ a{0}b{2,}c{2,4}?d{4,2}e{01,002}
 0:23 - 0:31           quantifier: quantifier
 0:23 - 0:31             quantifier_prefix
 0:23 - 0:24               "{"
-0:24 - 0:26               minimum: decimal_digits
-0:24 - 0:25                 decimal_digit `0`
-0:25 - 0:26                 decimal_digit `1`
+0:24 - 0:26               minimum: decimal_digits `01`
 0:26 - 0:27               ","
-0:27 - 0:30               maximum: decimal_digits
-0:27 - 0:28                 decimal_digit `0`
-0:28 - 0:29                 decimal_digit `0`
-0:29 - 0:30                 decimal_digit `2`
+0:27 - 0:30               maximum: decimal_digits `002`
 0:30 - 0:31               "}"
 
 ==================
@@ -1158,8 +1137,7 @@ An operandless interval retains an invalid braced quantifier node in ordinary mo
 0:0 - 0:3           operand: extended_atom
 0:0 - 0:3             invalid_braced_quantifier
 0:0 - 0:1               "{"
-0:1 - 0:2               count: decimal_digits
-0:1 - 0:2                 decimal_digit `2`
+0:1 - 0:2               count: decimal_digits `2`
 0:2 - 0:3               "}"
 
 ==================
@@ -1180,15 +1158,13 @@ a{1}{2}
 0:1 - 0:4           quantifier: quantifier
 0:1 - 0:4             quantifier_prefix
 0:1 - 0:2               "{"
-0:2 - 0:3               count: decimal_digits
-0:2 - 0:3                 decimal_digit `1`
+0:2 - 0:3               count: decimal_digits `1`
 0:3 - 0:4               "}"
 0:4 - 0:7         term
 0:4 - 0:7           operand: extended_atom
 0:4 - 0:7             invalid_braced_quantifier
 0:4 - 0:5               "{"
-0:5 - 0:6               count: decimal_digits
-0:5 - 0:6                 decimal_digit `2`
+0:5 - 0:6               count: decimal_digits `2`
 0:6 - 0:7               "}"
 
 ==================
@@ -1209,8 +1185,7 @@ An interval after an anchor retains an invalid braced quantifier node in ordinar
 0:1 - 0:4           operand: extended_atom
 0:1 - 0:4             invalid_braced_quantifier
 0:1 - 0:2               "{"
-0:2 - 0:3               count: decimal_digits
-0:2 - 0:3                 decimal_digit `2`
+0:2 - 0:3               count: decimal_digits `2`
 0:3 - 0:4               "}"
 
 ==================

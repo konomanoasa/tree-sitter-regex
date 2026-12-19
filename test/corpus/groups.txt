@@ -256,32 +256,17 @@ Group names accept braced escapes and surrogate pairs in every ECMAScript mode
 0:2  - 0:18               group_name
 0:2  - 0:3                  "<"
 0:3  - 0:17                 name: reg_exp_identifier_name
-0:3  - 0:9                    reg_exp_identifier_start
-0:3  - 0:4                      "\\"
-0:4  - 0:9                      reg_exp_unicode_escape_sequence
-0:4  - 0:5                        "u"
-0:5  - 0:9                        digits: hex_non_surrogate
-0:5  - 0:9                          hex4_digits
-0:5  - 0:6                            hex_digit `0`
-0:6  - 0:7                            hex_digit `0`
-0:7  - 0:8                            hex_digit `6`
-0:8  - 0:9                            hex_digit `1`
-0:9  - 0:15                   reg_exp_identifier_part
-0:9  - 0:10                     "\\"
-0:10 - 0:15                     reg_exp_unicode_escape_sequence
-0:10 - 0:11                       "u"
-0:11 - 0:12                       "{"
-0:12 - 0:14                       digits: code_point
-0:12 - 0:14                         hex_digits
-0:12 - 0:13                           hex_digit `6`
-0:13 - 0:14                           hex_digit `2`
-0:14 - 0:15                       "}"
-0:15 - 0:16                   reg_exp_identifier_part
-0:15 - 0:16                     identifier_part_char
-0:15 - 0:16                       unicode_id_continue `_`
-0:16 - 0:17                   reg_exp_identifier_part
-0:16 - 0:17                     identifier_part_char
-0:16 - 0:17                       unicode_id_continue `0`
+0:3  - 0:9                    reg_exp_unicode_escape_sequence
+0:3  - 0:5                      "\\u"
+0:5  - 0:9                      digits: hex_non_surrogate
+0:5  - 0:9                        hex4_digits `0061`
+0:9  - 0:15                   reg_exp_unicode_escape_sequence
+0:9  - 0:11                     "\\u"
+0:11 - 0:12                     "{"
+0:12 - 0:14                     digits: code_point
+0:12 - 0:14                       hex_digits `62`
+0:14 - 0:15                     "}"
+0:15 - 0:17                   identifier_text `_0`
 0:17 - 0:18                 ">"
 0:18 - 0:19             body: disjunction
 0:18 - 0:19               alternative
@@ -298,23 +283,13 @@ Group names accept braced escapes and surrogate pairs in every ECMAScript mode
 0:22 - 0:36               group_name
 0:22 - 0:23                 "<"
 0:23 - 0:35                 name: reg_exp_identifier_name
-0:23 - 0:35                   reg_exp_identifier_start
-0:23 - 0:24                     "\\"
-0:24 - 0:35                     reg_exp_unicode_escape_sequence
-0:24 - 0:25                       "u"
-0:25 - 0:29                       digits: hex_lead_surrogate
-0:25 - 0:29                         hex4_digits
-0:25 - 0:26                           hex_digit `D`
-0:26 - 0:27                           hex_digit `8`
-0:27 - 0:28                           hex_digit `0`
-0:28 - 0:29                           hex_digit `1`
-0:29 - 0:31                       "\\u"
-0:31 - 0:35                       digits: hex_trail_surrogate
-0:31 - 0:35                         hex4_digits
-0:31 - 0:32                           hex_digit `D`
-0:32 - 0:33                           hex_digit `C`
-0:33 - 0:34                           hex_digit `0`
-0:34 - 0:35                           hex_digit `0`
+0:23 - 0:35                   reg_exp_unicode_escape_sequence
+0:23 - 0:25                     "\\u"
+0:25 - 0:29                     digits: hex_lead_surrogate
+0:25 - 0:29                       hex4_digits `D801`
+0:29 - 0:31                     "\\u"
+0:31 - 0:35                     digits: hex_trail_surrogate
+0:31 - 0:35                       hex4_digits `DC00`
 0:35 - 0:36                 ">"
 0:36 - 0:37             body: disjunction
 0:36 - 0:37               alternative
@@ -343,10 +318,7 @@ Ordinary group names preserve supplementary start and continuation characters
 0:2  - 0:12               group_name
 0:2  - 0:3                  "<"
 0:3  - 0:11                 name: reg_exp_identifier_name
-0:3  - 0:7                    reg_exp_identifier_start
-0:3  - 0:7                      unicode_surrogate_pair `𑶰`
-0:7  - 0:11                   reg_exp_identifier_part
-0:7  - 0:11                     unicode_surrogate_pair `𑷠`
+0:3  - 0:11                   identifier_text `𑶰𑷠`
 0:11 - 0:12                 ">"
 0:12 - 0:13             body: disjunction
 0:12 - 0:13               alternative
@@ -375,16 +347,10 @@ Escaped identifier code points preserve syntax before identifier validity checks
 0:2  - 0:10               group_name
 0:2  - 0:3                  "<"
 0:3  - 0:9                  name: reg_exp_identifier_name
-0:3  - 0:9                    reg_exp_identifier_start
-0:3  - 0:4                      "\\"
-0:4  - 0:9                      reg_exp_unicode_escape_sequence
-0:4  - 0:5                        "u"
-0:5  - 0:9                        digits: hex_non_surrogate
-0:5  - 0:9                          hex4_digits
-0:5  - 0:6                            hex_digit `0`
-0:6  - 0:7                            hex_digit `0`
-0:7  - 0:8                            hex_digit `3`
-0:8  - 0:9                            hex_digit `0`
+0:3  - 0:9                    reg_exp_unicode_escape_sequence
+0:3  - 0:5                      "\\u"
+0:5  - 0:9                      digits: hex_non_surrogate
+0:5  - 0:9                        hex4_digits `0030`
 0:9  - 0:10                 ">"
 0:10 - 0:11             body: disjunction
 0:10 - 0:11               alternative
@@ -409,18 +375,13 @@ ECMAScript — Supplementary identifier 𐀀
           (group_specifier
             (group_name
               name: (reg_exp_identifier_name
-                (reg_exp_identifier_start
-                  (unicode_surrogate_pair)))))))
+                (identifier_text))))))
       (term
         operand: (extended_atom
           (group_specifier
             (group_name
               name: (reg_exp_identifier_name
-                (reg_exp_identifier_start
-                  (identifier_start_char
-                    (unicode_id_start)))
-                (reg_exp_identifier_part
-                  (unicode_surrogate_pair))))))))))
+                (identifier_text)))))))))
 
 ==================
 ECMAScript — Supplementary identifier 􏿿
@@ -437,18 +398,13 @@ ECMAScript — Supplementary identifier 􏿿
           (group_specifier
             (group_name
               name: (reg_exp_identifier_name
-                (reg_exp_identifier_start
-                  (unicode_surrogate_pair)))))))
+                (identifier_text))))))
       (term
         operand: (extended_atom
           (group_specifier
             (group_name
               name: (reg_exp_identifier_name
-                (reg_exp_identifier_start
-                  (identifier_start_char
-                    (unicode_id_start)))
-                (reg_exp_identifier_part
-                  (unicode_surrogate_pair))))))))))
+                (identifier_text)))))))))
 
 ==================
 Group names retain source spelling without semantic validation
@@ -492,12 +448,7 @@ ECMAScript Unicode 18 identifier characters retain their roles in definitions an
 0:2  - 0:8                group_name
 0:2  - 0:3                  "<"
 0:3  - 0:7                  name: reg_exp_identifier_name
-0:3  - 0:5                    reg_exp_identifier_start
-0:3  - 0:5                      identifier_start_char
-0:3  - 0:5                        unicode_id_start `՘`
-0:5  - 0:7                    reg_exp_identifier_part
-0:5  - 0:7                      identifier_part_char
-0:5  - 0:7                        unicode_id_continue `׈`
+0:3  - 0:7                    identifier_text `՘׈`
 0:7  - 0:8                  ">"
 0:8  - 0:9              body: disjunction
 0:8  - 0:9                alternative
@@ -508,18 +459,12 @@ ECMAScript Unicode 18 identifier characters retain their roles in definitions an
 0:9  - 0:10             ")"
 0:10 - 0:18         term
 0:10 - 0:18           operand: extended_atom
-0:10 - 0:11             "\\"
-0:11 - 0:18             atom_escape
-0:11 - 0:12               "k"
+0:10 - 0:18             atom_escape
+0:10 - 0:12               "\\k"
 0:12 - 0:18               group_name
 0:12 - 0:13                 "<"
 0:13 - 0:17                 name: reg_exp_identifier_name
-0:13 - 0:15                   reg_exp_identifier_start
-0:13 - 0:15                     identifier_start_char
-0:13 - 0:15                       unicode_id_start `՘`
-0:15 - 0:17                   reg_exp_identifier_part
-0:15 - 0:17                     identifier_part_char
-0:15 - 0:17                       unicode_id_continue `׈`
+0:13 - 0:17                   identifier_text `՘׈`
 0:17 - 0:18                 ">"
 
 ==================
@@ -541,9 +486,7 @@ Unescaped group names accept Unicode identifiers and dollar underscore
 0:2  - 0:7                group_name
 0:2  - 0:3                  "<"
 0:3  - 0:6                  name: reg_exp_identifier_name
-0:3  - 0:6                    reg_exp_identifier_start
-0:3  - 0:6                      identifier_start_char
-0:3  - 0:6                        unicode_id_start `名`
+0:3  - 0:6                    identifier_text `名`
 0:6  - 0:7                  ">"
 0:7  - 0:8              body: disjunction
 0:7  - 0:8                alternative
@@ -560,11 +503,7 @@ Unescaped group names accept Unicode identifiers and dollar underscore
 0:11 - 0:18               group_name
 0:11 - 0:12                 "<"
 0:12 - 0:17                 name: reg_exp_identifier_name
-0:12 - 0:16                   reg_exp_identifier_start
-0:12 - 0:16                     unicode_surrogate_pair `𐐀`
-0:16 - 0:17                   reg_exp_identifier_part
-0:16 - 0:17                     identifier_part_char
-0:16 - 0:17                       unicode_id_continue `x`
+0:12 - 0:17                   identifier_text `𐐀x`
 0:17 - 0:18                 ">"
 0:18 - 0:19             body: disjunction
 0:18 - 0:19               alternative
@@ -581,15 +520,7 @@ Unescaped group names accept Unicode identifiers and dollar underscore
 0:22 - 0:27               group_name
 0:22 - 0:23                 "<"
 0:23 - 0:26                 name: reg_exp_identifier_name
-0:23 - 0:24                   reg_exp_identifier_start
-0:23 - 0:24                     identifier_start_char
-0:23 - 0:24                       "$"
-0:24 - 0:25                   reg_exp_identifier_part
-0:24 - 0:25                     identifier_part_char
-0:24 - 0:25                       unicode_id_continue `_`
-0:25 - 0:26                   reg_exp_identifier_part
-0:25 - 0:26                     identifier_part_char
-0:25 - 0:26                       unicode_id_continue `0`
+0:23 - 0:26                   identifier_text `$_0`
 0:26 - 0:27                 ">"
 0:27 - 0:28             body: disjunction
 0:27 - 0:28               alternative
@@ -618,18 +549,7 @@ Group names allow join control characters after the first character
 0:2  - 0:12               group_name
 0:2  - 0:3                  "<"
 0:3  - 0:11                 name: reg_exp_identifier_name
-0:3  - 0:4                    reg_exp_identifier_start
-0:3  - 0:4                      identifier_start_char
-0:3  - 0:4                        unicode_id_start `a`
-0:4  - 0:7                    reg_exp_identifier_part
-0:4  - 0:7                      identifier_part_char
-0:4  - 0:7                        unicode_id_continue `‌`
-0:7  - 0:10                   reg_exp_identifier_part
-0:7  - 0:10                     identifier_part_char
-0:7  - 0:10                       unicode_id_continue `‍`
-0:10 - 0:11                   reg_exp_identifier_part
-0:10 - 0:11                     identifier_part_char
-0:10 - 0:11                       unicode_id_continue `b`
+0:3  - 0:11                   identifier_text `a‌‍b`
 0:11 - 0:12                 ">"
 0:12 - 0:13             body: disjunction
 0:12 - 0:13               alternative
@@ -1047,24 +967,17 @@ Ordinary raw supplementary names preserve surrogate-pair syntax before early err
 0:2  - 0:12               group_name
 0:2  - 0:3                  "<"
 0:3  - 0:11                 name: reg_exp_identifier_name
-0:3  - 0:7                    reg_exp_identifier_start
-0:3  - 0:7                      unicode_surrogate_pair `😀`
-0:7  - 0:11                   reg_exp_identifier_part
-0:7  - 0:11                     unicode_surrogate_pair `𐐀`
+0:3  - 0:11                   identifier_text `😀𐐀`
 0:11 - 0:12                 ">"
 0:12 - 0:13             ")"
 0:13 - 0:25         term
 0:13 - 0:25           operand: extended_atom
-0:13 - 0:14             "\\"
-0:14 - 0:25             atom_escape
-0:14 - 0:15               "k"
+0:13 - 0:25             atom_escape
+0:13 - 0:15               "\\k"
 0:15 - 0:25               group_name
 0:15 - 0:16                 "<"
 0:16 - 0:24                 name: reg_exp_identifier_name
-0:16 - 0:20                   reg_exp_identifier_start
-0:16 - 0:20                     unicode_surrogate_pair `😀`
-0:20 - 0:24                   reg_exp_identifier_part
-0:20 - 0:24                     unicode_surrogate_pair `𐐀`
+0:16 - 0:24                   identifier_text `😀𐐀`
 0:24 - 0:25                 ">"
 
 ==================
@@ -1244,28 +1157,14 @@ Empty group bodies are absent in every group form
 0:8  - 0:14               group_name
 0:8  - 0:9                  "<"
 0:9  - 0:13                 name: reg_exp_identifier_name
-0:9  - 0:10                   reg_exp_identifier_start
-0:9  - 0:10                     identifier_start_char
-0:9  - 0:10                       unicode_id_start `n`
-0:10 - 0:11                   reg_exp_identifier_part
-0:10 - 0:11                     identifier_part_char
-0:10 - 0:11                       unicode_id_continue `a`
-0:11 - 0:12                   reg_exp_identifier_part
-0:11 - 0:12                     identifier_part_char
-0:11 - 0:12                       unicode_id_continue `m`
-0:12 - 0:13                   reg_exp_identifier_part
-0:12 - 0:13                     identifier_part_char
-0:12 - 0:13                       unicode_id_continue `e`
+0:9  - 0:13                   identifier_text `name`
 0:13 - 0:14                 ">"
 0:14 - 0:15             ")"
 0:15 - 0:22         term
 0:15 - 0:22           operand: extended_atom
 0:15 - 0:16             "("
 0:16 - 0:17             "?"
-0:17 - 0:20             enable: regular_expression_modifiers
-0:17 - 0:18               regular_expression_modifier `i`
-0:18 - 0:19               regular_expression_modifier `m`
-0:19 - 0:20               regular_expression_modifier `s`
+0:17 - 0:20             enable: regular_expression_modifiers `ims`
 0:20 - 0:21             ":"
 0:21 - 0:22             ")"
 0:22 - 0:29         term
@@ -1273,9 +1172,7 @@ Empty group bodies are absent in every group form
 0:22 - 0:23             "("
 0:23 - 0:24             "?"
 0:24 - 0:25             "-"
-0:25 - 0:27             disable: regular_expression_modifiers
-0:25 - 0:26               regular_expression_modifier `i`
-0:26 - 0:27               regular_expression_modifier `m`
+0:25 - 0:27             disable: regular_expression_modifiers `im`
 0:27 - 0:28             ":"
 0:28 - 0:29             ")"
 

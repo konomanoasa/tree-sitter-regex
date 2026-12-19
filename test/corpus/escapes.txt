@@ -11,105 +11,84 @@ Common character escapes preserve their syntactic categories
 0:0  - 0:40       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  control_escape `f`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  control_escape `\\f`
 0:2  - 0:4          term
 0:2  - 0:4            operand: extended_atom
-0:2  - 0:3              "\\"
-0:3  - 0:4              atom_escape
-0:3  - 0:4                character_escape
-0:3  - 0:4                  control_escape `n`
+0:2  - 0:4              atom_escape
+0:2  - 0:4                character_escape
+0:2  - 0:4                  control_escape `\\n`
 0:4  - 0:6          term
 0:4  - 0:6            operand: extended_atom
-0:4  - 0:5              "\\"
-0:5  - 0:6              atom_escape
-0:5  - 0:6                character_escape
-0:5  - 0:6                  control_escape `r`
+0:4  - 0:6              atom_escape
+0:4  - 0:6                character_escape
+0:4  - 0:6                  control_escape `\\r`
 0:6  - 0:8          term
 0:6  - 0:8            operand: extended_atom
-0:6  - 0:7              "\\"
-0:7  - 0:8              atom_escape
-0:7  - 0:8                character_escape
-0:7  - 0:8                  control_escape `t`
+0:6  - 0:8              atom_escape
+0:6  - 0:8                character_escape
+0:6  - 0:8                  control_escape `\\t`
 0:8  - 0:10         term
 0:8  - 0:10           operand: extended_atom
-0:8  - 0:9              "\\"
-0:9  - 0:10             atom_escape
-0:9  - 0:10               character_escape
-0:9  - 0:10                 control_escape `v`
+0:8  - 0:10             atom_escape
+0:8  - 0:10               character_escape
+0:8  - 0:10                 control_escape `\\v`
 0:10 - 0:13         term
 0:10 - 0:13           operand: extended_atom
-0:10 - 0:11             "\\"
-0:11 - 0:13             atom_escape
-0:11 - 0:13               character_escape
-0:11 - 0:12                 "c"
+0:10 - 0:13             atom_escape
+0:10 - 0:13               character_escape
+0:10 - 0:12                 "\\c"
 0:12 - 0:13                 ascii_letter `A`
 0:13 - 0:16         term
 0:13 - 0:16           operand: extended_atom
-0:13 - 0:14             "\\"
-0:14 - 0:16             atom_escape
-0:14 - 0:16               character_escape
-0:14 - 0:15                 "c"
+0:13 - 0:16             atom_escape
+0:13 - 0:16               character_escape
+0:13 - 0:15                 "\\c"
 0:15 - 0:16                 ascii_letter `z`
 0:16 - 0:18         term
 0:16 - 0:18           operand: extended_atom
-0:16 - 0:17             "\\"
-0:17 - 0:18             atom_escape
-0:17 - 0:18               character_escape
-0:17 - 0:18                 "0"
+0:16 - 0:18             atom_escape
+0:16 - 0:18               character_escape
+0:16 - 0:18                 "\\0"
 0:18 - 0:22         term
 0:18 - 0:22           operand: extended_atom
-0:18 - 0:19             "\\"
-0:19 - 0:22             atom_escape
-0:19 - 0:22               character_escape
-0:19 - 0:22                 hex_escape_sequence
-0:19 - 0:20                   "x"
-0:20 - 0:21                   digits: hex_digit `4`
-0:21 - 0:22                   digits: hex_digit `1`
+0:18 - 0:22             atom_escape
+0:18 - 0:22               character_escape
+0:18 - 0:22                 hex_escape_sequence
+0:18 - 0:20                   "\\x"
+0:20 - 0:22                   digits: hex_digits `41`
 0:22 - 0:28         term
 0:22 - 0:28           operand: extended_atom
-0:22 - 0:23             "\\"
-0:23 - 0:28             atom_escape
-0:23 - 0:28               character_escape
-0:23 - 0:28                 reg_exp_unicode_escape_sequence
-0:23 - 0:24                   "u"
-0:24 - 0:28                   digits: hex4_digits
-0:24 - 0:25                     hex_digit `0`
-0:25 - 0:26                     hex_digit `0`
-0:26 - 0:27                     hex_digit `4`
-0:27 - 0:28                     hex_digit `2`
+0:22 - 0:28             atom_escape
+0:22 - 0:28               character_escape
+0:22 - 0:28                 reg_exp_unicode_escape_sequence
+0:22 - 0:24                   "\\u"
+0:24 - 0:28                   digits: hex4_digits `0042`
 0:28 - 0:30         term
 0:28 - 0:30           operand: extended_atom
-0:28 - 0:29             "\\"
-0:29 - 0:30             atom_escape
-0:29 - 0:30               character_class_escape `d`
+0:28 - 0:30             atom_escape
+0:28 - 0:30               character_class_escape `\\d`
 0:30 - 0:32         term
 0:30 - 0:32           operand: extended_atom
-0:30 - 0:31             "\\"
-0:31 - 0:32             atom_escape
-0:31 - 0:32               character_class_escape `D`
+0:30 - 0:32             atom_escape
+0:30 - 0:32               character_class_escape `\\D`
 0:32 - 0:34         term
 0:32 - 0:34           operand: extended_atom
-0:32 - 0:33             "\\"
-0:33 - 0:34             atom_escape
-0:33 - 0:34               character_class_escape `s`
+0:32 - 0:34             atom_escape
+0:32 - 0:34               character_class_escape `\\s`
 0:34 - 0:36         term
 0:34 - 0:36           operand: extended_atom
-0:34 - 0:35             "\\"
-0:35 - 0:36             atom_escape
-0:35 - 0:36               character_class_escape `S`
+0:34 - 0:36             atom_escape
+0:34 - 0:36               character_class_escape `\\S`
 0:36 - 0:38         term
 0:36 - 0:38           operand: extended_atom
-0:36 - 0:37             "\\"
-0:37 - 0:38             atom_escape
-0:37 - 0:38               character_class_escape `w`
+0:36 - 0:38             atom_escape
+0:36 - 0:38               character_class_escape `\\w`
 0:38 - 0:40         term
 0:38 - 0:40           operand: extended_atom
-0:38 - 0:39             "\\"
-0:39 - 0:40             atom_escape
-0:39 - 0:40               character_class_escape `W`
+0:38 - 0:40             atom_escape
+0:38 - 0:40               character_class_escape `\\W`
 
 ==================
 Null escapes can be quantified and followed by an alternative
@@ -124,10 +103,9 @@ Null escapes can be quantified and followed by an alternative
 0:0 - 0:3       alternative
 0:0 - 0:3         term
 0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               character_escape
-0:1 - 0:2                 "0"
+0:0 - 0:2             atom_escape
+0:0 - 0:2               character_escape
+0:0 - 0:2                 "\\0"
 0:2 - 0:3           quantifier: quantifier
 0:2 - 0:3             quantifier_prefix
 0:2 - 0:3               "?"
@@ -135,10 +113,9 @@ Null escapes can be quantified and followed by an alternative
 0:4 - 0:6       alternative
 0:4 - 0:6         term
 0:4 - 0:6           operand: extended_atom
-0:4 - 0:5             "\\"
-0:5 - 0:6             atom_escape
-0:5 - 0:6               character_escape
-0:5 - 0:6                 "0"
+0:4 - 0:6             atom_escape
+0:4 - 0:6               character_escape
+0:4 - 0:6                 "\\0"
 
 ==================
 An escaped backslash prevents the following spelling from becoming an escape
@@ -153,24 +130,20 @@ An escaped backslash prevents the following spelling from becoming an escape
 0:0  - 0:10       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  identity_escape
-0:1  - 0:2                    source_character_identity_escape
-0:1  - 0:2                      source_character `\\`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  identity_escape
+0:0  - 0:2                    source_character_identity_escape `\\\\`
 0:2  - 0:3          term
 0:2  - 0:3            operand: extended_atom
 0:2  - 0:3              extended_pattern_character
 0:2  - 0:3                source_character `b`
 0:3  - 0:5          term
 0:3  - 0:5            operand: extended_atom
-0:3  - 0:4              "\\"
-0:4  - 0:5              atom_escape
-0:4  - 0:5                character_escape
-0:4  - 0:5                  identity_escape
-0:4  - 0:5                    source_character_identity_escape
-0:4  - 0:5                      source_character `\\`
+0:3  - 0:5              atom_escape
+0:3  - 0:5                character_escape
+0:3  - 0:5                  identity_escape
+0:3  - 0:5                    source_character_identity_escape `\\\\`
 0:5  - 0:6          term
 0:5  - 0:6            operand: extended_atom
 0:5  - 0:6              extended_pattern_character
@@ -205,10 +178,9 @@ A null escape is complete at end of input
 0:0 - 0:2       alternative
 0:0 - 0:2         term
 0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               character_escape
-0:1 - 0:2                 "0"
+0:0 - 0:2             atom_escape
+0:0 - 0:2               character_escape
+0:0 - 0:2                 "\\0"
 
 ==================
 Malformed zero numeric escape uses standard recovery
@@ -232,46 +204,91 @@ Null escape lookahead preserves following nondecimal characters and escapes
 0:0  - 0:16       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  "0"
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  "\\0"
 0:2  - 0:3          term
 0:2  - 0:3            operand: extended_atom
 0:2  - 0:3              extended_pattern_character
 0:2  - 0:3                source_character `a`
 0:3  - 0:5          term
 0:3  - 0:5            operand: extended_atom
-0:3  - 0:4              "\\"
-0:4  - 0:5              atom_escape
-0:4  - 0:5                character_escape
-0:4  - 0:5                  "0"
+0:3  - 0:5              atom_escape
+0:3  - 0:5                character_escape
+0:3  - 0:5                  "\\0"
 0:5  - 0:6          term
 0:5  - 0:6            operand: extended_atom
 0:5  - 0:6              extended_pattern_character
 0:5  - 0:6                source_character `_`
 0:6  - 0:8          term
 0:6  - 0:8            operand: extended_atom
-0:6  - 0:7              "\\"
-0:7  - 0:8              atom_escape
-0:7  - 0:8                character_escape
-0:7  - 0:8                  "0"
+0:6  - 0:8              atom_escape
+0:6  - 0:8                character_escape
+0:6  - 0:8                  "\\0"
 0:8  - 0:12         term
 0:8  - 0:12           operand: extended_atom
 0:8  - 0:12             extended_pattern_character
 0:8  - 0:12               source_character `😀`
 0:12 - 0:14         term
 0:12 - 0:14           operand: extended_atom
-0:12 - 0:13             "\\"
-0:13 - 0:14             atom_escape
-0:13 - 0:14               character_escape
-0:13 - 0:14                 "0"
+0:12 - 0:14             atom_escape
+0:12 - 0:14               character_escape
+0:12 - 0:14                 "\\0"
 0:14 - 0:16         term
 0:14 - 0:16           operand: extended_atom
-0:14 - 0:15             "\\"
-0:15 - 0:16             atom_escape
-0:15 - 0:16               character_escape
-0:15 - 0:16                 "0"
+0:14 - 0:16             atom_escape
+0:14 - 0:16               character_escape
+0:14 - 0:16                 "\\0"
+
+==================
+PCRE2 named Unicode escapes with only padding retain whitespace without digits
+:language(pcre2)
+:cst
+==================
+\N{U+ }
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:7         unicode_escape
+0:0 - 0:2           "\\N"
+0:2 - 0:3           "{"
+0:3 - 0:5           "U+"
+0:5 - 0:6           escape_whitespace ` `
+0:6 - 0:7           "}"
+
+==================
+PCRE2 named Unicode escapes reject an empty argument without padding
+:language(pcre2)
+:error
+==================
+\N{U+}
+---
+
+==================
+PCRE2 named Unicode escapes reject digits after padding
+:language(pcre2)
+:error
+==================
+\N{U+ 41}
+---
+
+==================
+PCRE2 braced hexadecimal escapes require digits even with padding
+:language(pcre2)
+:error
+==================
+\x{ }
+---
+
+==================
+PCRE2 braced octal escapes require digits even with padding
+:language(pcre2)
+:error
+==================
+\o{ }
+---
 
 ==================
 PCRE2 braced escape and reference padding remains source
@@ -327,15 +344,15 @@ PCRE2 rejects a four-digit \u escape spelling a surrogate
 ---
 
 ==================
-A back-reference keeps its spelling
+A BRE reference consumes one digit and leaves the next character as an operand
 :language(posix_bre)
 :cst
 ==================
-\(a\)\1
+\(a\)\12
 ---
 
-0:0 - 0:7   basic_reg_exp
-0:0 - 0:7     bre_branch
+0:0 - 0:8   basic_reg_exp
+0:0 - 0:8     bre_branch
 0:0 - 0:5       bre_expression
 0:0 - 0:5         simple_bre
 0:0 - 0:5           operand: nondupl_bre
@@ -351,7 +368,14 @@ A back-reference keeps its spelling
 0:5 - 0:7       bre_expression
 0:5 - 0:7         simple_bre
 0:5 - 0:7           operand: nondupl_bre
-0:5 - 0:7             backreference `\\1`
+0:5 - 0:7             backreference
+0:5 - 0:6               "\\"
+0:6 - 0:7               group: group_number `1`
+0:7 - 0:8       bre_expression
+0:7 - 0:8         simple_bre
+0:7 - 0:8           operand: nondupl_bre
+0:7 - 0:8             one_char_or_coll_elem_bre
+0:7 - 0:8               ordinary_character `2`
 
 ==================
 Fixed escapes remain atoms in both Python modes
@@ -536,103 +560,63 @@ Ordinary mode keeps surrogate escapes separate and quantifies the trailing escap
 0:0  - 0:49       alternative
 0:0  - 0:6          term
 0:0  - 0:6            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:6              atom_escape
-0:1  - 0:6                character_escape
-0:1  - 0:6                  reg_exp_unicode_escape_sequence
-0:1  - 0:2                    "u"
-0:2  - 0:6                    digits: hex4_digits
-0:2  - 0:3                      hex_digit `D`
-0:3  - 0:4                      hex_digit `8`
-0:4  - 0:5                      hex_digit `0`
-0:5  - 0:6                      hex_digit `0`
+0:0  - 0:6              atom_escape
+0:0  - 0:6                character_escape
+0:0  - 0:6                  reg_exp_unicode_escape_sequence
+0:0  - 0:2                    "\\u"
+0:2  - 0:6                    digits: hex4_digits `D800`
 0:6  - 0:13         term
 0:6  - 0:12           operand: extended_atom
-0:6  - 0:7              "\\"
-0:7  - 0:12             atom_escape
-0:7  - 0:12               character_escape
-0:7  - 0:12                 reg_exp_unicode_escape_sequence
-0:7  - 0:8                    "u"
-0:8  - 0:12                   digits: hex4_digits
-0:8  - 0:9                      hex_digit `D`
-0:9  - 0:10                     hex_digit `C`
-0:10 - 0:11                     hex_digit `0`
-0:11 - 0:12                     hex_digit `0`
+0:6  - 0:12             atom_escape
+0:6  - 0:12               character_escape
+0:6  - 0:12                 reg_exp_unicode_escape_sequence
+0:6  - 0:8                    "\\u"
+0:8  - 0:12                   digits: hex4_digits `DC00`
 0:12 - 0:13           quantifier: quantifier
 0:12 - 0:13             quantifier_prefix
 0:12 - 0:13               "+"
 0:13 - 0:19         term
 0:13 - 0:19           operand: extended_atom
-0:13 - 0:14             "\\"
-0:14 - 0:19             atom_escape
-0:14 - 0:19               character_escape
-0:14 - 0:19                 reg_exp_unicode_escape_sequence
-0:14 - 0:15                   "u"
-0:15 - 0:19                   digits: hex4_digits
-0:15 - 0:16                     hex_digit `D`
-0:16 - 0:17                     hex_digit `8`
-0:17 - 0:18                     hex_digit `0`
-0:18 - 0:19                     hex_digit `0`
+0:13 - 0:19             atom_escape
+0:13 - 0:19               character_escape
+0:13 - 0:19                 reg_exp_unicode_escape_sequence
+0:13 - 0:15                   "\\u"
+0:15 - 0:19                   digits: hex4_digits `D800`
 0:19 - 0:25         term
 0:19 - 0:25           operand: extended_atom
-0:19 - 0:20             "\\"
-0:20 - 0:25             atom_escape
-0:20 - 0:25               character_escape
-0:20 - 0:25                 reg_exp_unicode_escape_sequence
-0:20 - 0:21                   "u"
-0:21 - 0:25                   digits: hex4_digits
-0:21 - 0:22                     hex_digit `D`
-0:22 - 0:23                     hex_digit `8`
-0:23 - 0:24                     hex_digit `0`
-0:24 - 0:25                     hex_digit `1`
+0:19 - 0:25             atom_escape
+0:19 - 0:25               character_escape
+0:19 - 0:25                 reg_exp_unicode_escape_sequence
+0:19 - 0:21                   "\\u"
+0:21 - 0:25                   digits: hex4_digits `D801`
 0:25 - 0:31         term
 0:25 - 0:31           operand: extended_atom
-0:25 - 0:26             "\\"
-0:26 - 0:31             atom_escape
-0:26 - 0:31               character_escape
-0:26 - 0:31                 reg_exp_unicode_escape_sequence
-0:26 - 0:27                   "u"
-0:27 - 0:31                   digits: hex4_digits
-0:27 - 0:28                     hex_digit `D`
-0:28 - 0:29                     hex_digit `C`
-0:29 - 0:30                     hex_digit `0`
-0:30 - 0:31                     hex_digit `0`
+0:25 - 0:31             atom_escape
+0:25 - 0:31               character_escape
+0:25 - 0:31                 reg_exp_unicode_escape_sequence
+0:25 - 0:27                   "\\u"
+0:27 - 0:31                   digits: hex4_digits `DC00`
 0:31 - 0:37         term
 0:31 - 0:37           operand: extended_atom
-0:31 - 0:32             "\\"
-0:32 - 0:37             atom_escape
-0:32 - 0:37               character_escape
-0:32 - 0:37                 reg_exp_unicode_escape_sequence
-0:32 - 0:33                   "u"
-0:33 - 0:37                   digits: hex4_digits
-0:33 - 0:34                     hex_digit `D`
-0:34 - 0:35                     hex_digit `C`
-0:35 - 0:36                     hex_digit `0`
-0:36 - 0:37                     hex_digit `0`
+0:31 - 0:37             atom_escape
+0:31 - 0:37               character_escape
+0:31 - 0:37                 reg_exp_unicode_escape_sequence
+0:31 - 0:33                   "\\u"
+0:33 - 0:37                   digits: hex4_digits `DC00`
 0:37 - 0:43         term
 0:37 - 0:43           operand: extended_atom
-0:37 - 0:38             "\\"
-0:38 - 0:43             atom_escape
-0:38 - 0:43               character_escape
-0:38 - 0:43                 reg_exp_unicode_escape_sequence
-0:38 - 0:39                   "u"
-0:39 - 0:43                   digits: hex4_digits
-0:39 - 0:40                     hex_digit `D`
-0:40 - 0:41                     hex_digit `b`
-0:41 - 0:42                     hex_digit `F`
-0:42 - 0:43                     hex_digit `f`
+0:37 - 0:43             atom_escape
+0:37 - 0:43               character_escape
+0:37 - 0:43                 reg_exp_unicode_escape_sequence
+0:37 - 0:39                   "\\u"
+0:39 - 0:43                   digits: hex4_digits `DbFf`
 0:43 - 0:49         term
 0:43 - 0:49           operand: extended_atom
-0:43 - 0:44             "\\"
-0:44 - 0:49             atom_escape
-0:44 - 0:49               character_escape
-0:44 - 0:49                 reg_exp_unicode_escape_sequence
-0:44 - 0:45                   "u"
-0:45 - 0:49                   digits: hex4_digits
-0:45 - 0:46                     hex_digit `d`
-0:46 - 0:47                     hex_digit `F`
-0:47 - 0:48                     hex_digit `f`
-0:48 - 0:49                     hex_digit `f`
+0:43 - 0:49             atom_escape
+0:43 - 0:49               character_escape
+0:43 - 0:49                 reg_exp_unicode_escape_sequence
+0:43 - 0:45                   "\\u"
+0:45 - 0:49                   digits: hex4_digits `dFff`
 
 ==================
 PCRE2 quotation leaves the last character as the repeated operand
@@ -966,29 +950,22 @@ Fixed width hexadecimal escapes leave subsequent digits as literals
 0:0  - 0:12       alternative
 0:0  - 0:4          term
 0:0  - 0:4            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:4              atom_escape
-0:1  - 0:4                character_escape
-0:1  - 0:4                  hex_escape_sequence
-0:1  - 0:2                    "x"
-0:2  - 0:3                    digits: hex_digit `4`
-0:3  - 0:4                    digits: hex_digit `1`
+0:0  - 0:4              atom_escape
+0:0  - 0:4                character_escape
+0:0  - 0:4                  hex_escape_sequence
+0:0  - 0:2                    "\\x"
+0:2  - 0:4                    digits: hex_digits `41`
 0:4  - 0:5          term
 0:4  - 0:5            operand: extended_atom
 0:4  - 0:5              extended_pattern_character
 0:4  - 0:5                source_character `2`
 0:5  - 0:11         term
 0:5  - 0:11           operand: extended_atom
-0:5  - 0:6              "\\"
-0:6  - 0:11             atom_escape
-0:6  - 0:11               character_escape
-0:6  - 0:11                 reg_exp_unicode_escape_sequence
-0:6  - 0:7                    "u"
-0:7  - 0:11                   digits: hex4_digits
-0:7  - 0:8                      hex_digit `0`
-0:8  - 0:9                      hex_digit `0`
-0:9  - 0:10                     hex_digit `4`
-0:10 - 0:11                     hex_digit `2`
+0:5  - 0:11             atom_escape
+0:5  - 0:11               character_escape
+0:5  - 0:11                 reg_exp_unicode_escape_sequence
+0:5  - 0:7                    "\\u"
+0:7  - 0:11                   digits: hex4_digits `0042`
 0:11 - 0:12         term
 0:11 - 0:12           operand: extended_atom
 0:11 - 0:12             extended_pattern_character
@@ -1038,25 +1015,18 @@ Hexadecimal and Unicode escapes own fixed introducers and digit fields (ECMAScri
 0:0  - 0:10       alternative
 0:0  - 0:4          term
 0:0  - 0:4            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:4              atom_escape
-0:1  - 0:4                character_escape
-0:1  - 0:4                  hex_escape_sequence
-0:1  - 0:2                    "x"
-0:2  - 0:3                    digits: hex_digit `4`
-0:3  - 0:4                    digits: hex_digit `1`
+0:0  - 0:4              atom_escape
+0:0  - 0:4                character_escape
+0:0  - 0:4                  hex_escape_sequence
+0:0  - 0:2                    "\\x"
+0:2  - 0:4                    digits: hex_digits `41`
 0:4  - 0:10         term
 0:4  - 0:10           operand: extended_atom
-0:4  - 0:5              "\\"
-0:5  - 0:10             atom_escape
-0:5  - 0:10               character_escape
-0:5  - 0:10                 reg_exp_unicode_escape_sequence
-0:5  - 0:6                    "u"
-0:6  - 0:10                   digits: hex4_digits
-0:6  - 0:7                      hex_digit `0`
-0:7  - 0:8                      hex_digit `0`
-0:8  - 0:9                      hex_digit `4`
-0:9  - 0:10                     hex_digit `2`
+0:4  - 0:10             atom_escape
+0:4  - 0:10               character_escape
+0:4  - 0:10                 reg_exp_unicode_escape_sequence
+0:4  - 0:6                    "\\u"
+0:6  - 0:10                   digits: hex4_digits `0042`
 
 ==================
 Hexadecimal and Unicode escapes own fixed introducers and digit fields (Python)
@@ -1132,124 +1102,94 @@ Every syntax character and the literal delimiter can be escaped
 0:0  - 0:30       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  identity_escape
-0:1  - 0:2                    source_character_identity_escape
-0:1  - 0:2                      source_character `^`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  identity_escape
+0:0  - 0:2                    source_character_identity_escape `\\^`
 0:2  - 0:4          term
 0:2  - 0:4            operand: extended_atom
-0:2  - 0:3              "\\"
-0:3  - 0:4              atom_escape
-0:3  - 0:4                character_escape
-0:3  - 0:4                  identity_escape
-0:3  - 0:4                    source_character_identity_escape
-0:3  - 0:4                      source_character `$`
+0:2  - 0:4              atom_escape
+0:2  - 0:4                character_escape
+0:2  - 0:4                  identity_escape
+0:2  - 0:4                    source_character_identity_escape `\\$`
 0:4  - 0:6          term
 0:4  - 0:6            operand: extended_atom
-0:4  - 0:5              "\\"
-0:5  - 0:6              atom_escape
-0:5  - 0:6                character_escape
-0:5  - 0:6                  identity_escape
-0:5  - 0:6                    source_character_identity_escape
-0:5  - 0:6                      source_character `\\`
+0:4  - 0:6              atom_escape
+0:4  - 0:6                character_escape
+0:4  - 0:6                  identity_escape
+0:4  - 0:6                    source_character_identity_escape `\\\\`
 0:6  - 0:8          term
 0:6  - 0:8            operand: extended_atom
-0:6  - 0:7              "\\"
-0:7  - 0:8              atom_escape
-0:7  - 0:8                character_escape
-0:7  - 0:8                  identity_escape
-0:7  - 0:8                    source_character_identity_escape
-0:7  - 0:8                      source_character `.`
+0:6  - 0:8              atom_escape
+0:6  - 0:8                character_escape
+0:6  - 0:8                  identity_escape
+0:6  - 0:8                    source_character_identity_escape `\\.`
 0:8  - 0:10         term
 0:8  - 0:10           operand: extended_atom
-0:8  - 0:9              "\\"
-0:9  - 0:10             atom_escape
-0:9  - 0:10               character_escape
-0:9  - 0:10                 identity_escape
-0:9  - 0:10                   source_character_identity_escape
-0:9  - 0:10                     source_character `*`
+0:8  - 0:10             atom_escape
+0:8  - 0:10               character_escape
+0:8  - 0:10                 identity_escape
+0:8  - 0:10                   source_character_identity_escape `\\*`
 0:10 - 0:12         term
 0:10 - 0:12           operand: extended_atom
-0:10 - 0:11             "\\"
-0:11 - 0:12             atom_escape
-0:11 - 0:12               character_escape
-0:11 - 0:12                 identity_escape
-0:11 - 0:12                   source_character_identity_escape
-0:11 - 0:12                     source_character `+`
+0:10 - 0:12             atom_escape
+0:10 - 0:12               character_escape
+0:10 - 0:12                 identity_escape
+0:10 - 0:12                   source_character_identity_escape `\\+`
 0:12 - 0:14         term
 0:12 - 0:14           operand: extended_atom
-0:12 - 0:13             "\\"
-0:13 - 0:14             atom_escape
-0:13 - 0:14               character_escape
-0:13 - 0:14                 identity_escape
-0:13 - 0:14                   source_character_identity_escape
-0:13 - 0:14                     source_character `?`
+0:12 - 0:14             atom_escape
+0:12 - 0:14               character_escape
+0:12 - 0:14                 identity_escape
+0:12 - 0:14                   source_character_identity_escape `\\?`
 0:14 - 0:16         term
 0:14 - 0:16           operand: extended_atom
-0:14 - 0:15             "\\"
-0:15 - 0:16             atom_escape
-0:15 - 0:16               character_escape
-0:15 - 0:16                 identity_escape
-0:15 - 0:16                   source_character_identity_escape
-0:15 - 0:16                     source_character `(`
+0:14 - 0:16             atom_escape
+0:14 - 0:16               character_escape
+0:14 - 0:16                 identity_escape
+0:14 - 0:16                   source_character_identity_escape `\\(`
 0:16 - 0:18         term
 0:16 - 0:18           operand: extended_atom
-0:16 - 0:17             "\\"
-0:17 - 0:18             atom_escape
-0:17 - 0:18               character_escape
-0:17 - 0:18                 identity_escape
-0:17 - 0:18                   source_character_identity_escape
-0:17 - 0:18                     source_character `)`
+0:16 - 0:18             atom_escape
+0:16 - 0:18               character_escape
+0:16 - 0:18                 identity_escape
+0:16 - 0:18                   source_character_identity_escape `\\)`
 0:18 - 0:20         term
 0:18 - 0:20           operand: extended_atom
-0:18 - 0:19             "\\"
-0:19 - 0:20             atom_escape
-0:19 - 0:20               character_escape
-0:19 - 0:20                 identity_escape
-0:19 - 0:20                   source_character_identity_escape
-0:19 - 0:20                     source_character `[`
+0:18 - 0:20             atom_escape
+0:18 - 0:20               character_escape
+0:18 - 0:20                 identity_escape
+0:18 - 0:20                   source_character_identity_escape `\\[`
 0:20 - 0:22         term
 0:20 - 0:22           operand: extended_atom
-0:20 - 0:21             "\\"
-0:21 - 0:22             atom_escape
-0:21 - 0:22               character_escape
-0:21 - 0:22                 identity_escape
-0:21 - 0:22                   source_character_identity_escape
-0:21 - 0:22                     source_character `]`
+0:20 - 0:22             atom_escape
+0:20 - 0:22               character_escape
+0:20 - 0:22                 identity_escape
+0:20 - 0:22                   source_character_identity_escape `\\]`
 0:22 - 0:24         term
 0:22 - 0:24           operand: extended_atom
-0:22 - 0:23             "\\"
-0:23 - 0:24             atom_escape
-0:23 - 0:24               character_escape
-0:23 - 0:24                 identity_escape
-0:23 - 0:24                   source_character_identity_escape
-0:23 - 0:24                     source_character `{`
+0:22 - 0:24             atom_escape
+0:22 - 0:24               character_escape
+0:22 - 0:24                 identity_escape
+0:22 - 0:24                   source_character_identity_escape `\\{`
 0:24 - 0:26         term
 0:24 - 0:26           operand: extended_atom
-0:24 - 0:25             "\\"
-0:25 - 0:26             atom_escape
-0:25 - 0:26               character_escape
-0:25 - 0:26                 identity_escape
-0:25 - 0:26                   source_character_identity_escape
-0:25 - 0:26                     source_character `}`
+0:24 - 0:26             atom_escape
+0:24 - 0:26               character_escape
+0:24 - 0:26                 identity_escape
+0:24 - 0:26                   source_character_identity_escape `\\}`
 0:26 - 0:28         term
 0:26 - 0:28           operand: extended_atom
-0:26 - 0:27             "\\"
-0:27 - 0:28             atom_escape
-0:27 - 0:28               character_escape
-0:27 - 0:28                 identity_escape
-0:27 - 0:28                   source_character_identity_escape
-0:27 - 0:28                     source_character `|`
+0:26 - 0:28             atom_escape
+0:26 - 0:28               character_escape
+0:26 - 0:28                 identity_escape
+0:26 - 0:28                   source_character_identity_escape `\\|`
 0:28 - 0:30         term
 0:28 - 0:30           operand: extended_atom
-0:28 - 0:29             "\\"
-0:29 - 0:30             atom_escape
-0:29 - 0:30               character_escape
-0:29 - 0:30                 identity_escape
-0:29 - 0:30                   source_character_identity_escape
-0:29 - 0:30                     source_character `/`
+0:28 - 0:30             atom_escape
+0:28 - 0:30               character_escape
+0:28 - 0:30                 identity_escape
+0:28 - 0:30                   source_character_identity_escape `\\/`
 
 ==================
 PCRE2 quoted plus remains literal after a named reference
@@ -1500,7 +1440,8 @@ PCRE2 hexadecimal octal Unicode and property escapes keep payloads
         digits: (hexadecimal_digits))
       (unicode_property
         (property_escape)
-        name: (property_name))
+        name: (property_name)
+        value: (property_value))
       (unicode_property
         (property_escape)
         name: (property_name)))))
@@ -1673,24 +1614,88 @@ Surrogate escapes require recovery (Rust)
 ---
 
 ==================
-Fixed and braced hexadecimal escapes preserve source digits (Rust)
+Rust fixed width and braced escapes keep contiguous digits and leading zeroes
 :language(rs_regex)
+:cst
 ==================
-\x0A\U{1F600}
+\x0A\U{1F600}\x{0041}
 ---
 
-(pattern
-  body: (alternation
-    (concatenation
-      (hex_escape
-        digits: (hex_digit)
-        digits: (hex_digit))
-      (hex_escape
-        digits: (hex_digit)
-        digits: (hex_digit)
-        digits: (hex_digit)
-        digits: (hex_digit)
-        digits: (hex_digit)))))
+0:0  - 0:21   pattern
+0:0  - 0:21     body: alternation
+0:0  - 0:21       concatenation
+0:0  - 0:4          hex_escape
+0:0  - 0:2            "\\x"
+0:2  - 0:4            digits: hex_digits `0A`
+0:4  - 0:13         hex_escape
+0:4  - 0:6            "\\U"
+0:6  - 0:7            "{"
+0:7  - 0:12           digits: hex_digits `1F600`
+0:12 - 0:13           "}"
+0:13 - 0:21         hex_escape
+0:13 - 0:15           "\\x"
+0:15 - 0:16           "{"
+0:16 - 0:20           digits: hex_digits `0041`
+0:20 - 0:21           "}"
+
+==================
+PCRE2 property names and values are separated by the source operator
+:language(pcre2)
+:cst
+==================
+\p{Script=Greek}\p{Script:Greek}
+---
+
+0:0  - 0:32   pattern
+0:0  - 0:32     body: alternation
+0:0  - 0:32       concatenation
+0:0  - 0:16         unicode_property
+0:0  - 0:2            property_escape `\\p`
+0:2  - 0:3            "{"
+0:3  - 0:9            name: property_name `Script`
+0:9  - 0:10           "="
+0:10 - 0:15           value: property_value `Greek`
+0:15 - 0:16           "}"
+0:16 - 0:32         unicode_property
+0:16 - 0:18           property_escape `\\p`
+0:18 - 0:19           "{"
+0:19 - 0:25           name: property_name `Script`
+0:25 - 0:26           ":"
+0:26 - 0:31           value: property_value `Greek`
+0:31 - 0:32           "}"
+
+==================
+Unbraced Unicode properties consume one character even at a class delimiter (Rust)
+:language(rs_regex)
+:cst
+==================
+\p1\P🍄[\p]]
+---
+
+0:0  - 0:14   pattern
+0:0  - 0:14     body: alternation
+0:0  - 0:14       concatenation
+0:0  - 0:3          unicode_class
+0:0  - 0:2            "\\p"
+0:2  - 0:3            name: property_text `1`
+0:3  - 0:9          unicode_class
+0:3  - 0:5            "\\P"
+0:5  - 0:9            name: property_text `🍄`
+0:9  - 0:14         character_class
+0:9  - 0:10           "["
+0:10 - 0:13           class_union
+0:10 - 0:13             unicode_class
+0:10 - 0:12               "\\p"
+0:12 - 0:13               name: property_text `]`
+0:13 - 0:14           "]"
+
+==================
+A backslash cannot name an unbraced Unicode property (Rust)
+:language(rs_regex)
+:error
+==================
+\p\d
+---
 
 ==================
 Braced Unicode properties preserve non-ASCII name, value, and whitespace (Rust)

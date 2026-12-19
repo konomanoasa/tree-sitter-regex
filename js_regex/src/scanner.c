@@ -20,10 +20,6 @@ static bool is_ascii_digit(int32_t character) {
   return character >= '0' && character <= '9';
 }
 
-static bool is_octal_digit(int32_t character) {
-  return character >= '0' && character <= '7';
-}
-
 static bool is_hexadecimal_digit(int32_t character) {
   return is_ascii_digit(character) ||
     (character >= 'A' && character <= 'F') ||
@@ -80,34 +76,6 @@ static bool emit(TSLexer *lexer, const bool *valid, enum TokenType token) {
   return true;
 }
 
-static bool expects_digit_escape(const bool *valid) {
-  return valid[DECIMAL_START] ||
-    valid[NULL_ZERO] ||
-    valid[OCTAL_ZERO] ||
-    valid[OCTAL_NONZERO] ||
-    valid[OCTAL_ZERO_TWO] ||
-    valid[OCTAL_FOUR_TWO] ||
-    valid[OCTAL_ZERO_THREE] ||
-    valid[IDENTITY_SOURCE];
-}
-
-static bool expects_unicode_escape(const bool *valid) {
-  return valid[UNICODE_FIXED_START] ||
-    valid[UNICODE_PAIR_START] ||
-    valid[UNICODE_LEAD_START] ||
-    valid[UNICODE_TRAIL_START] ||
-    valid[UNICODE_NON_SURROGATE_START] ||
-    valid[UNICODE_CODE_POINT_START];
-}
-
-static bool expects_escaped_character(const bool *valid) {
-  return valid[IDENTITY_SOURCE] ||
-    valid[HEX_START] ||
-    valid[CONTROL_START] ||
-    valid[CLASS_CONTROL_START] ||
-    valid[NAMED_REFERENCE_START];
-}
-
 static bool scan_pattern_start(Scanner *scanner, TSLexer *lexer) {
   uint32_t capture_count = 0;
   bool has_named_capture = false;
@@ -149,31 +117,24 @@ static bool scan_pattern_start(Scanner *scanner, TSLexer *lexer) {
 static bool
 scan_digits(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
   const int32_t first = lexer->lookahead;
-  const unsigned octal_limit = first <= '3' ? 3 : 2;
-  uint64_t decimal = 0;
-  bool octal = true;
-  unsigned octal_length = 0;
-  unsigned count = 0;
-  do {
-    int32_t c = lexer->lookahead;
-    if (decimal <= UINT32_MAX) decimal = decimal * 10 + (uint64_t)(c - '0');
-    octal = octal && is_octal_digit(c);
-    if (octal && octal_length < octal_limit) octal_length++;
-    advance(lexer);
-    if (++count == 1) lexer->mark_end(lexer);
-  } while (is_ascii_digit(lexer->lookahead));
-  if (
-    first != '0' && decimal <= scanner->capture_count && valid[DECIMAL_START]
-  ) {
-    return emit(lexer, valid, DECIMAL_START);
+  lexer->mark_end(lexer);
+  advance(lexer);
+  if (first == '0' && !is_ascii_digit(lexer->lookahead)) {
+    lexer->mark_end(lexer);
+    return emit(lexer, valid, NULL_ZERO);
   }
-  if (first == '0' && count == 1) return emit(lexer, valid, NULL_ZERO);
-  if (octal_length == 0) return emit(lexer, valid, IDENTITY_SOURCE);
-  enum TokenType token = octal_length == 3 ? OCTAL_ZERO_THREE
-    : octal_length == 2 ? (first <= '3' ? OCTAL_ZERO_TWO : OCTAL_FOUR_TWO)
-    : first == '0'      ? OCTAL_ZERO
-                        : OCTAL_NONZERO;
-  return emit(lexer, valid, token);
+  if (first != '0' && valid[DECIMAL_START]) {
+    uint64_t decimal = (uint64_t)(first - '0');
+    while (
+      is_ascii_digit(lexer->lookahead) && decimal <= scanner->capture_count
+    ) {
+      decimal = decimal * 10 + (uint64_t)(lexer->lookahead - '0');
+      advance(lexer);
+    }
+    if (decimal <= scanner->capture_count)
+      return emit(lexer, valid, DECIMAL_START);
+  }
+  return first <= '7' && emit(lexer, valid, OCTAL_START);
 }
 
 static bool scan_interval_tail(TSLexer *lexer) {
@@ -249,35 +210,38 @@ static bool scan_pair_separator(TSLexer *lexer, const bool *valid) {
   return emit(lexer, valid, UNICODE_PAIR_SEPARATOR);
 }
 
-static bool scan_literal_backslash(TSLexer *lexer, const bool *valid) {
+static bool
+scan_escape(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
   advance(lexer);
-  lexer->mark_end(lexer);
-  if (lexer->lookahead != 'c') return false;
-  advance(lexer);
-  if (is_ascii_letter(lexer->lookahead)) return false;
-  bool in_class = valid[CLASS_LITERAL_BACKSLASH];
-  if (in_class && is_class_control_letter(lexer->lookahead)) return false;
-  return emit(
-    lexer,
-    valid,
-    in_class ? CLASS_LITERAL_BACKSLASH : LITERAL_BACKSLASH
-  );
-}
-
-static bool scan_escaped_character(
-  const Scanner *scanner,
-  TSLexer *lexer,
-  const bool *valid
-) {
+  if (lexer->eof(lexer)) return false;
   const int32_t c = lexer->lookahead;
+  if (c == 'u') return scan_unicode_escape(lexer, valid);
+  if (is_ascii_digit(c)) return scan_digits(scanner, lexer, valid);
+  if (c == 'c') {
+    lexer->mark_end(lexer);
+    advance(lexer);
+    const bool in_class = valid[CLASS_LITERAL_BACKSLASH];
+    if (is_ascii_letter(lexer->lookahead)) {
+      lexer->mark_end(lexer);
+      return emit(lexer, valid, CONTROL_START);
+    }
+    if (in_class && is_class_control_letter(lexer->lookahead)) {
+      lexer->mark_end(lexer);
+      return emit(lexer, valid, CLASS_CONTROL_START);
+    }
+    return emit(
+      lexer,
+      valid,
+      in_class ? CLASS_LITERAL_BACKSLASH : LITERAL_BACKSLASH
+    );
+  }
+  if (
+    is_one_of("bdDsSwWfnrtv", c) ||
+    (c == 'B' && !valid[CLASS_LITERAL_BACKSLASH])
+  )
+    return false;
   advance(lexer);
   lexer->mark_end(lexer);
-  if (c == 'c') {
-    if (is_ascii_letter(lexer->lookahead))
-      return emit(lexer, valid, CONTROL_START);
-    return is_class_control_letter(lexer->lookahead) &&
-      emit(lexer, valid, CLASS_CONTROL_START);
-  }
   if (c == 'x' && is_hexadecimal_digit(lexer->lookahead)) {
     advance(lexer);
     if (is_hexadecimal_digit(lexer->lookahead))
@@ -285,7 +249,7 @@ static bool scan_escaped_character(
   }
   if (c == 'k' && scanner->has_named_capture)
     return lexer->lookahead == '<' && emit(lexer, valid, NAMED_REFERENCE_START);
-  return !is_one_of("bdDsSwWfnrtv", c) && emit(lexer, valid, IDENTITY_SOURCE);
+  return emit(lexer, valid, IDENTITY_SOURCE);
 }
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
@@ -295,17 +259,11 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   const int32_t c = lexer->lookahead;
   if (c == '\\') {
     if (valid[UNICODE_PAIR_SEPARATOR]) return scan_pair_separator(lexer, valid);
-    if (valid[LITERAL_BACKSLASH] || valid[CLASS_LITERAL_BACKSLASH])
-      return scan_literal_backslash(lexer, valid);
+    return scan_escape(scanner, lexer, valid);
   }
-  if (c == '{' && (valid[QUANTIFIER_OPEN] || valid[LITERAL_OPEN_BRACE]))
-    return scan_brace(lexer, valid);
-  if (is_ascii_digit(c) && expects_digit_escape(valid))
-    return scan_digits(scanner, lexer, valid);
-  if (c == 'u' && expects_unicode_escape(valid))
-    return scan_unicode_escape(lexer, valid);
-  return expects_escaped_character(valid) &&
-    scan_escaped_character(scanner, lexer, valid);
+  return c == '{' &&
+    (valid[QUANTIFIER_OPEN] || valid[LITERAL_OPEN_BRACE]) &&
+    scan_brace(lexer, valid);
 }
 
 void *tree_sitter_js_regex_external_scanner_create(void) {

@@ -1,5 +1,21 @@
 [
   {
+    "type": "backreference",
+    "named": true,
+    "fields": {
+      "group": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "group_number",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "basic_reg_exp",
     "named": true,
     "root": true,
@@ -520,6 +536,10 @@
     "named": false
   },
   {
+    "type": "\\",
+    "named": false
+  },
+  {
     "type": "\\(",
     "named": false
   },
@@ -544,10 +564,6 @@
     "named": false
   },
   {
-    "type": "backreference",
-    "named": true
-  },
-  {
     "type": "class_name",
     "named": true
   },
@@ -561,6 +577,10 @@
   },
   {
     "type": "duplication_count",
+    "named": true
+  },
+  {
+    "type": "group_number",
     "named": true
   },
   {

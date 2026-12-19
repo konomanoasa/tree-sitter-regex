@@ -23,24 +23,24 @@ const immediateParserTimeoutMicros = 1;
 
 const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
 
-test("rs_regex: an unbraced property name occupies one Unicode 18 Letter", () => {
+test("rs_regex: an unbraced property consumes one source character inside and outside classes", () => {
   const parser = new Parser();
   parser.setLanguage(rs_regex);
-  for (const letter of ["L", "λ", "ǅ", "ʰ", "界", "𐐀", "\u0558"]) {
-    const root = parser.parse(`\\p${letter}x[\\P${letter}]`).rootNode;
-    assert.equal(root.hasError, false, letter);
+  for (const name of ["L", "1", "λ", "\u0345", "🍄", "#", " ", "\r\n", "\0"]) {
+    const root = parser.parse(`\\p${name}x[\\P${name}]`).rootNode;
+    assert.equal(root.hasError, false, JSON.stringify(name));
     assert.deepEqual(
       root
         .descendantsOfType("unicode_class")
         .map((node) => node.childForFieldName("name")?.text),
-      [letter, letter],
+      [name, name],
     );
     assert.deepEqual(
       root.descendantsOfType("literal_character").map((node) => node.text),
       ["x"],
     );
   }
-  for (const name of ["", "1", "_", "🍄", "\u0345", "\u2160"]) {
+  for (const name of ["", "{", "\\"]) {
     assert.ok(
       parser.parse(`\\p${name}`).rootNode.hasError,
       JSON.stringify(name),
@@ -317,7 +317,7 @@ test(`js_regex: public escape and set nodes follow its mode`, () => {
   assert.equal(names.has("legacy_octal_escape_sequence"), true);
   assert.equal(names.has("extended_atom"), true);
   assert.equal(names.has("invalid_braced_quantifier"), true);
-  assert.equal(names.has("unicode_surrogate_pair"), true);
+  assert.equal(names.has("identifier_text"), true);
   assert.equal(names.has("unicode_property_value_expression"), false);
   assert.equal(names.has("code_point"), true);
   assert.equal(names.has("class_intersection"), false);

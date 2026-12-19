@@ -510,7 +510,7 @@
         "required": true,
         "types": [
           {
-            "type": "hex_digit",
+            "type": "hex_digits",
             "named": true
           }
         ]
@@ -1133,7 +1133,7 @@
     "named": true
   },
   {
-    "type": "hex_digit",
+    "type": "hex_digits",
     "named": true
   },
   {

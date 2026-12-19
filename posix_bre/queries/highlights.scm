@@ -11,7 +11,9 @@
 
 (quoted_character) @string.escape
 
-(backreference) @string.special.symbol
+(backreference
+  "\\" @string.special.symbol
+  group: (group_number) @string.special.symbol)
 
 [
   (class_name)

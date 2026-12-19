@@ -159,6 +159,67 @@ Basic classes treat doubled ampersands as ordinary members
 0:5 - 0:6               "]"
 
 ==================
+PCRE2 class range endpoints treat g and k escapes as literal characters
+:language(pcre2)
+:cst
+==================
+[\g-\k]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:7         character_class
+0:0 - 0:1           "["
+0:1 - 0:6           class_range
+0:1 - 0:3             start: literal_escape `\\g`
+0:3 - 0:4             "-"
+0:4 - 0:6             end: literal_escape `\\k`
+0:6 - 0:7           "]"
+
+==================
+PCRE2 incomplete and negated POSIX spellings keep ordinary class characters
+:language(pcre2)
+==================
+[:a][^:a:]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character))
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)))))
+
+==================
+PCRE2 rejects a POSIX name outside a character class
+:language(pcre2)
+:error
+==================
+[:alpha:]
+---
+
+==================
+PCRE2 rejects a standalone POSIX collating element
+:language(pcre2)
+:error
+==================
+[.a.]
+---
+
+==================
+PCRE2 rejects a standalone POSIX equivalence class
+:language(pcre2)
+:error
+==================
+[=a=]
+---
+
+==================
 PCRE2 incomplete POSIX ":alpha" prefix stays literal
 :language(pcre2)
 ==================
@@ -1024,26 +1085,19 @@ Class ranges own literal and escaped endpoints (ECMAScript)
 0:3  - 0:4                      source_character `z`
 0:4  - 0:8                  start: class_atom
 0:4  - 0:8                    class_atom_no_dash
-0:4  - 0:5                      "\\"
-0:5  - 0:8                      class_escape
-0:5  - 0:8                        character_escape
-0:5  - 0:8                          hex_escape_sequence
-0:5  - 0:6                            "x"
-0:6  - 0:7                            digits: hex_digit `4`
-0:7  - 0:8                            digits: hex_digit `1`
+0:4  - 0:8                      class_escape
+0:4  - 0:8                        character_escape
+0:4  - 0:8                          hex_escape_sequence
+0:4  - 0:6                            "\\x"
+0:6  - 0:8                            digits: hex_digits `41`
 0:8  - 0:9                  "-"
 0:9  - 0:15                 end: class_atom
 0:9  - 0:15                   class_atom_no_dash
-0:9  - 0:10                     "\\"
-0:10 - 0:15                     class_escape
-0:10 - 0:15                       character_escape
-0:10 - 0:15                         reg_exp_unicode_escape_sequence
-0:10 - 0:11                           "u"
-0:11 - 0:15                           digits: hex4_digits
-0:11 - 0:12                             hex_digit `0`
-0:12 - 0:13                             hex_digit `0`
-0:13 - 0:14                             hex_digit `5`
-0:14 - 0:15                             hex_digit `A`
+0:9  - 0:15                     class_escape
+0:9  - 0:15                       character_escape
+0:9  - 0:15                         reg_exp_unicode_escape_sequence
+0:9  - 0:11                           "\\u"
+0:11 - 0:15                           digits: hex4_digits `005A`
 0:15 - 0:16               "]"
 
 ==================
@@ -1162,44 +1216,34 @@ Class range endpoints preserve escape kinds and leave set validation to the cons
 0:1  - 0:24               nonempty_class_ranges
 0:1  - 0:5                  start: class_atom
 0:1  - 0:5                    class_atom_no_dash
-0:1  - 0:2                      "\\"
-0:2  - 0:5                      class_escape
-0:2  - 0:5                        character_escape
-0:2  - 0:5                          hex_escape_sequence
-0:2  - 0:3                            "x"
-0:3  - 0:4                            digits: hex_digit `4`
-0:4  - 0:5                            digits: hex_digit `1`
+0:1  - 0:5                      class_escape
+0:1  - 0:5                        character_escape
+0:1  - 0:5                          hex_escape_sequence
+0:1  - 0:3                            "\\x"
+0:3  - 0:5                            digits: hex_digits `41`
 0:5  - 0:6                  "-"
 0:6  - 0:12                 end: class_atom
 0:6  - 0:12                   class_atom_no_dash
-0:6  - 0:7                      "\\"
-0:7  - 0:12                     class_escape
-0:7  - 0:12                       character_escape
-0:7  - 0:12                         reg_exp_unicode_escape_sequence
-0:7  - 0:8                            "u"
-0:8  - 0:12                           digits: hex4_digits
-0:8  - 0:9                              hex_digit `0`
-0:9  - 0:10                             hex_digit `0`
-0:10 - 0:11                             hex_digit `5`
-0:11 - 0:12                             hex_digit `a`
+0:6  - 0:12                     class_escape
+0:6  - 0:12                       character_escape
+0:6  - 0:12                         reg_exp_unicode_escape_sequence
+0:6  - 0:8                            "\\u"
+0:8  - 0:12                           digits: hex4_digits `005a`
 0:12 - 0:14                 start: class_atom
 0:12 - 0:14                   class_atom_no_dash
-0:12 - 0:13                     "\\"
-0:13 - 0:14                     class_escape
-0:13 - 0:14                       "b"
+0:12 - 0:14                     class_escape
+0:12 - 0:14                       "\\b"
 0:14 - 0:15                 "-"
 0:15 - 0:18                 end: class_atom
 0:15 - 0:18                   class_atom_no_dash
-0:15 - 0:16                     "\\"
-0:16 - 0:18                     class_escape
-0:16 - 0:18                       character_escape
-0:16 - 0:17                         "c"
+0:15 - 0:18                     class_escape
+0:15 - 0:18                       character_escape
+0:15 - 0:17                         "\\c"
 0:17 - 0:18                         ascii_letter `Z`
 0:18 - 0:20                 start: class_atom
 0:18 - 0:20                   class_atom_no_dash
-0:18 - 0:19                     "\\"
-0:19 - 0:20                     class_escape
-0:19 - 0:20                       character_class_escape `d`
+0:18 - 0:20                     class_escape
+0:18 - 0:20                       character_class_escape `\\d`
 0:20 - 0:21                 "-"
 0:21 - 0:22                 end: class_atom
 0:21 - 0:22                   class_atom_no_dash
@@ -1230,54 +1274,34 @@ Ordinary mode assigns class range endpoints to individual surrogate escapes
 0:1  - 0:26               nonempty_class_ranges
 0:1  - 0:7                  class_atom
 0:1  - 0:7                    class_atom_no_dash
-0:1  - 0:2                      "\\"
-0:2  - 0:7                      class_escape
-0:2  - 0:7                        character_escape
-0:2  - 0:7                          reg_exp_unicode_escape_sequence
-0:2  - 0:3                            "u"
-0:3  - 0:7                            digits: hex4_digits
-0:3  - 0:4                              hex_digit `D`
-0:4  - 0:5                              hex_digit `8`
-0:5  - 0:6                              hex_digit `3`
-0:6  - 0:7                              hex_digit `D`
+0:1  - 0:7                      class_escape
+0:1  - 0:7                        character_escape
+0:1  - 0:7                          reg_exp_unicode_escape_sequence
+0:1  - 0:3                            "\\u"
+0:3  - 0:7                            digits: hex4_digits `D83D`
 0:7  - 0:26                 nonempty_class_ranges_no_dash
 0:7  - 0:13                   start: class_atom_no_dash
-0:7  - 0:8                      "\\"
-0:8  - 0:13                     class_escape
-0:8  - 0:13                       character_escape
-0:8  - 0:13                         reg_exp_unicode_escape_sequence
-0:8  - 0:9                            "u"
-0:9  - 0:13                           digits: hex4_digits
-0:9  - 0:10                             hex_digit `D`
-0:10 - 0:11                             hex_digit `E`
-0:11 - 0:12                             hex_digit `0`
-0:12 - 0:13                             hex_digit `0`
+0:7  - 0:13                     class_escape
+0:7  - 0:13                       character_escape
+0:7  - 0:13                         reg_exp_unicode_escape_sequence
+0:7  - 0:9                            "\\u"
+0:9  - 0:13                           digits: hex4_digits `DE00`
 0:13 - 0:14                   "-"
 0:14 - 0:20                   end: class_atom
 0:14 - 0:20                     class_atom_no_dash
-0:14 - 0:15                       "\\"
-0:15 - 0:20                       class_escape
-0:15 - 0:20                         character_escape
-0:15 - 0:20                           reg_exp_unicode_escape_sequence
-0:15 - 0:16                             "u"
-0:16 - 0:20                             digits: hex4_digits
-0:16 - 0:17                               hex_digit `D`
-0:17 - 0:18                               hex_digit `8`
-0:18 - 0:19                               hex_digit `3`
-0:19 - 0:20                               hex_digit `D`
+0:14 - 0:20                       class_escape
+0:14 - 0:20                         character_escape
+0:14 - 0:20                           reg_exp_unicode_escape_sequence
+0:14 - 0:16                             "\\u"
+0:16 - 0:20                             digits: hex4_digits `D83D`
 0:20 - 0:26                   nonempty_class_ranges
 0:20 - 0:26                     class_atom
 0:20 - 0:26                       class_atom_no_dash
-0:20 - 0:21                         "\\"
-0:21 - 0:26                         class_escape
-0:21 - 0:26                           character_escape
-0:21 - 0:26                             reg_exp_unicode_escape_sequence
-0:21 - 0:22                               "u"
-0:22 - 0:26                               digits: hex4_digits
-0:22 - 0:23                                 hex_digit `D`
-0:23 - 0:24                                 hex_digit `E`
-0:24 - 0:25                                 hex_digit `4`
-0:25 - 0:26                                 hex_digit `F`
+0:20 - 0:26                         class_escape
+0:20 - 0:26                           character_escape
+0:20 - 0:26                             reg_exp_unicode_escape_sequence
+0:20 - 0:22                               "\\u"
+0:22 - 0:26                               digits: hex4_digits `DE4F`
 0:26 - 0:27               "]"
 
 ==================
@@ -1306,10 +1330,9 @@ Non-BMP class endpoints and null escape lookahead preserve exact byte ranges
 0:10 - 0:11               "]"
 0:11 - 0:13         term
 0:11 - 0:13           operand: extended_atom
-0:11 - 0:12             "\\"
-0:12 - 0:13             atom_escape
-0:12 - 0:13               character_escape
-0:12 - 0:13                 "0"
+0:11 - 0:13             atom_escape
+0:11 - 0:13               character_escape
+0:11 - 0:13                 "\\0"
 0:13 - 0:14         term
 0:13 - 0:14           operand: extended_atom
 0:13 - 0:14             extended_pattern_character
@@ -1830,74 +1853,55 @@ Class escapes distinguish backspace and escaped brackets from delimiters
 0:1  - 0:30               nonempty_class_ranges
 0:1  - 0:3                  class_atom
 0:1  - 0:3                    class_atom_no_dash
-0:1  - 0:2                      "\\"
-0:2  - 0:3                      class_escape
-0:2  - 0:3                        "b"
+0:1  - 0:3                      class_escape
+0:1  - 0:3                        "\\b"
 0:3  - 0:30                 nonempty_class_ranges_no_dash
 0:3  - 0:5                    class_atom_no_dash
-0:3  - 0:4                      "\\"
-0:4  - 0:5                      class_escape
-0:4  - 0:5                        character_class_escape `d`
+0:3  - 0:5                      class_escape
+0:3  - 0:5                        character_class_escape `\\d`
 0:5  - 0:7                    class_atom_no_dash
-0:5  - 0:6                      "\\"
-0:6  - 0:7                      class_escape
-0:6  - 0:7                        character_class_escape `s`
+0:5  - 0:7                      class_escape
+0:5  - 0:7                        character_class_escape `\\s`
 0:7  - 0:9                    class_atom_no_dash
-0:7  - 0:8                      "\\"
-0:8  - 0:9                      class_escape
-0:8  - 0:9                        character_class_escape `w`
+0:7  - 0:9                      class_escape
+0:7  - 0:9                        character_class_escape `\\w`
 0:9  - 0:13                   class_atom_no_dash
-0:9  - 0:10                     "\\"
-0:10 - 0:13                     class_escape
-0:10 - 0:13                       character_escape
-0:10 - 0:13                         hex_escape_sequence
-0:10 - 0:11                           "x"
-0:11 - 0:12                           digits: hex_digit `4`
-0:12 - 0:13                           digits: hex_digit `1`
+0:9  - 0:13                     class_escape
+0:9  - 0:13                       character_escape
+0:9  - 0:13                         hex_escape_sequence
+0:9  - 0:11                           "\\x"
+0:11 - 0:13                           digits: hex_digits `41`
 0:13 - 0:19                   class_atom_no_dash
-0:13 - 0:14                     "\\"
-0:14 - 0:19                     class_escape
-0:14 - 0:19                       character_escape
-0:14 - 0:19                         reg_exp_unicode_escape_sequence
-0:14 - 0:15                           "u"
-0:15 - 0:19                           digits: hex4_digits
-0:15 - 0:16                             hex_digit `0`
-0:16 - 0:17                             hex_digit `0`
-0:17 - 0:18                             hex_digit `4`
-0:18 - 0:19                             hex_digit `2`
+0:13 - 0:19                     class_escape
+0:13 - 0:19                       character_escape
+0:13 - 0:19                         reg_exp_unicode_escape_sequence
+0:13 - 0:15                           "\\u"
+0:15 - 0:19                           digits: hex4_digits `0042`
 0:19 - 0:22                   class_atom_no_dash
-0:19 - 0:20                     "\\"
-0:20 - 0:22                     class_escape
-0:20 - 0:22                       character_escape
-0:20 - 0:21                         "c"
+0:19 - 0:22                     class_escape
+0:19 - 0:22                       character_escape
+0:19 - 0:21                         "\\c"
 0:21 - 0:22                         ascii_letter `A`
 0:22 - 0:24                   class_atom_no_dash
-0:22 - 0:23                     "\\"
-0:23 - 0:24                     class_escape
-0:23 - 0:24                       character_escape
-0:23 - 0:24                         "0"
+0:22 - 0:24                     class_escape
+0:22 - 0:24                       character_escape
+0:22 - 0:24                         "\\0"
 0:24 - 0:26                   class_atom_no_dash
-0:24 - 0:25                     "\\"
-0:25 - 0:26                     class_escape
-0:25 - 0:26                       character_escape
-0:25 - 0:26                         identity_escape
-0:25 - 0:26                           source_character_identity_escape
-0:25 - 0:26                             source_character `-`
+0:24 - 0:26                     class_escape
+0:24 - 0:26                       character_escape
+0:24 - 0:26                         identity_escape
+0:24 - 0:26                           source_character_identity_escape `\\-`
 0:26 - 0:28                   class_atom_no_dash
-0:26 - 0:27                     "\\"
-0:27 - 0:28                     class_escape
-0:27 - 0:28                       character_escape
-0:27 - 0:28                         identity_escape
-0:27 - 0:28                           source_character_identity_escape
-0:27 - 0:28                             source_character `]`
+0:26 - 0:28                     class_escape
+0:26 - 0:28                       character_escape
+0:26 - 0:28                         identity_escape
+0:26 - 0:28                           source_character_identity_escape `\\]`
 0:28 - 0:30                   class_atom
 0:28 - 0:30                     class_atom_no_dash
-0:28 - 0:29                       "\\"
-0:29 - 0:30                       class_escape
-0:29 - 0:30                         character_escape
-0:29 - 0:30                           identity_escape
-0:29 - 0:30                             source_character_identity_escape
-0:29 - 0:30                               source_character `[`
+0:28 - 0:30                       class_escape
+0:28 - 0:30                         character_escape
+0:28 - 0:30                           identity_escape
+0:28 - 0:30                             source_character_identity_escape `\\[`
 0:30 - 0:31               "]"
 
 ==================

@@ -74,6 +74,16 @@ test("PCRE2 repaired name and decimal tokens match fresh parses", () => {
 test("PCRE2 repairs preserve lexical context and scope state", () => {
   for (const { source, edit, expectedSource } of [
     {
+      source: String.raw`\N{U+}`,
+      edit: { byte: 5, deleteBytes: 0, insert: "\t" },
+      expectedSource: "\\N{U+\t}",
+    },
+    {
+      source: String.raw`[\g-\j]`,
+      edit: { byte: 5, deleteBytes: 1, insert: "k" },
+      expectedSource: String.raw`[\g-\k]`,
+    },
+    {
       source: "abc(de))xyz",
       edit: { byte: 7, deleteBytes: 1, insert: "" },
       expectedSource: "abc(de)xyz",

@@ -466,7 +466,9 @@ export default grammar({
         ...braced(
           $,
           "U+",
-          field("digits", alias(/[0-9A-Fa-f]+/, $.hexadecimal_digits)),
+          optional(
+            field("digits", alias(/[0-9A-Fa-f]+/, $.hexadecimal_digits)),
+          ),
         ),
       ),
     _braced_hexadecimal: ($) =>
@@ -477,6 +479,12 @@ export default grammar({
         ),
       ),
     _escape_space: ($) => alias(/[ \t]+/, $.escape_whitespace),
+    property_name: () => /[A-Za-z0-9_ \t\n\v\f\r&-]+/,
+    _property_value: ($) =>
+      seq(
+        choice(":", "="),
+        optional(field("value", alias($.property_name, $.property_value))),
+      ),
     unicode_property: ($) =>
       seq(
         alias($._property_prefix, $.property_escape),
@@ -490,9 +498,9 @@ export default grammar({
                 "^",
               ),
             ),
-            field(
-              "name",
-              alias(/[A-Za-z0-9_:= \t\n\v\f\r&-]+/, $.property_name),
+            choice(
+              seq(field("name", $.property_name), repeat($._property_value)),
+              repeat1($._property_value),
             ),
             field("closing", "}"),
           ),

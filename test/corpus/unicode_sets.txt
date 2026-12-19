@@ -86,6 +86,21 @@ PCRE2 an incomplete collating prefix remains an ordinary class operand
         (verbose_whitespace)))))
 
 ==================
+PCRE2 extended classes accept g and k escapes as literal operands
+:language(pcre2)
+==================
+(?[\g|\k])
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (extended_character_class
+        expression: (class_union
+          left: (literal_escape)
+          right: (literal_escape))))))
+
+==================
 PCRE2 extended classes take POSIX class operands outside nested classes
 :language(pcre2)
 ==================

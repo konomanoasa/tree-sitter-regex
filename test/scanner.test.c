@@ -270,9 +270,14 @@ static void test_capture_context_and_failed_scan(void) {
     0
   );
   assert(scanner.capture_count == 2 && scanner.has_named_capture);
-  check_token(&scanner, "2", DECIMAL_START, true, 1);
+  check_token(&scanner, "\\2", DECIMAL_START, true, 1);
   Scanner expected = scanner;
-  check_token(&scanner, "3", DECIMAL_START, false, 0);
+  check_token(&scanner, "\\3", DECIMAL_START, false, 0);
+  check_token(&scanner, "\\377", OCTAL_START, true, 1);
+  check_token(&scanner, "\\0a", NULL_ZERO, true, 2);
+  check_token(&scanner, "\\x41", HEX_START, true, 2);
+  check_token(&scanner, "\\cZ", CONTROL_START, true, 2);
+  check_token(&scanner, "\\.", IDENTITY_SOURCE, true, 2);
   assert(scanner.capture_count == expected.capture_count);
   assert(scanner.has_named_capture == expected.has_named_capture);
   check_token(&scanner, "", PATTERN_START, true, 0);
@@ -312,15 +317,15 @@ static void test_capture_context_stops_at_the_lexer_boundary(void) {
 }
 static void test_identifier_unicode_tokens(void) {
   Scanner scanner = {0};
-  check_token(&scanner, "uD800\\uDC00", UNICODE_PAIR_START, true, 1);
-  check_token(&scanner, "uD800", UNICODE_LEAD_START, true, 1);
-  check_token(&scanner, "uDC00", UNICODE_TRAIL_START, true, 1);
-  check_token(&scanner, "u0041", UNICODE_NON_SURROGATE_START, true, 1);
-  check_token(&scanner, "u{000010FFFF}", UNICODE_CODE_POINT_START, true, 1);
-  check_token(&scanner, "u{110000}", UNICODE_CODE_POINT_START, false, 0);
+  check_token(&scanner, "\\uD800\\uDC00", UNICODE_PAIR_START, true, 2);
+  check_token(&scanner, "\\uD800", UNICODE_LEAD_START, true, 2);
+  check_token(&scanner, "\\uDC00", UNICODE_TRAIL_START, true, 2);
+  check_token(&scanner, "\\u0041", UNICODE_NON_SURROGATE_START, true, 2);
+  check_token(&scanner, "\\u{000010FFFF}", UNICODE_CODE_POINT_START, true, 2);
+  check_token(&scanner, "\\u{110000}", UNICODE_CODE_POINT_START, false, 0);
   check_token(
     &scanner,
-    "u{999999999999999999999}",
+    "\\u{999999999999999999999}",
     UNICODE_CODE_POINT_START,
     false,
     0
@@ -787,20 +792,48 @@ static void test_pcre2_recovery_supplies_pattern_tokens(void) {
   REGEX_SCANNER(destroy)(restored);
 }
 
-static void test_pcre2_group_name_lookahead_stops_after_the_longest_name(void) {
+static void test_pcre2_lookahead_preserves_escape_and_class_openers(void) {
   void *scanner = REGEX_SCANNER(create)();
-  static const struct {
-    size_t name;
+  bool valid[TOKEN_COUNT] = {
+    [CLASS_OPEN] = true,
+    [NAMED_UNICODE_PREFIX] = true
+  };
+  assert_scan_declines(scanner, valid, "[:a:]", 5);
+  valid[POSIX_OPEN] = true;
+  const struct {
+    const char *source;
+    TSSymbol token;
     size_t end;
-  } cases[] = {{1, 2}, {127, 128}, {128, 129}, {129, 129}, {300, 129}};
+  } cases[] = {
+    {"[:a:]", POSIX_OPEN, 1},
+    {"[:a]", CLASS_OPEN, 1},
+    {"\\N{U+ \t}", NAMED_UNICODE_PREFIX, 2},
+  };
   for (unsigned i = 0; i < COUNT(cases); i++) {
-    char source[302];
-    memset(source, 'a', sizeof(source));
-    source[cases[i].name] = '\xff';
-    source[cases[i].name + 1] = '>';
-    MockLexer mock = make_lexer(source, sizeof(source));
-    bool valid[TOKEN_COUNT] = {false};
-    valid[GROUP_NAME] = true;
+    MockLexer mock = make_lexer(cases[i].source, strlen(cases[i].source));
+    assert(REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
+    assert(mock.lexer.result_symbol == cases[i].token);
+    assert(mock.mark == cases[i].end);
+    assert(mock.offset == mock.length - 1);
+  }
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_pcre2_group_name_lookahead_stops_at_the_name_boundary(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  const bool valid[TOKEN_COUNT] = {[GROUP_NAME] = true};
+  static const struct {
+    const char *source;
+    size_t end;
+  } cases[] = {
+    {"1name", 0},
+    {"_a1>x", 3},
+    {"\xe9_1\xd7x>", 4},
+    {"a\xd7x\xd7x", 2},
+    {"a1", 2},
+  };
+  for (unsigned i = 0; i < COUNT(cases); i++) {
+    MockLexer mock = make_lexer(cases[i].source, strlen(cases[i].source));
     assert(!REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
     assert(mock.offset == cases[i].end);
   }
@@ -982,7 +1015,8 @@ int main(void) {
 #elif defined(PCRE2_SCANNER)
   test_pcre2_recovery_respects_serialized_lexical_context();
   test_pcre2_recovery_supplies_pattern_tokens();
-  test_pcre2_group_name_lookahead_stops_after_the_longest_name();
+  test_pcre2_lookahead_preserves_escape_and_class_openers();
+  test_pcre2_group_name_lookahead_stops_at_the_name_boundary();
   test_pcre2_complete_state_roundtrip_and_scope_limit();
 #elif defined(RS_REGEX_SCANNER)
   test_rust_flag_lookahead_and_restoration();

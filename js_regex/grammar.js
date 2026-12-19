@@ -32,25 +32,25 @@ function bracedQuantifier($) {
 function unicodeEscape($) {
   return choice(
     seq(
-      alias($._unicode_pair_start, "u"),
+      alias($._unicode_pair_start, "\\u"),
       field("digits", $.hex_lead_surrogate),
       alias($._unicode_pair_separator, "\\u"),
       field("digits", $.hex_trail_surrogate),
     ),
     seq(
-      alias($._unicode_lead_start, "u"),
+      alias($._unicode_lead_start, "\\u"),
       field("digits", $.hex_lead_surrogate),
     ),
     seq(
-      alias($._unicode_trail_start, "u"),
+      alias($._unicode_trail_start, "\\u"),
       field("digits", $.hex_trail_surrogate),
     ),
     seq(
-      alias($._unicode_non_surrogate_start, "u"),
+      alias($._unicode_non_surrogate_start, "\\u"),
       field("digits", $.hex_non_surrogate),
     ),
     seq(
-      alias($._unicode_code_point_start, "u"),
+      alias($._unicode_code_point_start, "\\u"),
       field("opening", "{"),
       field("digits", $.code_point),
       field("closing", "}"),
@@ -68,19 +68,8 @@ function lookaround($, operators) {
   );
 }
 
-function identifierChar($, character) {
-  return choice(
-    character,
-    $.unicode_surrogate_pair,
-    seq(
-      "\\",
-      alias(
-        $._identifier_unicode_escape_sequence,
-        $.reg_exp_unicode_escape_sequence,
-      ),
-    ),
-  );
-}
+const identifierPart = () =>
+  choice(new RustRegex(jsIdentifierContinue), "$", /[\u{10000}-\u{10ffff}]/u);
 
 export default grammar({
   name: "js_regex",
@@ -89,11 +78,7 @@ export default grammar({
   externals: ($) => [
     $._pattern_start,
     $._decimal_start,
-    $._octal_zero,
-    $._octal_nonzero,
-    $._octal_zero_two,
-    $._octal_four_two,
-    $._octal_zero_three,
+    $._octal_start,
     $._identity_source,
     $._null_zero,
     $._hex_start,
@@ -149,7 +134,7 @@ export default grammar({
       choice(
         $.extended_pattern_character,
         ".",
-        seq("\\", $.atom_escape),
+        $.atom_escape,
         $.character_class,
         seq(
           field("opening", "("),
@@ -188,83 +173,83 @@ export default grammar({
         field("closing", ">"),
       ),
     reg_exp_identifier_name: ($) =>
-      seq($.reg_exp_identifier_start, repeat($.reg_exp_identifier_part)),
-    reg_exp_identifier_start: ($) => identifierChar($, $.identifier_start_char),
-    reg_exp_identifier_part: ($) => identifierChar($, $.identifier_part_char),
-    identifier_start_char: ($) => choice($.unicode_id_start, "$", "_"),
-    identifier_part_char: ($) => choice($.unicode_id_continue, "$"),
-    unicode_id_start: () => new RustRegex(jsIdentifierStart),
-    unicode_id_continue: () => new RustRegex(jsIdentifierContinue),
-    unicode_surrogate_pair: () => /[\u{10000}-\u{10ffff}]/u,
-    regular_expression_modifiers: ($) => repeat1($.regular_expression_modifier),
-    regular_expression_modifier: () => /[ims]/,
+      choice(
+        $.identifier_text,
+        seq(
+          optional($.identifier_text),
+          repeat1(
+            seq(
+              alias(
+                $._identifier_unicode_escape_sequence,
+                $.reg_exp_unicode_escape_sequence,
+              ),
+              optional(alias($._identifier_part_text, $.identifier_text)),
+            ),
+          ),
+        ),
+      ),
+    identifier_text: () =>
+      token(
+        seq(
+          choice(
+            new RustRegex(jsIdentifierStart),
+            "$",
+            "_",
+            /[\u{10000}-\u{10ffff}]/u,
+          ),
+          repeat(identifierPart()),
+        ),
+      ),
+    _identifier_part_text: () => token(repeat1(identifierPart())),
+    regular_expression_modifiers: () => /[ims]+/,
     quantifier: ($) =>
       seq($.quantifier_prefix, optional(field("modifier", "?"))),
     quantifier_prefix: ($) =>
       choice(field("operator", choice("*", "+", "?")), bracedQuantifier($)),
     invalid_braced_quantifier: bracedQuantifier,
-    decimal_digits: ($) => repeat1($.decimal_digit),
-    decimal_digit: () => token(prec(1, /[0-9]/)),
+    decimal_digits: () => /[0-9]+/,
     atom_escape: ($) =>
       choice(
-        field("group", $.decimal_escape),
+        $.decimal_escape,
         $.character_class_escape,
         $.character_escape,
-        seq(alias($._named_reference_start, "k"), $.group_name),
+        seq(alias($._named_reference_start, "\\k"), $.group_name),
       ),
     decimal_escape: ($) =>
-      seq(
-        alias($._decimal_start, $.non_zero_digit),
-        optional($.decimal_digits),
-      ),
+      seq(alias($._decimal_start, "\\"), field("group", $.decimal_digits)),
     character_escape: ($) =>
       choice(
         $.control_escape,
-        seq(alias($._control_start, "c"), $.ascii_letter),
-        alias($._null_zero, "0"),
+        seq(alias($._control_start, "\\c"), $.ascii_letter),
+        alias($._null_zero, "\\0"),
         $.hex_escape_sequence,
         $.reg_exp_unicode_escape_sequence,
         $.identity_escape,
         $.legacy_octal_escape_sequence,
       ),
-    control_escape: () => /[fnrtv]/,
+    control_escape: () => /\\[fnrtv]/,
     ascii_letter: () => /[A-Za-z]/,
     hex_escape_sequence: ($) =>
       seq(
-        alias($._hex_start, "x"),
-        field("digits", seq($.hex_digit, $.hex_digit)),
+        alias($._hex_start, "\\x"),
+        field("digits", alias(/[0-9A-Fa-f]{2}/, $.hex_digits)),
       ),
     reg_exp_unicode_escape_sequence: ($) =>
-      seq(alias($._unicode_fixed_start, "u"), field("digits", $.hex4_digits)),
+      seq(alias($._unicode_fixed_start, "\\u"), field("digits", $.hex4_digits)),
     _identifier_unicode_escape_sequence: unicodeEscape,
     hex_lead_surrogate: ($) => $.hex4_digits,
     hex_trail_surrogate: ($) => $.hex4_digits,
     hex_non_surrogate: ($) => $.hex4_digits,
-    hex4_digits: ($) => seq($.hex_digit, $.hex_digit, $.hex_digit, $.hex_digit),
+    hex4_digits: () => /[0-9A-Fa-f]{4}/,
     code_point: ($) => $.hex_digits,
-    hex_digits: ($) => repeat1($.hex_digit),
-    hex_digit: () => /[0-9A-Fa-f]/,
+    hex_digits: () => /[0-9A-Fa-f]+/,
     identity_escape: ($) => $.source_character_identity_escape,
     source_character_identity_escape: ($) =>
-      alias($._identity_source, $.source_character),
+      choice($._identity_source, /\\[89]/),
     legacy_octal_escape_sequence: ($) =>
-      field(
-        "digits",
-        choice(
-          alias($._octal_zero, "0"),
-          $.non_zero_octal_digit,
-          seq(alias($._octal_zero_two, $.zero_to_three), $.octal_digit),
-          seq(alias($._octal_four_two, $.four_to_seven), $.octal_digit),
-          seq(
-            alias($._octal_zero_three, $.zero_to_three),
-            $.octal_digit,
-            $.octal_digit,
-          ),
-        ),
-      ),
-    non_zero_octal_digit: ($) => alias($._octal_nonzero, $.octal_digit),
-    octal_digit: () => /[0-7]/,
-    character_class_escape: () => /[dDsSwW]/,
+      seq(alias($._octal_start, "\\"), field("digits", $.octal_digits)),
+    octal_digits: () => /[0-3][0-7]{0,2}|[4-7][0-7]?/,
+    character_class_escape: () => /\\[dDsSwW]/,
     character_class: ($) =>
       seq(
         field("opening", "["),
@@ -296,16 +281,16 @@ export default grammar({
       choice(
         alias(new RustRegex(String.raw`[^\\\]-]`), $.source_character),
         alias("\0", $.source_character),
-        seq("\\", $.class_escape),
+        $.class_escape,
         alias($._class_literal_backslash, "\\"),
       ),
     class_escape: ($) =>
       choice(
-        "b",
+        "\\b",
         $.character_class_escape,
         $.character_escape,
-        seq(alias($._class_control_start, "c"), $.class_control_letter),
+        seq(alias($._class_control_start, "\\c"), $.class_control_letter),
       ),
-    class_control_letter: ($) => choice($.decimal_digit, "_"),
+    class_control_letter: () => /[0-9_]/,
   },
 });

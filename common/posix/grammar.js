@@ -8,7 +8,6 @@ const ERE_QUOTED_CHARACTER = /\\[.\x5b\]$()|*+?{}\\^]/;
 const BRE_ORDINARY_CHARACTER = /[^.\x5b*\\]/;
 const BRE_LEADING_ORDINARY_CHARACTER = /[^.\x5b\\]/;
 const BRE_QUOTED_CHARACTER = /\\[.*\x5b\]$|+?\\^]/;
-const BACKREFERENCE = /\\[1-9]/;
 
 function leading($, name) {
   return alias($[`_leading_${name}`], $[name]);
@@ -133,7 +132,8 @@ function breRules() {
       oneCharOrCollElem($, $.ordinary_character),
     bre_dupl_symbol: ($) =>
       choice(field("operator", "*"), interval($, "\\{", "\\}")),
-    backreference: () => BACKREFERENCE,
+    backreference: ($) => seq("\\", field("group", $.group_number)),
+    group_number: () => /[1-9]/,
     ordinary_character: () => BRE_ORDINARY_CHARACTER,
     quoted_character: () => BRE_QUOTED_CHARACTER,
     _bre_leading_ordinary_character: () => BRE_LEADING_ORDINARY_CHARACTER,

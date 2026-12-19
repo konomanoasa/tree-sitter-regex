@@ -11,10 +11,10 @@ Numeric references use the total capture count including later captures
 0:0  - 0:10       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                group: decimal_escape
-0:1  - 0:2                  non_zero_digit `2`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                decimal_escape
+0:0  - 0:1                  "\\"
+0:1  - 0:2                  group: decimal_digits `2`
 0:2  - 0:5          term
 0:2  - 0:5            operand: extended_atom
 0:2  - 0:3              "("
@@ -37,10 +37,10 @@ Numeric references use the total capture count including later captures
 0:7  - 0:8              ")"
 0:8  - 0:10         term
 0:8  - 0:10           operand: extended_atom
-0:8  - 0:9              "\\"
-0:9  - 0:10             atom_escape
-0:9  - 0:10               group: decimal_escape
-0:9  - 0:10                 non_zero_digit `1`
+0:8  - 0:10             atom_escape
+0:8  - 0:10               decimal_escape
+0:8  - 0:9                  "\\"
+0:9  - 0:10                 group: decimal_digits `1`
 
 ==================
 Named captures in separate alternatives also contribute to numeric classification
@@ -55,10 +55,10 @@ Named captures in separate alternatives also contribute to numeric classificatio
 0:0  - 0:9        alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                group: decimal_escape
-0:1  - 0:2                  non_zero_digit `2`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                decimal_escape
+0:0  - 0:1                  "\\"
+0:1  - 0:2                  group: decimal_digits `2`
 0:2  - 0:9          term
 0:2  - 0:9            operand: extended_atom
 0:2  - 0:3              "("
@@ -67,9 +67,7 @@ Named captures in separate alternatives also contribute to numeric classificatio
 0:4  - 0:7                group_name
 0:4  - 0:5                  "<"
 0:5  - 0:6                  name: reg_exp_identifier_name
-0:5  - 0:6                    reg_exp_identifier_start
-0:5  - 0:6                      identifier_start_char
-0:5  - 0:6                        unicode_id_start `x`
+0:5  - 0:6                    identifier_text `x`
 0:6  - 0:7                  ">"
 0:7  - 0:8              body: disjunction
 0:7  - 0:8                alternative
@@ -88,9 +86,7 @@ Named captures in separate alternatives also contribute to numeric classificatio
 0:12 - 0:15               group_name
 0:12 - 0:13                 "<"
 0:13 - 0:14                 name: reg_exp_identifier_name
-0:13 - 0:14                   reg_exp_identifier_start
-0:13 - 0:14                     identifier_start_char
-0:13 - 0:14                       unicode_id_start `x`
+0:13 - 0:14                   identifier_text `x`
 0:14 - 0:15                 ">"
 0:15 - 0:16             body: disjunction
 0:15 - 0:16               alternative
@@ -145,15 +141,12 @@ Named references keep the same delimiter ownership in all ECMAScript modes
 0:0  - 0:12       alternative
 0:0  - 0:5          term
 0:0  - 0:5            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:5              atom_escape
-0:1  - 0:2                "k"
+0:0  - 0:5              atom_escape
+0:0  - 0:2                "\\k"
 0:2  - 0:5                group_name
 0:2  - 0:3                  "<"
 0:3  - 0:4                  name: reg_exp_identifier_name
-0:3  - 0:4                    reg_exp_identifier_start
-0:3  - 0:4                      identifier_start_char
-0:3  - 0:4                        unicode_id_start `x`
+0:3  - 0:4                    identifier_text `x`
 0:4  - 0:5                  ">"
 0:5  - 0:12         term
 0:5  - 0:12           operand: extended_atom
@@ -163,9 +156,7 @@ Named references keep the same delimiter ownership in all ECMAScript modes
 0:7  - 0:10               group_name
 0:7  - 0:8                  "<"
 0:8  - 0:9                  name: reg_exp_identifier_name
-0:8  - 0:9                    reg_exp_identifier_start
-0:8  - 0:9                      identifier_start_char
-0:8  - 0:9                        unicode_id_start `x`
+0:8  - 0:9                    identifier_text `x`
 0:9  - 0:10                 ">"
 0:10 - 0:11             body: disjunction
 0:10 - 0:11               alternative
@@ -188,15 +179,12 @@ Named references preserve forward and escaped names
 0:0  - 0:23       alternative
 0:0  - 0:5          term
 0:0  - 0:5            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:5              atom_escape
-0:1  - 0:2                "k"
+0:0  - 0:5              atom_escape
+0:0  - 0:2                "\\k"
 0:2  - 0:5                group_name
 0:2  - 0:3                  "<"
 0:3  - 0:4                  name: reg_exp_identifier_name
-0:3  - 0:4                    reg_exp_identifier_start
-0:3  - 0:4                      identifier_start_char
-0:3  - 0:4                        unicode_id_start `x`
+0:3  - 0:4                    identifier_text `x`
 0:4  - 0:5                  ">"
 0:5  - 0:12         term
 0:5  - 0:12           operand: extended_atom
@@ -206,9 +194,7 @@ Named references preserve forward and escaped names
 0:7  - 0:10               group_name
 0:7  - 0:8                  "<"
 0:8  - 0:9                  name: reg_exp_identifier_name
-0:8  - 0:9                    reg_exp_identifier_start
-0:8  - 0:9                      identifier_start_char
-0:8  - 0:9                        unicode_id_start `x`
+0:8  - 0:9                    identifier_text `x`
 0:9  - 0:10                 ">"
 0:10 - 0:11             body: disjunction
 0:10 - 0:11               alternative
@@ -219,22 +205,15 @@ Named references preserve forward and escaped names
 0:11 - 0:12             ")"
 0:12 - 0:23         term
 0:12 - 0:22           operand: extended_atom
-0:12 - 0:13             "\\"
-0:13 - 0:22             atom_escape
-0:13 - 0:14               "k"
+0:12 - 0:22             atom_escape
+0:12 - 0:14               "\\k"
 0:14 - 0:22               group_name
 0:14 - 0:15                 "<"
 0:15 - 0:21                 name: reg_exp_identifier_name
-0:15 - 0:21                   reg_exp_identifier_start
-0:15 - 0:16                     "\\"
-0:16 - 0:21                     reg_exp_unicode_escape_sequence
-0:16 - 0:17                       "u"
-0:17 - 0:21                       digits: hex_non_surrogate
-0:17 - 0:21                         hex4_digits
-0:17 - 0:18                           hex_digit `0`
-0:18 - 0:19                           hex_digit `0`
-0:19 - 0:20                           hex_digit `7`
-0:20 - 0:21                           hex_digit `8`
+0:15 - 0:21                   reg_exp_unicode_escape_sequence
+0:15 - 0:17                     "\\u"
+0:17 - 0:21                     digits: hex_non_surrogate
+0:17 - 0:21                       hex4_digits `0078`
 0:21 - 0:22                 ">"
 0:22 - 0:23           quantifier: quantifier
 0:22 - 0:23             quantifier_prefix
@@ -253,12 +232,11 @@ Lookarounds noncapturing groups and modifier groups do not increase the capture 
 0:0  - 0:29       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  legacy_octal_escape_sequence
-0:1  - 0:2                    digits: non_zero_octal_digit
-0:1  - 0:2                      octal_digit `1`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  legacy_octal_escape_sequence
+0:0  - 0:1                    "\\"
+0:1  - 0:2                    digits: octal_digits `1`
 0:2  - 0:6          term
 0:2  - 0:6            operand: extended_atom
 0:2  - 0:3              "("
@@ -295,8 +273,7 @@ Lookarounds noncapturing groups and modifier groups do not increase the capture 
 0:24 - 0:29           operand: extended_atom
 0:24 - 0:25             "("
 0:25 - 0:26             "?"
-0:26 - 0:27             enable: regular_expression_modifiers
-0:26 - 0:27               regular_expression_modifier `i`
+0:26 - 0:27             enable: regular_expression_modifiers `i`
 0:27 - 0:28             ":"
 0:28 - 0:29             ")"
 
@@ -313,18 +290,17 @@ Captures inside every lookaround and modifier body contribute to the total
 0:0  - 0:42       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                group: decimal_escape
-0:1  - 0:2                  non_zero_digit `5`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                decimal_escape
+0:0  - 0:1                  "\\"
+0:1  - 0:2                  group: decimal_digits `5`
 0:2  - 0:4          term
 0:2  - 0:4            operand: extended_atom
-0:2  - 0:3              "\\"
-0:3  - 0:4              atom_escape
-0:3  - 0:4                character_escape
-0:3  - 0:4                  legacy_octal_escape_sequence
-0:3  - 0:4                    digits: non_zero_octal_digit
-0:3  - 0:4                      octal_digit `6`
+0:2  - 0:4              atom_escape
+0:2  - 0:4                character_escape
+0:2  - 0:4                  legacy_octal_escape_sequence
+0:2  - 0:3                    "\\"
+0:3  - 0:4                    digits: octal_digits `6`
 0:4  - 0:11         term
 0:4  - 0:11           assertion
 0:4  - 0:11             quantifiable_assertion
@@ -403,8 +379,7 @@ Captures inside every lookaround and modifier body contribute to the total
 0:34 - 0:42           operand: extended_atom
 0:34 - 0:35             "("
 0:35 - 0:36             "?"
-0:36 - 0:37             enable: regular_expression_modifiers
-0:36 - 0:37               regular_expression_modifier `i`
+0:36 - 0:37             enable: regular_expression_modifiers `i`
 0:37 - 0:38             ":"
 0:38 - 0:41             body: disjunction
 0:38 - 0:41               alternative
@@ -433,12 +408,10 @@ Without named captures k is an identity escape inside and outside classes
 0:0  - 0:11       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  identity_escape
-0:1  - 0:2                    source_character_identity_escape
-0:1  - 0:2                      source_character `k`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  identity_escape
+0:0  - 0:2                    source_character_identity_escape `\\k`
 0:2  - 0:3          term
 0:2  - 0:3            operand: extended_atom
 0:2  - 0:3              extended_pattern_character
@@ -458,21 +431,17 @@ Without named captures k is an identity escape inside and outside classes
 0:6  - 0:8                nonempty_class_ranges
 0:6  - 0:8                  class_atom
 0:6  - 0:8                    class_atom_no_dash
-0:6  - 0:7                      "\\"
-0:7  - 0:8                      class_escape
-0:7  - 0:8                        character_escape
-0:7  - 0:8                          identity_escape
-0:7  - 0:8                            source_character_identity_escape
-0:7  - 0:8                              source_character `k`
+0:6  - 0:8                      class_escape
+0:6  - 0:8                        character_escape
+0:6  - 0:8                          identity_escape
+0:6  - 0:8                            source_character_identity_escape `\\k`
 0:8  - 0:9                "]"
 0:9  - 0:11         term
 0:9  - 0:11           operand: extended_atom
-0:9  - 0:10             "\\"
-0:10 - 0:11             atom_escape
-0:10 - 0:11               character_escape
-0:10 - 0:11                 identity_escape
-0:10 - 0:11                   source_character_identity_escape
-0:10 - 0:11                     source_character `k`
+0:9  - 0:11             atom_escape
+0:9  - 0:11               character_escape
+0:9  - 0:11                 identity_escape
+0:9  - 0:11                   source_character_identity_escape `\\k`
 
 ==================
 A named group spelling in a class cannot enable named references
@@ -487,12 +456,10 @@ A named group spelling in a class cannot enable named references
 0:0  - 0:13       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  identity_escape
-0:1  - 0:2                    source_character_identity_escape
-0:1  - 0:2                      source_character `k`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  identity_escape
+0:0  - 0:2                    source_character_identity_escape `\\k`
 0:2  - 0:3          term
 0:2  - 0:3            operand: extended_atom
 0:2  - 0:3              extended_pattern_character
@@ -540,12 +507,10 @@ An escaped named group spelling cannot enable named references
 0:0  - 0:14       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  identity_escape
-0:1  - 0:2                    source_character_identity_escape
-0:1  - 0:2                      source_character `k`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  identity_escape
+0:0  - 0:2                    source_character_identity_escape `\\k`
 0:2  - 0:3          term
 0:2  - 0:3            operand: extended_atom
 0:2  - 0:3              extended_pattern_character
@@ -560,20 +525,16 @@ An escaped named group spelling cannot enable named references
 0:4  - 0:5                source_character `>`
 0:5  - 0:7          term
 0:5  - 0:7            operand: extended_atom
-0:5  - 0:6              "\\"
-0:6  - 0:7              atom_escape
-0:6  - 0:7                character_escape
-0:6  - 0:7                  identity_escape
-0:6  - 0:7                    source_character_identity_escape
-0:6  - 0:7                      source_character `(`
+0:5  - 0:7              atom_escape
+0:5  - 0:7                character_escape
+0:5  - 0:7                  identity_escape
+0:5  - 0:7                    source_character_identity_escape `\\(`
 0:7  - 0:9          term
 0:7  - 0:9            operand: extended_atom
-0:7  - 0:8              "\\"
-0:8  - 0:9              atom_escape
-0:8  - 0:9                character_escape
-0:8  - 0:9                  identity_escape
-0:8  - 0:9                    source_character_identity_escape
-0:8  - 0:9                      source_character `?`
+0:7  - 0:9              atom_escape
+0:7  - 0:9                character_escape
+0:7  - 0:9                  identity_escape
+0:7  - 0:9                    source_character_identity_escape `\\?`
 0:9  - 0:10         term
 0:9  - 0:10           operand: extended_atom
 0:9  - 0:10             extended_pattern_character
@@ -588,12 +549,10 @@ An escaped named group spelling cannot enable named references
 0:11 - 0:12               source_character `>`
 0:12 - 0:14         term
 0:12 - 0:14           operand: extended_atom
-0:12 - 0:13             "\\"
-0:13 - 0:14             atom_escape
-0:13 - 0:14               character_escape
-0:13 - 0:14                 identity_escape
-0:13 - 0:14                   source_character_identity_escape
-0:13 - 0:14                     source_character `)`
+0:12 - 0:14             atom_escape
+0:12 - 0:14               character_escape
+0:12 - 0:14                 identity_escape
+0:12 - 0:14                   source_character_identity_escape `\\)`
 
 ==================
 Escaped parentheses do not create captures
@@ -608,32 +567,27 @@ Escaped parentheses do not create captures
 0:0 - 0:7       alternative
 0:0 - 0:2         term
 0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               character_escape
-0:1 - 0:2                 legacy_octal_escape_sequence
-0:1 - 0:2                   digits: non_zero_octal_digit
-0:1 - 0:2                     octal_digit `1`
+0:0 - 0:2             atom_escape
+0:0 - 0:2               character_escape
+0:0 - 0:2                 legacy_octal_escape_sequence
+0:0 - 0:1                   "\\"
+0:1 - 0:2                   digits: octal_digits `1`
 0:2 - 0:4         term
 0:2 - 0:4           operand: extended_atom
-0:2 - 0:3             "\\"
-0:3 - 0:4             atom_escape
-0:3 - 0:4               character_escape
-0:3 - 0:4                 identity_escape
-0:3 - 0:4                   source_character_identity_escape
-0:3 - 0:4                     source_character `(`
+0:2 - 0:4             atom_escape
+0:2 - 0:4               character_escape
+0:2 - 0:4                 identity_escape
+0:2 - 0:4                   source_character_identity_escape `\\(`
 0:4 - 0:5         term
 0:4 - 0:5           operand: extended_atom
 0:4 - 0:5             extended_pattern_character
 0:4 - 0:5               source_character `a`
 0:5 - 0:7         term
 0:5 - 0:7           operand: extended_atom
-0:5 - 0:6             "\\"
-0:6 - 0:7             atom_escape
-0:6 - 0:7               character_escape
-0:6 - 0:7                 identity_escape
-0:6 - 0:7                   source_character_identity_escape
-0:6 - 0:7                     source_character `)`
+0:5 - 0:7             atom_escape
+0:5 - 0:7               character_escape
+0:5 - 0:7                 identity_escape
+0:5 - 0:7                   source_character_identity_escape `\\)`
 
 ==================
 Parentheses inside a basic class do not create captures
@@ -648,12 +602,11 @@ Parentheses inside a basic class do not create captures
 0:0 - 0:7       alternative
 0:0 - 0:2         term
 0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               character_escape
-0:1 - 0:2                 legacy_octal_escape_sequence
-0:1 - 0:2                   digits: non_zero_octal_digit
-0:1 - 0:2                     octal_digit `1`
+0:0 - 0:2             atom_escape
+0:0 - 0:2               character_escape
+0:0 - 0:2                 legacy_octal_escape_sequence
+0:0 - 0:1                   "\\"
+0:1 - 0:2                   digits: octal_digits `1`
 0:2 - 0:7         term
 0:2 - 0:7           operand: extended_atom
 0:2 - 0:7             character_class
@@ -683,33 +636,25 @@ Encoded parentheses do not create source captures
 0:0  - 0:12       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  legacy_octal_escape_sequence
-0:1  - 0:2                    digits: non_zero_octal_digit
-0:1  - 0:2                      octal_digit `1`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  legacy_octal_escape_sequence
+0:0  - 0:1                    "\\"
+0:1  - 0:2                    digits: octal_digits `1`
 0:2  - 0:8          term
 0:2  - 0:8            operand: extended_atom
-0:2  - 0:3              "\\"
-0:3  - 0:8              atom_escape
-0:3  - 0:8                character_escape
-0:3  - 0:8                  reg_exp_unicode_escape_sequence
-0:3  - 0:4                    "u"
-0:4  - 0:8                    digits: hex4_digits
-0:4  - 0:5                      hex_digit `0`
-0:5  - 0:6                      hex_digit `0`
-0:6  - 0:7                      hex_digit `2`
-0:7  - 0:8                      hex_digit `8`
+0:2  - 0:8              atom_escape
+0:2  - 0:8                character_escape
+0:2  - 0:8                  reg_exp_unicode_escape_sequence
+0:2  - 0:4                    "\\u"
+0:4  - 0:8                    digits: hex4_digits `0028`
 0:8  - 0:12         term
 0:8  - 0:12           operand: extended_atom
-0:8  - 0:9              "\\"
-0:9  - 0:12             atom_escape
-0:9  - 0:12               character_escape
-0:9  - 0:12                 hex_escape_sequence
-0:9  - 0:10                   "x"
-0:10 - 0:11                   digits: hex_digit `2`
-0:11 - 0:12                   digits: hex_digit `8`
+0:8  - 0:12             atom_escape
+0:8  - 0:12               character_escape
+0:8  - 0:12                 hex_escape_sequence
+0:8  - 0:10                   "\\x"
+0:10 - 0:12                   digits: hex_digits `28`
 
 ==================
 An escaped backslash leaves the following parenthesis available to open a capture
@@ -724,18 +669,16 @@ An escaped backslash leaves the following parenthesis available to open a captur
 0:0 - 0:7       alternative
 0:0 - 0:2         term
 0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               group: decimal_escape
-0:1 - 0:2                 non_zero_digit `1`
+0:0 - 0:2             atom_escape
+0:0 - 0:2               decimal_escape
+0:0 - 0:1                 "\\"
+0:1 - 0:2                 group: decimal_digits `1`
 0:2 - 0:4         term
 0:2 - 0:4           operand: extended_atom
-0:2 - 0:3             "\\"
-0:3 - 0:4             atom_escape
-0:3 - 0:4               character_escape
-0:3 - 0:4                 identity_escape
-0:3 - 0:4                   source_character_identity_escape
-0:3 - 0:4                     source_character `\\`
+0:2 - 0:4             atom_escape
+0:2 - 0:4               character_escape
+0:2 - 0:4                 identity_escape
+0:2 - 0:4                   source_character_identity_escape `\\\\`
 0:4 - 0:7         term
 0:4 - 0:7           operand: extended_atom
 0:4 - 0:5             "("
@@ -760,20 +703,18 @@ The entire decimal value is tested before falling back to octal
 0:0 - 0:9       alternative
 0:0 - 0:3         term
 0:0 - 0:3           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:3             atom_escape
-0:1 - 0:3               character_escape
-0:1 - 0:3                 legacy_octal_escape_sequence
-0:1 - 0:2                   digits: zero_to_three `1`
-0:2 - 0:3                   digits: octal_digit `1`
+0:0 - 0:3             atom_escape
+0:0 - 0:3               character_escape
+0:0 - 0:3                 legacy_octal_escape_sequence
+0:0 - 0:1                   "\\"
+0:1 - 0:3                   digits: octal_digits `11`
 0:3 - 0:5         term
 0:3 - 0:5           operand: extended_atom
-0:3 - 0:4             "\\"
-0:4 - 0:5             atom_escape
-0:4 - 0:5               character_escape
-0:4 - 0:5                 legacy_octal_escape_sequence
-0:4 - 0:5                   digits: non_zero_octal_digit
-0:4 - 0:5                     octal_digit `1`
+0:3 - 0:5             atom_escape
+0:3 - 0:5               character_escape
+0:3 - 0:5                 legacy_octal_escape_sequence
+0:3 - 0:4                   "\\"
+0:4 - 0:5                   digits: octal_digits `1`
 0:5 - 0:6         term
 0:5 - 0:6           operand: extended_atom
 0:5 - 0:6             extended_pattern_character
@@ -802,18 +743,16 @@ Nine and multidigit decimal references are recognized with enough captures
 0:0  - 0:25       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                group: decimal_escape
-0:1  - 0:2                  non_zero_digit `9`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                decimal_escape
+0:0  - 0:1                  "\\"
+0:1  - 0:2                  group: decimal_digits `9`
 0:2  - 0:5          term
 0:2  - 0:5            operand: extended_atom
-0:2  - 0:3              "\\"
-0:3  - 0:5              atom_escape
-0:3  - 0:5                group: decimal_escape
-0:3  - 0:4                  non_zero_digit `1`
-0:4  - 0:5                  decimal_digits
-0:4  - 0:5                    decimal_digit `0`
+0:2  - 0:5              atom_escape
+0:2  - 0:5                decimal_escape
+0:2  - 0:3                  "\\"
+0:3  - 0:5                  group: decimal_digits `10`
 0:5  - 0:7          term
 0:5  - 0:7            operand: extended_atom
 0:5  - 0:6              "("
@@ -868,10 +807,10 @@ References octal prefixes and remaining digits own distinct source ranges
 0:0  - 0:12       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                group: decimal_escape
-0:1  - 0:2                  non_zero_digit `1`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                decimal_escape
+0:0  - 0:1                  "\\"
+0:1  - 0:2                  group: decimal_digits `1`
 0:2  - 0:5          term
 0:2  - 0:5            operand: extended_atom
 0:2  - 0:3              "("
@@ -884,25 +823,21 @@ References octal prefixes and remaining digits own distinct source ranges
 0:4  - 0:5              ")"
 0:5  - 0:9          term
 0:5  - 0:9            operand: extended_atom
-0:5  - 0:6              "\\"
-0:6  - 0:9              atom_escape
-0:6  - 0:9                character_escape
-0:6  - 0:9                  legacy_octal_escape_sequence
-0:6  - 0:7                    digits: zero_to_three `1`
-0:7  - 0:8                    digits: octal_digit `2`
-0:8  - 0:9                    digits: octal_digit `3`
+0:5  - 0:9              atom_escape
+0:5  - 0:9                character_escape
+0:5  - 0:9                  legacy_octal_escape_sequence
+0:5  - 0:6                    "\\"
+0:6  - 0:9                    digits: octal_digits `123`
 0:9  - 0:10         term
 0:9  - 0:10           operand: extended_atom
 0:9  - 0:10             extended_pattern_character
 0:9  - 0:10               source_character `4`
 0:10 - 0:12         term
 0:10 - 0:12           operand: extended_atom
-0:10 - 0:11             "\\"
-0:11 - 0:12             atom_escape
-0:11 - 0:12               character_escape
-0:11 - 0:12                 identity_escape
-0:11 - 0:12                   source_character_identity_escape
-0:11 - 0:12                     source_character `8`
+0:10 - 0:12             atom_escape
+0:10 - 0:12               character_escape
+0:10 - 0:12                 identity_escape
+0:10 - 0:12                   source_character_identity_escape `\\8`
 
 ==================
 Named reference classification does not resolve the requested name
@@ -917,27 +852,12 @@ Named reference classification does not resolve the requested name
 0:0  - 0:16       alternative
 0:0  - 0:9          term
 0:0  - 0:9            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:9              atom_escape
-0:1  - 0:2                "k"
+0:0  - 0:9              atom_escape
+0:0  - 0:2                "\\k"
 0:2  - 0:9                group_name
 0:2  - 0:3                  "<"
 0:3  - 0:8                  name: reg_exp_identifier_name
-0:3  - 0:4                    reg_exp_identifier_start
-0:3  - 0:4                      identifier_start_char
-0:3  - 0:4                        unicode_id_start `o`
-0:4  - 0:5                    reg_exp_identifier_part
-0:4  - 0:5                      identifier_part_char
-0:4  - 0:5                        unicode_id_continue `t`
-0:5  - 0:6                    reg_exp_identifier_part
-0:5  - 0:6                      identifier_part_char
-0:5  - 0:6                        unicode_id_continue `h`
-0:6  - 0:7                    reg_exp_identifier_part
-0:6  - 0:7                      identifier_part_char
-0:6  - 0:7                        unicode_id_continue `e`
-0:7  - 0:8                    reg_exp_identifier_part
-0:7  - 0:8                      identifier_part_char
-0:7  - 0:8                        unicode_id_continue `r`
+0:3  - 0:8                    identifier_text `other`
 0:8  - 0:9                  ">"
 0:9  - 0:16         term
 0:9  - 0:16           operand: extended_atom
@@ -947,9 +867,7 @@ Named reference classification does not resolve the requested name
 0:11 - 0:14               group_name
 0:11 - 0:12                 "<"
 0:12 - 0:13                 name: reg_exp_identifier_name
-0:12 - 0:13                   reg_exp_identifier_start
-0:12 - 0:13                     identifier_start_char
-0:12 - 0:13                       unicode_id_start `x`
+0:12 - 0:13                   identifier_text `x`
 0:13 - 0:14                 ">"
 0:14 - 0:15             body: disjunction
 0:14 - 0:15               alternative
@@ -972,12 +890,11 @@ An escaped class closer keeps apparent captures inside the class
 0:0  - 0:10       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                character_escape
-0:1  - 0:2                  legacy_octal_escape_sequence
-0:1  - 0:2                    digits: non_zero_octal_digit
-0:1  - 0:2                      octal_digit `1`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                character_escape
+0:0  - 0:2                  legacy_octal_escape_sequence
+0:0  - 0:1                    "\\"
+0:1  - 0:2                    digits: octal_digits `1`
 0:2  - 0:10         term
 0:2  - 0:10           operand: extended_atom
 0:2  - 0:10             character_class
@@ -986,12 +903,10 @@ An escaped class closer keeps apparent captures inside the class
 0:4  - 0:9                nonempty_class_ranges
 0:4  - 0:6                  class_atom
 0:4  - 0:6                    class_atom_no_dash
-0:4  - 0:5                      "\\"
-0:5  - 0:6                      class_escape
-0:5  - 0:6                        character_escape
-0:5  - 0:6                          identity_escape
-0:5  - 0:6                            source_character_identity_escape
-0:5  - 0:6                              source_character `]`
+0:4  - 0:6                      class_escape
+0:4  - 0:6                        character_escape
+0:4  - 0:6                          identity_escape
+0:4  - 0:6                            source_character_identity_escape `\\]`
 0:6  - 0:9                  nonempty_class_ranges_no_dash
 0:6  - 0:7                    class_atom_no_dash
 0:6  - 0:7                      source_character `(`
@@ -1015,10 +930,10 @@ An incomplete control escape does not hide the following capture
 0:0 - 0:7       alternative
 0:0 - 0:2         term
 0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               group: decimal_escape
-0:1 - 0:2                 non_zero_digit `1`
+0:0 - 0:2             atom_escape
+0:0 - 0:2               decimal_escape
+0:0 - 0:1                 "\\"
+0:1 - 0:2                 group: decimal_digits `1`
 0:2 - 0:3         term
 0:2 - 0:3           operand: extended_atom
 0:2 - 0:3             "\\"
@@ -1505,30 +1420,26 @@ Eight becomes a reference only when all digits fit the total capture count
 0:0  - 0:23       alternative
 0:0  - 0:2          term
 0:0  - 0:2            operand: extended_atom
-0:0  - 0:1              "\\"
-0:1  - 0:2              atom_escape
-0:1  - 0:2                group: decimal_escape
-0:1  - 0:2                  non_zero_digit `8`
+0:0  - 0:2              atom_escape
+0:0  - 0:2                decimal_escape
+0:0  - 0:1                  "\\"
+0:1  - 0:2                  group: decimal_digits `8`
 0:2  - 0:4          term
 0:2  - 0:4            operand: extended_atom
-0:2  - 0:3              "\\"
-0:3  - 0:4              atom_escape
-0:3  - 0:4                character_escape
-0:3  - 0:4                  identity_escape
-0:3  - 0:4                    source_character_identity_escape
-0:3  - 0:4                      source_character `8`
+0:2  - 0:4              atom_escape
+0:2  - 0:4                character_escape
+0:2  - 0:4                  identity_escape
+0:2  - 0:4                    source_character_identity_escape `\\8`
 0:4  - 0:5          term
 0:4  - 0:5            operand: extended_atom
 0:4  - 0:5              extended_pattern_character
 0:4  - 0:5                source_character `1`
 0:5  - 0:7          term
 0:5  - 0:7            operand: extended_atom
-0:5  - 0:6              "\\"
-0:6  - 0:7              atom_escape
-0:6  - 0:7                character_escape
-0:6  - 0:7                  identity_escape
-0:6  - 0:7                    source_character_identity_escape
-0:6  - 0:7                      source_character `9`
+0:5  - 0:7              atom_escape
+0:5  - 0:7                character_escape
+0:5  - 0:7                  identity_escape
+0:5  - 0:7                    source_character_identity_escape `\\9`
 0:7  - 0:9          term
 0:7  - 0:9            operand: extended_atom
 0:7  - 0:8              "("
@@ -1575,10 +1486,10 @@ The first unescaped closer ends an empty class before a capture
 0:0 - 0:6       alternative
 0:0 - 0:2         term
 0:0 - 0:2           operand: extended_atom
-0:0 - 0:1             "\\"
-0:1 - 0:2             atom_escape
-0:1 - 0:2               group: decimal_escape
-0:1 - 0:2                 non_zero_digit `1`
+0:0 - 0:2             atom_escape
+0:0 - 0:2               decimal_escape
+0:0 - 0:1                 "\\"
+0:1 - 0:2                 group: decimal_digits `1`
 0:2 - 0:4         term
 0:2 - 0:4           operand: extended_atom
 0:2 - 0:4             character_class
@@ -1600,11 +1511,12 @@ POSIX BRE — Empty capture may be referenced
   (bre_branch
     (bre_expression
       (simple_bre
-        (nondupl_bre)))
+        operand: (nondupl_bre)))
     (bre_expression
       (simple_bre
-        (nondupl_bre
-          (backreference))))))
+        operand: (nondupl_bre
+          (backreference
+            group: (group_number)))))))
 
 ==================
 Python NUL remains inside a reference name

@@ -552,8 +552,25 @@
       ]
     },
     "backreference": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\\"
+        },
+        {
+          "type": "FIELD",
+          "name": "group",
+          "content": {
+            "type": "SYMBOL",
+            "name": "group_number"
+          }
+        }
+      ]
+    },
+    "group_number": {
       "type": "PATTERN",
-      "value": "\\\\[1-9]"
+      "value": "[1-9]"
     },
     "ordinary_character": {
       "type": "PATTERN",

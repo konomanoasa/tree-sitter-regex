@@ -3090,7 +3090,7 @@
       },
       "digits": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "hexadecimal_digits",
@@ -3136,7 +3136,7 @@
       },
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "property_name",
@@ -3151,6 +3151,16 @@
           {
             "type": "{",
             "named": false
+          }
+        ]
+      },
+      "value": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "property_value",
+            "named": true
           }
         ]
       }
@@ -3509,6 +3519,10 @@
   },
   {
     "type": "property_name",
+    "named": true
+  },
+  {
+    "type": "property_value",
     "named": true
   },
   {

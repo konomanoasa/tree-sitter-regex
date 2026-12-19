@@ -187,6 +187,47 @@ function assertCommand(arguments_) {
 
 const finalCaptureCases = [
   {
+    name: "a property separator is distinct from its name and value",
+    languages: ["rs_regex", "pcre2"],
+    source: "\\p{Script=Greek}",
+    captures: [
+      [0, 2, "character.special"],
+      [2, 3, "punctuation.bracket"],
+      [3, 9, "character.special"],
+      [9, 10, "punctuation.delimiter"],
+      [10, 15, "character.special"],
+      [15, 16, "punctuation.bracket"],
+    ],
+  },
+  {
+    name: "verbose hexadecimal escapes highlight only the argument fragments and introducer",
+    languages: ["rs_regex"],
+    source: "(?x)\\u00 41a",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+      [2, 3, "keyword.modifier"],
+      [3, 4, "punctuation.bracket"],
+      [4, 8, "string.escape"],
+      [9, 11, "string.escape"],
+      [11, 12, "string.regexp"],
+    ],
+  },
+  {
+    name: "Rust verbose layout before a single property character keeps its own captures",
+    languages: ["rs_regex"],
+    source: "(?x)\\p#c\n1",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+      [2, 3, "keyword.modifier"],
+      [3, 4, "punctuation.bracket"],
+      [4, 6, "character.special"],
+      [6, 8, "comment"],
+      [9, 10, "character.special"],
+    ],
+  },
+  {
     name: "Rust verbose property inequality highlights both delimiters around a comment",
     languages: ["rs_regex"],
     source: "(?x)\\p{gc! #x\n=Lu}",
@@ -360,6 +401,18 @@ const finalCaptureCases = [
       [12, 14, "character.special"],
       [14, 15, "punctuation.bracket"],
       [15, 23, "operator"],
+    ],
+  },
+  {
+    name: "PCRE2 class escapes are literals and Unicode escape padding is uncolored",
+    languages: ["pcre2"],
+    source: String.raw`[\g\k\N{U+ }]`,
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 7, "string.escape"],
+      [7, 8, "punctuation.bracket"],
+      [8, 10, "string.escape"],
+      [11, 13, "punctuation.bracket"],
     ],
   },
   {
@@ -1247,12 +1300,14 @@ const finalCaptureCases = [
   {
     name: "subexpressions own their delimiters and back-references are symbols",
     languages: ["posix_bre"],
-    source: String.raw`\(a\)\1`,
+    source: String.raw`\(a\)\12`,
     captures: [
       [0, 2, "punctuation.bracket"],
       [2, 3, "string.regexp"],
       [3, 5, "punctuation.bracket"],
-      [5, 7, "string.special.symbol"],
+      [5, 6, "string.special.symbol"],
+      [6, 7, "string.special.symbol"],
+      [7, 8, "string.regexp"],
     ],
   },
   {

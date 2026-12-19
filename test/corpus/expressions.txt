@@ -662,9 +662,7 @@ Groups modifiers assertions escapes and repetition share the same structure in e
 0:3  - 0:8                group_name
 0:3  - 0:4                  "<"
 0:4  - 0:7                  name: reg_exp_identifier_name
-0:4  - 0:7                    reg_exp_identifier_start
-0:4  - 0:7                      identifier_start_char
-0:4  - 0:7                        unicode_id_start `名`
+0:4  - 0:7                    identifier_text `名`
 0:7  - 0:8                  ">"
 0:8  - 0:25             body: disjunction
 0:8  - 0:25               alternative
@@ -672,12 +670,9 @@ Groups modifiers assertions escapes and repetition share the same structure in e
 0:8  - 0:19                   operand: extended_atom
 0:8  - 0:9                      "("
 0:9  - 0:10                     "?"
-0:10 - 0:12                     enable: regular_expression_modifiers
-0:10 - 0:11                       regular_expression_modifier `i`
-0:11 - 0:12                       regular_expression_modifier `m`
+0:10 - 0:12                     enable: regular_expression_modifiers `im`
 0:12 - 0:13                     "-"
-0:13 - 0:14                     disable: regular_expression_modifiers
-0:13 - 0:14                       regular_expression_modifier `s`
+0:13 - 0:14                     disable: regular_expression_modifiers `s`
 0:14 - 0:15                     ":"
 0:15 - 0:18                     body: disjunction
 0:15 - 0:16                       alternative
@@ -695,11 +690,9 @@ Groups modifiers assertions escapes and repetition share the same structure in e
 0:19 - 0:25                   quantifier: quantifier
 0:19 - 0:24                     quantifier_prefix
 0:19 - 0:20                       "{"
-0:20 - 0:21                       minimum: decimal_digits
-0:20 - 0:21                         decimal_digit `1`
+0:20 - 0:21                       minimum: decimal_digits `1`
 0:21 - 0:22                       ","
-0:22 - 0:23                       maximum: decimal_digits
-0:22 - 0:23                         decimal_digit `3`
+0:22 - 0:23                       maximum: decimal_digits `3`
 0:23 - 0:24                       "}"
 0:24 - 0:25                     "?"
 0:25 - 0:26             ")"
@@ -713,15 +706,12 @@ Groups modifiers assertions escapes and repetition share the same structure in e
 0:29 - 0:36                 alternative
 0:29 - 0:36                   term
 0:29 - 0:36                     operand: extended_atom
-0:29 - 0:30                       "\\"
-0:30 - 0:36                       atom_escape
-0:30 - 0:31                         "k"
+0:29 - 0:36                       atom_escape
+0:29 - 0:31                         "\\k"
 0:31 - 0:36                         group_name
 0:31 - 0:32                           "<"
 0:32 - 0:35                           name: reg_exp_identifier_name
-0:32 - 0:35                             reg_exp_identifier_start
-0:32 - 0:35                               identifier_start_char
-0:32 - 0:35                                 unicode_id_start `名`
+0:32 - 0:35                             identifier_text `名`
 0:35 - 0:36                           ">"
 0:36 - 0:37               ")"
 0:37 - 0:43         term
@@ -731,25 +721,22 @@ Groups modifiers assertions escapes and repetition share the same structure in e
 0:38 - 0:42               nonempty_class_ranges
 0:38 - 0:40                 class_atom
 0:38 - 0:40                   class_atom_no_dash
-0:38 - 0:39                     "\\"
-0:39 - 0:40                     class_escape
-0:39 - 0:40                       character_class_escape `d`
+0:38 - 0:40                     class_escape
+0:38 - 0:40                       character_class_escape `\\d`
 0:40 - 0:42                 nonempty_class_ranges_no_dash
 0:40 - 0:42                   class_atom
 0:40 - 0:42                     class_atom_no_dash
-0:40 - 0:41                       "\\"
-0:41 - 0:42                       class_escape
-0:41 - 0:42                         character_escape
-0:41 - 0:42                           identity_escape
-0:41 - 0:42                             source_character_identity_escape
-0:41 - 0:42                               source_character `-`
+0:40 - 0:42                       class_escape
+0:40 - 0:42                         character_escape
+0:40 - 0:42                           identity_escape
+0:40 - 0:42                             source_character_identity_escape `\\-`
 0:42 - 0:43               "]"
 0:43 - 0:45         term
 0:43 - 0:45           operand: extended_atom
-0:43 - 0:44             "\\"
-0:44 - 0:45             atom_escape
-0:44 - 0:45               group: decimal_escape
-0:44 - 0:45                 non_zero_digit `1`
+0:43 - 0:45             atom_escape
+0:43 - 0:45               decimal_escape
+0:43 - 0:44                 "\\"
+0:44 - 0:45                 group: decimal_digits `1`
 0:45 - 0:46         term
 0:45 - 0:46           assertion
 0:45 - 0:46             "$"
@@ -827,9 +814,7 @@ Literal characters and named group quantifiers retain Unicode byte ranges
 0:8  - 0:13               group_name
 0:8  - 0:9                  "<"
 0:9  - 0:12                 name: reg_exp_identifier_name
-0:9  - 0:12                   reg_exp_identifier_start
-0:9  - 0:12                     identifier_start_char
-0:9  - 0:12                       unicode_id_start `名`
+0:9  - 0:12                   identifier_text `名`
 0:12 - 0:13                 ">"
 0:13 - 0:14             body: disjunction
 0:13 - 0:14               alternative
@@ -841,11 +826,9 @@ Literal characters and named group quantifiers retain Unicode byte ranges
 0:15 - 0:21           quantifier: quantifier
 0:15 - 0:20             quantifier_prefix
 0:15 - 0:16               "{"
-0:16 - 0:17               minimum: decimal_digits
-0:16 - 0:17                 decimal_digit `2`
+0:16 - 0:17               minimum: decimal_digits `2`
 0:17 - 0:18               ","
-0:18 - 0:19               maximum: decimal_digits
-0:18 - 0:19                 decimal_digit `3`
+0:18 - 0:19               maximum: decimal_digits `3`
 0:19 - 0:20               "}"
 0:20 - 0:21             "?"
 0:21 - 0:22       "|"
@@ -887,11 +870,9 @@ Group alternatives and repetition retain complete Unicode byte ranges (ECMAScrip
 0:11 - 0:17           quantifier: quantifier
 0:11 - 0:16             quantifier_prefix
 0:11 - 0:12               "{"
-0:12 - 0:13               minimum: decimal_digits
-0:12 - 0:13                 decimal_digit `2`
+0:12 - 0:13               minimum: decimal_digits `2`
 0:13 - 0:14               ","
-0:14 - 0:15               maximum: decimal_digits
-0:14 - 0:15                 decimal_digit `3`
+0:14 - 0:15               maximum: decimal_digits `3`
 0:15 - 0:16               "}"
 0:16 - 0:17             "?"
 

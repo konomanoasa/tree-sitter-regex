@@ -15,7 +15,7 @@
 [
   (control_escape)
   (literal_escape)
-  (hex_digit)
+  (hex_digits)
   "\\x"
   "\\u"
   "\\U"

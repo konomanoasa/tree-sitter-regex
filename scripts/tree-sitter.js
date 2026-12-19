@@ -10,7 +10,11 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { rustWhiteSpace } from "../unicode/characters.js";
+import {
+  pcre2NameDigits,
+  pcre2NameStart,
+  rustWhiteSpace,
+} from "../unicode/characters.js";
 import { rangeRows } from "../unicode/ranges.js";
 
 export const root = resolve(import.meta.dirname, "..");
@@ -155,6 +159,30 @@ export function tokenName({ name }) {
   return name.replace(/^_/, "").toUpperCase();
 }
 
+function scannerRanges(name) {
+  if (name === "pcre2")
+    return [
+      '#include "tree_sitter/parser.h"',
+      "",
+      "static const TSCharacterRange name_start[] = {",
+      ...rangeRows(pcre2NameStart),
+      "};",
+      "",
+      "static const TSCharacterRange name_digits[] = {",
+      ...rangeRows(pcre2NameDigits),
+      "};",
+      "",
+    ];
+  if (name === "rs_regex")
+    return [
+      "static const struct { int lo, hi; } whitespace_ranges[] = {",
+      ...rangeRows(rustWhiteSpace),
+      "};",
+      "",
+    ];
+  return [];
+}
+
 function tokenHeader(name, externals) {
   const guard = `TREE_SITTER_${name.toUpperCase()}_TOKENS_H_`;
   return [
@@ -166,14 +194,7 @@ function tokenHeader(name, externals) {
     ...externals.map((token) => `  ${tokenName(token)},`),
     "};",
     "",
-    ...(name === "rs_regex"
-      ? [
-          "static const struct { int lo, hi; } whitespace_ranges[] = {",
-          ...rangeRows(rustWhiteSpace),
-          "};",
-          "",
-        ]
-      : []),
+    ...scannerRanges(name),
     "#endif",
     "",
   ].join("\n");

@@ -16,8 +16,6 @@ enum {
 
 enum { SERIAL_HEADER = 11, BRANCH_RESET_SCOPE_SIZE = 9 };
 
-enum { MAX_GROUP_NAME_LENGTH = 128 };
-
 enum Newline {
   NEWLINE_LF,
   NEWLINE_CR,
@@ -366,12 +364,17 @@ static bool scan_parenthesized_text(TSLexer *lexer, const bool *valid) {
 }
 
 static bool scan_group_name(TSLexer *lexer) {
-  for (unsigned length = 0; length <= MAX_GROUP_NAME_LENGTH; length++) {
-    int32_t c = lexer->lookahead;
-    if (c <= 0x7f && c != '_' && !is_ascii_letter(c) && !is_ascii_digit(c))
-      break;
+  const uint32_t starts = sizeof(name_start) / sizeof(*name_start);
+  const uint32_t digits = sizeof(name_digits) / sizeof(*name_digits);
+  if (!set_contains(name_start, starts, lexer->lookahead)) return false;
+  do {
     advance(lexer);
-  }
+  } while (
+    set_contains(name_start, starts, lexer->lookahead) ||
+    set_contains(name_digits, digits, lexer->lookahead)
+  );
+  // The generated lexer needs the entire terminating character in its lookahead.
+  if (lexer->lookahead > 0x7f) advance(lexer);
   return false;
 }
 
@@ -429,7 +432,11 @@ static bool scan_braced_n(TSLexer *lexer, const bool *valid, bool in_class) {
   advance(lexer);
   if (lexer->lookahead != '+') return false;
   advance(lexer);
-  return scan_code_point(lexer, 16) && emit(lexer, valid, NAMED_UNICODE_PREFIX);
+  if (is_horizontal_space(lexer->lookahead)) {
+    skip_horizontal_space(lexer);
+    if (lexer->lookahead != '}') return false;
+  } else if (!scan_code_point(lexer, 16)) return false;
+  return emit(lexer, valid, NAMED_UNICODE_PREFIX);
 }
 
 static bool scan_backreference_number(const Scanner *scanner, TSLexer *lexer) {
@@ -485,8 +492,10 @@ static bool scan_escape(
     return lexer->lookahead >= ' ' &&
       lexer->lookahead <= '~' &&
       emit(lexer, valid, CONTROL_PREFIX);
-  if (!in_class && (c == 'g' || c == 'k'))
+  if (c == 'g' || c == 'k') {
+    if (in_class) return emit(lexer, valid, LITERAL_ESCAPE);
     return emit(lexer, valid, c == 'g' ? G_PREFIX : K_PREFIX);
+  }
   if (c == 'p' || c == 'P') return emit(lexer, valid, PROPERTY_PREFIX);
   if (c == 'x') {
     if (lexer->lookahead != '{') return emit(lexer, valid, HEX_SHORT_PREFIX);
@@ -658,7 +667,7 @@ scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
     return emit(
       lexer,
       valid,
-      valid[POSIX_OPEN] && scan_posix_close(lexer) ? POSIX_OPEN : CLASS_OPEN
+      scan_posix_close(lexer) ? POSIX_OPEN : CLASS_OPEN
     );
   }
   if (valid[COMMENT_CONTENT] || valid[VERB_ARGUMENT])

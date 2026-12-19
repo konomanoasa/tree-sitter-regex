@@ -126,7 +126,19 @@ test("rs_regex: fresh parsing after a prefix edit reclassifies a BOM at byte zer
 
 for (const { name, source, edits, expected } of [
   {
-    name: "editing an unbraced property name crosses the Letter boundary and recovers at EOF",
+    name: "layout splits and rejoins a fixed width hexadecimal argument without consuming the next atom",
+    source: "(?x)\\u0041a",
+    edits: [
+      { byte: 8, deleteBytes: 0, insert: " " },
+      { byte: 8, deleteBytes: 1, insert: "" },
+    ],
+    expected: [
+      ["(?x)\\u00 41a", 0],
+      ["(?x)\\u0041a", 0],
+    ],
+  },
+  {
+    name: "an unbraced property resizes with its name and recovers at EOF",
     source: "\\pλ",
     edits: [
       { byte: 2, deleteBytes: 2, insert: "1" },
@@ -135,8 +147,8 @@ for (const { name, source, edits, expected } of [
       { byte: 2, deleteBytes: 0, insert: "λ" },
     ],
     expected: [
-      ["\\p1", 1],
-      ["\\p🍄", 1],
+      ["\\p1", 0],
+      ["\\p🍄", 0],
       ["\\p", 1],
       ["\\pλ", 0],
     ],
@@ -982,7 +994,11 @@ test("PCRE2 supplementary boundary decisions survive source edits", () => {
     { source: "(?(?#c)(?=a)b)", edit: { byte: 2, deleteBytes: 5, insert: "" } },
     { source: "(?(?=a)b)", edit: { byte: 2, deleteBytes: 0, insert: "(?#c)" } },
     {
-      source: String.raw`\p{^Lu}`,
+      source: "\\p{Script=Greek}",
+      edit: { byte: 9, deleteBytes: 1, insert: ":" },
+    },
+    {
+      source: "\\p{^Lu}",
       edit: { byte: 3, deleteBytes: 0, insert: "_- " },
     },
   ]) {
@@ -1013,6 +1029,8 @@ test("PCRE2 condition prefix edits reclassify VERSION and R", () => {
 
 test("PCRE2 POSIX delimiters and Unicode group names reparse after edits", () => {
   for (const { source, edit } of [
+    { source: "[:alpha:]", edit: { byte: 7, deleteBytes: 1, insert: "" } },
+    { source: "[.a.]", edit: { byte: 1, deleteBytes: 0, insert: "^" } },
     { source: "[[:alpha]]", edit: { byte: 8, deleteBytes: 0, insert: ":" } },
     { source: "[[:alpha:]]", edit: { byte: 8, deleteBytes: 1, insert: "" } },
     { source: "[[.a.]]", edit: { byte: 4, deleteBytes: 1, insert: "" } },
@@ -1032,23 +1050,35 @@ test("PCRE2 POSIX delimiters and Unicode group names reparse after edits", () =>
   }
 });
 
-test("PCRE2 group names and verbose whitespace extend after edits across two characters", () => {
-  for (const { source, edit, edited } of [
-    {
-      source: "(?<a\u00b4\u00aa>b)",
-      edit: { byte: 5, deleteBytes: 2, insert: "" },
-      edited: "(?<a\u00aa>b)",
-    },
-    {
-      source: "(?x) \u0084\u0085a",
-      edit: { byte: 6, deleteBytes: 2, insert: "" },
-      edited: "(?x) \u0085a",
-    },
+test("PCRE2 group names extend after a partial UTF-8 edit even beyond the engine limit", () => {
+  const maxNameCodeUnits = 128;
+  for (const name of [
+    "\u{10940}\u{11de0}",
+    "a".repeat(maxNameCodeUnits - 1),
+    "a".repeat(maxNameCodeUnits),
+    "a".repeat(maxNameCodeUnits + 1),
   ]) {
+    const prefix = `(?<${name}`;
+    const source = `${prefix}×é>x)`;
+    const edit = {
+      byte: Buffer.byteLength(prefix) + 1,
+      deleteBytes: 2,
+      insert: "",
+    };
+    const edited = `${prefix}é>x)`;
+    assert.equal(applyEdits(source, [edit]).toString(), edited);
     const expected = parse(pcre2Grammar, edited);
     assert.equal(expected.status, 0, expected.rows.join("\n"));
     assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
   }
+});
+
+test("PCRE2 verbose whitespace extends after an edit across two characters", () => {
+  const source = "(?x) \u0084\u0085a";
+  const edit = { byte: 6, deleteBytes: 2, insert: "" };
+  const expected = parse(pcre2Grammar, "(?x) \u0085a");
+  assert.equal(expected.status, 0, expected.rows.join("\n"));
+  assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
 });
 
 test("PCRE2 inline option and capture changes survive edits and resets", () => {
@@ -1110,6 +1140,14 @@ const posixEdits = [
       },
     ];
   }),
+  {
+    name: "inserting a reference digit leaves the following digit as the repeated operand",
+    languages: ["posix_bre"],
+    source: String.raw`\(a\)\2*`,
+    edited: String.raw`\(a\)\12*`,
+    edit: { byte: 6, deleteBytes: 0, insert: "1" },
+    reverse: { byte: 6, deleteBytes: 1, insert: "" },
+  },
   {
     name: "completing a BRE group closer after several terms restores the surrounding expressions",
     languages: ["posix_bre"],

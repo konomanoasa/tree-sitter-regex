@@ -7,6 +7,7 @@
   (character_class_escape)
   (property_escape)
   (property_name)
+  (property_value)
   (class_name)
 ] @character.special
 
@@ -188,3 +189,6 @@
 
 (version_condition
   "." @punctuation.delimiter)
+
+(unicode_property
+  "=" @punctuation.delimiter)
