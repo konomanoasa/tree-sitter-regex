@@ -15,6 +15,7 @@ function language(name) {
   return result;
 }
 
+export const go_regex = language("go_regex");
 export const js_regex = language("js_regex");
 export const pcre2 = language("pcre2");
 export const posix_bre = language("posix_bre");

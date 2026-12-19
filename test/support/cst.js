@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 const rootNodes = {
+  go_regex: "pattern",
   js_regex: "pattern",
   pcre2: "pattern",
   posix_bre: "basic_reg_exp",

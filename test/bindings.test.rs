@@ -5,6 +5,14 @@ use tree_sitter::{Parser, Query, QueryCursor, StreamingIterator};
 fn parses_source_and_exposes_node_types_and_highlights() {
   for (name, language, node_types, highlights, source, root_kind) in [
     (
+      "go_regex",
+      grammar::LANGUAGE_GO_REGEX,
+      grammar::NODE_TYPES_GO_REGEX,
+      grammar::HIGHLIGHTS_QUERY_GO_REGEX,
+      r"(?P<name>\Q.\E+)",
+      "pattern",
+    ),
+    (
       "js_regex",
       grammar::LANGUAGE_JS_REGEX,
       grammar::NODE_TYPES_JS_REGEX,

@@ -10,6 +10,13 @@ class BindingsTest(unittest.TestCase):
     def test_languages_parse_source_and_packaged_queries_capture_literals(self):
         for name, factory, highlights, source, root in [
             (
+                "go_regex",
+                grammar.language_go_regex,
+                grammar.HIGHLIGHTS_QUERY_GO_REGEX,
+                rb"(?P<name>\Q.\E+)",
+                "pattern",
+            ),
+            (
                 "js_regex",
                 grammar.language_js_regex,
                 grammar.HIGHLIGHTS_QUERY_JS_REGEX,

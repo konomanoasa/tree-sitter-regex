@@ -2,6 +2,16 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
+      "name": "go_regex",
+      "title": "Go regexp",
+      "scope": "source.go.regex",
+      "path": "go_regex",
+      "highlights": "go_regex/queries/highlights.scm",
+      "external-files": [
+        "go_regex/src/tokens.h"
+      ]
+    },
+    {
       "name": "js_regex",
       "title": "ECMAScript regex pattern body",
       "scope": "source.js.regex",
@@ -77,7 +87,7 @@
   ],
   "metadata": {
     "version": "0.16.0",
-    "description": "Tree-sitter grammars for ECMAScript regex, PCRE2, POSIX BRE/ERE, Python re, and Rust regex.",
+    "description": "Tree-sitter grammars for ECMAScript regex, Go regexp, PCRE2, POSIX BRE/ERE, Python re, and Rust regex.",
     "license": "MIT",
     "links": {
       "repository": "https://github.com/konomanoasa/tree-sitter-regex"

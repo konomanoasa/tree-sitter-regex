@@ -4,6 +4,7 @@ type Grammar = Language & {
   HIGHLIGHTS_QUERY: string;
 };
 
+export declare const go_regex: Grammar;
 export declare const js_regex: Grammar;
 export declare const pcre2: Grammar;
 export declare const posix_bre: Grammar;

@@ -86,7 +86,9 @@ static MockLexer make_lexer(const char *source, size_t length) {
 
 #include REGEX_SCANNER_SOURCE
 
-#if defined(JS_REGEX_SCANNER)
+#if defined(GO_REGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_go_regex_external_scanner_##suffix
+#elif defined(JS_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_js_regex_external_scanner_##suffix
 #elif defined(RS_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_rs_regex_external_scanner_##suffix
@@ -194,7 +196,7 @@ static void test_stateless_lifecycle_and_serialization(void) {
 }
 #endif
 
-#if defined(JS_REGEX_SCANNER)
+#if defined(GO_REGEX_SCANNER) || defined(JS_REGEX_SCANNER)
 static void check_token_bytes(
   void *scanner,
   const char *source,
@@ -223,6 +225,76 @@ static void check_token(
   check_token_bytes(scanner, source, strlen(source), token, accepted, end);
 }
 
+#endif
+
+#if defined(GO_REGEX_SCANNER)
+static void test_go_class_boundaries(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  check_token(scanner, "[\r:alpha:\r]", ASCII_OPEN, true, 1);
+  check_token(scanner, "[:unknown:]", ASCII_OPEN, true, 1);
+  check_token(scanner, "[:alpha]\r", ASCII_OPEN, false, 0);
+  check_token(scanner, "-\r]", RANGE_OPERATOR, false, 0);
+  check_token(scanner, "-\r\\x41", RANGE_OPERATOR, true, 1);
+  check_token(scanner, "\\\r-", LITERAL_ESCAPE, true, 3);
+  check_token(scanner, "\\\r", LITERAL_ESCAPE, false, 0);
+  check_token_bytes(scanner, "\\\0", 2, LITERAL_ESCAPE, true, 2);
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_go_missing_ascii_closer_is_scanned_once(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  bool valid[TOKEN_COUNT] = {[ASCII_OPEN] = true, [CLASS_CHARACTER] = true};
+  const char source[] = "[:a[:b]";
+  MockLexer first = make_lexer(source, sizeof(source) - 1);
+  assert(REGEX_SCANNER(scan)(scanner, &first.lexer, valid));
+  assert(first.lexer.result_symbol == CLASS_CHARACTER);
+  assert(first.mark == 1);
+  assert(first.offset == first.length);
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  unsigned length = serialize_state(scanner, buffer);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  check_token(scanner, "[:alpha:]", ASCII_OPEN, true, 1);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  MockLexer next = make_lexer("[:b]", 4);
+  assert(!REGEX_SCANNER(scan)(scanner, &next.lexer, valid));
+  assert(next.offset == 0);
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_go_flag_setting_ends_before_the_body(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  check_token(scanner, "(\r?i\r-m\r)", FLAG_OPEN, true, 1);
+  check_token(scanner, "(?)", FLAG_OPEN, true, 1);
+  check_token(scanner, "(?i:a)", FLAG_OPEN, false, 0);
+  check_token(scanner, "(?P<n>a)", FLAG_OPEN, false, 0);
+  check_token(scanner, "(a)", FLAG_OPEN, false, 0);
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_go_count_lookahead_and_quote_state(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  assert(scanner);
+  check_token(scanner, "{1\r2,\r3\r4\r}", COUNT_OPEN, true, 1);
+  check_token(scanner, "{0\r1}", LITERAL_BRACE, true, 1);
+  check_token(scanner, "{1,02}", COUNT_OPEN, false, 0);
+  check_token(scanner, "\\\rQ", QUOTE_START, true, 3);
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  unsigned length = serialize_state(scanner, buffer);
+  assert(length > 0);
+  check_token(scanner, "{2}", QUOTED_CHARACTER, true, 1);
+  check_token(scanner, "\\\rQ", QUOTED_CHARACTER, true, 1);
+  check_token(scanner, "\\\rE", QUOTE_END, true, 3);
+  check_token(scanner, "+", QUOTED_CHARACTER, false, 0);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  check_token(scanner, "+", QUOTED_CHARACTER, true, 1);
+  check_token(scanner, "\\E", QUOTED_CHARACTER, false, 0);
+  check_token(scanner, "*", QUOTED_CHARACTER, true, 1);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  check_token(scanner, "\\E", QUOTE_END, false, 0);
+  check_token_bytes(scanner, "\0", 1, NUL, true, 1);
+  REGEX_SCANNER(destroy)(scanner);
+}
+#elif defined(JS_REGEX_SCANNER)
 static void test_serialization_and_reset(void) {
   Scanner *scanner = REGEX_SCANNER(create)();
   assert(scanner != NULL);
@@ -973,7 +1045,8 @@ static void test_rust_recovery_supplies_only_escapes(void) {
 
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
 static void test_reuse_allocator_contract(void) {
-#if defined(JS_REGEX_SCANNER) || \
+#if defined(GO_REGEX_SCANNER) || \
+  defined(JS_REGEX_SCANNER) || \
   defined(PCRE2_SCANNER) || \
   defined(RS_REGEX_SCANNER)
   assert(reuse_calloc_calls > 0);
@@ -998,6 +1071,11 @@ int main(void) {
   test_capture_context_and_failed_scan();
   test_capture_context_stops_at_the_lexer_boundary();
   test_identifier_unicode_tokens();
+#elif defined(GO_REGEX_SCANNER)
+  test_go_class_boundaries();
+  test_go_missing_ascii_closer_is_scanned_once();
+  test_go_flag_setting_ends_before_the_body();
+  test_go_count_lookahead_and_quote_state();
 #elif defined(POSIX_REGEX_MODE)
   test_stateless_lifecycle_and_serialization();
   test_compound_payloads_end_at_their_closer_or_the_input_end();

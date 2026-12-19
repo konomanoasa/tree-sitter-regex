@@ -550,3 +550,25 @@ Verbose whitespace separates segments of a single boundary name (Rust)
           (boundary_text)
           (verbose_whitespace)
           (boundary_text))))))
+
+==================
+Anchors and boundaries are distinct repeatable atoms (Go)
+:language(go_regex)
+:cst
+==================
+^\A\b.\B\z$+
+---
+
+0:0  - 0:12   pattern
+0:0  - 0:12     body: alternation
+0:0  - 0:12       concatenation
+0:0  - 0:1          anchor `^`
+0:1  - 0:3          anchor `\\A`
+0:3  - 0:5          word_boundary `\\b`
+0:5  - 0:6          wildcard `.`
+0:6  - 0:8          word_boundary `\\B`
+0:8  - 0:10         anchor `\\z`
+0:10 - 0:12         repetition
+0:10 - 0:11           operand: anchor `$`
+0:11 - 0:12           quantifier: quantifier
+0:11 - 0:12             "+"

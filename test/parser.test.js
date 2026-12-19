@@ -11,6 +11,41 @@ import {
 
 const unfinishedEscapeTimeoutMicros = 100_000;
 
+const goGrammar = grammars.find(({ name }) => name === "go_regex");
+const longGoSegment = 80_000;
+
+test("go_regex: long class prefixes, quoted metacharacters and ignored CRs reach EOF", () => {
+  for (const source of [
+    `[${"[:".repeat(longGoSegment)}a]`,
+    `[${"a-z".repeat(longGoSegment)}]`,
+    `\\Q${"(".repeat(longGoSegment)}`,
+    `\\x4${"\r".repeat(longGoSegment)}1`,
+  ]) {
+    assert.equal(
+      parseSummary(goGrammar, source).successful,
+      true,
+      source.slice(0, 8),
+    );
+  }
+});
+
+test("go_regex: completing a group, escape or class restores the fresh CST", () => {
+  for (const [source, insert, expectedSource] of [
+    ["(?P<n>a", ")", "(?P<n>a)"],
+    ["\\x4", "1", "\\x41"],
+    ["[\\d-a", "]", "[\\d-a]"],
+    ["[[:word:]", "]", "[[:word:]]"],
+    ["\\p{Greek", "}", "\\p{Greek}"],
+  ]) {
+    const edit = { byte: Buffer.byteLength(source), deleteBytes: 0, insert };
+    assert.equal(parse(goGrammar, source).status, 1, source);
+    assert.equal(applyEdits(source, [edit]).toString(), expectedSource);
+    const fresh = parse(goGrammar, expectedSource);
+    assert.equal(fresh.status, 0, expectedSource);
+    assert.deepEqual(parse(goGrammar, source, [edit]), fresh);
+  }
+});
+
 const rustGrammar = grammars.find(({ name }) => name === "rs_regex");
 const nestedClassDepth = 1024;
 const brokenCountRepetitions = 20_000;

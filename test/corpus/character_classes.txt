@@ -2429,3 +2429,228 @@ A bracket consumed as a range end leaves the class unclosed at EOF (Rust)
 -#d
 ]
 ---
+
+==================
+An initial bracket and trailing hyphen are characters (Go)
+:language(go_regex)
+:cst
+==================
+[^]-a-][-a][]]
+---
+
+0:0  - 0:14   pattern
+0:0  - 0:14     body: alternation
+0:0  - 0:14       concatenation
+0:0  - 0:7          character_class
+0:0  - 0:1            "["
+0:1  - 0:2            "^"
+0:2  - 0:5            class_range
+0:2  - 0:3              start: class_character `]`
+0:3  - 0:4              "-"
+0:4  - 0:5              end: class_character `a`
+0:5  - 0:6            class_character `-`
+0:6  - 0:7            "]"
+0:7  - 0:11         character_class
+0:7  - 0:8            "["
+0:8  - 0:9            class_character `-`
+0:9  - 0:10           class_character `a`
+0:10 - 0:11           "]"
+0:11 - 0:14         character_class
+0:11 - 0:12           "["
+0:12 - 0:13           class_character `]`
+0:13 - 0:14           "]"
+
+==================
+Perl and ASCII classes leave the following hyphen literal (Go)
+:language(go_regex)
+:cst
+==================
+[\d-a[:^digit:]--z]
+---
+
+0:0  - 0:19   pattern
+0:0  - 0:19     body: alternation
+0:0  - 0:19       concatenation
+0:0  - 0:19         character_class
+0:0  - 0:1            "["
+0:1  - 0:3            perl_class `\\d`
+0:3  - 0:4            class_character `-`
+0:4  - 0:5            class_character `a`
+0:5  - 0:15           ascii_class
+0:5  - 0:6              "["
+0:6  - 0:7              ":"
+0:7  - 0:8              "^"
+0:8  - 0:13             name: class_name `digit`
+0:13 - 0:14             ":"
+0:14 - 0:15             "]"
+0:15 - 0:18           class_range
+0:15 - 0:16             start: class_character `-`
+0:16 - 0:17             "-"
+0:17 - 0:18             end: class_character `z`
+0:18 - 0:19           "]"
+
+==================
+Reversed endpoints and escaped endpoints keep their range fields (Go)
+:language(go_regex)
+:cst
+==================
+[z-a\x41-\132\--z]
+---
+
+0:0  - 0:18   pattern
+0:0  - 0:18     body: alternation
+0:0  - 0:18       concatenation
+0:0  - 0:18         character_class
+0:0  - 0:1            "["
+0:1  - 0:4            class_range
+0:1  - 0:2              start: class_character `z`
+0:2  - 0:3              "-"
+0:3  - 0:4              end: class_character `a`
+0:4  - 0:13           class_range
+0:4  - 0:8              start: hex_escape
+0:4  - 0:6                "\\x"
+0:6  - 0:8                digits: hex_digits `41`
+0:8  - 0:9              "-"
+0:9  - 0:13             end: octal_escape
+0:9  - 0:10               "\\"
+0:10 - 0:13               digits: octal_digits `132`
+0:13 - 0:17           class_range
+0:13 - 0:15             start: literal_escape `\\-`
+0:15 - 0:16             "-"
+0:16 - 0:17             end: class_character `z`
+0:17 - 0:18           "]"
+
+==================
+Unicode property spelling and class negations remain independent (Go)
+:language(go_regex)
+:cst
+==================
+[^\pN\P{Greek}\p{^Greek}]
+---
+
+0:0  - 0:25   pattern
+0:0  - 0:25     body: alternation
+0:0  - 0:25       concatenation
+0:0  - 0:25         character_class
+0:0  - 0:1            "["
+0:1  - 0:2            "^"
+0:2  - 0:5            unicode_class
+0:2  - 0:4              "\\p"
+0:4  - 0:5              name: property_name `N`
+0:5  - 0:14           unicode_class
+0:5  - 0:7              "\\P"
+0:7  - 0:8              "{"
+0:8  - 0:13             name: property_name `Greek`
+0:13 - 0:14             "}"
+0:14 - 0:24           unicode_class
+0:14 - 0:16             "\\p"
+0:16 - 0:17             "{"
+0:17 - 0:18             "^"
+0:18 - 0:23             name: property_name `Greek`
+0:23 - 0:24             "}"
+0:24 - 0:25           "]"
+
+==================
+Only a complete inner ASCII class uses compound brackets (Go)
+:language(go_regex)
+:cst
+==================
+[[:alpha:]][[:x]]
+---
+
+0:0  - 0:17   pattern
+0:0  - 0:17     body: alternation
+0:0  - 0:17       concatenation
+0:0  - 0:11         character_class
+0:0  - 0:1            "["
+0:1  - 0:10           ascii_class
+0:1  - 0:2              "["
+0:2  - 0:3              ":"
+0:3  - 0:8              name: class_name `alpha`
+0:8  - 0:9              ":"
+0:9  - 0:10             "]"
+0:10 - 0:11           "]"
+0:11 - 0:16         character_class
+0:11 - 0:12           "["
+0:12 - 0:13           class_character `[`
+0:13 - 0:14           class_character `:`
+0:14 - 0:15           class_character `x`
+0:15 - 0:16           "]"
+0:16 - 0:17         literal_character `]`
+
+==================
+Outer colons and ampersands have no special class role (Go)
+:language(go_regex)
+:cst
+==================
+[:alpha:][a&&b]
+---
+
+0:0  - 0:15   pattern
+0:0  - 0:15     body: alternation
+0:0  - 0:15       concatenation
+0:0  - 0:9          character_class
+0:0  - 0:1            "["
+0:1  - 0:2            class_character `:`
+0:2  - 0:3            class_character `a`
+0:3  - 0:4            class_character `l`
+0:4  - 0:5            class_character `p`
+0:5  - 0:6            class_character `h`
+0:6  - 0:7            class_character `a`
+0:7  - 0:8            class_character `:`
+0:8  - 0:9            "]"
+0:9  - 0:15         character_class
+0:9  - 0:10           "["
+0:10 - 0:11           class_character `a`
+0:11 - 0:12           class_character `&`
+0:12 - 0:13           class_character `&`
+0:13 - 0:14           class_character `b`
+0:14 - 0:15           "]"
+
+==================
+A Perl class cannot end a range (Go)
+:language(go_regex)
+:error
+==================
+[a-\d]
+---
+
+==================
+A boundary escape cannot occur in a class (Go)
+:language(go_regex)
+:error
+==================
+[\b]
+---
+
+==================
+Quoting cannot start in a class (Go)
+:language(go_regex)
+:error
+==================
+[\Qx\E]
+---
+
+==================
+A complete unknown ASCII class requires recovery (Go)
+:language(go_regex)
+:error
+==================
+[[:unknown:]]
+---
+
+==================
+A first bracket cannot also close the class (Go)
+:language(go_regex)
+:error
+==================
+[]
+---
+
+==================
+A negation and first bracket still need a closer (Go)
+:language(go_regex)
+:error
+==================
+[^]
+---

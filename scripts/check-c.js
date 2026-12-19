@@ -15,6 +15,7 @@ import { delimiter, dirname, isAbsolute, join } from "node:path";
 import { grammars, packageName, root, tokenName } from "./tree-sitter.js";
 
 const scannerKinds = {
+  go_regex: "GO_REGEX_SCANNER",
   js_regex: "JS_REGEX_SCANNER",
   pcre2: "PCRE2_SCANNER",
   py_regex: "PY_REGEX_SCANNER",
