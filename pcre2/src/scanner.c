@@ -1,3 +1,4 @@
+#include "../../common/scanner.h"
 #include "tokens.h"
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
@@ -59,7 +60,7 @@ typedef enum {
 } ScopeKind;
 
 typedef struct {
-  enum TokenType token;
+  enum Token token;
   ScopeKind scope;
 } Opening;
 
@@ -132,7 +133,7 @@ static bool skip_ascii_digits(TSLexer *lexer) {
   return found;
 }
 
-static bool emit(TSLexer *lexer, const bool *valid, enum TokenType token) {
+static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   if (!valid[token]) return false;
   lexer->result_symbol = token;
   return true;
@@ -213,7 +214,7 @@ static Opening scan_opening(const Scanner *scanner, TSLexer *lexer) {
   } else {
     return (Opening){SCOPE_OPEN, PLAIN_SCOPE};
   }
-  enum TokenType token = lexer->lookahead == ':' ? SCOPE_OPEN : ITEM_OPEN;
+  enum Token token = lexer->lookahead == ':' ? SCOPE_OPEN : ITEM_OPEN;
   return (Opening){token, PLAIN_SCOPE};
 }
 
@@ -257,7 +258,7 @@ static bool scan_pipe(Scanner *scanner, TSLexer *lexer, const bool *valid) {
 
 static bool scan_flags(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   const bool disable = valid[DISABLE_FLAGS];
-  const enum TokenType token = disable ? DISABLE_FLAGS : ENABLE_FLAGS;
+  const enum Token token = disable ? DISABLE_FLAGS : ENABLE_FLAGS;
   if (!valid[token] || !is_option_letter(lexer->lookahead)) return false;
   uint8_t flags = scanner->flags;
   unsigned layout = 0;
@@ -329,8 +330,6 @@ static bool is_newline(const Scanner *scanner, int32_t c) {
 
 static bool
 scan_comment(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  if (!valid[VERBOSE_COMMENT]) return false;
-  advance(lexer);
   while (!lexer->eof(lexer)) {
     int32_t c = lexer->lookahead;
     advance(lexer);
@@ -348,7 +347,7 @@ scan_comment(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
       break;
     }
   }
-  return emit(lexer, valid, VERBOSE_COMMENT);
+  return emit(lexer, valid, COMMENT_BODY);
 }
 
 static bool scan_parenthesized_text(TSLexer *lexer, const bool *valid) {
@@ -363,19 +362,30 @@ static bool scan_parenthesized_text(TSLexer *lexer, const bool *valid) {
   );
 }
 
-static bool scan_group_name(TSLexer *lexer) {
+static bool scan_group_name(TSLexer *lexer, const bool *valid) {
   const uint32_t starts = sizeof(name_start) / sizeof(*name_start);
   const uint32_t digits = sizeof(name_digits) / sizeof(*name_digits);
-  if (!set_contains(name_start, starts, lexer->lookahead)) return false;
-  do {
-    advance(lexer);
-  } while (
-    set_contains(name_start, starts, lexer->lookahead) ||
-    set_contains(name_digits, digits, lexer->lookahead)
-  );
-  // The generated lexer needs the entire terminating character in its lookahead.
-  if (lexer->lookahead > 0x7f) advance(lexer);
-  return false;
+  bool first = true, supplementary = false;
+  while (!lexer->eof(lexer)) {
+    int32_t c = lexer->lookahead;
+    if (
+      c < 0x80 &&
+      c != '_' &&
+      !is_ascii_letter(c) &&
+      (first || c < '0' || c > '9')
+    )
+      break;
+    c = take_scalar(lexer);
+    if (
+      !set_contains(name_start, starts, c) &&
+      (first || !set_contains(name_digits, digits, c))
+    )
+      break;
+    first = false;
+    supplementary |= c > 0xffff;
+    lexer->mark_end(lexer);
+  }
+  return supplementary && emit(lexer, valid, GROUP_NAME);
 }
 
 static bool scan_property_ignored(TSLexer *lexer, const bool *valid) {
@@ -480,10 +490,10 @@ static bool scan_escape(
   const int32_t c = lexer->lookahead;
   if (is_ascii_digit(c))
     return scan_digit_escape(scanner, lexer, valid, in_class);
-  advance(lexer);
+  if (take_scalar(lexer) < 0) return false;
   lexer->mark_end(lexer);
   if (c == 'Q' || c == 'E') {
-    const enum TokenType token = c == 'Q' ? QUOTE_START : QUOTE_END;
+    const enum Token token = c == 'Q' ? QUOTE_START : QUOTE_END;
     if (!valid[token]) return false;
     scanner->quoted = c == 'Q';
     return emit(lexer, valid, token);
@@ -535,10 +545,7 @@ static bool scan_quoted(
   if (!valid[QUOTE_END]) return false;
   // Bypass valid[] to prevent lexer fallback in quotes.
   lexer->result_symbol = in_class ? CLASS_CHARACTER : LITERAL_CHARACTER;
-  if (lexer->lookahead != '\\') {
-    advance(lexer);
-    return true;
-  }
+  if (lexer->lookahead != '\\') return take_scalar(lexer) >= 0;
   advance(lexer);
   lexer->mark_end(lexer);
   if (lexer->lookahead == 'E') {
@@ -589,7 +596,7 @@ scan_class_token(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     advance(lexer);
     return emit(lexer, valid, FIRST_CLASS_CHARACTER);
   }
-  advance(lexer);
+  if (take_scalar(lexer) < 0) return false;
   lexer->mark_end(lexer);
   return emit(
     lexer,
@@ -610,7 +617,15 @@ scan_pattern_token(Scanner *scanner, TSLexer *lexer, const bool *valid) {
       if (lexer->lookahead > 0x7f) advance(lexer);
       return emit(lexer, valid, VERBOSE_WHITESPACE);
     }
-    if (c == '#') return scan_comment(scanner, lexer, valid);
+    if (c == '#') {
+      advance(lexer);
+      lexer->mark_end(lexer);
+      return emit(
+        lexer,
+        valid,
+        lexer->eof(lexer) ? EMPTY_COMMENT : COMMENT_MARKER
+      );
+    }
   }
   if (
     c == '(' &&
@@ -626,7 +641,7 @@ scan_pattern_token(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   if (c == '{' && (valid[QUANTIFIER_OPEN] || valid[LITERAL_CHARACTER])) {
     advance(lexer);
     lexer->mark_end(lexer);
-    const enum TokenType token =
+    const enum Token token =
       scan_quantifier(lexer) ? QUANTIFIER_OPEN : LITERAL_CHARACTER;
     return (!valid[ERROR_SENTINEL] || token == LITERAL_CHARACTER) &&
       emit(lexer, valid, token);
@@ -642,15 +657,13 @@ scan_pattern_token(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     );
   }
   if (is_one_of(".^$()[|", c) || !valid[LITERAL_CHARACTER]) return false;
-  advance(lexer);
-  return emit(lexer, valid, LITERAL_CHARACTER);
+  return take_scalar(lexer) >= 0 && emit(lexer, valid, LITERAL_CHARACTER);
 }
 
 static bool
 scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
   if (lexer->eof(lexer)) return false;
   if (valid[ERROR_SENTINEL]) {
-    if (!scanner->can_recover_pattern) return false;
     if (scanner->quoted) return scan_quoted(scanner, lexer, valid, false);
     if (lexer->lookahead == '\\')
       return scan_escape(scanner, lexer, valid, false);
@@ -670,9 +683,10 @@ scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
       scan_posix_close(lexer) ? POSIX_OPEN : CLASS_OPEN
     );
   }
+  if (valid[COMMENT_BODY]) return scan_comment(scanner, lexer, valid);
   if (valid[COMMENT_CONTENT] || valid[VERB_ARGUMENT])
     return scan_parenthesized_text(lexer, valid);
-  if (valid[GROUP_NAME]) return scan_group_name(lexer);
+  if (valid[GROUP_NAME]) return scan_group_name(lexer, valid);
   const int32_t c = lexer->lookahead;
   if (valid[PROPERTY_IGNORED] && is_property_ignored(c))
     return scan_property_ignored(lexer, valid);
@@ -691,6 +705,8 @@ scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
 }
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
+  if (valid[ERROR_SENTINEL] && !scanner->can_recover_pattern)
+    return scan_supplementary(lexer, LITERAL_CHARACTER);
   if (
     !valid[ERROR_SENTINEL] &&
     valid[PATTERN_CONTEXT] &&
@@ -715,7 +731,8 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     case MATCH_RESET:
     case CHARACTER_CLASS_ESCAPE:
     case VERBOSE_WHITESPACE:
-    case VERBOSE_COMMENT:
+    case COMMENT_BODY:
+    case EMPTY_COMMENT:
     case QUOTE_START:
     case QUOTE_END:
     case QUANTIFIER_STAR:

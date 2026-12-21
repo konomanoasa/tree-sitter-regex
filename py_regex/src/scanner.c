@@ -1,3 +1,4 @@
+#include "../../common/scanner.h"
 #include "tokens.h"
 #include "tree_sitter/parser.h"
 
@@ -22,7 +23,7 @@ static bool skip_ascii_digits(TSLexer *lexer) {
   return found;
 }
 
-static bool emit(TSLexer *lexer, const bool *valid, enum TokenType token) {
+static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   if (!valid[token]) return false;
   lexer->result_symbol = token;
   return true;
@@ -44,8 +45,8 @@ static bool scan_brace(TSLexer *lexer, const bool *valid) {
   return emit(lexer, valid, complete ? OPEN_BRACE : LITERAL_OPEN_BRACE);
 }
 
-static bool scan_nul(TSLexer *lexer, enum TokenType token) {
-  advance(lexer);
+static bool scan_source_character(TSLexer *lexer, enum Token token) {
+  if (take_scalar(lexer) < 0) return false;
   lexer->mark_end(lexer);
   lexer->result_symbol = token;
   return true;
@@ -54,8 +55,11 @@ static bool scan_nul(TSLexer *lexer, enum TokenType token) {
 static bool scan_escape(TSLexer *lexer, const bool *valid) {
   advance(lexer);
   if (lexer->eof(lexer)) return false;
-  if (lexer->lookahead == 0 && valid[ESCAPED_NUL_CHARACTER])
-    return scan_nul(lexer, ESCAPED_NUL_CHARACTER);
+  if (
+    (lexer->lookahead == 0 || lexer->lookahead >= 128) &&
+    valid[ESCAPED_SOURCE_CHARACTER]
+  )
+    return scan_source_character(lexer, ESCAPED_SOURCE_CHARACTER);
   if (!valid[NUMERIC_ESCAPE_START] || !is_ascii_digit(lexer->lookahead))
     return false;
   lexer->mark_end(lexer);
@@ -70,7 +74,20 @@ static bool scan_escape(TSLexer *lexer, const bool *valid) {
 }
 
 static bool scan(TSLexer *lexer, const bool *valid) {
-  if (valid[ERROR_SENTINEL] || lexer->eof(lexer)) return false;
+  if (valid[ERROR_SENTINEL])
+    return scan_supplementary_or_escape(
+      lexer,
+      SOURCE_CHARACTER,
+      ESCAPED_SOURCE_CHARACTER
+    );
+  if (lexer->eof(lexer)) return false;
+  if (lexer->lookahead == '#' && valid[EMPTY_COMMENT]) {
+    advance(lexer);
+    return (lexer->eof(lexer) ||
+             lexer->lookahead == '\r' ||
+             lexer->lookahead == '\n') &&
+      emit(lexer, valid, EMPTY_COMMENT);
+  }
   if (lexer->lookahead == '(' && valid[COMMENT_OPEN]) {
     advance(lexer);
     lexer->mark_end(lexer);
@@ -82,11 +99,14 @@ static bool scan(TSLexer *lexer, const bool *valid) {
     lexer->lookahead == '{' && (valid[OPEN_BRACE] || valid[LITERAL_OPEN_BRACE])
   )
     return scan_brace(lexer, valid);
-  if (lexer->lookahead == 0 && valid[NUL_CHARACTER])
-    return scan_nul(lexer, NUL_CHARACTER);
+  if (
+    (lexer->lookahead == 0 || lexer->lookahead >= 128) &&
+    valid[SOURCE_CHARACTER]
+  )
+    return scan_source_character(lexer, SOURCE_CHARACTER);
   if (
     lexer->lookahead == '\\' &&
-    (valid[ESCAPED_NUL_CHARACTER] || valid[NUMERIC_ESCAPE_START])
+    (valid[ESCAPED_SOURCE_CHARACTER] || valid[NUMERIC_ESCAPE_START])
   )
     return scan_escape(lexer, valid);
   return false;

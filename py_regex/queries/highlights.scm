@@ -29,7 +29,6 @@
 
 [
   (comment_content)
-  (verbose_comment)
   "#"
 ] @comment
 

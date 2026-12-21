@@ -103,7 +103,9 @@ function hexEscape($, prefix, marker, width) {
 function propertyName($, ...texts) {
   return repeat1(
     choice(
-      ...[...texts, "#", $._nul].map((text) => alias(text, $.property_text)),
+      ...[...texts, "#", $._source_character].map((text) =>
+        alias(text, $.property_text),
+      ),
       $.property_whitespace,
     ),
   );
@@ -136,7 +138,7 @@ export default grammar({
     $._initial_character,
     $._literal_hyphen,
     $._boundary_start,
-    $._nul,
+    $._source_character,
     $.literal_escape,
     $._property_plain,
     $._property_equal,
@@ -155,12 +157,22 @@ export default grammar({
     $._plus_before_question,
     $._question_before_question,
     $.verbose_whitespace,
-    $.verbose_comment,
-    $._error_sentinel,
+    $._comment_marker,
+    $._empty_comment,
+    $._comment_body,
+    $._recovery_backslash,
   ],
   extras: ($) => [$.verbose_whitespace, $.verbose_comment],
   rules: {
     pattern: ($) => body($),
+    verbose_comment: ($) =>
+      choice(
+        alias($._empty_comment, "#"),
+        seq(
+          alias($._comment_marker, "#"),
+          alias($._comment_body, $.comment_text),
+        ),
+      ),
     alternation: ($) =>
       choice(
         $.concatenation,
@@ -226,7 +238,7 @@ export default grammar({
     _atom: ($) =>
       choice(
         $.literal_character,
-        alias($._nul, $.literal_character),
+        alias($._source_character, $.literal_character),
         $.wildcard,
         $.anchor,
         $.word_boundary,
@@ -239,7 +251,7 @@ export default grammar({
         group($, "named_capturing_group"),
         group($, "scoped_flags_group"),
       ),
-    literal_character: () => /\r\n|[^.^$\\()\x5b*+?|{]/,
+    literal_character: () => /\r\n|[^.^$\\()\x5b*+?|{\u0080-\u{10ffff}]/u,
     wildcard: () => ".",
     anchor: () => token(choice("^", "$", "\\A", "\\z")),
     word_boundary: ($) =>
@@ -297,7 +309,13 @@ export default grammar({
       seq(
         choice("\\p", "\\P"),
         choice(
-          field("name", alias(choice(/\r\n|[^\\{]/, $._nul), $.property_text)),
+          field(
+            "name",
+            alias(
+              choice(/\r\n|[^\\{\u0080-\u{10ffff}]/u, $._source_character),
+              $.property_text,
+            ),
+          ),
           seq(
             field("opening", alias($._property_plain, "{")),
             optional(field("name", $.property_name)),
@@ -365,11 +383,11 @@ export default grammar({
     _endpoint: ($) =>
       choice(
         $.class_character,
-        alias($._nul, $.class_character),
+        alias($._source_character, $.class_character),
         alias($._literal_hyphen, $.class_character),
         $._escape,
       ),
-    class_character: () => /\r\n|[^\\\x5b\x5d-]/,
+    class_character: () => /\r\n|[^\\\x5b\x5d\u0080-\u{10ffff}-]/u,
     ascii_class: ($) =>
       seq(
         field("opening", alias($._ascii_open, "[")),

@@ -4,6 +4,10 @@ import { join } from "node:path";
 import { test } from "node:test";
 import {
   go_regex,
+  js_regex,
+  pcre2,
+  posix_bre,
+  posix_ere,
   py_regex,
   rs_regex,
   swift_regex,
@@ -27,6 +31,353 @@ const nestedGroupDepth = 2_000;
 const immediateParserTimeoutMicros = 1;
 
 const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
+
+function checkLeaves(root, expected) {
+  assert.equal(root.hasError, false, root.text);
+  const leaves = [];
+  function visit(node) {
+    if (node.childCount === 0)
+      leaves.push([node.startIndex, node.endIndex, node.text]);
+    else node.children.forEach(visit);
+  }
+  visit(root);
+  let end = root.startIndex;
+  assert.deepEqual(
+    leaves,
+    expected.map((part) => {
+      const start = end;
+      end += part.length;
+      return [start, end, part];
+    }),
+    root.text,
+  );
+}
+
+test("regular expression atoms remain whole across a UTF-16 buffer boundary", () => {
+  const parser = new Parser();
+  for (const language of [
+    js_regex,
+    pcre2,
+    posix_bre,
+    posix_ere,
+    py_regex,
+    rs_regex,
+  ]) {
+    parser.setLanguage(language);
+    for (const parts of [
+      ["😀"],
+      ["a", "😀", "b"],
+      ["[", "😀", "-", "😄", "]"],
+    ]) {
+      const source = parts.join("");
+      checkLeaves(
+        parser.parse(source, null, { bufferSize: source.indexOf("😀") + 2 })
+          .rootNode,
+        parts,
+      );
+    }
+  }
+});
+
+function snapshot(node) {
+  return {
+    type: node.type,
+    text: node.text,
+    named: node.isNamed,
+    extra: node.isExtra,
+    missing: node.isMissing,
+    start: [node.startIndex, node.startPosition],
+    end: [node.endIndex, node.endPosition],
+    children: node.children.map((child, index) => [
+      node.fieldNameForChild(index),
+      snapshot(child),
+    ]),
+  };
+}
+
+for (const [name, { language, sources }] of Object.entries({
+  js_regex: { language: js_regex, sources: ["(?😀", "(?<\\😀x>a)"] },
+  pcre2: { language: pcre2, sources: ["\\p𝒜", "(?(?#c)\\E𝒜(?=a)a|b)"] },
+  posix_bre: { language: posix_bre, sources: ["[[:😀", "[[:a:😀]]"] },
+  posix_ere: { language: posix_ere, sources: ["[[:😀(", "[[:a:😀]]"] },
+  py_regex: {
+    language: py_regex,
+    sources: ["(?😀", "\\N😀{B}", "[\\d-😀a]", "(?\\😀"],
+  },
+  rs_regex: { language: rs_regex, sources: ["(?<😀", "(?<a😀", "\\😀"] },
+})) {
+  test(`${name}: splitting a surrogate pair preserves the entire recovery tree`, () => {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    for (const source of sources) {
+      const expected = parser.parse(source).rootNode;
+      assert.ok(expected.hasError, source);
+      const cut = source.search(/[\ud800-\udbff]/) + 1;
+      const split = parser.parse((index) =>
+        index < cut ? source.slice(index, cut) : source.slice(index),
+      ).rootNode;
+      assert.deepEqual(snapshot(split), snapshot(expected), source);
+      assert.equal(split.toString(), expected.toString(), source);
+    }
+  });
+}
+
+test("a UTF-16 buffer boundary preserves the whole capture name", () => {
+  const parser = new Parser();
+  for (const language of [js_regex, pcre2, rs_regex]) {
+    parser.setLanguage(language);
+    for (const name of ["𝒜", "a𝒜b"]) {
+      const parts = ["(", "?", "<", name, ">", "x", ")"];
+      const source = parts.join("");
+      for (const bufferSize of [2, source.indexOf("𝒜") + 2]) {
+        checkLeaves(parser.parse(source, null, { bufferSize }).rootNode, parts);
+      }
+    }
+  }
+});
+
+test("extended syntax keeps the line marker separate from a continuous comment body", () => {
+  const parser = new Parser();
+  for (const language of [py_regex, rs_regex, pcre2, swift_regex]) {
+    parser.setLanguage(language);
+    for (const tail of [["#"], ["#", "abc"], ["#", " 😀文字"], ["#", "😀a"]]) {
+      const parts = ["(", "?", "x", ")", "a", ...tail];
+      const source = parts.join("");
+      checkLeaves(
+        parser.parse(source, null, { bufferSize: 8 }).rootNode,
+        parts,
+      );
+    }
+  }
+});
+
+test("PCRE2 separates a reference sign from the decimal digits", () => {
+  const parser = new Parser();
+  parser.setLanguage(pcre2);
+  for (const parts of [
+    ["\\g", "{", "-", "12", "}"],
+    ["\\g", "<", "+", "12", ">"],
+    ["(", "?", "-", "12", ")"],
+  ])
+    checkLeaves(parser.parse(parts.join("")).rootNode, parts);
+});
+
+test("Go and Swift keep each character intact when a UTF-16 buffer ends inside it", () => {
+  const parser = new Parser();
+  for (const language of [go_regex, swift_regex]) {
+    parser.setLanguage(language);
+    const cluster =
+      language === go_regex ? ["👩", "🏽", "\u200d", "💻"] : ["👩🏽‍💻"];
+    for (const expected of [
+      ["a", "😀", "+", "b"],
+      ["[", "😀", "-", "😃", "]"],
+      ["\\Q", "a", "😀", "b", "\\E"],
+      ["a", ...cluster, "+", "b"],
+      ["[", ...cluster, "]"],
+      ["\\Q", ...cluster, "\\E"],
+    ]) {
+      const source = expected.join("");
+      for (let i = 0; i < source.length; i++) {
+        if (source.charCodeAt(i) < 0xd800 || source.charCodeAt(i) > 0xdbff)
+          continue;
+        const tree = parser.parse(source, null, { bufferSize: i + 2 });
+        checkLeaves(tree.rootNode, expected);
+      }
+    }
+  }
+});
+
+test("swift_regex: capture and reference names preserve graphemes across UTF-16 boundaries", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const name of [
+    "𝒜",
+    "abc𝒜1",
+    "x𝟙𝒜",
+    "あ一",
+    "a\u200d",
+    "a\u200c",
+    "a🏽",
+    "𝒜\u0301",
+  ]) {
+    const source = `(?<${name}>x)\\k<${name}>`;
+    for (const bufferSize of [2, 3, 5, 8, 12]) {
+      const root = parser.parse(source, null, { bufferSize }).rootNode;
+      assert.equal(root.hasError, false, source);
+      assert.deepEqual(
+        root.descendantsOfType("group_name").map((n) => n.text),
+        [name, name],
+      );
+    }
+  }
+});
+
+test("swift_regex: split supplementary marks stay attached to digits, letters and delimiters", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const parts of [
+    ["\\x", "4", "1\u{e0100}", "+"],
+    ["\\0", "7\u{e0100}", "+"],
+    ["\\0", "77", "7\u{e0100}", "+"],
+    ["\\Q", "\\", "E\u{e0100}", "\\E"],
+    ["a", "\uFEFF", "\u{e0100}\u0301", "+"],
+    ["[", "\u200b", "\u{1d165}", "]"],
+    ["[", ":", "^\u{e0100}L", ":", "]"],
+    ["(", "?", "#", "c)\u{e0100}d", ")", "e"],
+    ["\\N", "{", "A}\u{1d165}B", "}"],
+    ["(", "?", "x", ")", " ", "😀", " ", "a"],
+  ]) {
+    const source = parts.join("");
+    const bufferSize = source.search(/[\ud800-\udbff]/) + 2;
+    checkLeaves(parser.parse(source, null, { bufferSize }).rootNode, parts);
+  }
+});
+
+test("swift_regex: a split supplementary mark still joins a leading space or a brace", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const { source, joined } of [
+    { source: " \u{1d165}a", joined: 0 },
+    { source: "a{\u{1f3fb}}", joined: 1 },
+  ]) {
+    const bufferSize = source.search(/[\ud800-\udbff]/) + 2;
+    for (const tree of [
+      parser.parse(source),
+      parser.parse(source, null, { bufferSize }),
+    ])
+      assert.equal(
+        tree.rootNode.descendantsOfType("ERROR")[0]?.startIndex,
+        joined,
+        source,
+      );
+  }
+  for (const source of ["\\p{\u{e0100}L}", "\\N{\u{1d165}A}"]) {
+    const bufferSize = source.search(/[\ud800-\udbff]/) + 2;
+    assert.ok(
+      parser.parse(source, null, { bufferSize }).rootNode.hasError,
+      source,
+    );
+  }
+});
+
+test("swift_regex: line comments, flag arguments and properties keep their delimiters", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const parts of [
+    ["(", "?", "x", ")", "a", " ", "#", " note", "\n", "b"],
+    ["(", "?", "x", ")", "a", "#"],
+    ["(", "?", "im", "y", "{", "g", "}", "-", "s", ":", "a", ")"],
+    ["\\p", "{", "^", "}"],
+    ["\\P", "{", "Script", "=", "Greek", "}"],
+    ["[", "\\P", "{", "^Script", "=", "Greek", "}", "]"],
+    ["\\p", "{", "^\u0301gc", "=", "L}\u0301", "}"],
+    ["\\N", "{", "U+\u030141", "}"],
+    ["[", ":", "^", "gc", "=", "Lu", ":", "]"],
+    ["[", ":", "^", "^L", ":", "]"],
+    ["[", ":", "^\u0301L", ":", "]"],
+    ["[", ":", "a=\u0301b", ":", "]"],
+    ["[", "[", ":", "alpha", ":", "]", "]"],
+    ["\\g", "{", "-", "12", "}"],
+    ["(", "?", "#", "a\u0600)b", ")"],
+    ["(", "*", "MARK", ":", "a)\u0301b", ")"],
+    ["(", "*", "foo", "{", "a,\u0301b", ",", "c", "}", ")"],
+    ["(", "?", "{", "{\u0301a}\u0301b", "}", ")"],
+    ["(", "?", "(", "VERSION", ">=", "12", ".", "3", ")", "a", "|", "b", ")"],
+  ])
+    checkLeaves(parser.parse(parts.join("")).rootNode, parts);
+});
+
+test("swift_regex: only a meta prefix followed by a long control prefix forms a pair", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const parts of [
+    ["\\c", "\\", "c", "a"],
+    ["\\c", "\\", "C", "-", "a"],
+    ["\\c", "\\", "M", "-", "a"],
+    ["\\C-", "\\", "c", "a"],
+    ["\\C-", "\\", "C", "-", "a"],
+    ["\\C-", "\\", "M", "-", "a"],
+    ["\\M-", "\\", "c", "a"],
+    ["\\M-", "\\C-", "a"],
+    ["\\M-", "\\", "M", "-", "a"],
+    ["\\M-", "\\", "C"],
+    ["\\M-", "\\C-", "\\", "C", "-"],
+  ])
+    checkLeaves(parser.parse(parts.join("")).rootNode, parts);
+});
+
+test("swift_regex: callout strings close only on a standalone delimiter", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const opening of ["\x60", "'", '"', "^", "%", "#", "$", "{"]) {
+    const closing = opening === "{" ? "}" : opening;
+    const parts = ["(", "?C", opening, `${closing}\u0301a`, closing, ")"];
+    checkLeaves(parser.parse(parts.join("")).rootNode, parts);
+  }
+});
+
+test("swift_regex: a group disabling extended syntax cannot hide a line break in a token", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const body of [
+    "a{1,\n2}",
+    "\\u{41\n42}",
+    "\\\r\nb",
+    "\\N{A\nB}",
+    "\\p{L\n}",
+    "(?#a\u0600\n\u0301b)",
+    "[:digit\n:]",
+    "(?C'a\nb')",
+    "(*FAIL:a\nb)",
+    "(?{a\nb})",
+  ]) {
+    const multiline = `\n(?x:${body})\n`;
+    const singleLine = `\n(?-x:${body})\n`;
+    assert.equal(parser.parse(multiline).rootNode.hasError, false, multiline);
+    assert.equal(parser.parse(singleLine).rootNode.hasError, true, singleLine);
+  }
+});
+
+test("swift_regex: marks start a new cluster immediately after a control", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const parts of [
+    ["a", "\uFEFF", "\u0301"],
+    ["[", "a", "\u200b", "\u0301\u0308", "]"],
+    ["a", "\u0085", "\u093e"],
+    ["\t", "\u200d"],
+    ["\n", "#", " note", "\n", "\u0301", "\n"],
+    ["\n", "[", "\n", "\u0301", "]", "\n"],
+    ["\n", "\\\t", "\u0301", "\n"],
+    ["\n", "\\c", "\t", "\u0301", "\n"],
+    ["\\Q", "\uFEFF", "\u0301", "\\E"],
+  ])
+    checkLeaves(parser.parse(parts.join("")).rootNode, parts);
+
+  for (const source of [
+    "a\uFEFF.\u0301",
+    "a\uFEFF\u0301+\u0301",
+    "[a\uFEFF-\u0301]",
+    "\\t\u0301",
+    "\\u{FEFF}\u0301",
+  ])
+    assert.equal(parser.parse(source).rootNode.hasError, true, source);
+});
+
+test("swift_regex: line breaks separate following marks in layout and escapes", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const newline of ["\n", "\r\n", "\r"]) {
+    for (const parts of [
+      [newline, "a", `\\${newline}`],
+      [newline, "\u0301", newline],
+      [newline, "a", newline, "\u0301", newline],
+      [newline, "a", `\\${newline}`, "\u0301", newline],
+      [newline, "\\c", newline, "\u0301", newline],
+    ])
+      checkLeaves(parser.parse(parts.join("")).rootNode, parts);
+  }
+});
 
 test("swift_regex: included ranges keep interior delimiters and multiline indentation", () => {
   const parser = new Parser();
@@ -534,12 +885,7 @@ function publicSchema(grammar) {
 }
 
 test("PCRE2 names and decimal numbers are public terminal nodes", () => {
-  const types = [
-    "condition_name",
-    "decimal_digits",
-    "group_name",
-    "group_number",
-  ];
+  const types = ["condition_name", "decimal_digits", "group_name"];
   assert.deepEqual(
     publicSchema(pcre2Grammar).filter(({ type }) => types.includes(type)),
     types.map((type) => ({ named: true, type })),

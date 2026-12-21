@@ -1062,7 +1062,8 @@ z)\
         enable: (flag_set)
         body: (alternation
           (concatenation
-            (verbose_comment)
+            (verbose_comment
+              (comment_content))
             (verbose_whitespace)
             (literal_character))))
       (literal_escape))))
@@ -1083,7 +1084,8 @@ b)\
         enable: (flag_set)
         body: (alternation
           (concatenation
-            (verbose_comment)
+            (verbose_comment
+              (comment_content))
             (verbose_whitespace)
             (literal_character))))
       (literal_escape))))
@@ -1754,6 +1756,44 @@ Swift explicit capture is scoped and named groups still capture
       (capturing_group))))
 
 ==================
+Swift absent functions keep their expressions in the body alternation
+:language(swift_regex)
+==================
+(?~a)(?~|a|b)(?~|a)(?~|)(?x)(?~ |a|b|c)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (absent_function
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (absent_function
+        body: (alternation
+          (concatenation
+            (literal_character))
+          (concatenation
+            (literal_character))))
+      (absent_function
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (absent_function
+        body: (alternation))
+      (flag_setting
+        enable: (flag_set))
+      (absent_function
+        (verbose_whitespace)
+        body: (alternation
+          (concatenation
+            (literal_character))
+          (concatenation
+            (literal_character))
+          (concatenation
+            (literal_character)))))))
+
+==================
 Swift group names cannot begin with a number
 :language(swift_regex)
 :error
@@ -1767,4 +1807,36 @@ Swift requires the end of a named capture
 :error
 ==================
 (?<name
+---
+
+==================
+Swift rejects numeric ideographs at the start of a capture name
+:language(swift_regex)
+:error
+==================
+(?<一人>.)
+---
+
+==================
+Swift requires an underscore in a group name to stand alone
+:language(swift_regex)
+:error
+==================
+(?<a_́>x)
+---
+
+==================
+Swift disallows whitespace before a group prefix in extended syntax
+:language(swift_regex)
+:error
+==================
+(?x)( ?i:ab)
+---
+
+==================
+Swift limits an absent expression to two expressions
+:language(swift_regex)
+:error
+==================
+(?~|a|b|c)
 ---

@@ -533,7 +533,8 @@ Verbose layout belongs to conditional arms and cannot split the header
           (verbose_whitespace)
           (literal_character)
           (verbose_whitespace)
-          (verbose_comment)
+          (verbose_comment
+            (comment_content))
           (verbose_whitespace))
         no_pattern: (concatenation
           (verbose_whitespace)

@@ -4,7 +4,6 @@
 ] @string.regexp
 
 [
-  (wildcard)
   (perl_class)
   (builtin_class)
   (property_name)
@@ -12,6 +11,9 @@
   "\\p"
   "\\P"
 ] @character.special
+
+(wildcard
+  "." @character.special)
 
 [
   (literal_escape)
@@ -24,6 +26,7 @@
   "\\c"
   "\\C-"
   "\\M-"
+  "\\0"
   "\\o"
   "\\x"
   "\\u"
@@ -34,12 +37,15 @@
 
 (decimal_digits) @number
 
-[
-  (verbose_comment)
-  (comment_text)
-] @comment
+(verbose_comment
+  "#" @comment)
 
-(flag_set) @keyword.modifier
+(comment_text) @comment
+
+[
+  (flag_set)
+  "y"
+] @keyword.modifier
 
 [
   "?"
@@ -91,17 +97,20 @@
 
 [
   (group_kind)
-  (script_run_kind)
   (directive_name)
   "DEFINE"
   "VERSION"
   "R"
 ] @keyword
 
-[
-  (option_name)
-  (limit_name)
-] @keyword.modifier
+(script_run_kind
+  _ @keyword)
+
+(option_name
+  _ @keyword.modifier)
+
+(limit_name
+  _ @keyword.modifier)
 
 [
   (callout_argument)

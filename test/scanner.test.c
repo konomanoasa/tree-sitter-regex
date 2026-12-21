@@ -8,7 +8,6 @@
 #include "tree_sitter/parser.h"
 
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
-#define TOKEN_COUNT (ERROR_SENTINEL + 1)
 
 enum { SERIALIZATION_GUARD_BYTE = 0x5a };
 
@@ -295,7 +294,7 @@ static void test_go_count_lookahead_and_quote_state(void) {
   check_token(scanner, "*", QUOTED_CHARACTER, true, 1);
   REGEX_SCANNER(deserialize)(scanner, NULL, 0);
   check_token(scanner, "\\E", QUOTE_END, false, 0);
-  check_token_bytes(scanner, "\0", 1, NUL, true, 1);
+  check_token_bytes(scanner, "\0", 1, SOURCE_CHARACTER, true, 1);
   REGEX_SCANNER(destroy)(scanner);
 }
 #elif defined(JS_REGEX_SCANNER)
@@ -636,10 +635,10 @@ static void test_token_ranges_follow_the_grammar_context(void) {
     TSSymbol token;
     size_t end;
   } nul_cases[] = {
-    {nul_source, sizeof(nul_source) - 1, NUL_CHARACTER, 1},
+    {nul_source, sizeof(nul_source) - 1, SOURCE_CHARACTER, 1},
     {escaped_nul_source,
       sizeof(escaped_nul_source) - 1,
-      ESCAPED_NUL_CHARACTER,
+      ESCAPED_SOURCE_CHARACTER,
       2},
   };
   for (size_t i = 0; i < COUNT(nul_cases); i++) {
@@ -664,10 +663,10 @@ static void test_invalid_tokens_are_not_emitted(void) {
     {"{1}", LITERAL_OPEN_BRACE},
     {"{ 1}", OPEN_BRACE},
     {"", OPEN_BRACE},
-    {"", NUL_CHARACTER},
-    {"", ESCAPED_NUL_CHARACTER},
-    {"\\", ESCAPED_NUL_CHARACTER},
-    {"\\a", ESCAPED_NUL_CHARACTER},
+    {"", SOURCE_CHARACTER},
+    {"", ESCAPED_SOURCE_CHARACTER},
+    {"\\", ESCAPED_SOURCE_CHARACTER},
+    {"\\a", ESCAPED_SOURCE_CHARACTER},
     {"\\400", NUMERIC_ESCAPE_START},
     {"\\777", NUMERIC_ESCAPE_START},
     {"\\4000", NUMERIC_ESCAPE_START},
@@ -837,7 +836,7 @@ static void test_pcre2_recovery_supplies_pattern_tokens(void) {
     {"", "+a", QUANTIFIER_PLUS, 1},
     {"", "?a", QUANTIFIER_QUESTION, 1},
     {"xx", " \t\nabc", VERBOSE_WHITESPACE, 3},
-    {"x", "#text\nabc", VERBOSE_COMMENT, 6},
+    {"x", "#text\nabc", COMMENT_MARKER, 1},
   };
   void *scanner = REGEX_SCANNER(create)();
   void *restored = REGEX_SCANNER(create)();
@@ -965,7 +964,7 @@ static void test_swift_layout_state(void) {
   check_token(scanner, " \t\r\n a", MULTILINE_START, true, 4);
   unsigned length = serialize_state(scanner, buffer);
   assert(length == 1);
-  check_token(scanner, "?-x:a)", SCOPE_QUESTION, true, 1);
+  check_token(scanner, "?-x:a)", LINE_SCOPE_QUESTION, true, 1);
   check_token(scanner, "(a)", OPEN_NORMAL, true, 1);
   REGEX_SCANNER(deserialize)(scanner, buffer, length);
   check_token(scanner, "(a)", OPEN_VERBOSE, true, 1);
@@ -986,6 +985,8 @@ static void test_swift_layout_state(void) {
   check_token(scanner, "{ 1, 3 }", COUNT_OPEN, true, 1);
   check_token(scanner, "{1...3}", COUNT_OPEN, false, 0);
   check_token(scanner, "[:digit:]", POSIX_OPEN, true, 1);
+  check_token(scanner, "[:^digit:]", NEGATED_POSIX_OPEN, true, 1);
+  check_token(scanner, "[:^digit]", CLASS_OPEN, true, 1);
   check_token(scanner, "[-a]", POSIX_OPEN, false, 0);
   check_token_bytes(scanner, "\0", 1, LITERAL_CHARACTER, true, 1);
   check_token_bytes(scanner, "", 0, LITERAL_CHARACTER, false, 0);
@@ -1030,11 +1031,11 @@ static void test_rust_group_name_does_not_disable_later_layout(void) {
   MockLexer opener = make_lexer("?<n ", 4);
   assert(REGEX_SCANNER(scan)(scanner, &opener.lexer, group));
   assert(opener.lexer.result_symbol == GROUP_QUESTION && opener.mark == 1);
-  static const enum TokenType name_tokens[] = {GROUP_NAME, NAME_CLOSE};
+  static const enum Token name_tokens[] = {GROUP_NAME, NAME_CLOSE};
   for (size_t i = 0; i < COUNT(name_tokens); i++) {
     bool name[TOKEN_COUNT] = {
       [VERBOSE_WHITESPACE] = true,
-      [VERBOSE_COMMENT] = true,
+      [COMMENT_MARKER] = true,
     };
     name[name_tokens[i]] = true;
     assert_scan_declines(scanner, name, " n>", 3);
@@ -1042,14 +1043,14 @@ static void test_rust_group_name_does_not_disable_later_layout(void) {
   }
   bool layout[TOKEN_COUNT] = {
     [VERBOSE_WHITESPACE] = true,
-    [VERBOSE_COMMENT] = true,
+    [COMMENT_MARKER] = true,
   };
   MockLexer whitespace = make_lexer(" a", 2);
   assert(REGEX_SCANNER(scan)(scanner, &whitespace.lexer, layout));
   assert(whitespace.lexer.result_symbol == VERBOSE_WHITESPACE);
   MockLexer comment = make_lexer("#a", 2);
   assert(REGEX_SCANNER(scan)(scanner, &comment.lexer, layout));
-  assert(comment.lexer.result_symbol == VERBOSE_COMMENT);
+  assert(comment.lexer.result_symbol == COMMENT_MARKER);
   REGEX_SCANNER(destroy)(scanner);
 }
 
@@ -1062,7 +1063,7 @@ static void test_rust_recovery_supplies_only_escapes(void) {
   for (size_t i = 0; i < TOKEN_COUNT; i++) valid[i] = true;
   static const struct {
     const char *source;
-    enum TokenType token;
+    enum Token token;
     size_t end;
   } escapes[] = {
     {"\\)a", LITERAL_ESCAPE, 2},

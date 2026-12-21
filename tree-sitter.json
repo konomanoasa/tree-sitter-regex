@@ -8,6 +8,7 @@
       "path": "go_regex",
       "highlights": "go_regex/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "go_regex/src/tokens.h"
       ]
     },
@@ -18,6 +19,7 @@
       "path": "js_regex",
       "highlights": "js_regex/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "js_regex/src/tokens.h",
         "unicode/characters.js",
         "unicode/properties.json",
@@ -31,6 +33,7 @@
       "path": "pcre2",
       "highlights": "pcre2/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "pcre2/src/tokens.h",
         "unicode/characters.js",
         "unicode/properties.json",
@@ -46,6 +49,7 @@
       "external-files": [
         "common/posix/grammar.js",
         "common/posix/scanner.h",
+        "common/scanner.h",
         "posix_bre/src/tokens.h"
       ]
     },
@@ -58,6 +62,7 @@
       "external-files": [
         "common/posix/grammar.js",
         "common/posix/scanner.h",
+        "common/scanner.h",
         "posix_ere/src/tokens.h"
       ]
     },
@@ -68,6 +73,7 @@
       "path": "py_regex",
       "highlights": "py_regex/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "py_regex/src/tokens.h"
       ]
     },
@@ -78,6 +84,7 @@
       "path": "rs_regex",
       "highlights": "rs_regex/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "rs_regex/src/tokens.h",
         "unicode/characters.js",
         "unicode/properties.json",
@@ -91,6 +98,7 @@
       "path": "swift_regex",
       "highlights": "swift_regex/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "swift_regex/src/tokens.h",
         "unicode/characters.js",
         "unicode/properties.json",
@@ -100,7 +108,7 @@
   ],
   "metadata": {
     "version": "0.16.0",
-    "description": "Tree-sitter grammars for ECMAScript regex, Go regexp, PCRE2, POSIX BRE/ERE, Python re, Rust regex, and Swift regex literals.",
+    "description": "Tree-sitter grammars for regex.",
     "license": "MIT",
     "links": {
       "repository": "https://github.com/konomanoasa/tree-sitter-regex"

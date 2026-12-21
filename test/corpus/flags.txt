@@ -133,7 +133,8 @@ d)e #f
             (literal_character)
             (verbose_whitespace)
             (literal_character)
-            (verbose_comment)
+            (verbose_comment
+              (comment_content))
             (verbose_whitespace)
             (literal_character))))
       (literal_character)
@@ -251,7 +252,8 @@ Nested scoped modes restore in stack order
                   (literal_character))))
             (literal_character)
             (verbose_whitespace)
-            (verbose_comment)
+            (verbose_comment
+              (comment_content))
             (verbose_whitespace))))
       (literal_character)
       (literal_character)
@@ -598,7 +600,8 @@ d
   body: (alternation
     (concatenation
       (literal_character)
-      (verbose_comment)
+      (verbose_comment
+        (comment_content))
       (verbose_whitespace)
       (literal_character)
       (verbose_whitespace))))
@@ -786,7 +789,8 @@ d
       (literal_character)
       (verbose_whitespace)
       (literal_character)
-      (verbose_comment)
+      (verbose_comment
+        (comment_content))
       (verbose_whitespace)
       (literal_character)
       (verbose_whitespace))))
@@ -816,7 +820,8 @@ f
             (literal_character))))
       (literal_character)
       (verbose_whitespace)
-      (verbose_comment)
+      (verbose_comment
+        (comment_content))
       (verbose_whitespace)
       (literal_character)
       (verbose_whitespace))))
@@ -860,7 +865,9 @@ Python inline verbose mode retains layout at the root
 0:2 - 0:3       enable: flag_set `x`
 0:3 - 0:4       ")"
 0:4 - 0:5     verbose_whitespace ` `
-0:5 - 0:7     verbose_comment `#x`
+0:5 - 0:7     verbose_comment
+0:5 - 0:6       "#"
+0:6 - 0:7       comment_content `x`
 
 ==================
 Python disabled verbose scope retains NUL and escaped NUL
@@ -915,7 +922,8 @@ PCRE2 start options determine subsequent comment layout
     (concatenation
       (global_flags
         enable: (flag_set))
-      (verbose_comment)
+      (verbose_comment
+        (comment_content))
       (literal_character))))
 
 ==================
@@ -1568,5 +1576,97 @@ Swift rejects physical line breaks in a group with disabled extended syntax
 
 (?-x:a
 b)
+
+---
+
+==================
+Swift cannot unset the semantic level
+:language(swift_regex)
+:error
+==================
+(?i-u)
+---
+
+==================
+Swift cannot unset the text segment mode
+:language(swift_regex)
+:error
+==================
+(?-y{g}:a)
+---
+
+==================
+Swift rejects unscoped option resets even when x follows in multiline mode
+:language(swift_regex)
+:error
+==================
+
+(?^x)a
+
+---
+
+==================
+Swift restores multiline layout after a scoped reset
+:language(swift_regex)
+==================
+
+(?^i:a b) c
+
+---
+
+(pattern
+  (multiline_start)
+  body: (alternation
+    (concatenation
+      (scoped_flags_group
+        enable: (flag_set)
+        body: (alternation
+          (concatenation
+            (literal_character)
+            (literal_character)
+            (literal_character))))
+      (verbose_whitespace)
+      (literal_character)))
+  (verbose_whitespace))
+
+==================
+Swift disallows disabling x again inside a multiline scope without x
+:language(swift_regex)
+:error
+==================
+
+(?-x:(?-x)a)
+
+---
+
+==================
+Swift keeps the outer single-line limit when an inner group restores x
+:language(swift_regex)
+:error
+==================
+
+(?-x:(?x:a
+b))
+
+---
+
+==================
+Swift forbids line breaks inside comments in a multiline scope without x
+:language(swift_regex)
+:error
+==================
+
+(?-x:(?#a
+b))
+
+---
+
+==================
+Swift requires global options to precede the first line break
+:language(swift_regex)
+:error
+==================
+
+(*UTF)a
 
 ---

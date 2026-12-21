@@ -162,11 +162,11 @@ function modeRules(verbose) {
       choice(
         alias(
           verbose
-            ? /[^.^$\\()\x5b*+?|{# \t\r\n\v\f]/
-            : /\r\n|[^.^$\\()\x5b*+?|{]/,
+            ? /[^.^$\\()\x5b*+?|{# \t\r\n\v\f\u0080-\u{10ffff}]/u
+            : /\r\n|[^.^$\\()\x5b*+?|{\u0080-\u{10ffff}]/u,
           $.literal_character,
         ),
-        alias($._nul_character, $.literal_character),
+        alias($._source_character, $.literal_character),
         alias($._literal_open_brace, $.literal_character),
       ),
     [rule("quantifiable_atom")]: ($) =>
@@ -246,10 +246,11 @@ export default grammar({
   name: "py_regex",
   externals: ($) => [
     $._comment_open,
+    $._empty_comment,
     $._open_brace,
     $._literal_open_brace,
-    $._nul_character,
-    $._escaped_nul_character,
+    $._source_character,
+    $._escaped_source_character,
     $._numeric_escape_start,
     $._error_sentinel,
   ],
@@ -283,8 +284,8 @@ export default grammar({
     end_anchor: () => "$",
     _literal_escape: ($) =>
       choice(
-        alias(/\\(?:\r\n|[^A-Za-z0-9])/, $.literal_escape),
-        alias($._escaped_nul_character, $.literal_escape),
+        alias(/\\(?:\r\n|[^A-Za-z0-9\u0080-\u{10ffff}])/u, $.literal_escape),
+        alias($._escaped_source_character, $.literal_escape),
       ),
     control_escape: () =>
       token(choice("\\a", "\\f", "\\n", "\\r", "\\t", "\\v")),
@@ -361,6 +362,7 @@ export default grammar({
     _class_endpoint: ($) =>
       choice(
         $.class_character,
+        alias($._source_character, $.class_character),
         $._literal_escape,
         $.control_escape,
         $.backspace_escape,
@@ -369,7 +371,8 @@ export default grammar({
         $.named_unicode_escape,
         alias($._class_octal_escape, $.octal_escape),
       ),
-    class_character: () => token(choice(/\r\n|[^\\\]-]/, prec(1, "\0"))),
+    class_character: () =>
+      token(choice(/\r\n|[^\\\]\u0080-\u{10ffff}-]/u, prec(1, "\0"))),
     backspace_escape: () => "\\b",
     _class_octal_escape: ($) =>
       digitsEscape(
@@ -425,6 +428,10 @@ export default grammar({
         field("closing", ")"),
       ),
     verbose_whitespace: () => /[ \t\n\v\f\r]+/,
-    verbose_comment: () => token(seq("#", repeat(textUnit("\r\n")))),
+    verbose_comment: ($) =>
+      choice(
+        alias($._empty_comment, "#"),
+        seq("#", alias(token(repeat1(textUnit("\r\n"))), $.comment_content)),
+      ),
   },
 });

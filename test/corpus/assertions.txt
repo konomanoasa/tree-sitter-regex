@@ -185,7 +185,8 @@ Scoped verbose mode flows through assertion and atomic bodies
                   (verbose_whitespace)
                   (literal_character)
                   (verbose_whitespace)
-                  (verbose_comment)
+                  (verbose_comment
+                    (comment_content))
                   (verbose_whitespace)
                   (literal_character))))
             (atomic_group

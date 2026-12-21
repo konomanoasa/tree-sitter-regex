@@ -1,3 +1,4 @@
+#include "../../common/scanner.h"
 #include "tokens.h"
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
@@ -18,7 +19,7 @@ static void skip_cr(TSLexer *lexer) {
   while (lexer->lookahead == '\r') advance(lexer);
 }
 
-static bool emit(TSLexer *lexer, const bool *valid, enum TokenType token) {
+static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   if (!valid[token]) return false;
   lexer->result_symbol = token;
   return true;
@@ -119,10 +120,11 @@ bool tree_sitter_go_regex_external_scanner_scan(
   int32_t c = lexer->lookahead;
   if (c == '\r') return false;
   if (c == '\\') return scan_escape(lexer, valid, &scanner->quoted);
-  if (scanner->quoted || c == 0) {
-    advance(lexer);
+  if (scanner->quoted || c == 0 || c >= 128) {
+    enum Token token = scanner->quoted ? QUOTED_CHARACTER : SOURCE_CHARACTER;
+    if (!valid[token] || take_scalar(lexer) < 0) return false;
     lexer->mark_end(lexer);
-    return emit(lexer, valid, scanner->quoted ? QUOTED_CHARACTER : NUL);
+    return emit(lexer, valid, token);
   }
   if (c == '(' && valid[FLAG_OPEN]) {
     advance(lexer);

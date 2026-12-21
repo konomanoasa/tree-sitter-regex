@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { go_regex } from "@konomanoasa/tree-sitter-regex";
+import { go_regex, swift_regex } from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 import {
   createTreeSitter,
@@ -209,6 +209,57 @@ test("go_regex: standalone CRs have no capture while CRs inside escapes retain t
   );
 });
 
+test("swift_regex: wildcards, script run kinds and start option names capture their leaves", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  const source = "(*UTF)(*LIMIT_DEPTH=1).(*sr:a)";
+  const root = parser.parse(source).rootNode;
+  assert.equal(root.hasError, false);
+  const query = new Parser.Query(swift_regex, swift_regex.HIGHLIGHTS_QUERY);
+  assert.deepEqual(
+    query
+      .captures(root)
+      .filter(({ node }) =>
+        ["UTF", "LIMIT_DEPTH", ".", "sr"].includes(node.text),
+      )
+      .map(({ name, node }) => [
+        node.startIndex,
+        node.endIndex,
+        node.childCount,
+        name,
+      ]),
+    [
+      [2, 5, 0, "keyword.modifier"],
+      [8, 19, 0, "keyword.modifier"],
+      [22, 23, 0, "character.special"],
+      [25, 27, 0, "keyword"],
+    ],
+  );
+});
+
+test("swift_regex: each backtracking directive name is a single keyword leaf", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  const source =
+    "(*MARK:tag)(*ACCEPT)(*FAIL)(*F)(*COMMIT)(*PRUNE:tag)(*SKIP)(*THEN)(*:tag)";
+  const root = parser.parse(source).rootNode;
+  assert.equal(root.hasError, false);
+  const query = new Parser.Query(swift_regex, swift_regex.HIGHLIGHTS_QUERY);
+  const keywords = query
+    .captures(root)
+    .filter(({ name }) => name === "keyword");
+  assert.deepEqual(
+    keywords.map(({ node }) => node.text),
+    ["MARK", "ACCEPT", "FAIL", "F", "COMMIT", "PRUNE", "SKIP", "THEN"],
+  );
+  for (const { node } of keywords) {
+    assert.equal(node.parent?.type, "backtracking_directive", node.text);
+    assert.equal(node.type, "directive_name", node.text);
+    assert.equal(node.isNamed, true, node.text);
+    assert.equal(node.childCount, 0, node.text);
+  }
+});
+
 const finalCaptureCases = [
   {
     name: "multiline layout preserves quoted spaces and line comments",
@@ -244,6 +295,32 @@ const finalCaptureCases = [
       [18, 19, "label"],
       [19, 20, "punctuation.bracket"],
       [20, 22, "string.special.symbol"],
+    ],
+  },
+  {
+    name: "control escapes stop at the target backslash unless the prefixes combine",
+    languages: ["swift_regex"],
+    source: String.raw`\c\M-a\M-\C-a`,
+    captures: [
+      [0, 3, "string.escape"],
+      [3, 6, "string.regexp"],
+      [6, 13, "string.escape"],
+    ],
+  },
+  {
+    name: "only the first caret in a POSIX property is a negation operator",
+    languages: ["swift_regex"],
+    source: String.raw`\p{^L}[:^^L:]`,
+    captures: [
+      [0, 2, "character.special"],
+      [2, 3, "punctuation.bracket"],
+      [3, 5, "character.special"],
+      [5, 7, "punctuation.bracket"],
+      [7, 8, "punctuation.delimiter"],
+      [8, 9, "operator"],
+      [9, 11, "character.special"],
+      [11, 12, "punctuation.delimiter"],
+      [12, 13, "punctuation.bracket"],
     ],
   },
   {

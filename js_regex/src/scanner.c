@@ -1,3 +1,4 @@
+#include "../../common/scanner.h"
 #include "tokens.h"
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
@@ -70,7 +71,7 @@ scan_hexadecimal_digits(TSLexer *lexer, unsigned length, uint32_t *value) {
   return true;
 }
 
-static bool emit(TSLexer *lexer, const bool *valid, enum TokenType token) {
+static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   if (!valid[token]) return false;
   lexer->result_symbol = token;
   return true;
@@ -240,7 +241,7 @@ scan_escape(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
     (c == 'B' && !valid[CLASS_LITERAL_BACKSLASH])
   )
     return false;
-  advance(lexer);
+  if (take_scalar(lexer) < 0) return false;
   lexer->mark_end(lexer);
   if (c == 'x' && is_hexadecimal_digit(lexer->lookahead)) {
     advance(lexer);
@@ -253,8 +254,15 @@ scan_escape(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
 }
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  if (valid[ERROR_SENTINEL]) return false;
+  if (valid[ERROR_SENTINEL])
+    return scan_supplementary_or_escape(
+      lexer,
+      SUPPLEMENTARY_CHARACTER,
+      IDENTITY_SOURCE
+    );
   if (valid[PATTERN_START]) return scan_pattern_start(scanner, lexer);
+  if (valid[SUPPLEMENTARY_CHARACTER] && lexer->lookahead >= 0xd800)
+    return scan_supplementary(lexer, SUPPLEMENTARY_CHARACTER);
   if (lexer->eof(lexer)) return false;
   const int32_t c = lexer->lookahead;
   if (c == '\\') {

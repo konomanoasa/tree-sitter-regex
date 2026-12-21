@@ -421,8 +421,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "STRING",
-            "value": "\u0000"
+            "type": "SYMBOL",
+            "name": "_source_character"
           },
           "named": true,
           "value": "ordinary_character"
@@ -451,8 +451,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "STRING",
-            "value": "\u0000"
+            "type": "SYMBOL",
+            "name": "_source_character"
           },
           "named": true,
           "value": "ordinary_character"
@@ -574,7 +574,8 @@
     },
     "ordinary_character": {
       "type": "PATTERN",
-      "value": "[^.\\x5b*\\\\]"
+      "value": "[^.\\x5b*\\\\\\u0080-\\u{10ffff}]",
+      "flags": "u"
     },
     "quoted_character": {
       "type": "PATTERN",
@@ -582,7 +583,8 @@
     },
     "_bre_leading_ordinary_character": {
       "type": "PATTERN",
-      "value": "[^.\\x5b\\\\]"
+      "value": "[^.\\x5b\\\\\\u0080-\\u{10ffff}]",
+      "flags": "u"
     },
     "duplication_count": {
       "type": "PATTERN",
@@ -773,8 +775,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "STRING",
-            "value": "\u0000"
+            "type": "SYMBOL",
+            "name": "_source_character"
           },
           "named": true,
           "value": "collating_element_single"
@@ -911,8 +913,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "STRING",
-            "value": "\u0000"
+            "type": "SYMBOL",
+            "name": "_source_character"
           },
           "named": true,
           "value": "collating_element_single"
@@ -934,7 +936,8 @@
     },
     "_leading_bracket_character": {
       "type": "PATTERN",
-      "value": "[^\\x5b]"
+      "value": "[^\\x5b\\u0080-\\u{10ffff}]",
+      "flags": "u"
     },
     "collating_symbol": {
       "type": "SEQ",
@@ -1076,7 +1079,8 @@
     },
     "collating_element_single": {
       "type": "PATTERN",
-      "value": "[^\\]\\x5b-]"
+      "value": "[^\\]\\x5b\\u0080-\\u{10ffff}-]",
+      "flags": "u"
     }
   },
   "extras": [],
@@ -1102,6 +1106,10 @@
     {
       "type": "SYMBOL",
       "name": "_equivalence_class_multi"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_source_character"
     },
     {
       "type": "SYMBOL",

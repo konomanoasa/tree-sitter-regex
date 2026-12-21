@@ -44,6 +44,7 @@ setup(
             ],
             depends=[
                 "common/posix/scanner.h",
+                "common/scanner.h",
                 "go_regex/src/tokens.h",
                 "go_regex/src/tree_sitter/alloc.h",
                 "go_regex/src/tree_sitter/parser.h",

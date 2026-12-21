@@ -313,7 +313,8 @@ PCRE2 braced escape and reference padding remains source
         (escape_whitespace))
       (backreference
         (escape_whitespace)
-        group: (group_number)
+        group: (group_number
+          (decimal_digits))
         (escape_whitespace))
       (backreference
         (escape_whitespace)
@@ -2033,6 +2034,23 @@ Swift Unicode scalar sequences form a single operand
         digits: (hex_digits)))))
 
 ==================
+Swift scalar sequences accept a space with combining marks and a directional mark as separators
+:language(swift_regex)
+==================
+\u{61 ́62‎63}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_escape
+        digits: (hex_digits)
+        (escape_whitespace)
+        digits: (hex_digits)
+        (escape_whitespace)
+        digits: (hex_digits)))))
+
+==================
 Swift distinguishes bare hex and octal escapes from named scalars
 :language(swift_regex)
 ==================
@@ -2092,3 +2110,206 @@ Swift keeps property names and values separate from builtin classes
       (builtin_class)
       (control_escape)
       (literal_escape))))
+
+==================
+Swift escapes whole whitespace characters, including a space with combining marks
+:language(swift_regex)
+==================
+\ \ ́+[\　]\ ́
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_escape)
+      (repetition
+        operand: (literal_escape)
+        quantifier: (quantifier))
+      (character_class
+        body: (class_union
+          (literal_escape)))
+      (literal_escape)
+      (literal_character))))
+
+==================
+Swift consumes a parenthesis after combined control prefixes and a backslash after a single prefix
+:language(swift_regex)
+:cst
+==================
+\M-\C-(\c\M-
+---
+
+0:0  - 0:12   pattern
+0:0  - 0:12     body: alternation
+0:0  - 0:12       concatenation
+0:0  - 0:7          control_sequence
+0:0  - 0:3            "\\M-"
+0:3  - 0:6            "\\C-"
+0:6  - 0:7            control_character `(`
+0:7  - 0:10         control_sequence
+0:7  - 0:9            "\\c"
+0:9  - 0:10           control_character `\\`
+0:10 - 0:11         literal_character `M`
+0:11 - 0:12         literal_character `-`
+
+==================
+Swift requires a target after combined control prefixes
+:language(swift_regex)
+:error
+==================
+\M-\C-
+---
+
+==================
+Swift leaves an unmatched group opener after a control backslash and literal text
+:language(swift_regex)
+:error
+==================
+\c\M-(
+---
+
+==================
+Swift multiline control sequences take a tab or a line break as the character
+:language(swift_regex)
+==================
+
+\c	\M-\C-
+\C-a
+
+---
+
+(pattern
+  (multiline_start)
+  body: (alternation
+    (concatenation
+      (control_sequence
+        (control_character))
+      (control_sequence
+        (control_character))
+      (control_sequence
+        (control_character))))
+  (verbose_whitespace))
+
+==================
+Swift multiline names, properties and comments may begin with a line break
+:language(swift_regex)
+==================
+
+\N{
+A}\p{
+L}[:
+L:](?#
+c)
+
+---
+
+(pattern
+  (multiline_start)
+  body: (alternation
+    (concatenation
+      (named_unicode_escape
+        name: (character_name))
+      (unicode_class
+        name: (property_name))
+      (posix_class
+        name: (class_name))
+      (comment_group
+        (comment_text))))
+  (verbose_whitespace))
+
+==================
+Swift rejects a line break as a control character where a group disables extended syntax
+:language(swift_regex)
+:error
+==================
+
+(?-x:\c
+)
+
+---
+
+==================
+Swift keeps a leading caret in braced property names and separates POSIX negation
+:language(swift_regex)
+:cst
+==================
+\p{^L}\P{^L}[:^L:]
+---
+
+0:0  - 0:18   pattern
+0:0  - 0:18     body: alternation
+0:0  - 0:18       concatenation
+0:0  - 0:6          unicode_class
+0:0  - 0:2            "\\p"
+0:2  - 0:3            "{"
+0:3  - 0:5            name: property_name `^L`
+0:5  - 0:6            "}"
+0:6  - 0:12         unicode_class
+0:6  - 0:8            "\\P"
+0:8  - 0:9            "{"
+0:9  - 0:11           name: property_name `^L`
+0:11 - 0:12           "}"
+0:12 - 0:18         posix_class
+0:12 - 0:13           "["
+0:13 - 0:14           ":"
+0:14 - 0:15           "^"
+0:15 - 0:16           name: class_name `L`
+0:16 - 0:17           ":"
+0:17 - 0:18           "]"
+
+==================
+Swift property values may begin with a caret
+:language(swift_regex)
+==================
+\p{gc=^L}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_class
+        name: (property_name)
+        value: (property_name)))))
+
+==================
+Swift ends a braced property name at a bracket
+:language(swift_regex)
+:error
+==================
+\p{L[}
+---
+
+==================
+Swift leaves a hex digit with a combining mark for the following operand
+:language(swift_regex)
+:cst
+==================
+\x41́+
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:3         hex_escape
+0:0 - 0:2           "\\x"
+0:2 - 0:3           digits: hex_digits `4`
+0:3 - 0:7         repetition
+0:3 - 0:6           operand: literal_character `1́`
+0:6 - 0:7           quantifier: quantifier
+0:6 - 0:7             "+"
+
+==================
+Swift rejects a combining mark on the opening brace of a Unicode property
+:language(swift_regex)
+:error
+==================
+\p{́L}
+---
+
+==================
+Swift rejects a combining mark on the opening brace of a named scalar
+:language(swift_regex)
+:error
+==================
+\N{́A}
+---

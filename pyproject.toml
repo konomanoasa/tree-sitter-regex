@@ -1,7 +1,7 @@
 [project]
 name = "konomanoasa-tree-sitter-regex"
 version = "0.16.0"
-description = "Tree-sitter grammars for ECMAScript regex, Go regexp, PCRE2, POSIX BRE/ERE, Python re, Rust regex, and Swift regex literals."
+description = "Tree-sitter grammars for regex."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-UNICODE"]
@@ -91,6 +91,7 @@ cache-keys = [
     { file = "README.md" },
     { file = "bindings/python/*" },
     { file = "common/posix/scanner.h" },
+    { file = "common/scanner.h" },
     { file = "go_regex/queries/*.scm" },
     { file = "go_regex/src/*.c" },
     { file = "go_regex/src/*.h" },

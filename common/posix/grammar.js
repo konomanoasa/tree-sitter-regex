@@ -1,26 +1,26 @@
-const BRACKET_CHARACTER = /[^\x5b]/;
-const COLLATING_ELEMENT_SINGLE = /[^\]\x5b-]/;
+const BRACKET_CHARACTER = /[^\x5b\u0080-\u{10ffff}]/u;
+const COLLATING_ELEMENT_SINGLE = /[^\]\x5b\u0080-\u{10ffff}-]/u;
 const CLASS_NAME = /[A-Za-z][A-Za-z0-9]*/;
 const DUPLICATION_COUNT = /[0-9]+/;
 
-const ERE_ORDINARY_CHARACTER = /[^^.\x5b$()|*+?{\\]/;
+const ERE_ORDINARY_CHARACTER = /[^^.\x5b$()|*+?{\\\u0080-\u{10ffff}]/u;
 const ERE_QUOTED_CHARACTER = /\\[.\x5b\]$()|*+?{}\\^]/;
-const BRE_ORDINARY_CHARACTER = /[^.\x5b*\\]/;
-const BRE_LEADING_ORDINARY_CHARACTER = /[^.\x5b\\]/;
+const BRE_ORDINARY_CHARACTER = /[^.\x5b*\\\u0080-\u{10ffff}]/u;
+const BRE_LEADING_ORDINARY_CHARACTER = /[^.\x5b\\\u0080-\u{10ffff}]/u;
 const BRE_QUOTED_CHARACTER = /\\[.*\x5b\]$|+?\\^]/;
 
 function leading($, name) {
   return alias($[`_leading_${name}`], $[name]);
 }
 
-function nul($, name) {
-  return alias("\0", $[name]);
+function sourceCharacter($, name) {
+  return alias($._source_character, $[name]);
 }
 
 function oneCharOrCollElem($, ...ordinary) {
   return choice(
     ...ordinary,
-    nul($, "ordinary_character"),
+    sourceCharacter($, "ordinary_character"),
     $.quoted_character,
     ".",
     $.bracket_expression,
@@ -221,7 +221,7 @@ function expressionTermRules(first) {
         first
           ? alias($._leading_bracket_character, $.collating_element_single)
           : $.collating_element_single,
-        nul($, "collating_element_single"),
+        sourceCharacter($, "collating_element_single"),
         alias($._bracket_open_character, $.collating_element_single),
         $.collating_symbol,
       ),
@@ -297,6 +297,7 @@ export default function defineGrammar(name, dialect) {
       $._collating_symbol_meta,
       $._equivalence_class_single,
       $._equivalence_class_multi,
+      $._source_character,
       $._bracket_open_character,
       $._trailing_bracket_hyphen,
       ...(bre ? [$._bre_right_anchor] : []),

@@ -50,13 +50,17 @@ const swiftGrammar = grammars.find(({ name }) => name === "swift_regex");
 
 test("swift_regex: scope restoration, quotes and class ranges reach EOF on long inputs", () => {
   const depth = 2000;
+  const quotedRepeats = 20_000;
+  const commentSpaces = 80_000;
+  const rangeCount = 20_000;
+  const combiningMarkCount = 80_000;
   for (const source of [
-    "(?nx:(?-nx:".repeat(depth) + "a" + "))".repeat(depth),
-    "\\Q" + "[:+#".repeat(20_000),
-    "\n#" + " ".repeat(80_000) + "\r\na",
-    "[" + "a-z".repeat(20_000) + "]",
-    "[".repeat(depth) + "a" + "]".repeat(depth),
-    "e" + "\u0301".repeat(80_000) + "+",
+    `${"(?nx:(?-nx:".repeat(depth)}a${"))".repeat(depth)}`,
+    `\\Q${"[:+#".repeat(quotedRepeats)}`,
+    `\n#${" ".repeat(commentSpaces)}\r\na`,
+    `[${"a-z".repeat(rangeCount)}]`,
+    `${"[".repeat(depth)}a${"]".repeat(depth)}`,
+    `e${"\u0301".repeat(combiningMarkCount)}+`,
   ]) {
     assert.equal(
       parseSummary(swiftGrammar, source).successful,

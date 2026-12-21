@@ -68,9 +68,6 @@ function lookaround($, operators) {
   );
 }
 
-const identifierPart = () =>
-  choice(new RustRegex(jsIdentifierContinue), "$", /[\u{10000}-\u{10ffff}]/u);
-
 export default grammar({
   name: "js_regex",
   extras: () => [],
@@ -80,6 +77,7 @@ export default grammar({
     $._decimal_start,
     $._octal_start,
     $._identity_source,
+    $._supplementary_character,
     $._null_zero,
     $._hex_start,
     $._unicode_fixed_start,
@@ -163,6 +161,7 @@ export default grammar({
       choice(
         alias(new RustRegex(String.raw`[^$()*+.?\[^{|\\]`), $.source_character),
         alias("\0", $.source_character),
+        alias($._supplementary_character, $.source_character),
         alias($._literal_open_brace, $.source_character),
       ),
     group_specifier: ($) => seq("?", $.group_name),
@@ -188,19 +187,20 @@ export default grammar({
           ),
         ),
       ),
-    identifier_text: () =>
-      token(
-        seq(
-          choice(
-            new RustRegex(jsIdentifierStart),
-            "$",
-            "_",
-            /[\u{10000}-\u{10ffff}]/u,
-          ),
-          repeat(identifierPart()),
+    identifier_text: ($) =>
+      seq(
+        choice($._identifier_start, $._supplementary_character),
+        optional($._identifier_part_text),
+      ),
+    _identifier_start: () =>
+      token(choice(new RustRegex(jsIdentifierStart), "$", "_")),
+    _identifier_part_text: ($) =>
+      repeat1(
+        choice(
+          token(repeat1(choice(new RustRegex(jsIdentifierContinue), "$"))),
+          $._supplementary_character,
         ),
       ),
-    _identifier_part_text: () => token(repeat1(identifierPart())),
     regular_expression_modifiers: () => /[ims]+/,
     quantifier: ($) =>
       seq($.quantifier_prefix, optional(field("modifier", "?"))),
@@ -281,6 +281,7 @@ export default grammar({
       choice(
         alias(new RustRegex(String.raw`[^\\\]-]`), $.source_character),
         alias("\0", $.source_character),
+        alias($._supplementary_character, $.source_character),
         $.class_escape,
         alias($._class_literal_backslash, "\\"),
       ),

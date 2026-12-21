@@ -938,6 +938,22 @@
     }
   },
   {
+    "type": "verbose_comment",
+    "named": true,
+    "extra": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "comment_text",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "word_boundary",
     "named": true,
     "fields": {
@@ -994,6 +1010,10 @@
   },
   {
     "type": "!=",
+    "named": false
+  },
+  {
+    "type": "#",
     "named": false
   },
   {
@@ -1117,6 +1137,10 @@
     "named": true
   },
   {
+    "type": "comment_text",
+    "named": true
+  },
+  {
     "type": "control_escape",
     "named": true
   },
@@ -1151,11 +1175,6 @@
   {
     "type": "property_text",
     "named": true
-  },
-  {
-    "type": "verbose_comment",
-    "named": true,
-    "extra": true
   },
   {
     "type": "verbose_whitespace",

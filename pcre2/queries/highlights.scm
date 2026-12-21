@@ -67,10 +67,7 @@
   "R"
 ] @keyword
 
-[
-  (comment_content)
-  (verbose_comment)
-] @comment
+(comment_content) @comment
 
 (callout_content) @string
 
@@ -148,23 +145,28 @@
 (numeric_backreference
   [
     "\\"
-    (group_number)
+    (group_number
+      !sign)
   ] @string.special.symbol)
 
 (octal_escape
   "\\" @string.escape)
 
 (backreference
-  (group_number) @string.special.symbol)
+  (group_number
+    !sign) @string.special.symbol)
 
 (conditional_group
-  condition: (group_number) @string.special.symbol)
+  condition: (group_number
+    !sign) @string.special.symbol)
 
 (subroutine_call
-  (group_number) @label)
+  (group_number
+    !sign) @label)
 
 (group_list
-  (group_number) @label)
+  (group_number
+    !sign) @label)
 
 (callout_string
   [
@@ -173,6 +175,9 @@
   ] @punctuation.bracket)
 
 (comment_group
+  "#" @comment)
+
+(verbose_comment
   "#" @comment)
 
 (word_boundary_assertion

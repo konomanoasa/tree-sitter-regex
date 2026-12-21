@@ -56,3 +56,27 @@ PCRE2 rejects an asterisk as a control verb name
 ==================
 a(**)
 ---
+
+==================
+Swift keeps directive arguments separate and omits the name in the MARK shorthand
+:language(swift_regex)
+==================
+(*PRUNE:tag)(*:end)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (backtracking_directive
+        (directive_name)
+        (directive_argument))
+      (backtracking_directive
+        (directive_argument)))))
+
+==================
+Swift requires an argument after MARK
+:language(swift_regex)
+:error
+==================
+(*MARK)
+---

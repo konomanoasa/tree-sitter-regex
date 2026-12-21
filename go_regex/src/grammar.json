@@ -332,7 +332,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_nul"
+            "name": "_source_character"
           },
           "named": true,
           "value": "literal_character"
@@ -403,7 +403,8 @@
     },
     "literal_character": {
       "type": "PATTERN",
-      "value": "[^\\r.^$\\\\()\\x5b*+?|{]"
+      "value": "[^\\r.^$\\\\()\\x5b*+?|{\\u0080-\\u{10ffff}]",
+      "flags": "u"
     },
     "wildcard": {
       "type": "STRING",
@@ -1024,7 +1025,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_nul"
+            "name": "_source_character"
           },
           "named": true,
           "value": "class_character"
@@ -1037,7 +1038,8 @@
     },
     "class_character": {
       "type": "PATTERN",
-      "value": "[^\\r\\\\\\x5d]"
+      "value": "[^\\r\\\\\\x5d\\u0080-\\u{10ffff}]",
+      "flags": "u"
     },
     "class_range": {
       "type": "SEQ",
@@ -1247,7 +1249,7 @@
   "externals": [
     {
       "type": "SYMBOL",
-      "name": "_nul"
+      "name": "_source_character"
     },
     {
       "type": "SYMBOL",

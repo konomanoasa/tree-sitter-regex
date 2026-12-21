@@ -34,7 +34,7 @@ const asciiClasses = [
 export default grammar({
   name: "go_regex",
   externals: ($) => [
-    $._nul,
+    $._source_character,
     $._flag_open,
     $._count_open,
     $._literal_brace,
@@ -104,7 +104,7 @@ export default grammar({
     _atom: ($) =>
       choice(
         $.literal_character,
-        alias($._nul, $.literal_character),
+        alias($._source_character, $.literal_character),
         alias($._quoted_character, $.literal_character),
         alias($._literal_brace, $.literal_character),
         $.wildcard,
@@ -119,7 +119,7 @@ export default grammar({
         $.named_capturing_group,
         $.scoped_flags_group,
       ),
-    literal_character: () => /[^\r.^$\\()\x5b*+?|{]/,
+    literal_character: () => /[^\r.^$\\()\x5b*+?|{\u0080-\u{10ffff}]/u,
     wildcard: () => ".",
     anchor: () => /[\^$]|\\\r*[Az]/,
     word_boundary: () => /\\\r*[bB]/,
@@ -207,8 +207,12 @@ export default grammar({
         $.ascii_class,
       ),
     _endpoint: ($) =>
-      choice($.class_character, alias($._nul, $.class_character), $._escape),
-    class_character: () => /[^\r\\\x5d]/,
+      choice(
+        $.class_character,
+        alias($._source_character, $.class_character),
+        $._escape,
+      ),
+    class_character: () => /[^\r\\\x5d\u0080-\u{10ffff}]/u,
     class_range: ($) => classRange($, $._endpoint),
     _initial_range: ($) => classRange($, alias("]", $.class_character)),
     ascii_class: ($) =>

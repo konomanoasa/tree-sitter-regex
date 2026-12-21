@@ -471,6 +471,11 @@
     }
   },
   {
+    "type": "identifier_text",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "identity_escape",
     "named": true,
     "fields": {},
@@ -1064,10 +1069,6 @@
   },
   {
     "type": "hex_digits",
-    "named": true
-  },
-  {
-    "type": "identifier_text",
     "named": true
   },
   {

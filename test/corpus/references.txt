@@ -1604,7 +1604,8 @@ PCRE2 backreference spellings retain numbers and names
   body: (alternation
     (concatenation
       (backreference
-        group: (group_number))
+        group: (group_number
+          (decimal_digits)))
       (backreference
         group: (group_number))
       (backreference
@@ -1732,9 +1733,11 @@ PCRE2 subroutine calls preserve their source forms
       (subroutine_call
         group: (group_number))
       (subroutine_call
-        group: (group_number))
+        group: (group_number
+          (decimal_digits)))
       (subroutine_call
-        group: (group_number))
+        group: (group_number
+          (decimal_digits)))
       (subroutine_call
         name: (group_name))
       (subroutine_call
@@ -1793,3 +1796,73 @@ Swift separates numeric and named references from subpattern calls
         name: (group_name))
       (backreference
         name: (group_name)))))
+
+==================
+Swift ends an undelimited reference number before a non-numeric character
+:language(swift_regex)
+==================
+(a)\1é\g-1ൎ
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (numeric_backreference
+        group: (group_number))
+      (literal_character)
+      (backreference
+        group: (group_number))
+      (literal_character))))
+
+==================
+Swift rejects a numeric character after a numeric backreference
+:language(swift_regex)
+:error
+==================
+(a)\1一
+---
+
+==================
+Swift rejects a numeric character after a relative backreference
+:language(swift_regex)
+:error
+==================
+(a)\g-1²
+---
+
+==================
+Swift allows a recursion level on a backreference and a relative number on a subpattern call
+:language(swift_regex)
+==================
+\k<n+1>\g'-1'
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (backreference
+        name: (group_name)
+        (recursion_level
+          (decimal_digits)))
+      (subpattern_call
+        group: (group_number)))))
+
+==================
+Swift rejects a recursion level on a named subpattern call
+:language(swift_regex)
+:error
+==================
+\g<n+1>
+---
+
+==================
+Swift rejects a recursion level on a numbered subpattern call
+:language(swift_regex)
+:error
+==================
+\g'1-1'
+---

@@ -17,7 +17,7 @@ fn main() {
     ("rs_regex/src", "tree-sitter-rs-regex"),
     ("swift_regex/src", "tree-sitter-swift-regex"),
   ];
-  let headers = ["common/posix/scanner.h"];
+  let headers = ["common/posix/scanner.h", "common/scanner.h"];
   for path in grammars
     .iter()
     .map(|&(directory, _)| directory)

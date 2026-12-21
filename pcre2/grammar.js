@@ -94,7 +94,9 @@ export default grammar({
     $._first_class_character,
     $.verbose_whitespace,
     $._class_whitespace,
-    $.verbose_comment,
+    $._comment_marker,
+    $._empty_comment,
+    $._comment_body,
     $.quote_start,
     $.quote_end,
     $._octal_prefix,
@@ -281,7 +283,8 @@ export default grammar({
         seq("'", field("name", $.group_name), "'"),
       ),
     group_name: () => pcre2GroupName,
-    group_number: () => /[-+]?[0-9]+/,
+    group_number: ($) =>
+      choice(/[0-9]+/, seq(field("sign", choice("+", "-")), $.decimal_digits)),
     global_flags: ($) => item($, "?", optional($._flags)),
     ...group("scoped_flags_group", ($) => seq("?", $._flags, ":")),
     _flags: ($) => {
@@ -549,7 +552,7 @@ export default grammar({
         ),
       ),
     _quantifier_space: ($) => alias(/[ \t]+/, $.quantifier_whitespace),
-    decimal_digits: () => /[0-9]+/,
+    decimal_digits: () => token.immediate(/[0-9]+/),
     character_class: ($) =>
       seq(
         field("opening", alias($._class_open, "[")),
@@ -726,6 +729,14 @@ export default grammar({
         $.comment_group,
         $.quote_start,
         $.quote_end,
+      ),
+    verbose_comment: ($) =>
+      choice(
+        alias($._empty_comment, "#"),
+        seq(
+          alias($._comment_marker, "#"),
+          alias($._comment_body, $.comment_content),
+        ),
       ),
     comment_group: ($) => item($, "?", "#", optional($.comment_content)),
     callout: ($) =>

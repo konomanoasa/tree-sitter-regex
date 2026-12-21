@@ -5,8 +5,8 @@
       "sources": [
         "bindings/node/binding.cc",
         "go_regex/src/parser.c",
-        "js_regex/src/parser.c",
         "go_regex/src/scanner.c",
+        "js_regex/src/parser.c",
         "js_regex/src/scanner.c",
         "pcre2/src/parser.c",
         "pcre2/src/scanner.c",

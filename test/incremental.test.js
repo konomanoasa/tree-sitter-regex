@@ -136,7 +136,8 @@ test("swift_regex: moving an included body preserves its original multiline mode
       [
         [15, 17, "string.regexp"],
         [17, 18, "operator"],
-        [19, 25, "comment"],
+        [19, 20, "comment"],
+        [20, 25, "comment"],
       ],
     );
   }
@@ -148,10 +149,27 @@ test("swift_regex: layout and grapheme boundaries survive edits and undo", () =>
   for (const { source, byte, insert } of [
     { source: "a b # note", byte: 0, insert: "\n" },
     { source: "(?x:a (b)) c", byte: 3, insert: "n" },
+    { source: "\n(?x:(?#abc)a b)\nc\n", byte: 3, insert: "-" },
+    { source: "\n(?-x:(?x:a b))\nc\n", byte: 1, insert: "(?n)" },
+    { source: "(?<a>a)", byte: 4, insert: "\u200d" },
+    { source: "\\077+", byte: 4, insert: "\u0301" },
+    { source: "\\M-\\Ca", byte: 5, insert: "-" },
     { source: "[a-b]", byte: 2, insert: "-" },
     { source: "[a&b]", byte: 2, insert: "&" },
     { source: "[a b]", byte: 0, insert: "(?xx)" },
+    { source: "\\x41+", byte: 4, insert: "\u0301" },
+    { source: "\\Q\\E", byte: 4, insert: "\u0301" },
+    { source: "\\p{gc=L}", byte: 6, insert: "\u0301" },
+    { source: "\\p{L}", byte: 3, insert: "^" },
+    { source: "[:L:]", byte: 2, insert: "^" },
+    { source: "[:^L:]", byte: 3, insert: "\u0301" },
+    { source: "\\N{U+41}", byte: 5, insert: "\u0301" },
+    { source: "(?#c)e", byte: 5, insert: "\u0301d)" },
     { source: "ae+b", byte: 2, insert: "\u0301" },
+    { source: "a\u0301+b", byte: 1, insert: "\uFEFF" },
+    { source: "[a\u0301]", byte: 2, insert: "\u200b" },
+    { source: "\na\u0301+\n", byte: 2, insert: "\r\n" },
+    { source: "\n\\\nb\n", byte: 3, insert: "\u0301" },
     { source: "👩💻+", byte: 4, insert: "\u200d" },
     { source: "  a b # note", byte: 2, insert: "\r\n" },
     { source: "a b # note", byte: 0, insert: "(?x)" },
@@ -168,6 +186,25 @@ test("swift_regex: layout and grapheme boundaries survive edits and undo", () =>
       parse(swiftGrammar, source),
       source,
     );
+  }
+});
+
+test("swift_regex: tokens ended by a multibyte character survive deletions inside it", () => {
+  for (const { source, byte, deleteBytes } of [
+    { source: "a\u2028\u200d+", byte: 2, deleteBytes: 3 },
+    { source: "[a\u2028\u200d]", byte: 3, deleteBytes: 3 },
+    { source: "\\Qa\u2028\u200d\\E", byte: 4, deleteBytes: 3 },
+    { source: "(?x)#c\u2028\u200bd", byte: 7, deleteBytes: 3 },
+    { source: "(?x)a\t\u200c\u2028b", byte: 7, deleteBytes: 3 },
+    { source: "a{1 \u00a0\u0085,2}", byte: 5, deleteBytes: 2 },
+    { source: "\\u{61 \u00a0\u008562}", byte: 7, deleteBytes: 2 },
+    { source: "(?x)[a-\u00a0\u0085]", byte: 8, deleteBytes: 2 },
+    { source: "a\\\u200d\u2028", byte: 4, deleteBytes: 3 },
+  ]) {
+    const edit = { byte, deleteBytes, insert: "" };
+    const expected = parse(swiftGrammar, applyEdits(source, [edit]));
+    assert.equal(expected.status, 0, source);
+    assert.deepEqual(parse(swiftGrammar, source, [edit]), expected, source);
   }
 });
 
@@ -608,6 +645,26 @@ test("regex: fixed-seed generated histories converge", (context) => {
 });
 
 const editCases = [
+  {
+    name: "a mark can follow a control but cannot attach to a wildcard",
+    languages: ["swift_regex"],
+    before: "a\u200b\u0301+",
+    after: "a.\u0301+",
+    afterError: true,
+    byte: 1,
+    deleteBytes: 3,
+    insert: ".",
+  },
+  {
+    name: "a combining mark prevents a brace from opening a property",
+    languages: ["swift_regex"],
+    before: "\\p{L}",
+    after: "\\p{\u0301L}",
+    afterError: true,
+    byte: 3,
+    deleteBytes: 0,
+    insert: "\u0301",
+  },
   {
     name: "adding a scoped body makes the flag group the repeated operand",
     languages: ["go_regex"],

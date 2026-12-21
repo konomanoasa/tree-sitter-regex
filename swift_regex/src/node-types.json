@@ -397,8 +397,8 @@
       }
     },
     "children": {
-      "multiple": true,
-      "required": false,
+      "multiple": false,
+      "required": true,
       "types": [
         {
           "type": "callout_block",
@@ -573,6 +573,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "verbose_whitespace",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -622,11 +632,6 @@
         ]
       }
     }
-  },
-  {
-    "type": "character_name",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "class_difference",
@@ -761,10 +766,6 @@
             "named": true
           },
           {
-            "type": "quoted_sequence",
-            "named": true
-          },
-          {
             "type": "unicode_escape",
             "named": true
           }
@@ -810,10 +811,6 @@
           },
           {
             "type": "octal_escape",
-            "named": true
-          },
-          {
-            "type": "quoted_sequence",
             "named": true
           },
           {
@@ -976,11 +973,6 @@
     }
   },
   {
-    "type": "comment_text",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "concatenation",
     "named": true,
     "fields": {},
@@ -1141,6 +1133,10 @@
           "named": true
         },
         {
+          "type": "verbose_comment",
+          "named": true
+        },
+        {
           "type": "wildcard",
           "named": true
         },
@@ -1247,27 +1243,7 @@
     }
   },
   {
-    "type": "count_whitespace",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "decimal_digits",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "directive_argument",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "directive_name",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "escape_whitespace",
     "named": true,
     "fields": {}
   },
@@ -1296,7 +1272,7 @@
         ]
       },
       "enable": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -1773,6 +1749,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "verbose_whitespace",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -1807,7 +1793,7 @@
       },
       "digits": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "octal_digits",
@@ -2006,6 +1992,16 @@
           {
             "type": "[",
             "named": false
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "class_name",
+            "named": true
           }
         ]
       }
@@ -2384,7 +2380,7 @@
         ]
       },
       "enable": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -2516,16 +2512,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "recursion_level",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -2615,6 +2601,22 @@
       "types": [
         {
           "type": "escape_whitespace",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "verbose_comment",
+    "named": true,
+    "extra": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "comment_text",
           "named": true
         }
       ]
@@ -2734,10 +2736,6 @@
     "named": false
   },
   {
-    "type": "ACCEPT",
-    "named": false
-  },
-  {
     "type": "ANY",
     "named": false
   },
@@ -2754,10 +2752,6 @@
     "named": false
   },
   {
-    "type": "COMMIT",
-    "named": false
-  },
-  {
     "type": "CR",
     "named": false
   },
@@ -2767,14 +2761,6 @@
   },
   {
     "type": "DEFINE",
-    "named": false
-  },
-  {
-    "type": "F",
-    "named": false
-  },
-  {
-    "type": "FAIL",
     "named": false
   },
   {
@@ -2822,19 +2808,7 @@
     "named": false
   },
   {
-    "type": "PRUNE",
-    "named": false
-  },
-  {
     "type": "R",
-    "named": false
-  },
-  {
-    "type": "SKIP",
-    "named": false
-  },
-  {
-    "type": "THEN",
     "named": false
   },
   {
@@ -2863,6 +2837,10 @@
   },
   {
     "type": "\\",
+    "named": false
+  },
+  {
+    "type": "\\0",
     "named": false
   },
   {
@@ -2946,6 +2924,10 @@
     "named": true
   },
   {
+    "type": "character_name",
+    "named": true
+  },
+  {
     "type": "class_character",
     "named": true
   },
@@ -2954,11 +2936,31 @@
     "named": true
   },
   {
+    "type": "comment_text",
+    "named": true
+  },
+  {
     "type": "control_character",
     "named": true
   },
   {
     "type": "control_escape",
+    "named": true
+  },
+  {
+    "type": "count_whitespace",
+    "named": true
+  },
+  {
+    "type": "directive_argument",
+    "named": true
+  },
+  {
+    "type": "directive_name",
+    "named": true
+  },
+  {
+    "type": "escape_whitespace",
     "named": true
   },
   {
@@ -3018,11 +3020,6 @@
     "named": false
   },
   {
-    "type": "verbose_comment",
-    "named": true,
-    "extra": true
-  },
-  {
     "type": "verbose_whitespace",
     "named": true,
     "extra": true
@@ -3030,6 +3027,10 @@
   {
     "type": "word_boundary",
     "named": true
+  },
+  {
+    "type": "y",
+    "named": false
   },
   {
     "type": "{",

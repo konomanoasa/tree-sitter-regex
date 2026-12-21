@@ -2372,7 +2372,8 @@ A closing bracket after a verbose comment becomes the range end (Rust)
         (class_union
           (class_range
             start: (class_character)
-            (verbose_comment)
+            (verbose_comment
+              (comment_text))
             (verbose_whitespace)
             end: (class_character)))))))
 
@@ -2416,7 +2417,8 @@ A hyphen after a nested class starts a range across a verbose comment (Rust)
               (class_character)))
           (class_range
             start: (class_character)
-            (verbose_comment)
+            (verbose_comment
+              (comment_text))
             (verbose_whitespace)
             end: (class_character)))))))
 
@@ -2706,6 +2708,27 @@ Swift extended syntax ignores class layout but quoted spaces remain members
             (quote_end)))))))
 
 ==================
+Swift extended syntax ignores directional marks and a space with combining marks inside and outside classes
+:language(swift_regex)
+==================
+(?x)a‎ ́b[c‏d]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (literal_character)
+      (verbose_whitespace)
+      (literal_character)
+      (character_class
+        body: (class_union
+          (class_character)
+          (verbose_whitespace)
+          (class_character))))))
+
+==================
 Swift standalone POSIX properties and nested classes keep their delimiters
 :language(swift_regex)
 ==================
@@ -2727,6 +2750,124 @@ Swift standalone POSIX properties and nested classes keep their delimiters
       (word_boundary))))
 
 ==================
+Swift opens a class when a POSIX property name or value does not end at the closer
+:language(swift_regex)
+==================
+[:a=b=c:][:ab}:][:^^a:]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        body: (class_union
+          (class_character)
+          (class_character)
+          (class_character)
+          (class_character)
+          (class_character)
+          (class_character)
+          (class_character)))
+      (character_class
+        body: (class_union
+          (class_character)
+          (class_character)
+          (class_character)
+          (class_character)
+          (class_character)))
+      (posix_class
+        name: (class_name)))))
+
+==================
+Swift opens a class when a prepended character joins the POSIX closer
+:language(swift_regex)
+==================
+[:aൎ:]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        body: (class_union
+          (class_character)
+          (class_character)
+          (class_character))))))
+
+==================
+Swift requires a name after POSIX property negation
+:language(swift_regex)
+:error
+==================
+[:^:]
+---
+
+==================
+Swift rejects a combining mark on the colon of a POSIX opener
+:language(swift_regex)
+:error
+==================
+[:́cd:]
+---
+
+==================
+Swift keeps a decomposed grapheme intact at either end of a class range
+:language(swift_regex)
+:cst
+==================
+[é-ê][a-é]
+---
+
+0:0  - 0:15   pattern
+0:0  - 0:15     body: alternation
+0:0  - 0:15       concatenation
+0:0  - 0:8          character_class
+0:0  - 0:1            "["
+0:1  - 0:7            body: class_union
+0:1  - 0:7              class_range
+0:1  - 0:4                start: class_character `é`
+0:4  - 0:5                "-"
+0:5  - 0:7                end: class_character `ê`
+0:7  - 0:8            "]"
+0:8  - 0:15         character_class
+0:8  - 0:9            "["
+0:9  - 0:14           body: class_union
+0:9  - 0:14             class_range
+0:9  - 0:10               start: class_character `a`
+0:10 - 0:11               "-"
+0:11 - 0:14               end: class_character `é`
+0:14 - 0:15           "]"
+
+==================
+Swift keeps a hyphen after a quoted class sequence as a member
+:language(swift_regex)
+==================
+[\Qa\E-](?x)[\Qb\E - ]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        body: (class_union
+          (quoted_sequence
+            (quote_start)
+            (class_character)
+            (quote_end))
+          (class_character)))
+      (flag_setting
+        enable: (flag_set))
+      (character_class
+        body: (class_union
+          (quoted_sequence
+            (quote_start)
+            (class_character)
+            (quote_end))
+          (verbose_whitespace)
+          (class_character))
+        (verbose_whitespace)))))
+
+==================
 Swift cannot start a range with a character set
 :language(swift_regex)
 :error
@@ -2740,6 +2881,22 @@ Swift cannot end a range with a character set
 :error
 ==================
 [a-\d]
+---
+
+==================
+Swift cannot start a range with a quoted sequence
+:language(swift_regex)
+:error
+==================
+[\Qa\E-z]
+---
+
+==================
+Swift cannot end a range with a quoted sequence
+:language(swift_regex)
+:error
+==================
+[a-\Qz\E]
 ---
 
 ==================
@@ -2773,3 +2930,24 @@ Swift requires nonempty quoted class content
 ==================
 [\Q\E]
 ---
+
+==================
+Swift leaves a hyphen literal before a spaced subtraction operator
+:language(swift_regex)
+==================
+(?x)[a- --z]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set))
+      (character_class
+        body: (class_difference
+          left: (class_union
+            (class_character)
+            (class_character))
+          (verbose_whitespace)
+          right: (class_union
+            (class_character)))))))

@@ -735,7 +735,8 @@ Scoped verbose layout belongs to the following quantifier relation
             (repetition
               operand: (literal_character)
               (verbose_whitespace)
-              (verbose_comment)
+              (verbose_comment
+                (comment_content))
               (verbose_whitespace)
               quantifier: (quantifier)))))
       (literal_escape))))
@@ -776,7 +777,8 @@ Inline verbose layout belongs to the following quantifier relation
       (repetition
         operand: (literal_character)
         (verbose_whitespace)
-        (verbose_comment)
+        (verbose_comment
+          (comment_content))
         (verbose_whitespace)
         quantifier: (quantifier))
       (literal_escape))))
@@ -959,7 +961,9 @@ Python Unicode operand and verbose layout belong to repetition
 0:4 - 1:1               repetition
 0:4 - 0:6                 operand: literal_character `é`
 0:6 - 0:7                 verbose_whitespace ` `
-0:7 - 0:9                 verbose_comment `#c`
+0:7 - 0:9                 verbose_comment
+0:7 - 0:8                   "#"
+0:8 - 0:9                   comment_content `c`
 0:9 - 1:0                 verbose_whitespace
 0:9 - 0:10                   `\n`
 1:0 - 1:1                 quantifier: quantifier
@@ -1756,7 +1760,8 @@ An open repetition accepts a verbose comment after the comma (Rust)
         quantifier: (quantifier
           minimum: (decimal_number
             (decimal_digits))
-          (verbose_comment)
+          (verbose_comment
+            (comment_text))
           (verbose_whitespace))))))
 
 ==================
@@ -1776,7 +1781,8 @@ Verbose layout separates a short quantifier from the next repetition but a count
         operand: (repetition
           operand: (literal_character)
           quantifier: (quantifier))
-        (verbose_comment)
+        (verbose_comment
+          (comment_text))
         (verbose_whitespace)
         quantifier: (quantifier))
       (repetition
@@ -2045,6 +2051,25 @@ a{,3}+b{ 1 , 2 }?c{04}d{5,}
           minimum: (decimal_digits))))))
 
 ==================
+Swift counts accept a space with combining marks and directional marks as whitespace
+:language(swift_regex)
+==================
+a{ ́1‎,‏2}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          (count_whitespace)
+          minimum: (decimal_digits)
+          (count_whitespace)
+          (count_whitespace)
+          maximum: (decimal_digits))))))
+
+==================
 Swift dots inside braces remain wildcards
 :language(swift_regex)
 ==================
@@ -2090,3 +2115,118 @@ é{,2}+
 0:5 - 0:6             maximum: decimal_digits `2`
 0:6 - 0:7             "}"
 0:7 - 0:8             "+"
+
+==================
+Swift repeats the combining mark after an interior U+FEFF as a separate operand
+:language(swift_regex)
+:cst
+==================
+a﻿́+
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:1         literal_character `a`
+0:1 - 0:4         literal_character `﻿`
+0:4 - 0:7         repetition
+0:4 - 0:6           operand: literal_character `́`
+0:6 - 0:7           quantifier: quantifier
+0:6 - 0:7             "+"
+
+==================
+Swift line comments separate an operand from a counted quantifier
+:language(swift_regex)
+:error
+==================
+
+a # note
+{2}
+
+---
+
+==================
+Swift line comments separate a quantifier from its modifier
+:language(swift_regex)
+:error
+==================
+
+a* #
+?
+
+---
+
+==================
+Swift allows whitespace around a quantifier and before its modifier
+:language(swift_regex)
+==================
+
+a
++ ?
+
+---
+
+(pattern
+  (multiline_start)
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (literal_character)
+        (verbose_whitespace)
+        quantifier: (quantifier
+          (verbose_whitespace)))))
+  (verbose_whitespace))
+
+==================
+Swift reads P and C after a question-mark quantifier or modifier as literal characters
+:language(swift_regex)
+==================
+a?P(b)*?C
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier))
+      (literal_character)
+      (repetition
+        operand: (capturing_group
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        quantifier: (quantifier))
+      (literal_character))))
+
+==================
+Swift rejects a complete repetition count written with numeric ideographs
+:language(swift_regex)
+:error
+==================
+a{一,二}
+---
+
+==================
+Swift rejects a combining mark on an upper bound
+:language(swift_regex)
+:error
+==================
+a{,2́}
+---
+
+==================
+Swift keeps an incomplete non-ASCII count as literal characters
+:language(swift_regex)
+==================
+a{一x}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character))))

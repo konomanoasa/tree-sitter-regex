@@ -25,12 +25,18 @@ CompileFlags:
 ---
 If:
   PathMatch:
-    - js_regex/src/.*
-    - posix_(bre|ere)/src/.*
-    - py_regex/src/.*
+    - '[^/]+/src/scanner\.c'
 CompileFlags:
   Add:
     - -I.
+
+---
+If:
+  PathMatch:
+    - common/scanner\.h
+CompileFlags:
+  Add:
+    - -I../go_regex/src
 
 ---
 If:

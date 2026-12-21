@@ -27,7 +27,10 @@
 
 (flag_set) @keyword.modifier
 
-(verbose_comment) @comment
+(verbose_comment
+  "#" @comment)
+
+(comment_text) @comment
 
 [
   "("
