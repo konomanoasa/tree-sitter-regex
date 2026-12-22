@@ -1,5 +1,5 @@
 NAME := tree-sitter-regex
-VERSION := 0.18.0
+VERSION := 0.19.0
 DESCRIPTION := Tree-sitter grammars for regex.
 HOMEPAGE_URL := https://github.com/konomanoasa/tree-sitter-regex
 
