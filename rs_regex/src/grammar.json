@@ -606,8 +606,7 @@
     },
     "literal_character": {
       "type": "PATTERN",
-      "value": "\\r\\n|[^.^$\\\\()\\x5b*+?|{\\u0080-\\u{10ffff}]",
-      "flags": "u"
+      "value": "\\r\\n|[\\x01-\\x7f&&[^.^$\\\\()\\x5b*+?|{]]"
     },
     "wildcard": {
       "type": "STRING",
@@ -2254,8 +2253,7 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "\\r\\n|[^\\\\{\\u0080-\\u{10ffff}]",
-                      "flags": "u"
+                      "value": "\\r\\n|[\\x01-\\x7f&&[^\\\\{]]"
                     },
                     {
                       "type": "SYMBOL",
@@ -3221,8 +3219,7 @@
     },
     "class_character": {
       "type": "PATTERN",
-      "value": "\\r\\n|[^\\\\\\x5b\\x5d\\u0080-\\u{10ffff}-]",
-      "flags": "u"
+      "value": "\\r\\n|[\\x01-\\x7f&&[^\\\\\\x5b\\x5d-]]"
     },
     "ascii_class": {
       "type": "SEQ",

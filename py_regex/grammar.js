@@ -45,14 +45,6 @@ function hexadecimalEscape($, prefix, count) {
   );
 }
 
-function textUnit(excluded) {
-  return choice(
-    new RegExp(`[^\\\\${excluded}]`),
-    prec(1, "\0"),
-    seq("\\", choice(/./, /\r?\n/, prec(1, "\0"))),
-  );
-}
-
 function globalFlags($, flags) {
   return seq(
     field("opening", "("),
@@ -162,8 +154,10 @@ function modeRules(verbose) {
       choice(
         alias(
           verbose
-            ? /[^.^$\\()\x5b*+?|{# \t\r\n\v\f\u0080-\u{10ffff}]/u
-            : /\r\n|[^.^$\\()\x5b*+?|{\u0080-\u{10ffff}]/u,
+            ? new RustRegex(
+                String.raw`[\x01-\x7f&&[^.^$\\()\x5b*+?|{# \t\r\n\x0b\f]]`,
+              )
+            : new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^.^$\\()\x5b*+?|{]]`),
           $.literal_character,
         ),
         alias($._source_character, $.literal_character),
@@ -245,6 +239,11 @@ function modeRules(verbose) {
 export default grammar({
   name: "py_regex",
   externals: ($) => [
+    $._angle_group_name,
+    $._parenthesized_text,
+    $._conditional_group_name,
+    $._unicode_character_name,
+    $._comment_body,
     $._comment_open,
     $._empty_comment,
     $._open_brace,
@@ -284,7 +283,10 @@ export default grammar({
     end_anchor: () => "$",
     _literal_escape: ($) =>
       choice(
-        alias(/\\(?:\r\n|[^A-Za-z0-9\u0080-\u{10ffff}])/u, $.literal_escape),
+        alias(
+          new RustRegex(String.raw`\\(?:\r\n|[\x01-\x7f&&[^A-Za-z0-9]])`),
+          $.literal_escape,
+        ),
         alias($._escaped_source_character, $.literal_escape),
       ),
     control_escape: () =>
@@ -372,7 +374,12 @@ export default grammar({
         alias($._class_octal_escape, $.octal_escape),
       ),
     class_character: () =>
-      token(choice(/\r\n|[^\\\]\u0080-\u{10ffff}-]/u, prec(1, "\0"))),
+      token(
+        choice(
+          new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^\\\]-]]`),
+          prec(1, "\0"),
+        ),
+      ),
     backspace_escape: () => "\\b",
     _class_octal_escape: ($) =>
       digitsEscape(
@@ -414,11 +421,6 @@ export default grammar({
     _enable_flags_without_x: () => /[aiLmsu]+/,
     _disable_flags_with_x: () => /[ims]*x[imsx]*/,
     _disable_flags_without_x: () => /[ims]+/,
-    _angle_group_name: () => token(repeat1(textUnit(">"))),
-    _parenthesized_text: () => token(repeat1(textUnit(")"))),
-    _conditional_group_name: () =>
-      token(seq(repeat(/[0-9]/), textUnit("0-9)"), repeat(textUnit(")")))),
-    _unicode_character_name: () => token(repeat1(textUnit("}"))),
     comment_group: ($) =>
       seq(
         field("opening", alias($._comment_open, "(")),
@@ -431,7 +433,7 @@ export default grammar({
     verbose_comment: ($) =>
       choice(
         alias($._empty_comment, "#"),
-        seq("#", alias(token(repeat1(textUnit("\r\n"))), $.comment_content)),
+        seq("#", alias($._comment_body, $.comment_content)),
       ),
   },
 });

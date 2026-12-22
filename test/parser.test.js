@@ -48,6 +48,53 @@ test("go_regex: completing a group, escape or class restores the fresh CST", () 
 
 const swiftGrammar = grammars.find(({ name }) => name === "swift_regex");
 
+test("swift_regex: only a capture declaration makes a later bare condition a reference", () => {
+  for (const prefix of [
+    "\\k<x>",
+    "(?&x)",
+    "(?(<x>))",
+    "(*x)",
+    "(*foo[x])",
+    "\\Q(?<x>a)\\E",
+    "(?x)# (?<x>a)\n",
+    "(?<-x>a)",
+  ]) {
+    const result = parse(swiftGrammar, `${prefix}(?(x)b)`);
+    assert.equal(result.status, 0, prefix);
+    assert.match(result.rows.join("\n"), /condition: capturing_group/, prefix);
+  }
+  for (const prefix of ["(?<x>a)", "(?P<x>a)", "(?'x'a)", "(?n:(?<x>a))"]) {
+    const result = parse(swiftGrammar, `${prefix}(?(x)b)`);
+    assert.equal(result.status, 0, prefix);
+    assert.match(
+      result.rows.join("\n"),
+      /condition: reference_condition/,
+      prefix,
+    );
+  }
+});
+
+test("swift_regex: exhausted name storage only affects unresolved bare names", () => {
+  const largeName = "x".repeat(2049);
+  const prefix = `(?<n>a)(?<${largeName}>b)`;
+  const known = parse(
+    swiftGrammar,
+    `${prefix}(?(n)c)(?(<x>)d)(?(R1)e)(?(?:f)g)`,
+  );
+  assert.equal(known.status, 0);
+  assert.deepEqual(
+    known.rows.flatMap((row) => row.match(/condition: (\w+)/)?.slice(1) ?? []),
+    [
+      "reference_condition",
+      "reference_condition",
+      "recursion_condition",
+      "non_capturing_group",
+    ],
+  );
+  for (const candidate of ["x", largeName])
+    assert.equal(parse(swiftGrammar, `${prefix}(?(${candidate})c)`).status, 1);
+});
+
 test("swift_regex: scope restoration, quotes and class ranges reach EOF on long inputs", () => {
   const depth = 2000;
   const quotedRepeats = 20_000;

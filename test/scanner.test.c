@@ -957,6 +957,78 @@ static void test_pcre2_complete_state_roundtrip_and_scope_limit(void) {
 #endif
 
 #ifdef SWIFT_REGEX_SCANNER
+static void test_swift_capture_state(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  const size_t maximum = sizeof(buffer) - 2;
+  char name[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  memset(name, 'x', sizeof(name));
+  for (size_t n = maximum - 1; n <= maximum + 1; ++n) {
+    REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+    check_token_bytes(scanner, name, n, CAPTURE_NAME, true, n);
+    unsigned length = serialize_state(scanner, buffer);
+    assert(length == (n <= maximum ? n + 2 : 1));
+    assert(((Scanner *)scanner)->partial == (n > maximum));
+    check_token_bytes(scanner, name, n, CAPTURE_NAME, true, n);
+    assert(serialize_state(scanner, buffer) == length);
+  }
+
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  check_token(scanner, "x>", CAPTURE_NAME, true, 1);
+  check_token_bytes(scanner, name, maximum, CAPTURE_NAME, true, maximum);
+  check_token(scanner, "y'", CAPTURE_NAME, true, 1);
+  unsigned length = serialize_state(scanner, buffer);
+  assert(length == 5);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  const bool valid[TOKEN_COUNT] = {
+    [OPEN_NORMAL] = true,
+    [CONDITION_OPEN] = true,
+    [NAMED_CONDITION_OPEN] = true
+  };
+  const char *sources[] = {"(x+1)", "(y)", "(<z>)", "(R1)", "(?:z)"};
+  const enum Token expected[] = {
+    NAMED_CONDITION_OPEN,
+    NAMED_CONDITION_OPEN,
+    CONDITION_OPEN,
+    CONDITION_OPEN,
+    OPEN_NORMAL
+  };
+  for (size_t i = 0; i < COUNT(sources); i++) {
+    MockLexer mock = make_lexer(sources[i], strlen(sources[i]));
+    assert(REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
+    assert(mock.lexer.result_symbol == expected[i]);
+    assert(mock.mark == 1);
+  }
+  assert_scan_declines(scanner, valid, "(z)", 3);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  MockLexer mock = make_lexer("(x)", 3);
+  assert(REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
+  assert(mock.lexer.result_symbol == OPEN_NORMAL);
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_swift_callout_state(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  const size_t maximum = sizeof(buffer) - 2 - sizeof(uint32_t);
+  char name[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  memset(name, 'n', sizeof(name));
+  check_token_bytes(scanner, name, maximum, CAPTURE_NAME, true, maximum);
+  check_token(scanner, "?{{a}b}}", BLOCK_QUESTION, true, 1);
+  unsigned length = serialize_state(scanner, buffer);
+  assert(length == sizeof(buffer));
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  check_token(scanner, "a}b}}", BLOCK_TEXT, true, 3);
+  assert(serialize_state(scanner, buffer) == maximum + 2);
+  check_token(scanner, "x", CAPTURE_NAME, true, 1);
+  const bool valid[TOKEN_COUNT] = {[BLOCK_QUESTION] = true};
+  assert_scan_declines(scanner, valid, "?{{a}}", 6);
+  check_token(scanner, "?{a}", BLOCK_QUESTION, true, 1);
+  REGEX_SCANNER(destroy)(scanner);
+}
+
 static void test_swift_layout_state(void) {
   void *scanner = REGEX_SCANNER(create)();
   char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
@@ -1143,6 +1215,8 @@ int main(void) {
   test_rust_group_name_does_not_disable_later_layout();
   test_rust_recovery_supplies_only_escapes();
 #elif defined(SWIFT_REGEX_SCANNER)
+  test_swift_capture_state();
+  test_swift_callout_state();
   test_swift_layout_state();
 #endif
 #ifdef TREE_SITTER_REUSE_ALLOCATOR

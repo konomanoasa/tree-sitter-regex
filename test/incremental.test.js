@@ -576,6 +576,8 @@ const reproducedSources = {
   ],
   rs_regex: [String.raw`(?x:[a-z&&\pL]) c`, "ab|c+", "(?<n>a{2}", "[a~~"],
   swift_regex: [
+    "(?<n>a)(?(n+1)b|c)",
+    "(?(n)b|c)",
     String.raw`(?<n>[a-z&&[^aeiou]]+)\k<n>`,
     "\n a # c\n b",
     "(?x:\\Q#\\E)",
@@ -645,6 +647,62 @@ test("regex: fixed-seed generated histories converge", (context) => {
 });
 
 const editCases = [
+  {
+    name: "a shorter run of braces stays inside a nested callout",
+    languages: ["swift_regex"],
+    before: "(?{{ab}})",
+    after: "(?{{a}b}})",
+    byte: 5,
+    deleteBytes: 0,
+    insert: "}",
+  },
+  {
+    name: "renaming a capture switches a quantified group to a reference with a recursion level",
+    languages: ["swift_regex"],
+    before: "(?<y>a)(?(x+1)b|c)",
+    after: "(?<x>a)(?(x+1)b|c)",
+    byte: 3,
+    deleteBytes: 1,
+    insert: "x",
+  },
+  {
+    name: "inserting a canonically equivalent declaration reclassifies a later condition",
+    languages: ["swift_regex"],
+    before: "(?(e\u0301)a)",
+    after: "(?<é>x)(?(e\u0301)a)",
+    byte: 0,
+    deleteBytes: 0,
+    insert: "(?<é>x)",
+  },
+  {
+    name: "a known name requires the digits of a recursion level",
+    languages: ["swift_regex"],
+    before: "(?(x+)a)",
+    after: "(?<x>b)(?(x+)a)",
+    afterError: true,
+    byte: 0,
+    deleteBytes: 0,
+    insert: "(?<x>b)",
+  },
+  {
+    name: "a combining mark removes the special meaning of the recursion keyword",
+    languages: ["swift_regex"],
+    before: "(?(R)a)",
+    after: "(?(R\u0301)a)",
+    byte: 4,
+    deleteBytes: 0,
+    insert: "\u0301",
+  },
+  {
+    name: "completing a reserved interpolation invalidates a literal prefix",
+    languages: ["swift_regex"],
+    before: "<{a}",
+    after: "<{a}>",
+    afterError: true,
+    byte: 4,
+    deleteBytes: 0,
+    insert: ">",
+  },
   {
     name: "a mark can follow a control but cannot attach to a wildcard",
     languages: ["swift_regex"],
@@ -1282,6 +1340,8 @@ test("PCRE2 condition prefix edits reclassify VERSION and R", () => {
 
 test("PCRE2 POSIX delimiters and Unicode group names reparse after edits", () => {
   for (const { source, edit } of [
+    { source: "[[:<:]]", edit: { byte: 1, deleteBytes: 0, insert: "a" } },
+    { source: "[[:>:]a]", edit: { byte: 6, deleteBytes: 1, insert: "" } },
     { source: "[:alpha:]", edit: { byte: 7, deleteBytes: 1, insert: "" } },
     { source: "[.a.]", edit: { byte: 1, deleteBytes: 0, insert: "^" } },
     { source: "[[:alpha]]", edit: { byte: 8, deleteBytes: 0, insert: ":" } },

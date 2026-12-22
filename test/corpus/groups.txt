@@ -1756,7 +1756,7 @@ Swift explicit capture is scoped and named groups still capture
       (capturing_group))))
 
 ==================
-Swift absent functions keep their expressions in the body alternation
+Swift absent functions distinguish the body from the absent and expression branches
 :language(swift_regex)
 ==================
 (?~a)(?~|a|b)(?~|a)(?~|)(?x)(?~ |a|b|c)
@@ -1770,17 +1770,14 @@ Swift absent functions keep their expressions in the body alternation
           (concatenation
             (literal_character))))
       (absent_function
-        body: (alternation
-          (concatenation
-            (literal_character))
-          (concatenation
-            (literal_character))))
+        absent: (concatenation
+          (literal_character))
+        expression: (concatenation
+          (literal_character)))
       (absent_function
-        body: (alternation
-          (concatenation
-            (literal_character))))
-      (absent_function
-        body: (alternation))
+        absent: (concatenation
+          (literal_character)))
+      (absent_function)
       (flag_setting
         enable: (flag_set))
       (absent_function
@@ -1840,3 +1837,20 @@ Swift limits an absent expression to two expressions
 ==================
 (?~|a|b|c)
 ---
+
+==================
+Swift distinguishes script run groups and non-atomic assertions
+:language(swift_regex)
+==================
+(*sr:)(*asr:)(?*)(?<*)(*napla:)(*naplb:)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (script_run_group)
+      (atomic_script_run_group)
+      (non_atomic_positive_lookahead_assertion)
+      (non_atomic_positive_lookbehind_assertion)
+      (non_atomic_positive_lookahead_assertion)
+      (non_atomic_positive_lookbehind_assertion))))

@@ -16,6 +16,7 @@ import {
   rustNameLetters,
   rustNameNumbers,
   rustWhiteSpace,
+  swiftCanonicalMappings,
   swiftCharacterRanges,
 } from "../unicode/characters.js";
 import { rangeRows } from "../unicode/ranges.js";
@@ -197,6 +198,14 @@ function scannerRanges(name) {
         "};",
         "",
       ]),
+      "typedef struct { int32_t scalar; uint8_t order; int32_t first, second; } CanonicalMapping;",
+      "static const CanonicalMapping canonical_mappings[] = {",
+      ...swiftCanonicalMappings.map(
+        ([scalar, order, first = 0, second = 0]) =>
+          `  {0x${scalar.toString(16)}, ${order}, 0x${first.toString(16)}, 0x${second.toString(16)}},`,
+      ),
+      "};",
+      "",
     ];
   return [];
 }

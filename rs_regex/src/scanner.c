@@ -46,15 +46,16 @@ static bool is_alphanumeric(int32_t c) {
     (c >= 'a' && c <= 'z');
 }
 
-static void read_comment(TSLexer *lexer, bool mark_end) {
+static bool read_comment(TSLexer *lexer, bool mark_end) {
   for (;;) {
     int32_t c = lexer->lookahead;
     if (c == '\n' || (c == 0 && lexer->eof(lexer))) break;
     if (c == '\r' && mark_end) lexer->mark_end(lexer);
-    advance(lexer);
-    if (c == '\r' && lexer->lookahead == '\n') return;
+    if (take_scalar(lexer) < 0) return false;
+    if (c == '\r' && lexer->lookahead == '\n') return true;
   }
   if (mark_end) lexer->mark_end(lexer);
+  return true;
 }
 
 static void skip_space(TSLexer *lexer) {
@@ -308,7 +309,8 @@ static bool property_text(TSLexer *lexer, enum Token token, int32_t separator) {
     int32_t c = lexer->lookahead;
     if (c == 0 || c == '}' || c == '#' || c == separator || is_space(c))
       return found && emit(lexer, token);
-    consume(lexer);
+    if (take_scalar(lexer) < 0) return false;
+    lexer->mark_end(lexer);
     found = true;
   }
 }
@@ -320,8 +322,7 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     return c == '\\' ? escape(lexer, verbose, valid)
                      : scan_supplementary(lexer, SOURCE_CHARACTER);
   if (valid[COMMENT_BODY]) {
-    read_comment(lexer, true);
-    return emit(lexer, COMMENT_BODY);
+    return read_comment(lexer, true) && emit(lexer, COMMENT_BODY);
   }
   if (valid[GROUP_NAME]) return group_name(lexer);
   if (valid[NAME_CLOSE]) return c == '>' && emit_character(lexer, NAME_CLOSE);

@@ -159,7 +159,12 @@ export default grammar({
       ),
     extended_pattern_character: ($) =>
       choice(
-        alias(new RustRegex(String.raw`[^$()*+.?\[^{|\\]`), $.source_character),
+        alias(
+          new RustRegex(
+            String.raw`[\x01-\u{d7ff}\u{e000}-\u{ffff}&&[^$()*+.?\[^{|\\]]`,
+          ),
+          $.source_character,
+        ),
         alias("\0", $.source_character),
         alias($._supplementary_character, $.source_character),
         alias($._literal_open_brace, $.source_character),
@@ -279,7 +284,10 @@ export default grammar({
     class_atom: ($) => choice("-", $.class_atom_no_dash),
     class_atom_no_dash: ($) =>
       choice(
-        alias(new RustRegex(String.raw`[^\\\]-]`), $.source_character),
+        alias(
+          new RustRegex(String.raw`[\x01-\u{d7ff}\u{e000}-\u{ffff}&&[^\\\]-]]`),
+          $.source_character,
+        ),
         alias("\0", $.source_character),
         alias($._supplementary_character, $.source_character),
         $.class_escape,

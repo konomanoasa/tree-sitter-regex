@@ -453,18 +453,13 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_class_open"
+            "name": "_word_boundary_open"
           },
           "named": false,
           "value": "["
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_posix_open"
-          },
-          "named": false,
+          "type": "STRING",
           "value": "["
         },
         {
@@ -4763,7 +4758,12 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "STRING",
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_class_negation"
+              },
+              "named": false,
               "value": "^"
             },
             {
@@ -4775,70 +4775,8 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "alnum"
-                },
-                {
-                  "type": "STRING",
-                  "value": "alpha"
-                },
-                {
-                  "type": "STRING",
-                  "value": "ascii"
-                },
-                {
-                  "type": "STRING",
-                  "value": "blank"
-                },
-                {
-                  "type": "STRING",
-                  "value": "cntrl"
-                },
-                {
-                  "type": "STRING",
-                  "value": "digit"
-                },
-                {
-                  "type": "STRING",
-                  "value": "graph"
-                },
-                {
-                  "type": "STRING",
-                  "value": "lower"
-                },
-                {
-                  "type": "STRING",
-                  "value": "print"
-                },
-                {
-                  "type": "STRING",
-                  "value": "punct"
-                },
-                {
-                  "type": "STRING",
-                  "value": "space"
-                },
-                {
-                  "type": "STRING",
-                  "value": "upper"
-                },
-                {
-                  "type": "STRING",
-                  "value": "word"
-                },
-                {
-                  "type": "STRING",
-                  "value": "xdigit"
-                }
-              ]
-            },
-            "named": true,
-            "value": "class_name"
+            "type": "SYMBOL",
+            "name": "class_name"
           }
         },
         {
@@ -5445,31 +5383,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[^`]"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "``"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "STRING",
-                                "value": "\u0000"
-                              }
-                            }
-                          ]
-                        }
-                      }
+                      "type": "SYMBOL",
+                      "name": "_backtick_text"
                     },
                     "named": true,
                     "value": "callout_content"
@@ -5510,31 +5425,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[^']"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "''"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "STRING",
-                                "value": "\u0000"
-                              }
-                            }
-                          ]
-                        }
-                      }
+                      "type": "SYMBOL",
+                      "name": "_single_quote_text"
                     },
                     "named": true,
                     "value": "callout_content"
@@ -5575,31 +5467,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[^\"]"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "\"\""
-                            },
-                            {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "STRING",
-                                "value": "\u0000"
-                              }
-                            }
-                          ]
-                        }
-                      }
+                      "type": "SYMBOL",
+                      "name": "_double_quote_text"
                     },
                     "named": true,
                     "value": "callout_content"
@@ -5640,31 +5509,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[^^]"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "^^"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "STRING",
-                                "value": "\u0000"
-                              }
-                            }
-                          ]
-                        }
-                      }
+                      "type": "SYMBOL",
+                      "name": "_caret_text"
                     },
                     "named": true,
                     "value": "callout_content"
@@ -5705,31 +5551,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[^%]"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "%%"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "STRING",
-                                "value": "\u0000"
-                              }
-                            }
-                          ]
-                        }
-                      }
+                      "type": "SYMBOL",
+                      "name": "_percent_text"
                     },
                     "named": true,
                     "value": "callout_content"
@@ -5770,31 +5593,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[^#]"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "##"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "STRING",
-                                "value": "\u0000"
-                              }
-                            }
-                          ]
-                        }
-                      }
+                      "type": "SYMBOL",
+                      "name": "_hash_text"
                     },
                     "named": true,
                     "value": "callout_content"
@@ -5835,31 +5635,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[^$]"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "$$"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "STRING",
-                                "value": "\u0000"
-                              }
-                            }
-                          ]
-                        }
-                      }
+                      "type": "SYMBOL",
+                      "name": "_dollar_text"
                     },
                     "named": true,
                     "value": "callout_content"
@@ -5900,31 +5677,8 @@
                   "content": {
                     "type": "ALIAS",
                     "content": {
-                      "type": "TOKEN",
-                      "content": {
-                        "type": "REPEAT1",
-                        "content": {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "PATTERN",
-                              "value": "[^}]"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": "}}"
-                            },
-                            {
-                              "type": "PREC",
-                              "value": 1,
-                              "content": {
-                                "type": "STRING",
-                                "value": "\u0000"
-                              }
-                            }
-                          ]
-                        }
-                      }
+                      "type": "SYMBOL",
+                      "name": "_brace_text"
                     },
                     "named": true,
                     "value": "callout_content"
@@ -6508,6 +6262,38 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_backtick_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_single_quote_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_double_quote_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_caret_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_percent_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_hash_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_dollar_text"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_brace_text"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_octal_brace_prefix"
     },
     {
@@ -6532,7 +6318,15 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_word_boundary_open"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_posix_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "class_name"
     },
     {
       "type": "SYMBOL",

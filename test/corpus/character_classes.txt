@@ -1020,20 +1020,32 @@ PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair 
 ---
 
 ==================
-PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "[[:unknown:]]"
+PCRE2 retains an unknown POSIX class name after negation
 :language(pcre2)
-:error
 ==================
-[[:unknown:]]
+[[:^unknown:]]
 ---
 
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (posix_character_class
+          name: (class_name))))))
+
 ==================
-PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "[[:a\\]:]]"
+PCRE2 an escaped bracket stays inside the POSIX class name
 :language(pcre2)
-:error
 ==================
 [[:a\]:]]
 ---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (posix_character_class
+          name: (class_name))))))
 
 ==================
 PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "[[.a\\].]]"
@@ -1044,12 +1056,18 @@ PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair 
 ---
 
 ==================
-PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "[[:a[.b:]]"
+PCRE2 a different opening marker stays inside the POSIX class name
 :language(pcre2)
-:error
 ==================
 [[:a[.b:]]
 ---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (posix_character_class
+          name: (class_name))))))
 
 ==================
 Malformed unclosed bracket expression uses standard recovery
@@ -2044,6 +2062,8 @@ An unterminated character class requires recovery
 
 ==================
 Malformed empty character class uses standard recovery
+:language(go_regex)
+:language(pcre2)
 :language(posix_bre)
 :language(posix_ere)
 :error
@@ -2634,12 +2654,18 @@ Quoting cannot start in a class (Go)
 ---
 
 ==================
-A complete unknown ASCII class requires recovery (Go)
+An unknown ASCII class retains its name (Go)
 :language(go_regex)
-:error
 ==================
 [[:unknown:]]
 ---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (ascii_class
+          name: (class_name))))))
 
 ==================
 A first bracket cannot also close the class (Go)
@@ -2669,20 +2695,16 @@ Swift set operations combine left to right outside nested unions
     (concatenation
       (character_class
         body: (class_symmetric_difference
-          left: (class_difference
+          left: (class_subtraction
             left: (class_intersection
-              left: (class_union
-                (class_range
-                  start: (class_character)
-                  end: (class_character)))
-              right: (class_union
-                (character_class
-                  body: (class_union
-                    (class_character)))))
-            right: (class_union
-              (class_character)))
-          right: (class_union
-            (class_character)))))))
+              left: (class_range
+                start: (class_character)
+                end: (class_character))
+              right: (character_class
+                body: (class_character)))
+            right: (class_character))
+          right: (class_character))))))
+
 
 ==================
 Swift extended syntax ignores class layout but quoted spaces remain members
@@ -2738,16 +2760,16 @@ Swift standalone POSIX properties and nested classes keep their delimiters
 (pattern
   body: (alternation
     (concatenation
-      (posix_class
-        name: (class_name))
+      (posix_character_property
+        name: (property_name))
       (character_class
         body: (class_union
-          (posix_class
-            name: (class_name))
-          (control_escape)
-          (perl_class)
+          (posix_character_property
+            name: (property_name))
+          (backspace_escape)
+          (character_class_escape)
           (class_character)))
-      (word_boundary))))
+      (anchor))))
 
 ==================
 Swift opens a class when a POSIX property name or value does not end at the closer
@@ -2775,8 +2797,8 @@ Swift opens a class when a POSIX property name or value does not end at the clos
           (class_character)
           (class_character)
           (class_character)))
-      (posix_class
-        name: (class_name)))))
+      (posix_character_property
+        name: (property_name)))))
 
 ==================
 Swift opens a class when a prepended character joins the POSIX closer
@@ -2823,19 +2845,17 @@ Swift keeps a decomposed grapheme intact at either end of a class range
 0:0  - 0:15       concatenation
 0:0  - 0:8          character_class
 0:0  - 0:1            "["
-0:1  - 0:7            body: class_union
-0:1  - 0:7              class_range
-0:1  - 0:4                start: class_character `é`
-0:4  - 0:5                "-"
-0:5  - 0:7                end: class_character `ê`
+0:1  - 0:7            body: class_range
+0:1  - 0:4              start: class_character `é`
+0:4  - 0:5              "-"
+0:5  - 0:7              end: class_character `ê`
 0:7  - 0:8            "]"
 0:8  - 0:15         character_class
 0:8  - 0:9            "["
-0:9  - 0:14           body: class_union
-0:9  - 0:14             class_range
-0:9  - 0:10               start: class_character `a`
-0:10 - 0:11               "-"
-0:11 - 0:14               end: class_character `é`
+0:9  - 0:14           body: class_range
+0:9  - 0:10             start: class_character `a`
+0:10 - 0:11             "-"
+0:11 - 0:14             end: class_character `é`
 0:14 - 0:15           "]"
 
 ==================
@@ -2944,10 +2964,30 @@ Swift leaves a hyphen literal before a spaced subtraction operator
       (flag_setting
         enable: (flag_set))
       (character_class
-        body: (class_difference
+        body: (class_subtraction
           left: (class_union
             (class_character)
             (class_character))
           (verbose_whitespace)
-          right: (class_union
-            (class_character)))))))
+          right: (class_character))))))
+
+==================
+Swift allows a scalar sequence as a range endpoint and keeps a following hyphen literal
+:language(swift_regex)
+==================
+[a-\u{41 42}-c]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        body: (class_union
+          (class_range
+            start: (class_character)
+            end: (unicode_escape
+              digits: (hexadecimal_digits)
+              (verbose_whitespace)
+              digits: (hexadecimal_digits)))
+          (class_character)
+          (class_character))))))

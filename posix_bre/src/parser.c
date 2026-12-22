@@ -814,7 +814,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
         '^', 11,
       );
       if (('1' <= lookahead && lookahead <= '9')) ADVANCE(22);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(23);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(23);
       END_STATE();
     case 1:
       if (lookahead == ',') ADVANCE(17);
@@ -830,23 +830,23 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '-') ADVANCE(29);
       if (lookahead == '[') ADVANCE(27);
       if (lookahead == ']') ADVANCE(28);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(34);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(34);
       END_STATE();
     case 3:
       if (lookahead == '.') ADVANCE(14);
       if (lookahead == '[') ADVANCE(27);
       if (lookahead == '\\') ADVANCE(21);
       if (lookahead == '^') ADVANCE(11);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(25);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(25);
       END_STATE();
     case 4:
       if (lookahead == '[') ADVANCE(27);
       if (lookahead == '^') ADVANCE(11);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(30);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(30);
       END_STATE();
     case 5:
       if (lookahead == '[') ADVANCE(27);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(30);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(30);
       END_STATE();
     case 6:
       if (lookahead == '}') ADVANCE(18);
@@ -860,14 +860,14 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '.') ADVANCE(14);
       if (lookahead == '[') ADVANCE(27);
       if (lookahead == '\\') ADVANCE(20);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(23);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(23);
       END_STATE();
     case 9:
       if (eof) ADVANCE(10);
       if (lookahead == '.') ADVANCE(14);
       if (lookahead == '[') ADVANCE(27);
       if (lookahead == '\\') ADVANCE(21);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(25);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(25);
       END_STATE();
     case 10:
       ACCEPT_TOKEN(ts_builtin_sym_end);

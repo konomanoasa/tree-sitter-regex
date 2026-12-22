@@ -251,7 +251,8 @@ export default grammar({
         group($, "named_capturing_group"),
         group($, "scoped_flags_group"),
       ),
-    literal_character: () => /\r\n|[^.^$\\()\x5b*+?|{\u0080-\u{10ffff}]/u,
+    literal_character: () =>
+      new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^.^$\\()\x5b*+?|{]]`),
     wildcard: () => ".",
     anchor: () => token(choice("^", "$", "\\A", "\\z")),
     word_boundary: ($) =>
@@ -312,7 +313,10 @@ export default grammar({
           field(
             "name",
             alias(
-              choice(/\r\n|[^\\{\u0080-\u{10ffff}]/u, $._source_character),
+              choice(
+                new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^\\{]]`),
+                $._source_character,
+              ),
               $.property_text,
             ),
           ),
@@ -387,7 +391,8 @@ export default grammar({
         alias($._literal_hyphen, $.class_character),
         $._escape,
       ),
-    class_character: () => /\r\n|[^\\\x5b\x5d\u0080-\u{10ffff}-]/u,
+    class_character: () =>
+      new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^\\\x5b\x5d-]]`),
     ascii_class: ($) =>
       seq(
         field("opening", alias($._ascii_open, "[")),

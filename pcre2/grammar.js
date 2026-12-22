@@ -1,5 +1,16 @@
 import { pcre2GroupName } from "../unicode/characters.js";
 
+const calloutQuotes = [
+  ["\x60", "_backtick_text"],
+  ["'", "_single_quote_text"],
+  ['"', "_double_quote_text"],
+  ["^", "_caret_text"],
+  ["%", "_percent_text"],
+  ["#", "_hash_text"],
+  ["$", "_dollar_text"],
+  ["{", "_brace_text"],
+];
+
 const LOOKAROUNDS = {
   positive_lookahead_assertion: ["=", "pla", "positive_lookahead"],
   negative_lookahead_assertion: ["!", "nla", "negative_lookahead"],
@@ -117,13 +128,16 @@ export default grammar({
     $._newline_name,
     $.comment_content,
     $.verb_argument,
+    ...calloutQuotes.map(([, name]) => $[name]),
     $._octal_brace_prefix,
     $._class_negation,
     $._quantifier_star,
     $._quantifier_plus,
     $._quantifier_question,
     $._property_ignored,
+    $._word_boundary_open,
     $._posix_open,
+    $.class_name,
     $._class_open,
     $._g_prefix,
     $._k_prefix,
@@ -215,8 +229,8 @@ export default grammar({
     end_anchor: () => "$",
     word_boundary_assertion: ($) =>
       seq(
-        alias($._class_open, "["),
-        alias($._posix_open, "["),
+        alias($._word_boundary_open, "["),
+        "[",
         ":",
         choice("<", ">"),
         ":",
@@ -626,29 +640,8 @@ export default grammar({
       seq(
         field("opening", alias($._posix_open, "[")),
         ":",
-        optional("^"),
-        field(
-          "name",
-          alias(
-            choice(
-              "alnum",
-              "alpha",
-              "ascii",
-              "blank",
-              "cntrl",
-              "digit",
-              "graph",
-              "lower",
-              "print",
-              "punct",
-              "space",
-              "upper",
-              "word",
-              "xdigit",
-            ),
-            $.class_name,
-          ),
-        ),
+        optional(alias($._class_negation, "^")),
+        field("name", $.class_name),
         ":",
         field("closing", "]"),
       ),
@@ -747,30 +740,13 @@ export default grammar({
       ),
     callout_string: ($) =>
       choice(
-        ...["`", "'", '"', "^", "%", "#", "$", "{"].map((open) => {
-          const close = open === "{" ? "}" : open;
-          return seq(
+        ...calloutQuotes.map(([open, name]) =>
+          seq(
             field("opening", open),
-            optional(
-              field(
-                "content",
-                alias(
-                  token(
-                    repeat1(
-                      choice(
-                        new RegExp(`[^${close}]`),
-                        close + close,
-                        prec(1, "\0"),
-                      ),
-                    ),
-                  ),
-                  $.callout_content,
-                ),
-              ),
-            ),
-            field("closing", close),
-          );
-        }),
+            optional(field("content", alias($[name], $.callout_content))),
+            field("closing", open === "{" ? "}" : open),
+          ),
+        ),
       ),
     control_verb: ($) =>
       item(

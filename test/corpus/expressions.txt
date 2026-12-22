@@ -1082,7 +1082,8 @@ Swift alternatives retain empty branches and bind repetition to the preceding at
       (literal_character)
       (repetition
         operand: (literal_character)
-        quantifier: (quantifier)))))
+        quantifier: (quantifier
+          amount: (quant_amount))))))
 
 ==================
 Swift rejects a quantifier after a second quantifier
@@ -1091,3 +1092,25 @@ Swift rejects a quantifier after a second quantifier
 ==================
 a**
 ---
+
+==================
+Swift reserves a complete interpolation in a concatenation
+:language(swift_regex)
+:error
+==================
+a<{x}>b
+---
+
+==================
+Swift keeps an unterminated interpolation as literal text
+:language(swift_regex)
+==================
+<{x
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (literal_character)
+      (literal_character))))

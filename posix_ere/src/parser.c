@@ -811,7 +811,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
         '|', 8,
         '}', 19,
       );
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(20);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(20);
       END_STATE();
     case 1:
       if (lookahead == ',') ADVANCE(18);
@@ -827,16 +827,16 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '-') ADVANCE(25);
       if (lookahead == '[') ADVANCE(23);
       if (lookahead == ']') ADVANCE(24);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(30);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(30);
       END_STATE();
     case 3:
       if (lookahead == '[') ADVANCE(23);
       if (lookahead == '^') ADVANCE(9);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(26);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(26);
       END_STATE();
     case 4:
       if (lookahead == '[') ADVANCE(23);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(26);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(26);
       END_STATE();
     case 5:
       if (lookahead == '$' ||
@@ -862,7 +862,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
         '{', 17,
         '|', 8,
       );
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(20);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(20);
       END_STATE();
     case 7:
       ACCEPT_TOKEN(ts_builtin_sym_end);

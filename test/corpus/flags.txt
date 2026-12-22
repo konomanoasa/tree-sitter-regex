@@ -1670,3 +1670,19 @@ Swift requires global options to precede the first line break
 (*UTF)a
 
 ---
+
+==================
+Swift keeps parameterized and simple options separate
+:language(swift_regex)
+==================
+(?imy{g}x-s)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (flag_setting
+        enable: (flag_set)
+        enable: (text_segment_option)
+        enable: (flag_set)
+        disable: (flag_set)))))

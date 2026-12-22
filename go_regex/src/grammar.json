@@ -403,8 +403,7 @@
     },
     "literal_character": {
       "type": "PATTERN",
-      "value": "[^\\r.^$\\\\()\\x5b*+?|{\\u0080-\\u{10ffff}]",
-      "flags": "u"
+      "value": "[\\x01-\\x7f&&[^\\r.^$\\\\()\\x5b*+?|{]]"
     },
     "wildcard": {
       "type": "STRING",
@@ -888,7 +887,12 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "STRING",
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_property_negation"
+                      },
+                      "named": false,
                       "value": "^"
                     },
                     {
@@ -917,10 +921,6 @@
           ]
         }
       ]
-    },
-    "property_name": {
-      "type": "PATTERN",
-      "value": "[^\\r^}](\\r*[^}\\r])*"
     },
     "character_class": {
       "type": "SEQ",
@@ -1038,8 +1038,7 @@
     },
     "class_character": {
       "type": "PATTERN",
-      "value": "[^\\r\\\\\\x5d\\u0080-\\u{10ffff}]",
-      "flags": "u"
+      "value": "[\\x01-\\x7f&&[^\\r\\\\\\x5d]]"
     },
     "class_range": {
       "type": "SEQ",
@@ -1169,68 +1168,8 @@
       ]
     },
     "class_name": {
-      "type": "TOKEN",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "a\\r*l\\r*n\\r*u\\r*m"
-          },
-          {
-            "type": "PATTERN",
-            "value": "a\\r*l\\r*p\\r*h\\r*a"
-          },
-          {
-            "type": "PATTERN",
-            "value": "a\\r*s\\r*c\\r*i\\r*i"
-          },
-          {
-            "type": "PATTERN",
-            "value": "b\\r*l\\r*a\\r*n\\r*k"
-          },
-          {
-            "type": "PATTERN",
-            "value": "c\\r*n\\r*t\\r*r\\r*l"
-          },
-          {
-            "type": "PATTERN",
-            "value": "d\\r*i\\r*g\\r*i\\r*t"
-          },
-          {
-            "type": "PATTERN",
-            "value": "g\\r*r\\r*a\\r*p\\r*h"
-          },
-          {
-            "type": "PATTERN",
-            "value": "l\\r*o\\r*w\\r*e\\r*r"
-          },
-          {
-            "type": "PATTERN",
-            "value": "p\\r*r\\r*i\\r*n\\r*t"
-          },
-          {
-            "type": "PATTERN",
-            "value": "p\\r*u\\r*n\\r*c\\r*t"
-          },
-          {
-            "type": "PATTERN",
-            "value": "s\\r*p\\r*a\\r*c\\r*e"
-          },
-          {
-            "type": "PATTERN",
-            "value": "u\\r*p\\r*p\\r*e\\r*r"
-          },
-          {
-            "type": "PATTERN",
-            "value": "w\\r*o\\r*r\\r*d"
-          },
-          {
-            "type": "PATTERN",
-            "value": "x\\r*d\\r*i\\r*g\\r*i\\r*t"
-          }
-        ]
-      }
+      "type": "PATTERN",
+      "value": "[A-Za-z](\\r*[A-Za-z0-9])*"
     }
   },
   "extras": [
@@ -1250,6 +1189,14 @@
     {
       "type": "SYMBOL",
       "name": "_source_character"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_property_negation"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "property_name"
     },
     {
       "type": "SYMBOL",

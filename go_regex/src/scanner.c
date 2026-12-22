@@ -119,6 +119,19 @@ bool tree_sitter_go_regex_external_scanner_scan(
   if (!scanner || valid[ERROR_SENTINEL] || lexer->eof(lexer)) return false;
   int32_t c = lexer->lookahead;
   if (c == '\r') return false;
+  if (c == '^' && valid[PROPERTY_NEGATION]) {
+    advance(lexer);
+    return emit(lexer, valid, PROPERTY_NEGATION);
+  }
+  if (valid[PROPERTY_NAME]) {
+    if (c == '}') return false;
+    do {
+      if (take_scalar(lexer) < 0) return false;
+      lexer->mark_end(lexer);
+      skip_cr(lexer);
+    } while (!lexer->eof(lexer) && lexer->lookahead != '}');
+    return emit(lexer, valid, PROPERTY_NAME);
+  }
   if (c == '\\') return scan_escape(lexer, valid, &scanner->quoted);
   if (scanner->quoted || c == 0 || c >= 128) {
     enum Token token = scanner->quoted ? QUOTED_CHARACTER : SOURCE_CHARACTER;

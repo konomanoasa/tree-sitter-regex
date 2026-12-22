@@ -481,8 +481,7 @@
     },
     "ordinary_character": {
       "type": "PATTERN",
-      "value": "[^^.\\x5b$()|*+?{\\\\\\u0080-\\u{10ffff}]",
-      "flags": "u"
+      "value": "[\\x01-\\x7f&&[^^.\\x5b$()|*+?{\\\\]]"
     },
     "quoted_character": {
       "type": "PATTERN",
@@ -838,8 +837,7 @@
     },
     "_leading_bracket_character": {
       "type": "PATTERN",
-      "value": "[^\\x5b\\u0080-\\u{10ffff}]",
-      "flags": "u"
+      "value": "[\\x01-\\x7f&&[^\\x5b]]"
     },
     "collating_symbol": {
       "type": "SEQ",
@@ -981,8 +979,7 @@
     },
     "collating_element_single": {
       "type": "PATTERN",
-      "value": "[^\\]\\x5b\\u0080-\\u{10ffff}-]",
-      "flags": "u"
+      "value": "[\\x01-\\x7f&&[^\\]\\x5b-]]"
     }
   },
   "extras": [],

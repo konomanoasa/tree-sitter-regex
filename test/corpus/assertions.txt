@@ -585,7 +585,7 @@ Swift lookaround bodies and boundary assertions are separate from consuming grou
   body: (alternation
     (concatenation
       (anchor)
-      (word_boundary)
+      (anchor)
       (positive_lookahead_assertion
         body: (alternation
           (concatenation

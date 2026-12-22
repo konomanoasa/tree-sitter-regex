@@ -73,6 +73,31 @@ static bool scan_escape(TSLexer *lexer, const bool *valid) {
     emit(lexer, valid, NUMERIC_ESCAPE_START);
 }
 
+static bool scan_text(TSLexer *lexer, const bool *valid, enum Token token) {
+  bool found = false, numeric = token == CONDITIONAL_GROUP_NAME;
+  while (!lexer->eof(lexer)) {
+    int32_t c = lexer->lookahead;
+    if (
+      token == COMMENT_BODY               ? c == '\r' || c == '\n'
+        : token == ANGLE_GROUP_NAME       ? c == '>'
+        : token == UNICODE_CHARACTER_NAME ? c == '}'
+                                          : c == ')'
+    )
+      break;
+    if (c == '\\') {
+      advance(lexer);
+      if (lexer->eof(lexer)) break;
+      int32_t escaped = take_scalar(lexer);
+      if (escaped < 0) return false;
+      if (escaped == '\r' && lexer->lookahead == '\n') advance(lexer);
+    } else if (take_scalar(lexer) < 0) return false;
+    numeric = numeric && is_ascii_digit(c);
+    found = true;
+    lexer->mark_end(lexer);
+  }
+  return found && !numeric && emit(lexer, valid, token);
+}
+
 static bool scan(TSLexer *lexer, const bool *valid) {
   if (valid[ERROR_SENTINEL])
     return scan_supplementary_or_escape(
@@ -81,6 +106,9 @@ static bool scan(TSLexer *lexer, const bool *valid) {
       ESCAPED_SOURCE_CHARACTER
     );
   if (lexer->eof(lexer)) return false;
+  for (enum Token token = ANGLE_GROUP_NAME; token <= COMMENT_BODY; token++) {
+    if (valid[token]) return scan_text(lexer, valid, token);
+  }
   if (lexer->lookahead == '#' && valid[EMPTY_COMMENT]) {
     advance(lexer);
     return (lexer->eof(lexer) ||

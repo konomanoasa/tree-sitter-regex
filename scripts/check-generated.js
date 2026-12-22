@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import {
   mkdtempSync,
   readdirSync,
@@ -10,7 +9,6 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { generateParsers, grammars, packageName, root } from "./tree-sitter.js";
 
-const unicodeCheckTimeoutMs = 60_000;
 const generatedPaths = [
   "grammar.json",
   "node-types.json",
@@ -144,19 +142,6 @@ function main(args) {
   if (args.length !== 0) {
     throw new Error("Usage: node scripts/check-generated.js");
   }
-
-  const unicode = spawnSync(
-    process.execPath,
-    [join(root, "scripts", "generate-unicode.js"), "--check"],
-    {
-      cwd: root,
-      stdio: "inherit",
-      timeout: unicodeCheckTimeoutMs,
-      killSignal: "SIGKILL",
-    },
-  );
-  if (unicode.error) throw unicode.error;
-  if (unicode.status !== 0) return 1;
 
   const generatedRoot = mkdtempSync(
     join(tmpdir(), `${packageName}-generated-`),

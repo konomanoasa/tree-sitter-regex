@@ -14,27 +14,12 @@ function classRange($, start) {
   );
 }
 
-const asciiClasses = [
-  "alnum",
-  "alpha",
-  "ascii",
-  "blank",
-  "cntrl",
-  "digit",
-  "graph",
-  "lower",
-  "print",
-  "punct",
-  "space",
-  "upper",
-  "word",
-  "xdigit",
-];
-
 export default grammar({
   name: "go_regex",
   externals: ($) => [
     $._source_character,
+    $._property_negation,
+    $.property_name,
     $._flag_open,
     $._count_open,
     $._literal_brace,
@@ -119,7 +104,8 @@ export default grammar({
         $.named_capturing_group,
         $.scoped_flags_group,
       ),
-    literal_character: () => /[^\r.^$\\()\x5b*+?|{\u0080-\u{10ffff}]/u,
+    literal_character: () =>
+      new RustRegex(String.raw`[\x01-\x7f&&[^\r.^$\\()\x5b*+?|{]]`),
     wildcard: () => ".",
     anchor: () => /[\^$]|\\\r*[Az]/,
     word_boundary: () => /\\\r*[bB]/,
@@ -179,13 +165,12 @@ export default grammar({
           field("name", alias(/[A-Za-z]/, $.property_name)),
           seq(
             field("opening", "{"),
-            optional("^"),
+            optional(alias($._property_negation, "^")),
             field("name", $.property_name),
             field("closing", "}"),
           ),
         ),
       ),
-    property_name: () => /[^\r^}](\r*[^}\r])*/,
     character_class: ($) =>
       seq(
         field("opening", "["),
@@ -212,7 +197,7 @@ export default grammar({
         alias($._source_character, $.class_character),
         $._escape,
       ),
-    class_character: () => /[^\r\\\x5d\u0080-\u{10ffff}]/u,
+    class_character: () => new RustRegex(String.raw`[\x01-\x7f&&[^\r\\\x5d]]`),
     class_range: ($) => classRange($, $._endpoint),
     _initial_range: ($) => classRange($, alias("]", $.class_character)),
     ascii_class: ($) =>
@@ -224,11 +209,6 @@ export default grammar({
         ":",
         field("closing", "]"),
       ),
-    class_name: () =>
-      token(
-        choice(
-          ...asciiClasses.map((name) => new RegExp([...name].join("\\r*"))),
-        ),
-      ),
+    class_name: () => /[A-Za-z](\r*[A-Za-z0-9])*/,
   },
 });

@@ -181,7 +181,7 @@ PCRE2 recursion and DEFINE conditions retain their spelling
 PCRE2 version and assertion conditions own their branches
 :language(pcre2)
 ==================
-(?(VERSION>=10.49)a|b)(?(?=x)y|z)
+(?(VERSION>=10.50)a|b)(?(?=x)y|z)
 ---
 
 (pattern
@@ -972,9 +972,9 @@ Swift assertion conditions keep two separate branches
           body: (alternation
             (concatenation
               (literal_character))))
-        consequence: (concatenation
+        yes_pattern: (concatenation
           (literal_character))
-        alternative: (concatenation
+        no_pattern: (concatenation
           (literal_character))))))
 
 ==================
@@ -983,4 +983,191 @@ Swift rejects a third conditional branch
 :error
 ==================
 (?(1)a|b|c)
+---
+
+==================
+Swift uses a prior capture only after its name is declared
+:language(swift_regex)
+==================
+(?(x)a)(?<x>(?(x)b))|(?(x+1)c|d)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (conditional_group
+        condition: (capturing_group
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        yes_pattern: (concatenation
+          (literal_character)))
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (conditional_group
+              condition: (reference_condition
+                name: (group_name))
+              yes_pattern: (concatenation
+                (literal_character)))))))
+    (concatenation
+      (conditional_group
+        condition: (reference_condition
+          name: (group_name)
+          level: (recursion_level
+            (decimal_digits)))
+        yes_pattern: (concatenation
+          (literal_character))
+        no_pattern: (concatenation
+          (literal_character))))))
+
+==================
+Swift allows group conditions and respects explicit capture
+:language(swift_regex)
+==================
+(?(?:a)b|c)(?n)(?(x+1)y)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (conditional_group
+        condition: (non_capturing_group
+          body: (alternation
+            (concatenation
+              (literal_character))))
+        yes_pattern: (concatenation
+          (literal_character))
+        no_pattern: (concatenation
+          (literal_character)))
+      (flag_setting
+        enable: (flag_set))
+      (conditional_group
+        condition: (non_capturing_group
+          body: (alternation
+            (concatenation
+              (repetition
+                operand: (literal_character)
+                quantifier: (quantifier
+                  amount: (quant_amount)))
+              (literal_character))))
+        yes_pattern: (concatenation
+          (literal_character))))))
+
+==================
+Swift distinguishes recursion, definition and version conditions
+:language(swift_regex)
+==================
+(?(R))(?(R1))(?(R&x))(?(DEFINE))(?(VERSION>=10.2))
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (conditional_group
+        condition: (recursion_condition))
+      (conditional_group
+        condition: (recursion_condition
+          group: (decimal_digits)))
+      (conditional_group
+        condition: (recursion_condition
+          name: (group_name)))
+      (conditional_group
+        condition: (define_condition))
+      (conditional_group
+        condition: (version_condition
+          major: (decimal_digits)
+          minor: (decimal_digits))))))
+
+==================
+Swift allows undeclared delimited references and a recursion level on a bare number
+:language(swift_regex)
+==================
+(?(<x>))(?('x'))(?(-1+2))
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (conditional_group
+        condition: (reference_condition
+          name: (group_name)))
+      (conditional_group
+        condition: (reference_condition
+          name: (group_name)))
+      (conditional_group
+        condition: (reference_condition
+          group: (decimal_digits)
+          level: (recursion_level
+            (decimal_digits)))))))
+
+==================
+Swift registers only the declared name of a balancing group
+:language(swift_regex)
+==================
+(?<a-b>)(?(a))(?(b))
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (balancing_group
+        name: (group_name)
+        subtract: (group_name))
+      (conditional_group
+        condition: (reference_condition
+          name: (group_name)))
+      (conditional_group
+        condition: (capturing_group
+          body: (alternation
+            (concatenation
+              (literal_character))))))))
+
+==================
+Swift reserves R even at the start of a declared name
+:language(swift_regex)
+:error
+==================
+(?<Rx>a)(?(Rx)b)
+---
+
+==================
+Swift reserves DEFINE before an underscore
+:language(swift_regex)
+:error
+==================
+(?(DEFINE_)a)
+---
+
+==================
+Swift reserves VERSION before a letter
+:language(swift_regex)
+:error
+==================
+(?(VERSIONx)a)
+---
+
+==================
+Swift requires an unsigned recursion condition number
+:language(swift_regex)
+:error
+==================
+(?(R+1)a)
+---
+
+==================
+Swift requires digits after the recursion level sign of a known name
+:language(swift_regex)
+:error
+==================
+(?<x>a)(?(x+)b)
+---
+
+==================
+Swift rejects a recursion level in a delimited reference condition
+:language(swift_regex)
+:error
+==================
+(?(<1+2>)b)
 ---

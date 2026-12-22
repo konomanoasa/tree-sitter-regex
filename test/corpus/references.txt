@@ -1788,10 +1788,10 @@ Swift separates numeric and named references from subpattern calls
             (literal_character))))
       (backreference
         name: (group_name))
-      (numeric_backreference
-        group: (group_number))
       (backreference
-        group: (group_number))
+        group: (decimal_digits))
+      (backreference
+        group: (decimal_digits))
       (subpattern_call
         name: (group_name))
       (backreference
@@ -1811,11 +1811,11 @@ Swift ends an undelimited reference number before a non-numeric character
         body: (alternation
           (concatenation
             (literal_character))))
-      (numeric_backreference
-        group: (group_number))
+      (backreference
+        group: (decimal_digits))
       (literal_character)
       (backreference
-        group: (group_number))
+        group: (decimal_digits))
       (literal_character))))
 
 ==================
@@ -1846,10 +1846,10 @@ Swift allows a recursion level on a backreference and a relative number on a sub
     (concatenation
       (backreference
         name: (group_name)
-        (recursion_level
+        level: (recursion_level
           (decimal_digits)))
       (subpattern_call
-        group: (group_number)))))
+        group: (decimal_digits)))))
 
 ==================
 Swift rejects a recursion level on a named subpattern call

@@ -2031,24 +2031,32 @@ a{,3}+b{ 1 , 2 }?c{04}d{5,}
       (repetition
         operand: (literal_character)
         quantifier: (quantifier
-          maximum: (decimal_digits)))
+          amount: (quant_amount
+            (quant_range
+              maximum: (decimal_digits)))))
       (repetition
         operand: (literal_character)
         quantifier: (quantifier
-          (count_whitespace)
-          minimum: (decimal_digits)
-          (count_whitespace)
-          (count_whitespace)
-          maximum: (decimal_digits)
-          (count_whitespace)))
+          amount: (quant_amount
+            (quant_range
+              (verbose_whitespace)
+              minimum: (decimal_digits)
+              (verbose_whitespace)
+              (verbose_whitespace)
+              maximum: (decimal_digits)
+              (verbose_whitespace)))))
       (repetition
         operand: (literal_character)
         quantifier: (quantifier
-          count: (decimal_digits)))
+          amount: (quant_amount
+            (quant_range
+              count: (decimal_digits)))))
       (repetition
         operand: (literal_character)
         quantifier: (quantifier
-          minimum: (decimal_digits))))))
+          amount: (quant_amount
+            (quant_range
+              minimum: (decimal_digits))))))))
 
 ==================
 Swift counts accept a space with combining marks and directional marks as whitespace
@@ -2063,11 +2071,13 @@ a{ ́1‎,‏2}
       (repetition
         operand: (literal_character)
         quantifier: (quantifier
-          (count_whitespace)
-          minimum: (decimal_digits)
-          (count_whitespace)
-          (count_whitespace)
-          maximum: (decimal_digits))))))
+          amount: (quant_amount
+            (quant_range
+              (verbose_whitespace)
+              minimum: (decimal_digits)
+              (verbose_whitespace)
+              (verbose_whitespace)
+              maximum: (decimal_digits))))))))
 
 ==================
 Swift dots inside braces remain wildcards
@@ -2110,11 +2120,14 @@ é{,2}+
 0:0 - 0:8         repetition
 0:0 - 0:3           operand: literal_character `é`
 0:3 - 0:8           quantifier: quantifier
-0:3 - 0:4             "{"
-0:4 - 0:5             ","
-0:5 - 0:6             maximum: decimal_digits `2`
-0:6 - 0:7             "}"
+0:3 - 0:7             amount: quant_amount
+0:3 - 0:4               "{"
+0:4 - 0:6               quant_range
+0:4 - 0:5                 ","
+0:5 - 0:6                 maximum: decimal_digits `2`
+0:6 - 0:7               "}"
 0:7 - 0:8             "+"
+
 
 ==================
 Swift repeats the combining mark after an interior U+FEFF as a separate operand
@@ -2132,7 +2145,8 @@ a﻿́+
 0:4 - 0:7         repetition
 0:4 - 0:6           operand: literal_character `́`
 0:6 - 0:7           quantifier: quantifier
-0:6 - 0:7             "+"
+0:6 - 0:7             amount: quant_amount
+0:6 - 0:7               "+"
 
 ==================
 Swift line comments separate an operand from a counted quantifier
@@ -2174,6 +2188,7 @@ a
         operand: (literal_character)
         (verbose_whitespace)
         quantifier: (quantifier
+          amount: (quant_amount)
           (verbose_whitespace)))))
   (verbose_whitespace))
 
@@ -2189,14 +2204,16 @@ a?P(b)*?C
     (concatenation
       (repetition
         operand: (literal_character)
-        quantifier: (quantifier))
+        quantifier: (quantifier
+          amount: (quant_amount)))
       (literal_character)
       (repetition
         operand: (capturing_group
           body: (alternation
             (concatenation
               (literal_character))))
-        quantifier: (quantifier))
+        quantifier: (quantifier
+          amount: (quant_amount)))
       (literal_character))))
 
 ==================

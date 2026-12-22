@@ -13,6 +13,11 @@ typedef struct {
   bool verbose;
   bool explicit_capture;
   bool pending_mark;
+  bool no_reserved_end;
+  bool partial;
+  uint32_t block_width;
+  unsigned capture_bytes;
+  char captures[TREE_SITTER_SERIALIZATION_BUFFER_SIZE - 1];
 } Scanner;
 
 static void advance(TSLexer *lexer) {
@@ -79,7 +84,6 @@ static bool extends_ascii(int32_t c) {
     (c == 0x200d || IN_SET(gcb_extend, c) || IN_SET(gcb_spacingmark, c));
 }
 
-// Check adjacency now: the generated lexer cannot clear a flag on intervening punctuation.
 static bool
 finish_control(Scanner *scanner, TSLexer *lexer, int32_t c, enum Token token) {
   if (c == '\r' && lexer->lookahead == '\n') advance(lexer);
@@ -89,13 +93,10 @@ finish_control(Scanner *scanner, TSLexer *lexer, int32_t c, enum Token token) {
   return emit(lexer, token);
 }
 
-// A token that a decoded multibyte character ends looks ahead through all of it.
 static void cover_decoded(TSLexer *lexer) {
   if (lexer->lookahead >= 0x80) take_scalar(lexer);
 }
 
-// After `(*`, Swift reads a directive or an option wherever one of these words
-// begins the name, including the longer words that start with them.
 static const char *const callout_keywords[] = {
   "ACCEPT",
   "F",
@@ -122,47 +123,164 @@ static const char *const callout_keywords[] = {
   "LIMIT_MATCH",
 };
 
-// A word matches whole characters, so a mark after its last letter breaks it.
-static bool callout_keyword(const int32_t *name, size_t length) {
-  for (
-    size_t i = 0; i < sizeof(callout_keywords) / sizeof(*callout_keywords); i++
-  ) {
-    const char *keyword = callout_keywords[i];
-    size_t j = 0;
-    while (keyword[j] && j < length && name[j] == keyword[j]) j++;
-    if (!keyword[j] && (j == length || !extends_ascii(name[j]))) return true;
+static unsigned write_varint(char *bytes, uint32_t value) {
+  unsigned length = 0;
+  while (value) {
+    uint8_t digit = value & 127;
+    value >>= 7;
+    bytes[length++] = (char)(digit | (value ? 128 : 0));
+  }
+  return length;
+}
+
+/* Zero separates names, so NFD varints must exclude it. */
+typedef struct {
+  unsigned length;
+  char bytes[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  uint8_t orders[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+} CaptureName;
+
+static const CanonicalMapping *canonical_mapping(int32_t scalar) {
+  if (scalar < canonical_mappings[0].scalar) return NULL;
+  size_t lo = 0,
+         hi = sizeof(canonical_mappings) / sizeof(canonical_mappings[0]);
+  while (lo < hi) {
+    size_t mid = lo + (hi - lo) / 2;
+    const CanonicalMapping *entry = &canonical_mappings[mid];
+    if (entry->scalar == scalar) return entry;
+    if (entry->scalar < scalar) lo = mid + 1;
+    else hi = mid;
+  }
+  return NULL;
+}
+
+static void append_capture_scalar(CaptureName *name, int32_t scalar) {
+  if (name->length == sizeof(name->bytes)) return;
+  if (scalar >= 0xac00 && scalar <= 0xd7a3) {
+    int32_t index = scalar - 0xac00;
+    append_capture_scalar(name, 0x1100 + index / 588);
+    append_capture_scalar(name, 0x1161 + (index % 588) / 28);
+    if (index % 28) append_capture_scalar(name, 0x11a7 + index % 28);
+    return;
+  }
+  const CanonicalMapping *entry = canonical_mapping(scalar);
+  if (entry && entry->first) {
+    append_capture_scalar(name, entry->first);
+    if (entry->second) append_capture_scalar(name, entry->second);
+    return;
+  }
+  char encoded[5];
+  unsigned size = write_varint(encoded, (uint32_t)scalar);
+  if (name->length + size > sizeof(name->bytes)) {
+    name->length = sizeof(name->bytes);
+    return;
+  }
+  uint8_t order = entry ? entry->order : 0;
+  unsigned pos = name->length;
+  while (order && pos && name->orders[pos - 1] > order) --pos;
+  unsigned tail = name->length - pos;
+  memmove(name->bytes + pos + size, name->bytes + pos, tail);
+  memmove(name->orders + pos + size, name->orders + pos, tail);
+  memcpy(name->bytes + pos, encoded, size);
+  memset(name->orders + pos, order, size);
+  name->length += size;
+}
+
+static bool has_capture(const Scanner *scanner, const CaptureName *name) {
+  for (unsigned pos = 0; pos < scanner->capture_bytes;) {
+    const char *entry = scanner->captures + pos;
+    size_t length = strlen(entry);
+    if (length == name->length && !memcmp(entry, name->bytes, length))
+      return true;
+    pos += (unsigned)length + 1;
   }
   return false;
 }
 
-static bool scan_group_name(TSLexer *lexer, enum Token token) {
-  int32_t name[sizeof("NO_DOTSTAR_ANCHOR")];
+static unsigned capture_capacity(const Scanner *scanner) {
+  return sizeof(scanner->captures) -
+    (scanner->block_width ? sizeof(scanner->block_width) : 0);
+}
+
+static void register_capture(Scanner *scanner, const CaptureName *name) {
+  if (has_capture(scanner, name)) return;
+  if (scanner->capture_bytes + name->length + 1 > capture_capacity(scanner)) {
+    scanner->partial = true;
+    return;
+  }
+  memcpy(scanner->captures + scanner->capture_bytes, name->bytes, name->length);
+  scanner->capture_bytes += name->length;
+  scanner->captures[scanner->capture_bytes++] = 0;
+}
+
+static bool
+keyword_prefix(const int32_t *prefix, size_t length, const char *keyword) {
+  size_t i = 0;
+  while (keyword[i] && i < length && prefix[i] == keyword[i]) i++;
+  return !keyword[i] && (i == length || !extends_ascii(prefix[i]));
+}
+
+static enum Token read_name(
+  Scanner *scanner,
+  TSLexer *lexer,
+  enum Token token,
+  enum Token fallback
+) {
+  int32_t prefix[sizeof("NO_DOTSTAR_ANCHOR")];
   size_t length = 0;
-  bool underscore = false, non_ascii = false, colon = false;
+  bool underscore = false, colon = false;
+  CaptureName name;
+  name.length = 0;
+  bool condition = token == CONDITION_OPEN;
+  if (condition) {
+    int32_t c = lexer->lookahead;
+    if (c == '<' || c == '\'') return CONDITION_OPEN;
+    if (c == '+' || c == '-') {
+      advance(lexer);
+      if (lexer->eof(lexer)) return fallback;
+      c = take_scalar(lexer);
+      return c >= 0 && IN_SET(numeric_type, c) ? CONDITION_OPEN : fallback;
+    }
+  }
   while (!lexer->eof(lexer)) {
     int32_t c = take_scalar(lexer);
     if (c < 0) break;
     if (extends_ascii(c)) {
       if (length == 0 || underscore) break;
     } else if (IN_SET(numeric_type, c)) {
-      if (length == 0) break;
+      if (length == 0) return condition ? CONDITION_OPEN : fallback;
     } else if (c != '_' && !IN_SET(alphabetic, c)) {
       colon = c == ':';
       break;
     }
-    if (length < sizeof(name) / sizeof(*name)) name[length] = c;
+    if (length < sizeof(prefix) / sizeof(*prefix)) prefix[length] = c;
     length++;
-    non_ascii |= c >= 0x80;
     underscore = c == '_';
-    lexer->mark_end(lexer);
+    if (!condition) lexer->mark_end(lexer);
+    if (token == CAPTURE_NAME || (condition && scanner->capture_bytes))
+      append_capture_scalar(&name, c);
   }
-  // The generated lexer resolves the remaining ASCII names against keywords.
-  if (token == GROUP_NAME) return non_ascii && emit(lexer, token);
-  // A name before `:` is a group kind or no callout.
-  return length > 0 &&
-    !colon &&
-    !callout_keyword(name, length) &&
-    emit(lexer, token);
+  if (!length) return fallback;
+  if (condition) {
+    if (
+      keyword_prefix(prefix, length, "R") ||
+      keyword_prefix(prefix, length, "DEFINE") ||
+      keyword_prefix(prefix, length, "VERSION")
+    )
+      return CONDITION_OPEN;
+    if (has_capture(scanner, &name)) return NAMED_CONDITION_OPEN;
+    return scanner->partial ? TOKEN_COUNT : fallback;
+  }
+  if (token == CALLOUT_NAME) {
+    if (colon) return fallback;
+    for (
+      size_t i = 0; i < sizeof(callout_keywords) / sizeof(*callout_keywords);
+      i++
+    )
+      if (keyword_prefix(prefix, length, callout_keywords[i])) return fallback;
+  }
+  if (token == CAPTURE_NAME) register_capture(scanner, &name);
+  return token;
 }
 
 static bool ascii_symbol(int32_t c) {
@@ -184,7 +302,6 @@ static bool joined(enum Break previous, enum Break next) {
   return (previous == LVT || previous == T) && next == T;
 }
 
-// UAX #29 GB9c, GB11 and GB12/13 need context within the current cluster.
 static bool scan_cluster(
   Scanner *scanner,
   TSLexer *lexer,
@@ -252,7 +369,6 @@ static bool hex_digit(int32_t c) {
   return digit(c) || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');
 }
 
-// Pattern_White_Space, less the newlines that a single-line scope forbids.
 static bool whitespace(int32_t c, bool single_line) {
   return horizontal(c) ||
     c == 0x200e ||
@@ -262,8 +378,6 @@ static bool whitespace(int32_t c, bool single_line) {
 
 #define NO_SCALAR (-2)
 
-// A space and the marks that follow it form one whitespace character.
-// Returns the scalar read after the whitespace, if any.
 static int32_t skip_spaces(TSLexer *lexer) {
   while (whitespace(lexer->lookahead, false)) {
     bool space = lexer->lookahead == ' ';
@@ -296,7 +410,6 @@ scan_whitespace(Scanner *scanner, TSLexer *lexer, enum Token token) {
                   : finish_control(scanner, lexer, c, token);
 }
 
-// Swift recognizes a numeric grapheme before checking for decimal digits.
 static bool scan_bound(TSLexer *lexer, bool *present) {
   int32_t c = *present ? NO_SCALAR : skip_spaces(lexer);
   for (;; c = NO_SCALAR) {
@@ -316,7 +429,6 @@ static bool scan_bound(TSLexer *lexer, bool *present) {
   return skip_spaces(lexer) == NO_SCALAR;
 }
 
-// A numeric grapheme after the digits belongs to the number and fails conversion.
 static bool scan_reference_digits(TSLexer *lexer) {
   while (digit(lexer->lookahead)) advance(lexer);
   lexer->mark_end(lexer);
@@ -327,7 +439,6 @@ static bool scan_reference_digits(TSLexer *lexer) {
   return emit(lexer, REFERENCE_DIGITS);
 }
 
-// A mark after `{` joins it, so the brace opens nothing.
 static bool scan_count(TSLexer *lexer, bool *joined) {
   bool minimum = false, maximum = false;
   if (lexer->lookahead >= 0x80 && !whitespace(lexer->lookahead, false)) {
@@ -353,7 +464,6 @@ static unsigned escape_length(TSLexer *lexer, bool octal) {
     if (octal ? (c < '0' || c > '7') : !hex_digit(c)) break;
     advance(lexer);
     if (lexer->lookahead >= 0x80) {
-      // Swift compares octal characters to the closed range "0"..."7".
       bool attached = extends_ascii(take_scalar(lexer));
       if (!attached || (octal && c != '7')) digits++;
       break;
@@ -363,7 +473,6 @@ static unsigned escape_length(TSLexer *lexer, bool octal) {
   return digits;
 }
 
-// White_Space beyond ASCII.
 static bool unicode_space(int32_t c) {
   return c == 0x85 ||
     c == 0xa0 ||
@@ -376,7 +485,6 @@ static bool unicode_space(int32_t c) {
     c == 0x3000;
 }
 
-// A backslash escapes a whole whitespace character, including its marks.
 static bool scan_escape(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   advance(lexer);
   int32_t c = lexer->lookahead;
@@ -433,8 +541,6 @@ typedef struct {
   bool prepend;
 } Delimiters;
 
-// Swift reads an ASCII delimiter only as a grapheme cluster of its own.
-// Keep ASCII in lookahead so a payload can mark its end before a delimiter.
 static int32_t next_delimiter(Delimiters *text) {
   TSLexer *lexer = text->lexer;
   int32_t c = text->pending;
@@ -447,6 +553,7 @@ static int32_t next_delimiter(Delimiters *text) {
   if (joined) return 0x80;
   if (lexer->lookahead < 0x80) return c;
   int32_t next = take_scalar(lexer);
+  if (next < 0) return -1;
   if (extends_ascii(next)) return 0x80;
   text->pending = next;
   return c;
@@ -458,10 +565,10 @@ static bool is_stop(int32_t c, const char *stops) {
   return c > 0 && c < 0x80 && strchr(stops, c);
 }
 
-static bool scan_payload(TSLexer *lexer, enum Token token, bool single_line) {
+static bool scan_payload(Scanner *scanner, TSLexer *lexer, enum Token token) {
   static const char *const stops[] = {
     [PROPERTY_TEXT] = property_stops,
-    [CHARACTER_NAME] = "}",
+    [UNICODE_CHARACTER_NAME] = "}",
     [PAREN_TEXT] = ")",
     [CALLOUT_ARGUMENT] = ",}",
     [BLOCK_TEXT] = "}",
@@ -476,20 +583,31 @@ static bool scan_payload(TSLexer *lexer, enum Token token, bool single_line) {
   };
   Delimiters text = {lexer, NO_SCALAR, false};
   bool first = true, initial_u = false;
+  uint32_t closers = 0;
   for (;;) {
-    lexer->mark_end(lexer);
+    if (!closers) lexer->mark_end(lexer);
     int32_t c = next_delimiter(&text);
-    if (c < 0 || (single_line && newline(c)) || is_stop(c, stops[token])) break;
-    if (first && (extends_ascii(c) || (token == BLOCK_TEXT && c == '{')))
+    if (c < 0 || (scanner->single_line_scope && newline(c))) break;
+    if (is_stop(c, stops[token])) {
+      if (token != BLOCK_TEXT || ++closers >= scanner->block_width) break;
+      continue;
+    }
+    if (
+      first &&
+      !closers &&
+      (extends_ascii(c) || (token == BLOCK_TEXT && c == '{'))
+    )
       return false;
+    closers = 0;
     if (initial_u && c == '+') return false;
-    initial_u = first && token == CHARACTER_NAME && c == 'U';
+    initial_u = first && token == UNICODE_CHARACTER_NAME && c == 'U';
     first = false;
   }
-  return !first && emit(lexer, token);
+  if (first) return false;
+  if (token == BLOCK_TEXT) scanner->block_width = 0;
+  return emit(lexer, token);
 }
 
-// `[:` opens a property only when its name and value end at `:]`.
 static enum Token bracket_open(TSLexer *lexer) {
   advance(lexer);
   lexer->mark_end(lexer);
@@ -567,7 +685,7 @@ static bool scan_layout(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     advance(lexer);
     lexer->mark_end(lexer);
     bool empty = lexer->eof(lexer) || line_break(lexer->lookahead);
-    enum Token marker = valid[CLASS_CHARACTER]
+    enum Token marker = valid[CLASS_CHARACTER] || valid[CLASS_CLOSE]
       ? (empty ? EMPTY_CLASS_COMMENT : CLASS_COMMENT_MARKER)
       : (empty ? EMPTY_COMMENT : COMMENT_MARKER);
     if (lexer->lookahead >= 0x80 && extends_ascii(take_scalar(lexer)))
@@ -588,7 +706,19 @@ static bool scan_options(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   bool explicit_capture = scanner->explicit_capture;
   int32_t first = lexer->lookahead;
   if (first == ':') return false;
-  // Only a `|` directly after `~` limits the absent function to two expressions.
+  if (first == '{' && valid[BLOCK_QUESTION]) {
+    Delimiters text = {lexer, NO_SCALAR, false};
+    uint32_t width = 0;
+    while (next_delimiter(&text) == '{') ++width;
+    if (!width) return false;
+    if (
+      width > 1 &&
+      scanner->capture_bytes + sizeof(width) > sizeof(scanner->captures)
+    )
+      return false;
+    scanner->block_width = width > 1 ? width : 0;
+    return emit(lexer, BLOCK_QUESTION);
+  }
   if (first == '~') {
     advance(lexer);
     return lexer->lookahead == '|' &&
@@ -598,7 +728,6 @@ static bool scan_options(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   if (first == 'C' || first == 'P') {
     advance(lexer);
     int32_t c = lexer->lookahead;
-    // A `P` that no name syntax follows is a flag.
     if (first == 'C' || c == '<' || c == '=' || c == '>') {
       enum Token token = first == 'C' ? CALLOUT_QUESTION : PYTHON_QUESTION;
       lexer->mark_end(lexer);
@@ -702,8 +831,9 @@ bool tree_sitter_swift_regex_external_scanner_scan(
   if (valid[REFERENCE_DIGITS] && digit(c)) return scan_reference_digits(lexer);
   if (valid[COMMENT_BODY]) {
     if (line_break(c)) return false;
-    do advance(lexer);
-    while (!lexer->eof(lexer) && !line_break(lexer->lookahead));
+    do {
+      if (take_scalar(lexer) < 0) return false;
+    } while (!lexer->eof(lexer) && !line_break(lexer->lookahead));
     lexer->mark_end(lexer);
     cover_decoded(lexer);
     return emit(lexer, COMMENT_BODY);
@@ -724,6 +854,11 @@ bool tree_sitter_swift_regex_external_scanner_scan(
       : (scanner->verbose ? OPEN_VERBOSE : OPEN_NORMAL);
     if (valid[token]) {
       advance(lexer);
+      if (valid[CONDITION_OPEN]) {
+        lexer->mark_end(lexer);
+        token = read_name(scanner, lexer, CONDITION_OPEN, token);
+        if (token == TOKEN_COUNT || !valid[token]) return false;
+      }
       return emit(lexer, token);
     }
   }
@@ -744,6 +879,7 @@ bool tree_sitter_swift_regex_external_scanner_scan(
   if (
     c == '?' &&
     (valid[ABSENT_QUESTION] ||
+      valid[BLOCK_QUESTION] ||
       valid[CALLOUT_QUESTION] ||
       valid[LINE_SCOPE_QUESTION] ||
       valid[PYTHON_QUESTION] ||
@@ -753,7 +889,9 @@ bool tree_sitter_swift_regex_external_scanner_scan(
     return scan_options(scanner, lexer, valid);
   if (
     scanner->verbose &&
-    (valid[LITERAL_CHARACTER] || valid[CLASS_CHARACTER]) &&
+    (valid[LITERAL_CHARACTER] ||
+      valid[CLASS_CHARACTER] ||
+      valid[CLASS_CLOSE]) &&
     (whitespace(c, false) || c == '#')
   )
     return scan_layout(scanner, lexer, valid);
@@ -777,6 +915,10 @@ bool tree_sitter_swift_regex_external_scanner_scan(
     enum Token token = bracket_open(lexer);
     return valid[token] && emit(lexer, token);
   }
+  if (valid[CLASS_CLOSE] && c == ']') {
+    advance(lexer);
+    return emit(lexer, CLASS_CLOSE);
+  }
   if (valid[CLASS_CHARACTER]) return scan_member(scanner, lexer, valid);
   if (c == '{' && (valid[COUNT_OPEN] || valid[LITERAL_CHARACTER])) {
     advance(lexer);
@@ -788,13 +930,31 @@ bool tree_sitter_swift_regex_external_scanner_scan(
       valid[LITERAL_CHARACTER] &&
       emit(lexer, LITERAL_CHARACTER);
   }
-  if (valid[CALLOUT_NAME]) return scan_group_name(lexer, CALLOUT_NAME);
-  if (valid[GROUP_NAME]) return scan_group_name(lexer, GROUP_NAME);
+  if (valid[CAPTURE_NAME] || valid[CALLOUT_NAME] || valid[GROUP_NAME]) {
+    enum Token token = valid[CAPTURE_NAME] ? CAPTURE_NAME
+      : valid[CALLOUT_NAME]                ? CALLOUT_NAME
+                                           : GROUP_NAME;
+    return read_name(scanner, lexer, token, TOKEN_COUNT) != TOKEN_COUNT &&
+      emit(lexer, token);
+  }
   if (!valid[LITERAL_CHARACTER]) {
     for (enum Token token = PROPERTY_TEXT; token <= BRACE_TEXT; token++)
-      if (valid[token])
-        return scan_payload(lexer, token, scanner->single_line_scope);
+      if (valid[token]) return scan_payload(scanner, lexer, token);
     return false;
+  }
+  if (c == '<' && !scanner->no_reserved_end) {
+    advance(lexer);
+    if (lexer->lookahead != '{') return scan_cluster(scanner, lexer, valid, c);
+    lexer->mark_end(lexer);
+    advance(lexer);
+    bool brace = false;
+    while (!lexer->eof(lexer)) {
+      int32_t next = take_scalar(lexer);
+      if (brace && next == '>') return false;
+      brace = next == '}';
+    }
+    scanner->no_reserved_end = true;
+    return emit(lexer, LITERAL_CHARACTER);
   }
   switch (lexer->lookahead) {
     case '^':
@@ -824,10 +984,19 @@ unsigned tree_sitter_swift_regex_external_scanner_serialize(
     (scanner->verbose << 1) |
     (scanner->explicit_capture << 2) |
     (scanner->single_line_scope << 3) |
-    (scanner->pending_mark << 4);
-  if (!flags) return 0;
+    (scanner->pending_mark << 4) |
+    (scanner->partial << 5) |
+    (scanner->no_reserved_end << 6) |
+    ((scanner->block_width != 0) << 7);
+  if (!flags && !scanner->capture_bytes) return 0;
   buffer[0] = (char)flags;
-  return 1;
+  unsigned pos = 1;
+  if (scanner->block_width) {
+    memcpy(buffer + pos, &scanner->block_width, sizeof(scanner->block_width));
+    pos += sizeof(scanner->block_width);
+  }
+  memcpy(buffer + pos, scanner->captures, scanner->capture_bytes);
+  return pos + scanner->capture_bytes;
 }
 
 void tree_sitter_swift_regex_external_scanner_deserialize(
@@ -837,7 +1006,20 @@ void tree_sitter_swift_regex_external_scanner_deserialize(
 ) {
   Scanner *scanner = payload;
   if (!scanner) return;
-  unsigned flags = length == 1 ? (unsigned char)buffer[0] : 0;
+  if (length > TREE_SITTER_SERIALIZATION_BUFFER_SIZE) length = 0;
+  unsigned flags = length ? (unsigned char)buffer[0] : 0;
+  scanner->partial = (flags & 32) != 0;
+  scanner->no_reserved_end = (flags & 64) != 0;
+  unsigned pos = 1;
+  scanner->block_width = 0;
+  if ((flags & 128) && length >= pos + sizeof(scanner->block_width)) {
+    memcpy(&scanner->block_width, buffer + pos, sizeof(scanner->block_width));
+    pos += sizeof(scanner->block_width);
+  }
+  scanner->capture_bytes =
+    length > pos && !buffer[length - 1] ? length - pos : 0;
+  if (scanner->capture_bytes)
+    memcpy(scanner->captures, buffer + pos, scanner->capture_bytes);
   scanner->multiline = (flags & 1) != 0;
   scanner->verbose = (flags & 2) != 0;
   scanner->explicit_capture = (flags & 4) != 0;

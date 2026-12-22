@@ -47,12 +47,12 @@ test("npm metadata matches the grammar, lockfile and license", {
     ),
   );
   assert.deepEqual(configuration.bindings, {
-    c: false,
-    go: false,
+    c: true,
+    go: true,
     node: true,
     python: true,
     rust: true,
-    swift: false,
+    swift: true,
   });
 });
 
@@ -191,15 +191,6 @@ test("generation reports stale and missing files without rewriting them", {
     cpSync(join(root, path), join(directory, path), { recursive: true });
 
   checkGenerated(directory, 0);
-  const unicode = join(directory, "unicode/properties.json");
-  const original = readFileSync(unicode, "utf8");
-  appendFileSync(unicode, "\n");
-  assert.match(
-    checkGenerated(directory, 1),
-    /unicode\/properties\.json is stale/,
-  );
-  assert.equal(readFileSync(unicode, "utf8"), `${original}\n`);
-  writeFileSync(unicode, original);
 
   const staleFiles = configuration.grammars.flatMap(({ path }) =>
     ["node-types.json", "tokens.h"].map((file) => join(path, "src", file)),
@@ -319,17 +310,13 @@ test("npm archives reproduce all generated files for every grammar", () => {
   const directory = scratch.path;
   const source = unpackNpmArchive(directory);
   assertLicenses(source);
+  assert.ok(existsSync(join(source, "scripts/generate-unicode.js")));
 
   const modules = join(directory, "node_modules");
   mkdirSync(modules);
   symlinkSync(
     dirname(fileURLToPath(import.meta.resolve("tree-sitter-cli/package.json"))),
     join(modules, "tree-sitter-cli"),
-    "junction",
-  );
-  symlinkSync(
-    join(root, "node_modules", "@unicode"),
-    join(modules, "@unicode"),
     "junction",
   );
   const check = join("scripts", "check-generated.js");

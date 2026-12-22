@@ -53,6 +53,80 @@ function checkLeaves(root, expected) {
   );
 }
 
+test("decoding failures trigger recovery in atoms, classes and delimited text", () => {
+  const parser = new Parser();
+  const languages = {
+    go_regex,
+    js_regex,
+    pcre2,
+    posix_bre,
+    posix_ere,
+    py_regex,
+    rs_regex,
+    swift_regex,
+  };
+  const payloads = {
+    go_regex: [["\\p{A", "}"]],
+    pcre2: [
+      ["[[:a", ":]]"],
+      ["(?#a", ")"],
+      ["(*MARK:a", ")"],
+      ['(?C"a', '")'],
+      ["(?x)#", ""],
+    ],
+    py_regex: [
+      ["(?P<a", ">x)"],
+      ["(?#a", ")"],
+      ["(?x)#", ""],
+      ["\\N{X", "}"],
+    ],
+    rs_regex: [
+      ["\\p{A", "}"],
+      ["(?x)#", ""],
+    ],
+    swift_regex: [
+      ["\\p{A", "}"],
+      ["(?x)#", ""],
+      ["\\N{X", "}"],
+    ],
+  };
+  for (const grammar of grammars) {
+    const { name } = grammar;
+    parser.setLanguage(languages[name]);
+    for (const [before, after] of [
+      ["a", "b"],
+      ["[", "]"],
+      ...(payloads[name] ?? []),
+    ]) {
+      const bytes = Buffer.concat([
+        Buffer.from(before),
+        Buffer.from([0xff]),
+        Buffer.from(after),
+      ]);
+      assert.equal(parse(grammar, bytes).status, 1, name + before);
+      for (const unit of ["\uD800", "\uDC00"]) {
+        assert.equal(
+          parser.parse(`${before}${unit}${after}`).rootNode.hasError,
+          true,
+          name + before,
+        );
+      }
+      assert.equal(
+        parser.parse(`${before}\uFFFD${after}`).rootNode.hasError,
+        false,
+        name + before,
+      );
+      assert.equal(
+        parser.parse(`${before}😀${after}`, null, {
+          bufferSize: before.length + 2,
+        }).rootNode.hasError,
+        false,
+        name + before,
+      );
+    }
+  }
+});
+
 test("regular expression atoms remain whole across a UTF-16 buffer boundary", () => {
   const parser = new Parser();
   for (const language of [
@@ -207,6 +281,38 @@ test("swift_regex: capture and reference names preserve graphemes across UTF-16 
       assert.deepEqual(
         root.descendantsOfType("group_name").map((n) => n.text),
         [name, name],
+      );
+    }
+  }
+});
+
+test("swift_regex: conditions compare complete NFD names without changing their source spelling", () => {
+  const parser = new Parser();
+  parser.setLanguage(swift_regex);
+  for (const [declared, candidate, expected] of [
+    ["é", "e\u0301", "reference_condition"],
+    ["a\u0301\u0323", "a\u0323\u0301", "reference_condition"],
+    ["각", "\u1100\u1161\u11a8", "reference_condition"],
+    ["𝒜1", "𝒜1", "reference_condition"],
+    ["R\u0301", "R\u0301", "reference_condition"],
+    ["DEFINE\u0301", "DEFINE\u0301", "reference_condition"],
+    ["VERSION\u0301", "VERSION\u0301", "reference_condition"],
+    ["x", "X", "capturing_group"],
+    ["𝒜", "A", "capturing_group"],
+    ["x", "x1", "capturing_group"],
+  ]) {
+    const source = `(?<${declared}>a)(?(${candidate})b)`;
+    for (const bufferSize of [2, 3, 8]) {
+      const root = parser.parse(source, null, { bufferSize }).rootNode;
+      assert.equal(root.hasError, false, source);
+      const [group] = root.descendantsOfType("conditional_group");
+      const condition = group.childForFieldName("condition");
+      assert.ok(condition, source);
+      assert.equal(condition.type, expected, source);
+      assert.equal(condition.text, `(${candidate})`);
+      assert.deepEqual(
+        root.descendantsOfType("group_name").map((node) => node.text),
+        expected === "reference_condition" ? [declared, candidate] : [declared],
       );
     }
   }
@@ -434,6 +540,40 @@ test("swift_regex: the operand spans one whole grapheme before a quantifier", ()
     assert.equal(operand.startIndex, 1);
     assert.equal(operand.endIndex, 1 + cluster.length);
     assert.equal(repetition.childForFieldName("quantifier")?.text, "+");
+  }
+});
+
+test("unknown class names exclude negation and retain their source spelling", () => {
+  const parser = new Parser();
+  for (const { language, source, type, names } of [
+    {
+      language: go_regex,
+      source: "[[:^A\r2:][:unknown:]]",
+      type: "ascii_class",
+      names: ["A\r2", "unknown"],
+    },
+    {
+      language: pcre2,
+      source: "[[:^^abc:][:unknown:]]",
+      type: "posix_character_class",
+      names: ["^abc", "unknown"],
+    },
+    {
+      language: pcre2,
+      source: "[a[:<:]][[:>:]a][[:^<:]]",
+      type: "posix_character_class",
+      names: ["<", ">", "<"],
+    },
+  ]) {
+    parser.setLanguage(language);
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, false, source);
+    assert.deepEqual(
+      root
+        .descendantsOfType(type)
+        .map((node) => node.childForFieldName("name")?.text),
+      names,
+    );
   }
 });
 

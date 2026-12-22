@@ -1,12 +1,20 @@
-const BRACKET_CHARACTER = /[^\x5b\u0080-\u{10ffff}]/u;
-const COLLATING_ELEMENT_SINGLE = /[^\]\x5b\u0080-\u{10ffff}-]/u;
+const BRACKET_CHARACTER = new RustRegex(String.raw`[\x01-\x7f&&[^\x5b]]`);
+const COLLATING_ELEMENT_SINGLE = new RustRegex(
+  String.raw`[\x01-\x7f&&[^\]\x5b-]]`,
+);
 const CLASS_NAME = /[A-Za-z][A-Za-z0-9]*/;
 const DUPLICATION_COUNT = /[0-9]+/;
 
-const ERE_ORDINARY_CHARACTER = /[^^.\x5b$()|*+?{\\\u0080-\u{10ffff}]/u;
+const ERE_ORDINARY_CHARACTER = new RustRegex(
+  String.raw`[\x01-\x7f&&[^^.\x5b$()|*+?{\\]]`,
+);
 const ERE_QUOTED_CHARACTER = /\\[.\x5b\]$()|*+?{}\\^]/;
-const BRE_ORDINARY_CHARACTER = /[^.\x5b*\\\u0080-\u{10ffff}]/u;
-const BRE_LEADING_ORDINARY_CHARACTER = /[^.\x5b\\\u0080-\u{10ffff}]/u;
+const BRE_ORDINARY_CHARACTER = new RustRegex(
+  String.raw`[\x01-\x7f&&[^.\x5b*\\]]`,
+);
+const BRE_LEADING_ORDINARY_CHARACTER = new RustRegex(
+  String.raw`[\x01-\x7f&&[^.\x5b\\]]`,
+);
 const BRE_QUOTED_CHARACTER = /\\[.*\x5b\]$|+?\\^]/;
 
 function leading($, name) {

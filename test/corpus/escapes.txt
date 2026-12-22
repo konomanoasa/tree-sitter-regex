@@ -1350,7 +1350,9 @@ PCRE2 ignored property prefixes are separate from negation and the property name
 PCRE2 property names preserve ignored vertical whitespace
 :language(pcre2)
 ==================
-\p{^Lu}
+\p{
+^L
+u}
 ---
 
 (pattern
@@ -1898,12 +1900,12 @@ Property names remain distinct from the introducer and negation (Go)
 :language(go_regex)
 :cst
 ==================
-\pN\P{Greek}\p{^Greek}\p{NoSuchName}
+\pN\P{Greek}\p{^Greek}\p{NoSuchName}\p{^^L}
 ---
 
-0:0  - 0:36   pattern
-0:0  - 0:36     body: alternation
-0:0  - 0:36       concatenation
+0:0  - 0:43   pattern
+0:0  - 0:43     body: alternation
+0:0  - 0:43       concatenation
 0:0  - 0:3          unicode_class
 0:0  - 0:2            "\\p"
 0:2  - 0:3            name: property_name `N`
@@ -1923,6 +1925,12 @@ Property names remain distinct from the introducer and negation (Go)
 0:24 - 0:25           "{"
 0:25 - 0:35           name: property_name `NoSuchName`
 0:35 - 0:36           "}"
+0:36 - 0:43         unicode_class
+0:36 - 0:38           "\\p"
+0:38 - 0:39           "{"
+0:39 - 0:40           "^"
+0:40 - 0:42           name: property_name `^L`
+0:42 - 0:43           "}"
 
 ==================
 A single nonzero octal digit requires recovery (Go)
@@ -2013,6 +2021,56 @@ An escaped non-ASCII letter requires recovery (Go)
 ---
 
 ==================
+Swift keeps a match reset as a single leaf
+:language(swift_regex)
+:cst
+==================
+a\Kb
+---
+
+0:0 - 0:4   pattern
+0:0 - 0:4     body: alternation
+0:0 - 0:4       concatenation
+0:0 - 0:1         literal_character `a`
+0:1 - 0:3         match_reset `\\K`
+0:3 - 0:4         literal_character `b`
+
+==================
+Swift does not allow a quantifier directly after a match reset
+:language(swift_regex)
+:error
+==================
+\K+
+---
+
+==================
+Swift repeats the group containing a match reset
+:language(swift_regex)
+==================
+(\K)+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (capturing_group
+          body: (alternation
+            (concatenation
+              (match_reset))))
+        quantifier: (quantifier
+          amount: (quant_amount))))))
+
+
+==================
+Swift rejects a match reset inside a character class
+:language(swift_regex)
+:error
+==================
+[\K]
+---
+
+==================
 Swift Unicode scalar sequences form a single operand
 :language(swift_regex)
 ==================
@@ -2024,14 +2082,15 @@ Swift Unicode scalar sequences form a single operand
     (concatenation
       (repetition
         operand: (unicode_escape
-          digits: (hex_digits)
-          (escape_whitespace)
-          digits: (hex_digits))
-        quantifier: (quantifier))
+          digits: (hexadecimal_digits)
+          (verbose_whitespace)
+          digits: (hexadecimal_digits))
+        quantifier: (quantifier
+          amount: (quant_amount)))
       (unicode_escape
-        digits: (hex_digits))
+        digits: (hexadecimal_digits))
       (unicode_escape
-        digits: (hex_digits)))))
+        digits: (hexadecimal_digits)))))
 
 ==================
 Swift scalar sequences accept a space with combining marks and a directional mark as separators
@@ -2044,11 +2103,11 @@ Swift scalar sequences accept a space with combining marks and a directional mar
   body: (alternation
     (concatenation
       (unicode_escape
-        digits: (hex_digits)
-        (escape_whitespace)
-        digits: (hex_digits)
-        (escape_whitespace)
-        digits: (hex_digits)))))
+        digits: (hexadecimal_digits)
+        (verbose_whitespace)
+        digits: (hexadecimal_digits)
+        (verbose_whitespace)
+        digits: (hexadecimal_digits)))))
 
 ==================
 Swift distinguishes bare hex and octal escapes from named scalars
@@ -2066,13 +2125,13 @@ Swift distinguishes bare hex and octal escapes from named scalars
       (octal_escape
         digits: (octal_digits))
       (hex_escape
-        digits: (hex_digits))
+        digits: (hexadecimal_digits))
       (hex_escape
-        digits: (hex_digits))
+        digits: (hexadecimal_digits))
       (named_unicode_escape
-        name: (character_name))
+        name: (unicode_character_name))
       (named_unicode_escape
-        digits: (hex_digits)))))
+        digits: (hexadecimal_digits)))))
 
 ==================
 Swift requires a nonempty scalar sequence
@@ -2100,14 +2159,14 @@ Swift keeps property names and values separate from builtin classes
 (pattern
   body: (alternation
     (concatenation
-      (unicode_class
+      (character_property
         name: (property_name)
-        value: (property_name))
-      (unicode_class
+        value: (property_value))
+      (character_property
         name: (property_name))
-      (perl_class)
-      (builtin_class)
-      (builtin_class)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
       (control_escape)
       (literal_escape))))
 
@@ -2124,10 +2183,10 @@ Swift escapes whole whitespace characters, including a space with combining mark
       (literal_escape)
       (repetition
         operand: (literal_escape)
-        quantifier: (quantifier))
+        quantifier: (quantifier
+          amount: (quant_amount)))
       (character_class
-        body: (class_union
-          (literal_escape)))
+        body: (literal_escape))
       (literal_escape)
       (literal_character))))
 
@@ -2208,13 +2267,13 @@ c)
   body: (alternation
     (concatenation
       (named_unicode_escape
-        name: (character_name))
-      (unicode_class
+        name: (unicode_character_name))
+      (character_property
         name: (property_name))
-      (posix_class
-        name: (class_name))
+      (posix_character_property
+        name: (property_name))
       (comment_group
-        (comment_text))))
+        (comment_content))))
   (verbose_whitespace))
 
 ==================
@@ -2239,21 +2298,21 @@ Swift keeps a leading caret in braced property names and separates POSIX negatio
 0:0  - 0:18   pattern
 0:0  - 0:18     body: alternation
 0:0  - 0:18       concatenation
-0:0  - 0:6          unicode_class
+0:0  - 0:6          character_property
 0:0  - 0:2            "\\p"
 0:2  - 0:3            "{"
 0:3  - 0:5            name: property_name `^L`
 0:5  - 0:6            "}"
-0:6  - 0:12         unicode_class
+0:6  - 0:12         character_property
 0:6  - 0:8            "\\P"
 0:8  - 0:9            "{"
 0:9  - 0:11           name: property_name `^L`
 0:11 - 0:12           "}"
-0:12 - 0:18         posix_class
+0:12 - 0:18         posix_character_property
 0:12 - 0:13           "["
 0:13 - 0:14           ":"
 0:14 - 0:15           "^"
-0:15 - 0:16           name: class_name `L`
+0:15 - 0:16           name: property_name `L`
 0:16 - 0:17           ":"
 0:17 - 0:18           "]"
 
@@ -2267,9 +2326,9 @@ Swift property values may begin with a caret
 (pattern
   body: (alternation
     (concatenation
-      (unicode_class
+      (character_property
         name: (property_name)
-        value: (property_name)))))
+        value: (property_value)))))
 
 ==================
 Swift ends a braced property name at a bracket
@@ -2292,11 +2351,12 @@ Swift leaves a hex digit with a combining mark for the following operand
 0:0 - 0:7       concatenation
 0:0 - 0:3         hex_escape
 0:0 - 0:2           "\\x"
-0:2 - 0:3           digits: hex_digits `4`
+0:2 - 0:3           digits: hexadecimal_digits `4`
 0:3 - 0:7         repetition
 0:3 - 0:6           operand: literal_character `1́`
 0:6 - 0:7           quantifier: quantifier
-0:6 - 0:7             "+"
+0:6 - 0:7             amount: quant_amount
+0:6 - 0:7               "+"
 
 ==================
 Swift rejects a combining mark on the opening brace of a Unicode property

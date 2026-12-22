@@ -36,6 +36,8 @@ export const rustGroupName = new RegExp(
 );
 export const rustWhiteSpace = rust.White_Space;
 
+export const swiftCanonicalMappings =
+  data.languages.swift_regex.canonicalMappings;
 export const swiftCharacterRanges = Object.entries(
   data.languages.swift_regex.properties,
 );

@@ -2425,7 +2425,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (('A' <= lookahead && lookahead <= 'F') ||
           ('a' <= lookahead && lookahead <= 'f')) ADVANCE(33);
       if (set_contains(sym__whitespace_character_set_1, 10, lookahead)) ADVANCE(32);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(33);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(33);
       END_STATE();
     case 1:
       if (lookahead == '\r') ADVANCE(104);
@@ -2435,7 +2435,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == ']') ADVANCE(98);
       if (lookahead == '^') ADVANCE(97);
       if (lookahead == '~') ADVANCE(106);
-      if ((!eof && lookahead <= 'Z') ||
+      if ((0x01 <= lookahead && lookahead <= 'Z') ||
           ('_' <= lookahead && lookahead <= 0x7f)) ADVANCE(103);
       END_STATE();
     case 2:
@@ -2445,7 +2445,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '\\') ADVANCE(9);
       if (lookahead == ']') ADVANCE(98);
       if (lookahead == '~') ADVANCE(106);
-      if ((!eof && lookahead <= 'Z') ||
+      if ((0x01 <= lookahead && lookahead <= 'Z') ||
           ('^' <= lookahead && lookahead <= 0x7f)) ADVANCE(103);
       END_STATE();
     case 3:
@@ -2454,11 +2454,11 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
       if (lookahead == '[') ADVANCE(102);
       if (lookahead == '\\') ADVANCE(14);
       if (lookahead == ']') ADVANCE(98);
-      if ((!eof && lookahead <= 0x7f)) ADVANCE(103);
+      if ((0x01 <= lookahead && lookahead <= 0x7f)) ADVANCE(103);
       END_STATE();
     case 4:
       if (lookahead == '\r') ADVANCE(91);
-      if ((!eof && lookahead <= '[') ||
+      if ((0x01 <= lookahead && lookahead <= '[') ||
           (']' <= lookahead && lookahead <= 'z') ||
           ('|' <= lookahead && lookahead <= 0x7f)) ADVANCE(90);
       END_STATE();
@@ -2608,7 +2608,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
         '$', 36,
         '^', 36,
       );
-      if ((!eof && lookahead <= '\'') ||
+      if ((0x01 <= lookahead && lookahead <= '\'') ||
           (',' <= lookahead && lookahead <= 'Z') ||
           (']' <= lookahead && lookahead <= 0x7f)) ADVANCE(33);
       END_STATE();

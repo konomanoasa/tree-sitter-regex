@@ -68,6 +68,12 @@ static void advance(TSLexer *lexer) {
   lexer->advance(lexer, false);
 }
 
+static bool take(TSLexer *lexer, int32_t c) {
+  if (lexer->lookahead != c) return false;
+  advance(lexer);
+  return true;
+}
+
 static bool is_ascii_digit(int32_t c) {
   return c >= '0' && c <= '9';
 }
@@ -331,8 +337,8 @@ static bool is_newline(const Scanner *scanner, int32_t c) {
 static bool
 scan_comment(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
   while (!lexer->eof(lexer)) {
-    int32_t c = lexer->lookahead;
-    advance(lexer);
+    int32_t c = take_scalar(lexer);
+    if (c < 0) return false;
     if (is_newline(scanner, c)) {
       if (
         c == '\r' &&
@@ -350,10 +356,27 @@ scan_comment(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
   return emit(lexer, valid, COMMENT_BODY);
 }
 
+static bool
+scan_callout_text(TSLexer *lexer, const bool *valid, enum Token token) {
+  static const char closing[] = "\x60'\"^%#$}";
+  const int32_t delimiter = closing[token - BACKTICK_TEXT];
+  bool found = false;
+  while (!lexer->eof(lexer)) {
+    if (lexer->lookahead == delimiter) {
+      advance(lexer);
+      if (lexer->lookahead != delimiter) break;
+    }
+    if (take_scalar(lexer) < 0) return false;
+    lexer->mark_end(lexer);
+    found = true;
+  }
+  return found && emit(lexer, valid, token);
+}
+
 static bool scan_parenthesized_text(TSLexer *lexer, const bool *valid) {
   if (lexer->lookahead == ')') return false;
   do {
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
   } while (!lexer->eof(lexer) && lexer->lookahead != ')');
   return emit(
     lexer,
@@ -543,7 +566,6 @@ static bool scan_quoted(
   bool in_class
 ) {
   if (!valid[QUOTE_END]) return false;
-  // Bypass valid[] to prevent lexer fallback in quotes.
   lexer->result_symbol = in_class ? CLASS_CHARACTER : LITERAL_CHARACTER;
   if (lexer->lookahead != '\\') return take_scalar(lexer) >= 0;
   advance(lexer);
@@ -555,6 +577,21 @@ static bool scan_quoted(
     lexer->result_symbol = QUOTE_END;
   }
   return true;
+}
+
+static bool scan_class_name(TSLexer *lexer, const bool *valid) {
+  if (valid[CLASS_NEGATION] && take(lexer, '^'))
+    return emit(lexer, valid, CLASS_NEGATION);
+  bool found = false;
+  while (!lexer->eof(lexer)) {
+    lexer->mark_end(lexer);
+    int32_t c = take_scalar(lexer);
+    if (c < 0) return false;
+    if (c == ':' && lexer->lookahead == ']')
+      return found && emit(lexer, valid, CLASS_NAME);
+    found = true;
+  }
+  return false;
 }
 
 static bool scan_posix_close(TSLexer *lexer) {
@@ -677,16 +714,28 @@ scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
   if (lexer->lookahead == '[' && valid[CLASS_OPEN]) {
     advance(lexer);
     lexer->mark_end(lexer);
+    if (valid[WORD_BOUNDARY_OPEN] && take(lexer, '[')) {
+      bool boundary = take(lexer, ':') &&
+        (take(lexer, '<') || take(lexer, '>')) &&
+        take(lexer, ':') &&
+        take(lexer, ']') &&
+        take(lexer, ']');
+      return emit(lexer, valid, boundary ? WORD_BOUNDARY_OPEN : CLASS_OPEN);
+    }
     return emit(
       lexer,
       valid,
       scan_posix_close(lexer) ? POSIX_OPEN : CLASS_OPEN
     );
   }
+  for (enum Token token = BACKTICK_TEXT; token <= BRACE_TEXT; token++) {
+    if (valid[token]) return scan_callout_text(lexer, valid, token);
+  }
   if (valid[COMMENT_BODY]) return scan_comment(scanner, lexer, valid);
   if (valid[COMMENT_CONTENT] || valid[VERB_ARGUMENT])
     return scan_parenthesized_text(lexer, valid);
   if (valid[GROUP_NAME]) return scan_group_name(lexer, valid);
+  if (valid[CLASS_NAME]) return scan_class_name(lexer, valid);
   const int32_t c = lexer->lookahead;
   if (valid[PROPERTY_IGNORED] && is_property_ignored(c))
     return scan_property_ignored(lexer, valid);

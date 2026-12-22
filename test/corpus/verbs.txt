@@ -68,10 +68,10 @@ Swift keeps directive arguments separate and omits the name in the MARK shorthan
   body: (alternation
     (concatenation
       (backtracking_directive
-        (directive_name)
-        (directive_argument))
+        name: (directive_name)
+        argument: (directive_argument))
       (backtracking_directive
-        (directive_argument)))))
+        argument: (directive_argument)))))
 
 ==================
 Swift requires an argument after MARK
@@ -79,4 +79,33 @@ Swift requires an argument after MARK
 :error
 ==================
 (*MARK)
+---
+
+==================
+Swift allows repetition of ACCEPT and callouts
+:language(swift_regex)
+==================
+(*ACCEPT)+(?C1)*
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (backtracking_directive
+          name: (directive_name))
+        quantifier: (quantifier
+          amount: (quant_amount)))
+      (repetition
+        operand: (callout
+          number: (decimal_digits))
+        quantifier: (quantifier
+          amount: (quant_amount))))))
+
+==================
+Swift does not repeat a FAIL directive
+:language(swift_regex)
+:error
+==================
+(*FAIL)+
 ---
