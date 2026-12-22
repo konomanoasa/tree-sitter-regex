@@ -9,6 +9,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import { go_regex } from "@konomanoasa/tree-sitter-regex";
+import Parser from "tree-sitter";
 import {
   createTreeSitter,
   grammars,
@@ -183,7 +185,102 @@ function assertCommand(arguments_) {
   return result.stdout;
 }
 
+test("go_regex: standalone CRs have no capture while CRs inside escapes retain the leaf capture", () => {
+  const parser = new Parser();
+  parser.setLanguage(go_regex);
+  const source = "a\r+\\r\\\rd\\x4\r1";
+  const root = parser.parse(source).rootNode;
+  assert.equal(root.hasError, false);
+  const query = new Parser.Query(go_regex, go_regex.HIGHLIGHTS_QUERY);
+  assert.deepEqual(
+    query
+      .captures(root)
+      .map(({ name, node }) => [node.startIndex, node.endIndex, name]),
+    [
+      [0, 1, "string.regexp"],
+      [2, 3, "operator"],
+      [3, 5, "string.escape"],
+      [5, 8, "character.special"],
+      [8, 10, "string.escape"],
+      [10, 13, "string.escape"],
+    ],
+  );
+});
+
 const finalCaptureCases = [
+  {
+    name: "names, flags and quantifiers keep their roles across a quoted plus",
+    languages: ["go_regex"],
+    source: String.raw`(?P<n>(?i-m:\Q+\E+)){1,2}?`,
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 3, "punctuation.special"],
+      [3, 4, "punctuation.bracket"],
+      [4, 5, "label"],
+      [5, 7, "punctuation.bracket"],
+      [7, 8, "punctuation.special"],
+      [8, 9, "keyword.modifier"],
+      [9, 10, "operator"],
+      [10, 11, "keyword.modifier"],
+      [11, 12, "punctuation.delimiter"],
+      [12, 14, "punctuation.special"],
+      [14, 15, "string.regexp"],
+      [15, 17, "punctuation.special"],
+      [17, 18, "operator"],
+      [18, 21, "punctuation.bracket"],
+      [21, 22, "number"],
+      [22, 23, "punctuation.delimiter"],
+      [23, 24, "number"],
+      [24, 25, "punctuation.bracket"],
+      [25, 26, "operator"],
+    ],
+  },
+  {
+    name: "ranges, literal hyphens and class negations use separate captures",
+    languages: ["go_regex"],
+    source: String.raw`[a-z-][[:^digit:]]\p{^Greek}`,
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "operator"],
+      [3, 5, "string.regexp"],
+      [5, 8, "punctuation.bracket"],
+      [8, 9, "punctuation.delimiter"],
+      [9, 10, "operator"],
+      [10, 15, "character.special"],
+      [15, 16, "punctuation.delimiter"],
+      [16, 18, "punctuation.bracket"],
+      [18, 20, "character.special"],
+      [20, 21, "punctuation.bracket"],
+      [21, 22, "operator"],
+      [22, 27, "character.special"],
+      [27, 28, "punctuation.bracket"],
+    ],
+  },
+  {
+    name: "control, hexadecimal and octal escapes retain both markers and digits",
+    languages: ["go_regex"],
+    source: String.raw`\r\d\x{41}\077`,
+    captures: [
+      [0, 2, "string.escape"],
+      [2, 4, "character.special"],
+      [4, 6, "string.escape"],
+      [6, 7, "punctuation.bracket"],
+      [7, 9, "string.escape"],
+      [9, 10, "punctuation.bracket"],
+      [10, 14, "string.escape"],
+    ],
+  },
+  {
+    name: "boundaries and anchors surround wildcard and property captures",
+    languages: ["go_regex"],
+    source: String.raw`^\b.\PZ\z$`,
+    captures: [
+      [0, 3, "operator"],
+      [3, 7, "character.special"],
+      [7, 10, "operator"],
+    ],
+  },
   {
     name: "a property separator is distinct from its name and value",
     languages: ["rs_regex"],

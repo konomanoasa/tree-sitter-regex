@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  go_regex,
   js_regex,
   posix_ere,
   py_regex,
@@ -9,6 +10,12 @@ import {
 import Parser from "tree-sitter";
 
 const cases = [
+  {
+    name: "go_regex",
+    language: go_regex,
+    source: String.raw`(?P<name>\Q.\E+)`,
+    rootType: "pattern",
+  },
   {
     name: "js_regex",
     language: js_regex,

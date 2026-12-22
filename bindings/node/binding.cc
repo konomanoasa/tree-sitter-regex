@@ -1,6 +1,7 @@
 #include <napi.h>
 
 struct TSLanguage;
+extern "C" const TSLanguage *tree_sitter_go_regex();
 extern "C" const TSLanguage *tree_sitter_js_regex();
 extern "C" const TSLanguage *tree_sitter_posix_ere();
 extern "C" const TSLanguage *tree_sitter_py_regex();
@@ -19,6 +20,7 @@ struct Grammar {
 };
 
 constexpr Grammar grammars[] = {
+  {"go_regex", tree_sitter_go_regex},
   {"js_regex", tree_sitter_js_regex},
   {"posix_ere", tree_sitter_posix_ere},
   {"py_regex", tree_sitter_py_regex},

@@ -495,3 +495,51 @@ Duplicate inline flags require recovery (Rust)
 ==================
 (?x-x:a)
 ---
+
+==================
+Flag settings retain empty and duplicate sets beside a scoped group (Go)
+:language(go_regex)
+:cst
+==================
+(?)(?ii)(?im-sU:x)
+---
+
+0:0  - 0:18   pattern
+0:0  - 0:18     body: alternation
+0:0  - 0:18       concatenation
+0:0  - 0:3          flag_setting
+0:0  - 0:1            "("
+0:1  - 0:2            "?"
+0:2  - 0:3            ")"
+0:3  - 0:8          flag_setting
+0:3  - 0:4            "("
+0:4  - 0:5            "?"
+0:5  - 0:7            enable: flag_set `ii`
+0:7  - 0:8            ")"
+0:8  - 0:18         scoped_flags_group
+0:8  - 0:9            "("
+0:9  - 0:10           "?"
+0:10 - 0:12           enable: flag_set `im`
+0:12 - 0:13           "-"
+0:13 - 0:15           disable: flag_set `sU`
+0:15 - 0:16           ":"
+0:16 - 0:17           body: alternation
+0:16 - 0:17             concatenation
+0:16 - 0:17               literal_character `x`
+0:17 - 0:18           ")"
+
+==================
+Clearing flags requires a nonempty set (Go)
+:language(go_regex)
+:error
+==================
+(?-)
+---
+
+==================
+Verbose mode requires recovery (Go)
+:language(go_regex)
+:error
+==================
+(?x)
+---

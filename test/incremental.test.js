@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { js_regex, py_regex, rs_regex } from "@konomanoasa/tree-sitter-regex";
+import {
+  go_regex,
+  js_regex,
+  py_regex,
+  rs_regex,
+} from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 import { grammars } from "../scripts/tree-sitter.js";
 import { hasRecovery, selectNodes } from "./support/cst.js";
@@ -15,9 +20,11 @@ import {
   runParse,
 } from "./support/parser.js";
 
+const goGrammar = grammars.find(({ name }) => name === "go_regex");
 const posixEreGrammar = grammars.find(({ name }) => name === "posix_ere");
 
 for (const [name, language] of Object.entries({
+  go_regex,
   js_regex,
   py_regex,
 })) {
@@ -46,29 +53,43 @@ for (const [name, language] of Object.entries({
   });
 }
 
-test("rs_regex: moving an empty literal range places the fresh root at the new delimiter", () => {
-  const parser = new Parser();
-  parser.setLanguage(rs_regex);
-  const source = 'r"" r#""#';
-  for (const column of [2, 7, 2]) {
-    const position = { row: 0, column };
-    const tree = parser.parse(source, undefined, {
-      includedRanges: [
-        {
-          startIndex: column,
-          endIndex: column,
-          startPosition: position,
-          endPosition: position,
-        },
-      ],
-    });
-    assert.equal(tree.rootNode.toString(), "(pattern)");
-    assert.deepEqual(
-      [tree.rootNode.startIndex, tree.rootNode.endIndex],
-      [column, column],
-    );
-  }
-});
+for (const { name, language, source, positions } of [
+  {
+    name: "go_regex",
+    language: go_regex,
+    source: "`` ``",
+    positions: [1, 4, 1],
+  },
+  {
+    name: "rs_regex",
+    language: rs_regex,
+    source: 'r"" r#""#',
+    positions: [2, 7, 2],
+  },
+]) {
+  test(`${name}: moving an empty literal range places the fresh root at the new delimiter`, () => {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    for (const column of positions) {
+      const position = { row: 0, column };
+      const tree = parser.parse(source, undefined, {
+        includedRanges: [
+          {
+            startIndex: column,
+            endIndex: column,
+            startPosition: position,
+            endPosition: position,
+          },
+        ],
+      });
+      assert.equal(tree.rootNode.toString(), "(pattern)");
+      assert.deepEqual(
+        [tree.rootNode.startIndex, tree.rootNode.endIndex],
+        [column, column],
+      );
+    }
+  });
+}
 
 const rustGrammar = grammars.find(({ name }) => name === "rs_regex");
 for (const grammar of [pyRegexGrammar, rustGrammar]) {
@@ -93,38 +114,43 @@ for (const grammar of [pyRegexGrammar, rustGrammar]) {
   });
 }
 
-test("rs_regex: fresh parsing after a prefix edit reclassifies a BOM at byte zero", () => {
-  const parser = new Parser();
-  parser.setLanguage(rs_regex);
-  for (const { before, edit, oldError, literals } of [
-    {
-      before: "|\uFEFFa",
-      edit: { byte: 0, deleteBytes: 1, insert: "" },
-      oldError: false,
-      literals: [[1, 2, "a"]],
-    },
-    {
-      before: "\uFEFF{1}",
-      edit: { byte: 0, deleteBytes: 0, insert: "a" },
-      oldError: true,
-      literals: [
-        [0, 1, "a"],
-        [1, 2, "\uFEFF"],
-      ],
-    },
-  ]) {
-    assert.equal(parser.parse(before).rootNode.hasError, oldError);
-    const source = applyEdits(before, [edit]).toString("utf8");
-    const root = parser.parse(source).rootNode;
-    assert.equal(root.hasError, false);
-    assert.deepEqual(
-      root
-        .descendantsOfType("literal_character")
-        .map((n) => [n.startIndex, n.endIndex, n.text]),
-      literals,
-    );
-  }
-});
+for (const [name, language] of Object.entries({
+  go_regex,
+  rs_regex,
+})) {
+  test(`${name}: fresh parsing after a prefix edit reclassifies a BOM at byte zero`, () => {
+    const parser = new Parser();
+    parser.setLanguage(language);
+    for (const { before, edit, oldError, literals } of [
+      {
+        before: "|\uFEFFa",
+        edit: { byte: 0, deleteBytes: 1, insert: "" },
+        oldError: false,
+        literals: [[1, 2, "a"]],
+      },
+      {
+        before: "\uFEFF{1}",
+        edit: { byte: 0, deleteBytes: 0, insert: "a" },
+        oldError: true,
+        literals: [
+          [0, 1, "a"],
+          [1, 2, "\uFEFF"],
+        ],
+      },
+    ]) {
+      assert.equal(parser.parse(before).rootNode.hasError, oldError);
+      const source = applyEdits(before, [edit]).toString("utf8");
+      const root = parser.parse(source).rootNode;
+      assert.equal(root.hasError, false);
+      assert.deepEqual(
+        root
+          .descendantsOfType("literal_character")
+          .map((n) => [n.startIndex, n.endIndex, n.text]),
+        literals,
+      );
+    }
+  });
+}
 
 for (const { name, source, edits, expected } of [
   {
@@ -279,7 +305,7 @@ const randomOutputShift = 32n;
 const randomMultiplier = 6364136223846793005n;
 const randomIncrement = 1n;
 
-for (const grammar of [posixEreGrammar, pyRegexGrammar]) {
+for (const grammar of [goGrammar, posixEreGrammar, pyRegexGrammar]) {
   test(`${grammar.name}: long concatenations preserve CST through UTF-8 edits and undo`, () => {
     const repetitions = 256;
     for (const unit of ["a", "a[bc]*d"]) {
@@ -387,6 +413,14 @@ function createEditHistoryGenerator() {
 }
 
 const reproducedSources = {
+  go_regex: [
+    "(?P<n>\\Q.\\E+)",
+    "[[:alpha]]\\Q[x]",
+    "(a|\\\rd)+",
+    "a\r\n+",
+    "(a",
+    "a**",
+  ],
   js_regex: [
     String.raw`(?<x>a)\k<x>[b-d]{2,}`,
     String.raw`\1`,
@@ -460,7 +494,79 @@ test("regex: fixed-seed generated histories converge", (context) => {
   }
 });
 
-const jsRegexEditCases = [
+const editCases = [
+  {
+    name: "adding a scoped body makes the flag group the repeated operand",
+    languages: ["go_regex"],
+    before: "a(?i)+",
+    after: "a(?i:b)+",
+    byte: 4,
+    deleteBytes: 0,
+    insert: ":b",
+  },
+  {
+    name: "a CR inside quote termination preserves the final quoted operand",
+    languages: ["go_regex"],
+    before: "\\Qab\\E+",
+    after: "\\Qab\\\rE+",
+    byte: 5,
+    deleteBytes: 0,
+    insert: "\r",
+  },
+  {
+    name: "removing a quote terminator turns the following quantifier into a literal",
+    languages: ["go_regex"],
+    before: "\\Qab\\E+",
+    after: "\\Qab+",
+    byte: 4,
+    deleteBytes: 2,
+    insert: "",
+  },
+  {
+    name: "deleting a leading zero turns literal braces into a count",
+    languages: ["go_regex"],
+    before: "a{01}",
+    after: "a{1}",
+    byte: 2,
+    deleteBytes: 1,
+    insert: "",
+  },
+  {
+    name: "a CR between digits changes the width of the repetition count",
+    languages: ["go_regex"],
+    before: "a{12}b",
+    after: "a{1\r2}b",
+    byte: 3,
+    deleteBytes: 0,
+    insert: "\r",
+  },
+  {
+    name: "a CR inside a hexadecimal escape moves its trailing digit",
+    languages: ["go_regex"],
+    before: "\\x41+",
+    after: "\\x4\r1+",
+    byte: 3,
+    deleteBytes: 0,
+    insert: "\r",
+  },
+  {
+    name: "replacing a quoted literal with an empty quote moves the repeated operand",
+    languages: ["go_regex"],
+    before: "a\\Q+\\E+",
+    after: "a\\Q\\E+",
+    byte: 3,
+    deleteBytes: 1,
+    insert: "",
+  },
+  {
+    name: "adding the ASCII class closer invalidates the earlier search through EOF",
+    languages: ["go_regex"],
+    before: "[[:alpha]]",
+    after: "[[:alpha:]]",
+    byte: 8,
+    deleteBytes: 0,
+    insert: ":",
+  },
   {
     name: "introducing a numeric escape uses the existing capture count",
     before: "(a)1",
@@ -739,6 +845,7 @@ const jsRegexEditCases = [
   },
   {
     name: "an edit on a later line preserves UTF-8 byte columns",
+    languages: ["go_regex", "js_regex"],
     before: "a\nb",
     after: "a\n😀b",
     byte: 2,
@@ -747,6 +854,7 @@ const jsRegexEditCases = [
   },
   {
     name: "a NUL source character does not terminate scanning before an edit",
+    languages: ["go_regex", "js_regex"],
     before: "\0a",
     after: "\0😀a",
     byte: 1,
@@ -755,6 +863,7 @@ const jsRegexEditCases = [
   },
   {
     name: "an interior U+FEFF source character remains a literal during edits",
+    languages: ["go_regex", "js_regex"],
     before: "a\uFEFF",
     after: "a\uFEFFb",
     byte: 4,
@@ -764,6 +873,7 @@ const jsRegexEditCases = [
 
   {
     name: "removing a non-BMP endpoint turns a basic class range into two members",
+    languages: ["go_regex", "js_regex"],
     before: "[a-😀]",
     after: "[a-]",
     byte: 3,
@@ -772,7 +882,7 @@ const jsRegexEditCases = [
   },
 ];
 
-for (const [index, scenario] of jsRegexEditCases.entries()) {
+for (const [index, scenario] of editCases.entries()) {
   const beforeBytes = Buffer.from(scenario.before);
   const insertion = Buffer.from(scenario.insert);
   const removed = beforeBytes.subarray(
@@ -784,41 +894,43 @@ for (const [index, scenario] of jsRegexEditCases.entries()) {
     scenario.after,
     scenario.name,
   );
-  for (const reverse of [false, true]) {
-    test(`js_regex: ${scenario.name} (${reverse ? "reverse" : "forward"})`, () => {
-      const before = reverse ? scenario.after : scenario.before;
-      const afterText = reverse ? scenario.before : scenario.after;
-      const expectedError = reverse
-        ? scenario.beforeError
-        : scenario.afterError;
-      const edit = {
-        byte: scenario.byte,
-        deleteBytes: reverse ? insertion.length : scenario.deleteBytes,
-        insert: reverse ? removed.toString() : scenario.insert,
-      };
-      const beforePath = join(cache, `${index}-before.txt`);
-      const afterPath = join(cache, `${index}-after.txt`);
-      writeFileSync(beforePath, before);
-      writeFileSync(afterPath, afterText);
-      const fresh = parseFile(afterPath, "js_regex");
-      assert.equal(fresh.status, expectedError ? 1 : 0);
-      const incremental = parseFile(beforePath, "js_regex", [edit]);
-      assert.equal(incremental.status, fresh.status);
-      if (!expectedError) assert.deepEqual(incremental, fresh);
-      if (reverse ? scenario.afterError : scenario.beforeError) return;
-      const restore = {
-        byte: edit.byte,
-        deleteBytes: Buffer.byteLength(edit.insert),
-        insert: Buffer.from(before)
-          .subarray(edit.byte, edit.byte + edit.deleteBytes)
-          .toString(),
-      };
-      assert.deepEqual(
-        parseFile(beforePath, "js_regex", [edit, restore]),
-        parseFile(beforePath, "js_regex"),
-        "undoing the edit must restore the fresh CST",
-      );
-    });
+  for (const language of scenario.languages ?? ["js_regex"]) {
+    for (const reverse of [false, true]) {
+      test(`${language}: ${scenario.name} (${reverse ? "reverse" : "forward"})`, () => {
+        const before = reverse ? scenario.after : scenario.before;
+        const afterText = reverse ? scenario.before : scenario.after;
+        const expectedError = reverse
+          ? scenario.beforeError
+          : scenario.afterError;
+        const edit = {
+          byte: scenario.byte,
+          deleteBytes: reverse ? insertion.length : scenario.deleteBytes,
+          insert: reverse ? removed.toString() : scenario.insert,
+        };
+        const beforePath = join(cache, `${index}-before.txt`);
+        const afterPath = join(cache, `${index}-after.txt`);
+        writeFileSync(beforePath, before);
+        writeFileSync(afterPath, afterText);
+        const fresh = parseFile(afterPath, language);
+        assert.equal(fresh.status, expectedError ? 1 : 0);
+        const incremental = parseFile(beforePath, language, [edit]);
+        assert.equal(incremental.status, fresh.status);
+        if (!expectedError) assert.deepEqual(incremental, fresh);
+        if (reverse ? scenario.afterError : scenario.beforeError) return;
+        const restore = {
+          byte: edit.byte,
+          deleteBytes: Buffer.byteLength(edit.insert),
+          insert: Buffer.from(before)
+            .subarray(edit.byte, edit.byte + edit.deleteBytes)
+            .toString(),
+        };
+        assert.deepEqual(
+          parseFile(beforePath, language, [edit, restore]),
+          parseFile(beforePath, language),
+          "undoing the edit must restore the fresh CST",
+        );
+      });
+    }
   }
 }
 
@@ -1169,6 +1281,7 @@ for (const { name, source, edited, edit, reverse } of pyRegexEditCases) {
   });
 }
 const unicodePayloadClosings = {
+  go_regex: ['")"', "operand: capturing_group"],
   js_regex: ['")"', "operand: extended_atom"],
   py_regex: ['")"', "operand: capturing_group"],
   rs_regex: ['")"', "operand: capturing_group"],

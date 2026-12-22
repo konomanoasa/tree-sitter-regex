@@ -2,6 +2,17 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
+      "name": "go_regex",
+      "title": "Go regexp",
+      "scope": "source.go.regex",
+      "path": "go_regex",
+      "highlights": "go_regex/queries/highlights.scm",
+      "external-files": [
+        "common/scanner.h",
+        "go_regex/src/tokens.h"
+      ]
+    },
+    {
       "name": "js_regex",
       "title": "ECMAScript regex pattern body",
       "scope": "source.js.regex",

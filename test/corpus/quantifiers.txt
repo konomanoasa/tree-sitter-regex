@@ -1248,3 +1248,227 @@ Verbose layout separates a short quantifier from the next repetition but a count
               (decimal_digits))
             (verbose_whitespace)))
         quantifier: (quantifier)))))
+
+==================
+Repeated quotes end before the quantifier of the final character (Go)
+:language(go_regex)
+:cst
+==================
+\Qab\E+
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:2         quote_start `\\Q`
+0:2 - 0:3         literal_character `a`
+0:3 - 0:7         repetition
+0:3 - 0:4           operand: literal_character `b`
+0:4 - 0:6           quote_end `\\E`
+0:6 - 0:7           quantifier: quantifier
+0:6 - 0:7             "+"
+
+==================
+A setting between quantifiers permits an outer repetition (Go)
+:language(go_regex)
+:cst
+==================
+a+(?i)+
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:7         repetition
+0:0 - 0:2           operand: repetition
+0:0 - 0:1             operand: literal_character `a`
+0:1 - 0:2             quantifier: quantifier
+0:1 - 0:2               "+"
+0:2 - 0:6           flag_setting
+0:2 - 0:3             "("
+0:3 - 0:4             "?"
+0:4 - 0:5             enable: flag_set `i`
+0:5 - 0:6             ")"
+0:6 - 0:7           quantifier: quantifier
+0:6 - 0:7             "+"
+
+==================
+An empty quote and a flag preserve the preceding operand (Go)
+:language(go_regex)
+:cst
+==================
+a\Q\E+?b(?U)??
+---
+
+0:0  - 0:14   pattern
+0:0  - 0:14     body: alternation
+0:0  - 0:14       concatenation
+0:0  - 0:7          repetition
+0:0  - 0:1            operand: literal_character `a`
+0:1  - 0:3            quote_start `\\Q`
+0:3  - 0:5            quote_end `\\E`
+0:5  - 0:7            quantifier: quantifier
+0:5  - 0:6              "+"
+0:6  - 0:7              "?"
+0:7  - 0:14         repetition
+0:7  - 0:8            operand: literal_character `b`
+0:8  - 0:12           flag_setting
+0:8  - 0:9              "("
+0:9  - 0:10             "?"
+0:10 - 0:11             enable: flag_set `U`
+0:11 - 0:12             ")"
+0:12 - 0:14           quantifier: quantifier
+0:12 - 0:13             "?"
+0:13 - 0:14             "?"
+
+==================
+Counts keep fixed and open bounds and the shortest match suffix (Go)
+:language(go_regex)
+:cst
+==================
+a{0}b{1,}c{1,2}?
+---
+
+0:0  - 0:16   pattern
+0:0  - 0:16     body: alternation
+0:0  - 0:16       concatenation
+0:0  - 0:4          repetition
+0:0  - 0:1            operand: literal_character `a`
+0:1  - 0:4            quantifier: quantifier
+0:1  - 0:2              "{"
+0:2  - 0:3              count: decimal_digits `0`
+0:3  - 0:4              "}"
+0:4  - 0:9          repetition
+0:4  - 0:5            operand: literal_character `b`
+0:5  - 0:9            quantifier: quantifier
+0:5  - 0:6              "{"
+0:6  - 0:7              minimum: decimal_digits `1`
+0:7  - 0:8              ","
+0:8  - 0:9              "}"
+0:9  - 0:16         repetition
+0:9  - 0:10           operand: literal_character `c`
+0:10 - 0:16           quantifier: quantifier
+0:10 - 0:11             "{"
+0:11 - 0:12             minimum: decimal_digits `1`
+0:12 - 0:13             ","
+0:13 - 0:14             maximum: decimal_digits `2`
+0:14 - 0:15             "}"
+0:15 - 0:16             "?"
+
+==================
+Repetition limits and bound order are left to the consumer (Go)
+:language(go_regex)
+:cst
+==================
+a{999}b{1000}c{1001}d{2,1}
+---
+
+0:0  - 0:26   pattern
+0:0  - 0:26     body: alternation
+0:0  - 0:26       concatenation
+0:0  - 0:6          repetition
+0:0  - 0:1            operand: literal_character `a`
+0:1  - 0:6            quantifier: quantifier
+0:1  - 0:2              "{"
+0:2  - 0:5              count: decimal_digits `999`
+0:5  - 0:6              "}"
+0:6  - 0:13         repetition
+0:6  - 0:7            operand: literal_character `b`
+0:7  - 0:13           quantifier: quantifier
+0:7  - 0:8              "{"
+0:8  - 0:12             count: decimal_digits `1000`
+0:12 - 0:13             "}"
+0:13 - 0:20         repetition
+0:13 - 0:14           operand: literal_character `c`
+0:14 - 0:20           quantifier: quantifier
+0:14 - 0:15             "{"
+0:15 - 0:19             count: decimal_digits `1001`
+0:19 - 0:20             "}"
+0:20 - 0:26         repetition
+0:20 - 0:21           operand: literal_character `d`
+0:21 - 0:26           quantifier: quantifier
+0:21 - 0:22             "{"
+0:22 - 0:23             minimum: decimal_digits `2`
+0:23 - 0:24             ","
+0:24 - 0:25             maximum: decimal_digits `1`
+0:25 - 0:26             "}"
+
+==================
+Leading zeroes or absent counts leave braces literal (Go)
+:language(go_regex)
+:cst
+==================
+a{01}{1,02}{,2}{2
+---
+
+0:0  - 0:17   pattern
+0:0  - 0:17     body: alternation
+0:0  - 0:17       concatenation
+0:0  - 0:1          literal_character `a`
+0:1  - 0:2          literal_character `{`
+0:2  - 0:3          literal_character `0`
+0:3  - 0:4          literal_character `1`
+0:4  - 0:5          literal_character `}`
+0:5  - 0:6          literal_character `{`
+0:6  - 0:7          literal_character `1`
+0:7  - 0:8          literal_character `,`
+0:8  - 0:9          literal_character `0`
+0:9  - 0:10         literal_character `2`
+0:10 - 0:11         literal_character `}`
+0:11 - 0:12         literal_character `{`
+0:12 - 0:13         literal_character `,`
+0:13 - 0:14         literal_character `2`
+0:14 - 0:15         literal_character `}`
+0:15 - 0:16         literal_character `{`
+0:16 - 0:17         literal_character `2`
+
+==================
+An initial flag setting cannot be repeated (Go)
+:language(go_regex)
+:error
+==================
+(?i)+
+---
+
+==================
+Adjacent repeat operators require recovery (Go)
+:language(go_regex)
+:error
+==================
+a++
+---
+
+==================
+Adjacent counted repetitions require recovery (Go)
+:language(go_regex)
+:error
+==================
+a{2}{3}
+---
+
+==================
+An initial count needs an operand (Go)
+:language(go_regex)
+:error
+==================
+{1}
+---
+
+==================
+A plus inside a nonempty quote cannot repeat the preceding atom (Go)
+:language(go_regex)
+:cst
+==================
+a\Q+\E+
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:1         literal_character `a`
+0:1 - 0:3         quote_start `\\Q`
+0:3 - 0:7         repetition
+0:3 - 0:4           operand: literal_character `+`
+0:4 - 0:6           quote_end `\\E`
+0:6 - 0:7           quantifier: quantifier
+0:6 - 0:7             "+"

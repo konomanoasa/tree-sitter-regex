@@ -4,6 +4,13 @@ import TreeSitterRegex
 import XCTest
 
 final class TreeSitterRegexTests: XCTestCase {
+  func testGoRegexHighlightsStringRegexp() throws {
+    try checkHighlights(
+      Language(language: tree_sitter_go_regex()), source: "(?P<name>\\Q.\\E+)",
+      resources: "TreeSitterGoRegexParser", rootType: "pattern",
+      capture: "string.regexp", ranges: [NSRange(location: 11, length: 1)])
+  }
+
   func testJsRegexHighlightsStringRegexp() throws {
     try checkHighlights(
       Language(language: tree_sitter_js_regex()),

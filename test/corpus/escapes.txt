@@ -1265,3 +1265,253 @@ Inequality takes precedence over a colon in the name and equality in the value (
 0:8  - 0:11           value: property_name
 0:8  - 0:11             property_text `c=d`
 0:11 - 0:12           "}"
+
+==================
+An open quote keeps metacharacters literal through EOF (Go)
+:language(go_regex)
+:cst
+==================
+\Qa+|(
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     body: alternation
+0:0 - 0:6       concatenation
+0:0 - 0:2         quote_start `\\Q`
+0:2 - 0:3         literal_character `a`
+0:3 - 0:4         literal_character `+`
+0:4 - 0:5         literal_character `|`
+0:5 - 0:6         literal_character `(`
+
+==================
+A quote closer outside a quotation requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\E
+---
+
+==================
+A quoted flag after an atom is four literal characters (Go)
+:language(go_regex)
+:cst
+==================
+a\Q(?i)\E+
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:10       concatenation
+0:0  - 0:1          literal_character `a`
+0:1  - 0:3          quote_start `\\Q`
+0:3  - 0:4          literal_character `(`
+0:4  - 0:5          literal_character `?`
+0:5  - 0:6          literal_character `i`
+0:6  - 0:10         repetition
+0:6  - 0:7            operand: literal_character `)`
+0:7  - 0:9            quote_end `\\E`
+0:9  - 0:10           quantifier: quantifier
+0:9  - 0:10             "+"
+
+==================
+Octal escapes consume up to three digits and allow a lone zero (Go)
+:language(go_regex)
+:cst
+==================
+\08\12\1234\777
+---
+
+0:0  - 0:15   pattern
+0:0  - 0:15     body: alternation
+0:0  - 0:15       concatenation
+0:0  - 0:2          octal_escape
+0:0  - 0:1            "\\"
+0:1  - 0:2            digits: octal_digits `0`
+0:2  - 0:3          literal_character `8`
+0:3  - 0:6          octal_escape
+0:3  - 0:4            "\\"
+0:4  - 0:6            digits: octal_digits `12`
+0:6  - 0:10         octal_escape
+0:6  - 0:7            "\\"
+0:7  - 0:10           digits: octal_digits `123`
+0:10 - 0:11         literal_character `4`
+0:11 - 0:15         octal_escape
+0:11 - 0:12           "\\"
+0:12 - 0:15           digits: octal_digits `777`
+
+==================
+Fixed and braced hexadecimal escapes keep their digit boundaries (Go)
+:language(go_regex)
+:cst
+==================
+\x41a\x{D800}\x{0010FFFF}
+---
+
+0:0  - 0:25   pattern
+0:0  - 0:25     body: alternation
+0:0  - 0:25       concatenation
+0:0  - 0:4          hex_escape
+0:0  - 0:2            "\\x"
+0:2  - 0:4            digits: hex_digits `41`
+0:4  - 0:5          literal_character `a`
+0:5  - 0:13         hex_escape
+0:5  - 0:7            "\\x"
+0:7  - 0:8            "{"
+0:8  - 0:12           digits: hex_digits `D800`
+0:12 - 0:13           "}"
+0:13 - 0:25         hex_escape
+0:13 - 0:15           "\\x"
+0:15 - 0:16           "{"
+0:16 - 0:24           digits: hex_digits `0010FFFF`
+0:24 - 0:25           "}"
+
+==================
+Literal punctuation and control escapes stay distinct from Perl classes (Go)
+:language(go_regex)
+:cst
+==================
+\_\+\a\f\n\r\t\v\d\D\s\S\w\W
+---
+
+0:0  - 0:28   pattern
+0:0  - 0:28     body: alternation
+0:0  - 0:28       concatenation
+0:0  - 0:2          literal_escape `\\_`
+0:2  - 0:4          literal_escape `\\+`
+0:4  - 0:6          control_escape `\\a`
+0:6  - 0:8          control_escape `\\f`
+0:8  - 0:10         control_escape `\\n`
+0:10 - 0:12         control_escape `\\r`
+0:12 - 0:14         control_escape `\\t`
+0:14 - 0:16         control_escape `\\v`
+0:16 - 0:18         perl_class `\\d`
+0:18 - 0:20         perl_class `\\D`
+0:20 - 0:22         perl_class `\\s`
+0:22 - 0:24         perl_class `\\S`
+0:24 - 0:26         perl_class `\\w`
+0:26 - 0:28         perl_class `\\W`
+
+==================
+Property names remain distinct from the introducer and negation (Go)
+:language(go_regex)
+:cst
+==================
+\pN\P{Greek}\p{^Greek}\p{NoSuchName}\p{^^L}
+---
+
+0:0  - 0:43   pattern
+0:0  - 0:43     body: alternation
+0:0  - 0:43       concatenation
+0:0  - 0:3          unicode_class
+0:0  - 0:2            "\\p"
+0:2  - 0:3            name: property_name `N`
+0:3  - 0:12         unicode_class
+0:3  - 0:5            "\\P"
+0:5  - 0:6            "{"
+0:6  - 0:11           name: property_name `Greek`
+0:11 - 0:12           "}"
+0:12 - 0:22         unicode_class
+0:12 - 0:14           "\\p"
+0:14 - 0:15           "{"
+0:15 - 0:16           "^"
+0:16 - 0:21           name: property_name `Greek`
+0:21 - 0:22           "}"
+0:22 - 0:36         unicode_class
+0:22 - 0:24           "\\p"
+0:24 - 0:25           "{"
+0:25 - 0:35           name: property_name `NoSuchName`
+0:35 - 0:36           "}"
+0:36 - 0:43         unicode_class
+0:36 - 0:38           "\\p"
+0:38 - 0:39           "{"
+0:39 - 0:40           "^"
+0:40 - 0:42           name: property_name `^L`
+0:42 - 0:43           "}"
+
+==================
+A single nonzero octal digit requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\1
+---
+
+==================
+A nonoctal backreference requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\8
+---
+
+==================
+A byte matcher requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\C
+---
+
+==================
+A Unicode escape from a different dialect requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\u0041
+---
+
+==================
+An incomplete fixed hexadecimal escape requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\x4
+---
+
+==================
+A hexadecimal value above the maximum rune requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\x{110000}
+---
+
+==================
+An empty hexadecimal escape requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\x{}
+---
+
+==================
+An unterminated property requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\p{Greek
+---
+
+==================
+An empty property name requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\p{}
+---
+
+==================
+Negation without a property name requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\P{^}
+---
+
+==================
+An escaped non-ASCII letter requires recovery (Go)
+:language(go_regex)
+:error
+==================
+\é
+---

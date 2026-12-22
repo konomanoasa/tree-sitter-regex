@@ -34,6 +34,18 @@ fn assert_binding(
 }
 
 #[test]
+fn go_regex_parses_a_pattern_and_highlights_a_literal() {
+  assert_binding(
+    "go_regex",
+    grammar::LANGUAGE_GO_REGEX.into(),
+    grammar::NODE_TYPES_GO_REGEX,
+    grammar::HIGHLIGHTS_QUERY_GO_REGEX,
+    r"(?P<name>\Q.\E+)",
+    "pattern",
+  );
+}
+
+#[test]
 fn js_regex_parses_a_pattern_and_highlights_a_literal() {
   assert_binding(
     "js_regex",

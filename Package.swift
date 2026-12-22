@@ -7,6 +7,7 @@ let testFiles = try FileManager.default.contentsOfDirectory(
   atPath: "\(Context.packageDirectory)/test/swift")
 
 let parsers = [
+  (name: "TreeSitterGoRegexParser", path: "go_regex"),
   (name: "TreeSitterJsRegexParser", path: "js_regex"),
   (name: "TreeSitterPosixEreParser", path: "posix_ere"),
   (name: "TreeSitterPyRegexParser", path: "py_regex"),

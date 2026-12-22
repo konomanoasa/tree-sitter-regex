@@ -1,12 +1,18 @@
 from importlib.resources import files
 
 from .binding import (
+    language_go_regex,
     language_js_regex,
     language_posix_ere,
     language_py_regex,
     language_rs_regex,
 )
 
+HIGHLIGHTS_QUERY_GO_REGEX: str = (
+    files(__package__)
+    .joinpath("queries_go_regex/highlights.scm")
+    .read_text("utf-8")
+)
 HIGHLIGHTS_QUERY_JS_REGEX: str = (
     files(__package__)
     .joinpath("queries_js_regex/highlights.scm")
@@ -29,10 +35,12 @@ HIGHLIGHTS_QUERY_RS_REGEX: str = (
 )
 
 __all__ = [
+    "HIGHLIGHTS_QUERY_GO_REGEX",
     "HIGHLIGHTS_QUERY_JS_REGEX",
     "HIGHLIGHTS_QUERY_POSIX_ERE",
     "HIGHLIGHTS_QUERY_PY_REGEX",
     "HIGHLIGHTS_QUERY_RS_REGEX",
+    "language_go_regex",
     "language_js_regex",
     "language_posix_ere",
     "language_py_regex",

@@ -129,6 +129,7 @@ for (const build of windows ? ["CMake"] : ["CMake", "Make"]) {
       ),
     );
     assert.deepEqual(run(binary, highlights, directory).trim().split(/\r?\n/), [
+      "go_regex: captured .",
       "js_regex: captured a",
       "posix_ere: captured a",
       "posix_ere: captured b",

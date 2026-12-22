@@ -15,6 +15,8 @@ setup(
             "tree_sitter_regex.binding",
             sources=[
                 "bindings/python/binding.c",
+                "go_regex/src/parser.c",
+                "go_regex/src/scanner.c",
                 "js_regex/src/parser.c",
                 "js_regex/src/scanner.c",
                 "posix_ere/src/parser.c",
@@ -25,6 +27,7 @@ setup(
                 "rs_regex/src/scanner.c",
             ],
             include_dirs=[
+                "go_regex/src",
                 "js_regex/src",
                 "posix_ere/src",
                 "py_regex/src",
@@ -32,6 +35,9 @@ setup(
             ],
             depends=[
                 "common/scanner.h",
+                "go_regex/src/tokens.h",
+                "go_regex/src/tree_sitter/alloc.h",
+                "go_regex/src/tree_sitter/parser.h",
                 "js_regex/src/tokens.h",
                 "js_regex/src/tree_sitter/alloc.h",
                 "js_regex/src/tree_sitter/parser.h",

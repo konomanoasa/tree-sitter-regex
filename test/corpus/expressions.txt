@@ -775,3 +775,44 @@ Empty branches retain both source separators (Rust)
 0:0 - 0:2     body: alternation
 0:0 - 0:1       "|"
 0:1 - 0:2       "|"
+
+==================
+Empty branches retain only their separators (Go)
+:language(go_regex)
+:cst
+==================
+|a||
+---
+
+0:0 - 0:4   pattern
+0:0 - 0:4     body: alternation
+0:0 - 0:1       "|"
+0:1 - 0:2       concatenation
+0:1 - 0:2         literal_character `a`
+0:2 - 0:3       "|"
+0:3 - 0:4       "|"
+
+==================
+A repeated capture binds before the next branch (Go)
+:language(go_regex)
+:cst
+==================
+(ab)+|c
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:5       concatenation
+0:0 - 0:5         repetition
+0:0 - 0:4           operand: capturing_group
+0:0 - 0:1             "("
+0:1 - 0:3             body: alternation
+0:1 - 0:3               concatenation
+0:1 - 0:2                 literal_character `a`
+0:2 - 0:3                 literal_character `b`
+0:3 - 0:4             ")"
+0:4 - 0:5           quantifier: quantifier
+0:4 - 0:5             "+"
+0:5 - 0:6       "|"
+0:6 - 0:7       concatenation
+0:6 - 0:7         literal_character `c`

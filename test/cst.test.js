@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  go_regex,
   js_regex,
   posix_ere,
   py_regex,
@@ -44,12 +45,14 @@ function checkLeaves(root, expected) {
 test("decoding failures trigger recovery in atoms, classes and delimited text", () => {
   const parser = new Parser();
   const languages = {
+    go_regex,
     js_regex,
     posix_ere,
     py_regex,
     rs_regex,
   };
   const payloads = {
+    go_regex: [["\\p{A", "}"]],
     py_regex: [
       ["(?P<a", ">x)"],
       ["(?#a", ")"],
@@ -185,6 +188,152 @@ test("extended syntax keeps the line marker separate from a continuous comment b
       );
     }
   }
+});
+
+test("go_regex: UTF-16 buffer boundaries preserve each code point in atoms, classes and quotes", () => {
+  const parser = new Parser();
+  parser.setLanguage(go_regex);
+  const cluster = ["👩", "🏽", "\u200d", "💻"];
+  for (const expected of [
+    ["a", "😀", "+", "b"],
+    ["[", "😀", "-", "😃", "]"],
+    ["\\Q", "a", "😀", "b", "\\E"],
+    ["a", ...cluster, "+", "b"],
+    ["[", ...cluster, "]"],
+    ["\\Q", ...cluster, "\\E"],
+  ]) {
+    const source = expected.join("");
+    for (let i = 0; i < source.length; i++) {
+      if (source.charCodeAt(i) < 0xd800 || source.charCodeAt(i) > 0xdbff)
+        continue;
+      const tree = parser.parse(source, null, { bufferSize: i + 2 });
+      checkLeaves(tree.rootNode, expected);
+    }
+  }
+});
+
+test("go_regex: unknown ASCII class names exclude negation and retain their source spelling", () => {
+  const parser = new Parser();
+  parser.setLanguage(go_regex);
+  const root = parser.parse("[[:^A\r2:][:unknown:]]").rootNode;
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    root
+      .descendantsOfType("ascii_class")
+      .map((node) => node.childForFieldName("name")?.text),
+    ["A\r2", "unknown"],
+  );
+});
+
+test("go_regex: a raw body retains its interior BOM and UTF-16 and UTF-8 positions", () => {
+  const parser = new Parser();
+  parser.setLanguage(go_regex);
+  const source = "x(`\uFEFFé😀\r+\\x4\r1`)";
+  const root = parser.parse(source, undefined, {
+    includedRanges: [
+      {
+        startIndex: 3,
+        endIndex: 14,
+        startPosition: { row: 0, column: 3 },
+        endPosition: { row: 0, column: 14 },
+      },
+    ],
+  }).rootNode;
+  assert.equal(root.hasError, false);
+  assert.equal(root.text, "\uFEFFé😀\r+\\x4\r1");
+  const bytes = (i) => Buffer.byteLength(source.slice(0, i));
+  assert.deepEqual(
+    root
+      .descendantsOfType(["literal_character", "ignored_cr", "hex_digits"])
+      .map((n) => [
+        n.type,
+        n.text,
+        n.startIndex,
+        n.endIndex,
+        bytes(n.startIndex),
+        bytes(n.endIndex),
+      ]),
+    [
+      ["literal_character", "\uFEFF", 3, 4, 3, 6],
+      ["literal_character", "é", 4, 5, 6, 8],
+      ["literal_character", "😀", 5, 7, 8, 12],
+      ["ignored_cr", "\r", 7, 8, 12, 13],
+      ["hex_digits", "4\r1", 11, 14, 16, 19],
+    ],
+  );
+});
+
+test("go_regex: a NUL after a backslash is distinct from a missing escape payload", () => {
+  const parser = new Parser();
+  parser.setLanguage(go_regex);
+  const root = parser.parse("\\\0[\0]a").rootNode;
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    root
+      .descendantsOfType([
+        "literal_escape",
+        "class_character",
+        "literal_character",
+      ])
+      .map((n) => [n.type, n.text]),
+    [
+      ["literal_escape", "\\\0"],
+      ["class_character", "\0"],
+      ["literal_character", "a"],
+    ],
+  );
+  assert.equal(parser.parse("\\").rootNode.hasError, true);
+});
+
+test("go_regex: raw carriage returns keep their positions without becoming operands", () => {
+  const parser = new Parser();
+  parser.setLanguage(go_regex);
+  const empty = parser.parse("\r\r").rootNode;
+  assert.equal(empty.hasError, false);
+  assert.equal(empty.childForFieldName("body"), null);
+  assert.equal(empty.text, "\r\r");
+  assert.deepEqual(
+    empty.namedChildren.map((node) => node.type),
+    ["ignored_cr"],
+  );
+  const root = parser.parse("a\r+\r\n+\\\rd+").rootNode;
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    root.descendantsOfType("repetition").map((node) => {
+      const operand = node.childForFieldName("operand");
+      assert.ok(operand);
+      return [operand.type, operand.text, operand.startIndex, operand.endIndex];
+    }),
+    [
+      ["literal_character", "a", 0, 1],
+      ["literal_character", "\n", 4, 5],
+      ["perl_class", "\\\rd", 6, 9],
+    ],
+  );
+  assert.deepEqual(
+    root.descendantsOfType("ignored_cr").map((node) => node.startIndex),
+    [1, 3],
+  );
+});
+
+test("go_regex: CRs inside names, flags, quotes and counts retain the original span", () => {
+  const parser = new Parser();
+  parser.setLanguage(go_regex);
+  const source = "(?\rP<n\r1>(?i\rm)\\\rQ+\\\rE{1\r2}?)";
+  const root = parser.parse(source).rootNode;
+  assert.equal(root.hasError, false);
+  const [group] = root.descendantsOfType("named_capturing_group");
+  assert.equal(group.childForFieldName("name")?.text, "n\r1");
+  assert.equal(group.children[1].text, "?\rP");
+  const [flags] = root.descendantsOfType("flag_setting");
+  assert.equal(flags.childForFieldName("enable")?.text, "i\rm");
+  const [repetition] = root.descendantsOfType("repetition");
+  assert.equal(repetition.childForFieldName("operand")?.text, "+");
+  assert.equal(repetition.children[1].text, "\\\rE");
+  const count = repetition.childForFieldName("quantifier");
+  assert.ok(count);
+  assert.equal(count.childForFieldName("count")?.text, "1\r2");
+  assert.equal(count.childForFieldName("modifier")?.text, "?");
 });
 
 test("rs_regex: an unbraced property consumes one source character inside and outside classes", () => {

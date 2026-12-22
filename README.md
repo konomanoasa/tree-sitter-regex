@@ -19,6 +19,7 @@ npm install @konomanoasa/tree-sitter-regex
 
 | Grammar ID  | Dialect             |
 | ----------- | ------------------- |
+| `go_regex`  | Go `regexp` package |
 | `js_regex`  | JavaScript `RegExp` |
 | `posix_ere` | POSIX ERE           |
 | `py_regex`  | Python `re` module  |
@@ -35,6 +36,8 @@ npm test
 
 - [ECMAScript 2026 regular expression patterns](https://tc39.es/ecma262/2026/multipage/text-processing.html#sec-patterns)
 - [ECMAScript 2026 Annex B regular expression patterns](https://tc39.es/ecma262/2026/multipage/additional-ecmascript-features-for-web-browsers.html#sec-regular-expressions-patterns)
+- [Go 1.27.5 regular expression syntax](https://pkg.go.dev/regexp/syntax@go1.27.5)
+- [Go 1.27 string literals](https://go.dev/ref/spec#String_literals)
 - [POSIX.1-2024 regular expressions](https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/basedefs/V1_chap09.html)
 - [POSIX.1-2024 character class names](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html#tag_07_03_01)
 - [Python 3.15.3 regular expression syntax](https://docs.python.org/3.15/library/re.html#regular-expression-syntax)

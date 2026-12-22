@@ -12,7 +12,7 @@ PCLIBDIR ?= $(LIBDIR)/pkgconfig
 TS ?= tree-sitter
 
 BUILD := bindings/c/build
-GRAMMARS := js_regex posix_ere py_regex rs_regex
+GRAMMARS := go_regex js_regex posix_ere py_regex rs_regex
 PARSERS := $(GRAMMARS:%=$(BUILD)/%_parser.o)
 SCANNERS := $(GRAMMARS:%=$(BUILD)/%_scanner.o)
 OBJECTS := $(PARSERS) $(SCANNERS)
@@ -48,6 +48,7 @@ $(BUILD):
 
 $(PARSERS): $(BUILD)/%_parser.o: %/src/parser.c %/src/tree_sitter/parser.h
 $(SCANNERS): $(BUILD)/%_scanner.o: %/src/scanner.c %/src/tokens.h %/src/tree_sitter/parser.h common/scanner.h
+$(BUILD)/go_regex_scanner.o: go_regex/src/tree_sitter/alloc.h
 $(BUILD)/js_regex_scanner.o: js_regex/src/tree_sitter/alloc.h
 $(BUILD)/rs_regex_scanner.o: rs_regex/src/tree_sitter/alloc.h
 

@@ -6,6 +6,10 @@ import "C"
 
 import "unsafe"
 
+func LanguageGoRegex() unsafe.Pointer {
+	return unsafe.Pointer(C.tree_sitter_go_regex())
+}
+
 func LanguageJsRegex() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_js_regex())
 }

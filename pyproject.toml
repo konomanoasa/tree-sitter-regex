@@ -28,6 +28,7 @@ build-backend = "setuptools.build_meta"
 include-package-data = false
 packages = [
     "tree_sitter_regex",
+    "tree_sitter_regex.queries_go_regex",
     "tree_sitter_regex.queries_js_regex",
     "tree_sitter_regex.queries_posix_ere",
     "tree_sitter_regex.queries_py_regex",
@@ -36,6 +37,7 @@ packages = [
 
 [tool.setuptools.package-dir]
 tree_sitter_regex = "bindings/python"
+"tree_sitter_regex.queries_go_regex" = "go_regex/queries"
 "tree_sitter_regex.queries_js_regex" = "js_regex/queries"
 "tree_sitter_regex.queries_posix_ere" = "posix_ere/queries"
 "tree_sitter_regex.queries_py_regex" = "py_regex/queries"
@@ -43,6 +45,7 @@ tree_sitter_regex = "bindings/python"
 
 [tool.setuptools.package-data]
 tree_sitter_regex = ["*.pyi", "py.typed"]
+"tree_sitter_regex.queries_go_regex" = ["*.scm"]
 "tree_sitter_regex.queries_js_regex" = ["*.scm"]
 "tree_sitter_regex.queries_posix_ere" = ["*.scm"]
 "tree_sitter_regex.queries_py_regex" = ["*.scm"]
@@ -79,6 +82,10 @@ cache-keys = [
     { file = "README.md" },
     { file = "bindings/python/*" },
     { file = "common/scanner.h" },
+    { file = "go_regex/queries/*.scm" },
+    { file = "go_regex/src/*.c" },
+    { file = "go_regex/src/*.h" },
+    { file = "go_regex/src/tree_sitter/*.h" },
     { file = "js_regex/queries/*.scm" },
     { file = "js_regex/src/*.c" },
     { file = "js_regex/src/*.h" },

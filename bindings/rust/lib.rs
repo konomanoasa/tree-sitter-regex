@@ -1,11 +1,19 @@
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
+  fn tree_sitter_go_regex() -> *const ();
   fn tree_sitter_js_regex() -> *const ();
   fn tree_sitter_posix_ere() -> *const ();
   fn tree_sitter_py_regex() -> *const ();
   fn tree_sitter_rs_regex() -> *const ();
 }
+
+pub const LANGUAGE_GO_REGEX: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_go_regex) };
+pub const NODE_TYPES_GO_REGEX: &str =
+  include_str!("../../go_regex/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_GO_REGEX: &str =
+  include_str!("../../go_regex/queries/highlights.scm");
 
 pub const LANGUAGE_JS_REGEX: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_js_regex) };

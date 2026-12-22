@@ -8,6 +8,7 @@ fn main() {
   }
 
   let grammars = [
+    ("go_regex/src", "tree-sitter-go-regex"),
     ("js_regex/src", "tree-sitter-js-regex"),
     ("posix_ere/src", "tree-sitter-posix-ere"),
     ("py_regex/src", "tree-sitter-py-regex"),

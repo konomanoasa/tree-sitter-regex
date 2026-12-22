@@ -15,7 +15,7 @@ include(GNUInstallDirs)
 option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 option(TREE_SITTER_REUSE_ALLOCATOR "Reuse the Tree-sitter allocator" OFF)
 
-set(grammars js_regex posix_ere py_regex rs_regex)
+set(grammars go_regex js_regex posix_ere py_regex rs_regex)
 list(GET grammars 0 first)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tree-sitter.json ${first}/src/parser.c)
 file(STRINGS ${first}/src/parser.c abi REGEX "^#define LANGUAGE_VERSION [0-9]+$")

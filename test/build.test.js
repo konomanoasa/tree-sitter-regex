@@ -67,6 +67,7 @@ test("grammar names, scopes, paths and file types match the supported languages"
       ],
     ),
     [
+      ["go_regex", "source.go.regex", "go_regex", undefined],
       ["js_regex", "source.js.regex", "js_regex", undefined],
       ["posix_ere", "source.posix.ere", "posix_ere", undefined],
       ["py_regex", "source.py.regex", "py_regex", undefined],

@@ -56,6 +56,7 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
       "README.md",
       "bindings/python",
       "common",
+      "go_regex",
       "js_regex",
       "posix_ere",
       "py_regex",

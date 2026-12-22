@@ -4,6 +4,8 @@
       "target_name": "tree_sitter_regex_binding",
       "sources": [
         "bindings/node/binding.cc",
+        "go_regex/src/parser.c",
+        "go_regex/src/scanner.c",
         "js_regex/src/parser.c",
         "js_regex/src/scanner.c",
         "posix_ere/src/parser.c",
@@ -14,6 +16,7 @@
         "rs_regex/src/scanner.c"
       ],
       "include_dirs": [
+        "go_regex/src",
         "js_regex/src",
         "posix_ere/src",
         "py_regex/src",

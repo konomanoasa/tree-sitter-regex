@@ -72,14 +72,22 @@ static void check_language(
 }
 
 int main(int argc, char **argv) {
-  assert(argc == 5);
+  assert(argc == 6);
+  check_language(
+    tree_sitter_go_regex(),
+    "go_regex",
+    "(?P<name>\\Q.\\E+)",
+    "pattern",
+    "string.regexp",
+    argv[1]
+  );
   check_language(
     tree_sitter_js_regex(),
     "js_regex",
     "(?<name>a+)\\k<name>",
     "pattern",
     "string.regexp",
-    argv[1]
+    argv[2]
   );
   check_language(
     tree_sitter_posix_ere(),
@@ -87,7 +95,7 @@ int main(int argc, char **argv) {
     "(a|b)+",
     "extended_reg_exp",
     "string.regexp",
-    argv[2]
+    argv[3]
   );
   check_language(
     tree_sitter_py_regex(),
@@ -95,7 +103,7 @@ int main(int argc, char **argv) {
     "(?P<name>a+)(?P=name)",
     "pattern",
     "string.regexp",
-    argv[3]
+    argv[4]
   );
   check_language(
     tree_sitter_rs_regex(),
@@ -103,7 +111,7 @@ int main(int argc, char **argv) {
     "(?x:[a-z&&[^b]]+)",
     "pattern",
     "string.regexp",
-    argv[4]
+    argv[5]
   );
   return 0;
 }
