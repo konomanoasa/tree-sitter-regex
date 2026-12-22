@@ -8,31 +8,22 @@ from .binding import (
     language_rs_regex,
 )
 
-HIGHLIGHTS_QUERY_GO_REGEX: str = (
-    files(__package__)
-    .joinpath("queries_go_regex/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_JS_REGEX: str = (
-    files(__package__)
-    .joinpath("queries_js_regex/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_POSIX_ERE: str = (
-    files(__package__)
-    .joinpath("queries_posix_ere/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_PY_REGEX: str = (
-    files(__package__)
-    .joinpath("queries_py_regex/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_RS_REGEX: str = (
-    files(__package__)
-    .joinpath("queries_rs_regex/highlights.scm")
-    .read_text("utf-8")
-)
+_queries = files(__package__).joinpath("queries")
+HIGHLIGHTS_QUERY_GO_REGEX: str = _queries.joinpath(
+    "go_regex/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_JS_REGEX: str = _queries.joinpath(
+    "js_regex/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_POSIX_ERE: str = _queries.joinpath(
+    "posix_ere/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_PY_REGEX: str = _queries.joinpath(
+    "py_regex/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_RS_REGEX: str = _queries.joinpath(
+    "rs_regex/highlights.scm"
+).read_text("utf-8")
 
 __all__ = [
     "HIGHLIGHTS_QUERY_GO_REGEX",

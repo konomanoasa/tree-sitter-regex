@@ -6,7 +6,7 @@
       "title": "Go regexp",
       "scope": "source.go.regex",
       "path": "go_regex",
-      "highlights": "go_regex/queries/highlights.scm",
+      "highlights": "queries/go_regex/highlights.scm",
       "external-files": [
         "common/scanner.h",
         "go_regex/src/tokens.h"
@@ -17,7 +17,7 @@
       "title": "ECMAScript regex pattern body",
       "scope": "source.js.regex",
       "path": "js_regex",
-      "highlights": "js_regex/queries/highlights.scm",
+      "highlights": "queries/js_regex/highlights.scm",
       "external-files": [
         "common/scanner.h",
         "js_regex/src/tokens.h",
@@ -31,7 +31,7 @@
       "title": "POSIX ERE",
       "scope": "source.posix.ere",
       "path": "posix_ere",
-      "highlights": "posix_ere/queries/highlights.scm",
+      "highlights": "queries/posix_ere/highlights.scm",
       "external-files": [
         "common/scanner.h",
         "posix_ere/src/tokens.h"
@@ -42,7 +42,7 @@
       "title": "Python re",
       "scope": "source.py.regex",
       "path": "py_regex",
-      "highlights": "py_regex/queries/highlights.scm",
+      "highlights": "queries/py_regex/highlights.scm",
       "external-files": [
         "common/scanner.h",
         "py_regex/src/tokens.h"
@@ -53,7 +53,7 @@
       "title": "Rust regex",
       "scope": "source.rs.regex",
       "path": "rs_regex",
-      "highlights": "rs_regex/queries/highlights.scm",
+      "highlights": "queries/rs_regex/highlights.scm",
       "external-files": [
         "common/scanner.h",
         "rs_regex/src/tokens.h",

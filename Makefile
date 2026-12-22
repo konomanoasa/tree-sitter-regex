@@ -9,7 +9,7 @@ DATADIR ?= $(PREFIX)/share
 INCLUDEDIR ?= $(PREFIX)/include
 LIBDIR ?= $(PREFIX)/lib
 PCLIBDIR ?= $(LIBDIR)/pkgconfig
-TS ?= tree-sitter
+NODE ?= node
 
 BUILD := bindings/c/build
 GRAMMARS := go_regex js_regex posix_ere py_regex rs_regex
@@ -76,7 +76,7 @@ install: all
 	install -m644 $(STATIC) "$(DESTDIR)$(LIBDIR)/lib$(NAME).a"
 	set -e; for grammar in $(GRAMMARS); do \
 		install -d "$(DESTDIR)$(QUERYDIR)/$$grammar"; \
-		install -m644 "$$grammar/queries/highlights.scm" "$(DESTDIR)$(QUERYDIR)/$$grammar/highlights.scm"; \
+		install -m644 "queries/$$grammar/highlights.scm" "$(DESTDIR)$(QUERYDIR)/$$grammar/highlights.scm"; \
 	done
 ifdef SONAME
 	install -m755 $(BUILD)/$(SHARED) "$(DESTDIR)$(LIBDIR)/$(VERSIONED)"
@@ -104,4 +104,4 @@ clean:
 	$(RM) $(OBJECTS) $(STATIC) $(BUILD)/$(SHARED) $(BUILD)/$(SHARED).a $(PC)
 
 test:
-	$(TS) test
+	$(NODE) scripts/tree-sitter.js test-corpus --rebuild

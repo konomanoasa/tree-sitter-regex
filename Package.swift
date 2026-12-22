@@ -6,24 +6,6 @@ import PackageDescription
 let testFiles = try FileManager.default.contentsOfDirectory(
   atPath: "\(Context.packageDirectory)/test/swift")
 
-let parsers = [
-  (name: "TreeSitterGoRegexParser", path: "go_regex"),
-  (name: "TreeSitterJsRegexParser", path: "js_regex"),
-  (name: "TreeSitterPosixEreParser", path: "posix_ere"),
-  (name: "TreeSitterPyRegexParser", path: "py_regex"),
-  (name: "TreeSitterRsRegexParser", path: "rs_regex"),
-]
-
-let parserTargets = parsers.map {
-  Target.target(
-    name: $0.name,
-    path: $0.path,
-    sources: ["src/parser.c"],
-    resources: [.copy("queries")],
-    publicHeadersPath: "src/tree_sitter"
-  )
-}
-
 let package = Package(
   name: "TreeSitterRegex",
   products: [
@@ -36,13 +18,18 @@ let package = Package(
   targets: [
     .target(
       name: "TreeSitterRegex",
-      dependencies: parsers.map { .target(name: $0.name) },
       path: ".",
-      sources: parsers.map { "\($0.path)/src/scanner.c" },
+      sources: [
+        "go_regex/src/parser.c", "go_regex/src/scanner.c",
+        "js_regex/src/parser.c", "js_regex/src/scanner.c",
+        "posix_ere/src/parser.c", "posix_ere/src/scanner.c",
+        "py_regex/src/parser.c", "py_regex/src/scanner.c",
+        "rs_regex/src/parser.c", "rs_regex/src/scanner.c",
+      ],
+      resources: [.copy("queries")],
       publicHeadersPath: "bindings/swift",
       cSettings: [.headerSearchPath("js_regex/src")]
-    )
-  ] + parserTargets + [
+    ),
     .testTarget(
       name: "TreeSitterRegexTests",
       dependencies: [
@@ -51,7 +38,7 @@ let package = Package(
       ],
       path: "test/swift",
       exclude: testFiles.filter { $0.hasSuffix(".js") }
-    )
+    ),
   ],
   cLanguageStandard: .c17
 )

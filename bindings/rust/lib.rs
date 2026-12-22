@@ -13,32 +13,32 @@ pub const LANGUAGE_GO_REGEX: LanguageFn =
 pub const NODE_TYPES_GO_REGEX: &str =
   include_str!("../../go_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_GO_REGEX: &str =
-  include_str!("../../go_regex/queries/highlights.scm");
+  include_str!("../../queries/go_regex/highlights.scm");
 
 pub const LANGUAGE_JS_REGEX: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_js_regex) };
 pub const NODE_TYPES_JS_REGEX: &str =
   include_str!("../../js_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_JS_REGEX: &str =
-  include_str!("../../js_regex/queries/highlights.scm");
+  include_str!("../../queries/js_regex/highlights.scm");
 
 pub const LANGUAGE_POSIX_ERE: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_posix_ere) };
 pub const NODE_TYPES_POSIX_ERE: &str =
   include_str!("../../posix_ere/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_POSIX_ERE: &str =
-  include_str!("../../posix_ere/queries/highlights.scm");
+  include_str!("../../queries/posix_ere/highlights.scm");
 
 pub const LANGUAGE_PY_REGEX: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_py_regex) };
 pub const NODE_TYPES_PY_REGEX: &str =
   include_str!("../../py_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_PY_REGEX: &str =
-  include_str!("../../py_regex/queries/highlights.scm");
+  include_str!("../../queries/py_regex/highlights.scm");
 
 pub const LANGUAGE_RS_REGEX: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_rs_regex) };
 pub const NODE_TYPES_RS_REGEX: &str =
   include_str!("../../rs_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_RS_REGEX: &str =
-  include_str!("../../rs_regex/queries/highlights.scm");
+  include_str!("../../queries/rs_regex/highlights.scm");
