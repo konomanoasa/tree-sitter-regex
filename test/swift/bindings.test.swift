@@ -4,33 +4,12 @@ import TreeSitterRegex
 import XCTest
 
 final class TreeSitterRegexTests: XCTestCase {
-  func testGoRegexHighlightsStringRegexp() throws {
-    try checkHighlights(
-      Language(language: tree_sitter_go_regex()), source: "(?P<name>\\Q.\\E+)",
-      resources: "TreeSitterGoRegexParser", rootType: "pattern",
-      capture: "string.regexp", ranges: [NSRange(location: 11, length: 1)])
-  }
-
   func testJsRegexHighlightsStringRegexp() throws {
     try checkHighlights(
       Language(language: tree_sitter_js_regex()),
       source: "(?<name>a+)\\k<name>", resources: "TreeSitterJsRegexParser",
       rootType: "pattern", capture: "string.regexp",
       ranges: [NSRange(location: 8, length: 1)])
-  }
-
-  func testPcre2HighlightsStringRegexp() throws {
-    try checkHighlights(
-      Language(language: tree_sitter_pcre2()), source: "(?<name>a+)\\k<name>",
-      resources: "TreeSitterPcre2Parser", rootType: "pattern",
-      capture: "string.regexp", ranges: [NSRange(location: 8, length: 1)])
-  }
-
-  func testPosixBreHighlightsStringRegexp() throws {
-    try checkHighlights(
-      Language(language: tree_sitter_posix_bre()), source: "\\(a\\)\\1",
-      resources: "TreeSitterPosixBreParser", rootType: "basic_reg_exp",
-      capture: "string.regexp", ranges: [NSRange(location: 2, length: 1)])
   }
 
   func testPosixEreHighlightsStringRegexp() throws {
@@ -59,17 +38,6 @@ final class TreeSitterRegexTests: XCTestCase {
       ranges: [
         NSRange(location: 5, length: 1), NSRange(location: 7, length: 1),
         NSRange(location: 12, length: 1),
-      ])
-  }
-
-  func testSwiftRegexHighlightsLabel() throws {
-    try checkHighlights(
-      Language(language: tree_sitter_swift_regex()),
-      source: "(?<n>\\u{65 301}+)\\k<n>",
-      resources: "TreeSitterSwiftRegexParser", rootType: "pattern",
-      capture: "label",
-      ranges: [
-        NSRange(location: 3, length: 1), NSRange(location: 20, length: 1),
       ])
   }
 

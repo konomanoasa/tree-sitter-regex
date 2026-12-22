@@ -2,17 +2,6 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
-      "name": "go_regex",
-      "title": "Go regexp",
-      "scope": "source.go.regex",
-      "path": "go_regex",
-      "highlights": "go_regex/queries/highlights.scm",
-      "external-files": [
-        "common/scanner.h",
-        "go_regex/src/tokens.h"
-      ]
-    },
-    {
       "name": "js_regex",
       "title": "ECMAScript regex pattern body",
       "scope": "source.js.regex",
@@ -27,41 +16,12 @@
       ]
     },
     {
-      "name": "pcre2",
-      "title": "PCRE2",
-      "scope": "source.pcre2",
-      "path": "pcre2",
-      "highlights": "pcre2/queries/highlights.scm",
-      "external-files": [
-        "common/scanner.h",
-        "pcre2/src/tokens.h",
-        "unicode/characters.js",
-        "unicode/properties.json",
-        "unicode/ranges.js"
-      ]
-    },
-    {
-      "name": "posix_bre",
-      "title": "POSIX BRE",
-      "scope": "source.posix.bre",
-      "path": "posix_bre",
-      "highlights": "posix_bre/queries/highlights.scm",
-      "external-files": [
-        "common/posix/grammar.js",
-        "common/posix/scanner.h",
-        "common/scanner.h",
-        "posix_bre/src/tokens.h"
-      ]
-    },
-    {
       "name": "posix_ere",
       "title": "POSIX ERE",
       "scope": "source.posix.ere",
       "path": "posix_ere",
       "highlights": "posix_ere/queries/highlights.scm",
       "external-files": [
-        "common/posix/grammar.js",
-        "common/posix/scanner.h",
         "common/scanner.h",
         "posix_ere/src/tokens.h"
       ]
@@ -86,20 +46,6 @@
       "external-files": [
         "common/scanner.h",
         "rs_regex/src/tokens.h",
-        "unicode/characters.js",
-        "unicode/properties.json",
-        "unicode/ranges.js"
-      ]
-    },
-    {
-      "name": "swift_regex",
-      "title": "Swift Regex",
-      "scope": "source.swift.regex",
-      "path": "swift_regex",
-      "highlights": "swift_regex/queries/highlights.scm",
-      "external-files": [
-        "common/scanner.h",
-        "swift_regex/src/tokens.h",
         "unicode/characters.js",
         "unicode/properties.json",
         "unicode/ranges.js"

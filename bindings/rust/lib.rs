@@ -1,22 +1,11 @@
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
-  fn tree_sitter_go_regex() -> *const ();
   fn tree_sitter_js_regex() -> *const ();
-  fn tree_sitter_pcre2() -> *const ();
-  fn tree_sitter_posix_bre() -> *const ();
   fn tree_sitter_posix_ere() -> *const ();
   fn tree_sitter_py_regex() -> *const ();
   fn tree_sitter_rs_regex() -> *const ();
-  fn tree_sitter_swift_regex() -> *const ();
 }
-
-pub const LANGUAGE_GO_REGEX: LanguageFn =
-  unsafe { LanguageFn::from_raw(tree_sitter_go_regex) };
-pub const NODE_TYPES_GO_REGEX: &str =
-  include_str!("../../go_regex/src/node-types.json");
-pub const HIGHLIGHTS_QUERY_GO_REGEX: &str =
-  include_str!("../../go_regex/queries/highlights.scm");
 
 pub const LANGUAGE_JS_REGEX: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_js_regex) };
@@ -24,20 +13,6 @@ pub const NODE_TYPES_JS_REGEX: &str =
   include_str!("../../js_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_JS_REGEX: &str =
   include_str!("../../js_regex/queries/highlights.scm");
-
-pub const LANGUAGE_PCRE2: LanguageFn =
-  unsafe { LanguageFn::from_raw(tree_sitter_pcre2) };
-pub const NODE_TYPES_PCRE2: &str =
-  include_str!("../../pcre2/src/node-types.json");
-pub const HIGHLIGHTS_QUERY_PCRE2: &str =
-  include_str!("../../pcre2/queries/highlights.scm");
-
-pub const LANGUAGE_POSIX_BRE: LanguageFn =
-  unsafe { LanguageFn::from_raw(tree_sitter_posix_bre) };
-pub const NODE_TYPES_POSIX_BRE: &str =
-  include_str!("../../posix_bre/src/node-types.json");
-pub const HIGHLIGHTS_QUERY_POSIX_BRE: &str =
-  include_str!("../../posix_bre/queries/highlights.scm");
 
 pub const LANGUAGE_POSIX_ERE: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_posix_ere) };
@@ -59,10 +34,3 @@ pub const NODE_TYPES_RS_REGEX: &str =
   include_str!("../../rs_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_RS_REGEX: &str =
   include_str!("../../rs_regex/queries/highlights.scm");
-
-pub const LANGUAGE_SWIFT_REGEX: LanguageFn =
-  unsafe { LanguageFn::from_raw(tree_sitter_swift_regex) };
-pub const NODE_TYPES_SWIFT_REGEX: &str =
-  include_str!("../../swift_regex/src/node-types.json");
-pub const HIGHLIGHTS_QUERY_SWIFT_REGEX: &str =
-  include_str!("../../swift_regex/queries/highlights.scm");

@@ -6,8 +6,6 @@ import { after, before } from "node:test";
 import { createTreeSitter, grammars } from "../../scripts/tree-sitter.js";
 import { parseCst, sourceEndPoint } from "./cst.js";
 
-const guaranteedPcre2ScopeDepth = 1_000;
-
 const commandTimeoutMs = 60_000;
 const cstOutputLimitBytes = 16 * 1024 * 1024;
 const summaryTimeoutMicros = 10_000_000;
@@ -104,8 +102,6 @@ function parseFile(path, language, edits = []) {
 
 const pyRegexGrammar = grammars.find(({ name }) => name === "py_regex");
 
-const posixGrammars = grammars.filter(({ name }) => name.startsWith("posix_"));
-
 function parse(grammar, source, edits = []) {
   const path = join(cache, "pattern.txt");
   writeFileSync(path, source);
@@ -161,11 +157,9 @@ function parseSummary(grammar, source, timeoutMicros = summaryTimeoutMicros) {
 export {
   applyEdits,
   cache,
-  guaranteedPcre2ScopeDepth,
   parse,
   parseFile,
   parseSummary,
-  posixGrammars,
   pyRegexGrammar,
   runParse,
 };

@@ -36,16 +36,7 @@ If:
     - common/scanner\.h
 CompileFlags:
   Add:
-    - -I../go_regex/src
-
----
-If:
-  PathMatch:
-    - common/posix/scanner\.h
-CompileFlags:
-  Add:
-    - -DPOSIX_REGEX_MODE=0
-    - -I../../posix_bre/src
+    - -I../js_regex/src
 
 ---
 If:
@@ -63,7 +54,7 @@ If:
     - bindings/go/.*scanner\.c
 CompileFlags:
   Add:
-    - -I../../go_regex/src
+    - -I../../js_regex/src
     - -ferror-limit=0
 
 ---

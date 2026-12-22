@@ -69,7 +69,6 @@
   "<!"
 ] @operator
 
-; Anchoring avoids a pending match per open group.
 (atomic_group
   .
   ">" @operator)

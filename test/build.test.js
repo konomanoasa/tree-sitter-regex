@@ -67,19 +67,15 @@ test("grammar names, scopes, paths and file types match the supported languages"
       ],
     ),
     [
-      ["go_regex", "source.go.regex", "go_regex", undefined],
       ["js_regex", "source.js.regex", "js_regex", undefined],
-      ["pcre2", "source.pcre2", "pcre2", undefined],
-      ["posix_bre", "source.posix.bre", "posix_bre", undefined],
       ["posix_ere", "source.posix.ere", "posix_ere", undefined],
       ["py_regex", "source.py.regex", "py_regex", undefined],
       ["rs_regex", "source.rs.regex", "rs_regex", undefined],
-      ["swift_regex", "source.swift.regex", "swift_regex", undefined],
     ],
   );
 });
 
-const { ID_Start, ID_Continue } = data.languages.js_regex.properties;
+const { ID_Start, ID_Continue } = data.properties;
 const start = new RegExp(`^${characterClass(ID_Start)}$`, "u");
 
 const continuation = new RegExp(`^${characterClass(ID_Continue)}$`, "u");

@@ -9,8 +9,6 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { go_regex, swift_regex } from "@konomanoasa/tree-sitter-regex";
-import Parser from "tree-sitter";
 import {
   createTreeSitter,
   grammars,
@@ -143,8 +141,6 @@ const captureNames = [
   "character.special",
   "comment",
   "keyword.modifier",
-  "keyword",
-  "string",
   "label",
   "number",
   "operator",
@@ -187,353 +183,10 @@ function assertCommand(arguments_) {
   return result.stdout;
 }
 
-test("go_regex: standalone CRs have no capture while CRs inside escapes retain the leaf capture", () => {
-  const parser = new Parser();
-  parser.setLanguage(go_regex);
-  const source = "a\r+\\r\\\rd\\x4\r1";
-  const root = parser.parse(source).rootNode;
-  assert.equal(root.hasError, false);
-  const query = new Parser.Query(go_regex, go_regex.HIGHLIGHTS_QUERY);
-  assert.deepEqual(
-    query
-      .captures(root)
-      .map(({ name, node }) => [node.startIndex, node.endIndex, name]),
-    [
-      [0, 1, "string.regexp"],
-      [2, 3, "operator"],
-      [3, 5, "string.escape"],
-      [5, 8, "character.special"],
-      [8, 10, "string.escape"],
-      [10, 13, "string.escape"],
-    ],
-  );
-});
-
-test("swift_regex: wildcards, script run kinds and start option names capture their leaves", () => {
-  const parser = new Parser();
-  parser.setLanguage(swift_regex);
-  const source = "(*UTF)(*LIMIT_DEPTH=1).(*sr:a)";
-  const root = parser.parse(source).rootNode;
-  assert.equal(root.hasError, false);
-  const query = new Parser.Query(swift_regex, swift_regex.HIGHLIGHTS_QUERY);
-  assert.deepEqual(
-    query
-      .captures(root)
-      .filter(({ node }) =>
-        ["UTF", "LIMIT_DEPTH", ".", "sr"].includes(node.text),
-      )
-      .map(({ name, node }) => [
-        node.startIndex,
-        node.endIndex,
-        node.childCount,
-        name,
-      ]),
-    [
-      [2, 5, 0, "keyword.modifier"],
-      [8, 19, 0, "keyword.modifier"],
-      [22, 23, 0, "character.special"],
-      [25, 27, 0, "keyword"],
-    ],
-  );
-});
-
-test("swift_regex: each backtracking directive name is a single keyword leaf", () => {
-  const parser = new Parser();
-  parser.setLanguage(swift_regex);
-  const source =
-    "(*MARK:tag)(*ACCEPT)(*FAIL)(*F)(*COMMIT)(*PRUNE:tag)(*SKIP)(*THEN)(*:tag)";
-  const root = parser.parse(source).rootNode;
-  assert.equal(root.hasError, false);
-  const query = new Parser.Query(swift_regex, swift_regex.HIGHLIGHTS_QUERY);
-  const keywords = query
-    .captures(root)
-    .filter(({ name }) => name === "keyword");
-  assert.deepEqual(
-    keywords.map(({ node }) => node.text),
-    ["MARK", "ACCEPT", "FAIL", "F", "COMMIT", "PRUNE", "SKIP", "THEN"],
-  );
-  for (const { node } of keywords) {
-    assert.equal(node.parent?.type, "backtracking_directive", node.text);
-    assert.equal(node.type, "directive_name", node.text);
-    assert.equal(node.isNamed, true, node.text);
-    assert.equal(node.childCount, 0, node.text);
-  }
-});
-
 const finalCaptureCases = [
   {
-    name: "a match reset is an operator only outside quoted text",
-    languages: ["swift_regex", "pcre2"],
-    source: String.raw`\K\Q\K\E`,
-    captures: [
-      [0, 2, "operator"],
-      [2, 4, "punctuation.special"],
-      [4, 6, "string.regexp"],
-      [6, 8, "punctuation.special"],
-    ],
-  },
-  {
-    name: "recursion keywords, reference numbers and levels have distinct roles",
-    languages: ["swift_regex"],
-    source: "(?(R1)a)(?(-2+3)b)",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 4, "keyword"],
-      [4, 5, "string.special.symbol"],
-      [5, 6, "punctuation.bracket"],
-      [6, 7, "string.regexp"],
-      [7, 9, "punctuation.bracket"],
-      [9, 10, "punctuation.special"],
-      [10, 11, "punctuation.bracket"],
-      [11, 12, "operator"],
-      [12, 13, "string.special.symbol"],
-      [13, 14, "operator"],
-      [14, 15, "number"],
-      [15, 16, "punctuation.bracket"],
-      [16, 17, "string.regexp"],
-      [17, 18, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "a version comparison separates the keyword, operator and decimal components",
-    languages: ["swift_regex"],
-    source: "(?(VERSION>=1.2)a)",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 10, "keyword"],
-      [10, 12, "operator"],
-      [12, 13, "number"],
-      [13, 14, "punctuation.delimiter"],
-      [14, 15, "number"],
-      [15, 16, "punctuation.bracket"],
-      [16, 17, "string.regexp"],
-      [17, 18, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "absent separators and callout directions depend on their owner",
-    languages: ["swift_regex"],
-    source: "(?~|a|b)(?{c}[t]>)",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 4, "punctuation.special"],
-      [4, 5, "string.regexp"],
-      [5, 6, "punctuation.delimiter"],
-      [6, 7, "string.regexp"],
-      [7, 9, "punctuation.bracket"],
-      [9, 10, "punctuation.special"],
-      [10, 11, "punctuation.bracket"],
-      [11, 12, "string"],
-      [12, 14, "punctuation.bracket"],
-      [14, 15, "label"],
-      [15, 16, "punctuation.bracket"],
-      [16, 17, "operator"],
-      [17, 18, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "text segment options, class backspace and property values retain their classifications",
-    languages: ["swift_regex"],
-    source: String.raw`(?y{g})[\b]\p{sc=L}`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "keyword.modifier"],
-      [3, 4, "punctuation.bracket"],
-      [4, 5, "keyword.modifier"],
-      [5, 8, "punctuation.bracket"],
-      [8, 10, "string.escape"],
-      [10, 11, "punctuation.bracket"],
-      [11, 13, "character.special"],
-      [13, 14, "punctuation.bracket"],
-      [14, 16, "character.special"],
-      [16, 17, "punctuation.delimiter"],
-      [17, 18, "character.special"],
-      [18, 19, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "multiline layout preserves quoted spaces and line comments",
-    languages: ["swift_regex"],
-    source: "\n a \\Q# \\E # note\n",
-    captures: [
-      [2, 3, "string.regexp"],
-      [4, 6, "punctuation.special"],
-      [6, 8, "string.regexp"],
-      [8, 10, "punctuation.special"],
-      [11, 17, "comment"],
-    ],
-  },
-  {
-    name: "group operators, names and references retain their separate ranges",
-    languages: ["swift_regex"],
-    source: String.raw`(?<n>é+)(?=b)\k<n>\1`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 4, "label"],
-      [4, 5, "punctuation.bracket"],
-      [5, 8, "string.regexp"],
-      [8, 9, "operator"],
-      [9, 11, "punctuation.bracket"],
-      [11, 12, "punctuation.special"],
-      [12, 13, "operator"],
-      [13, 14, "string.regexp"],
-      [14, 15, "punctuation.bracket"],
-      [15, 17, "punctuation.special"],
-      [17, 18, "punctuation.bracket"],
-      [18, 19, "label"],
-      [19, 20, "punctuation.bracket"],
-      [20, 22, "string.special.symbol"],
-    ],
-  },
-  {
-    name: "control escapes stop at the target backslash unless the prefixes combine",
-    languages: ["swift_regex"],
-    source: String.raw`\c\M-a\M-\C-a`,
-    captures: [
-      [0, 3, "string.escape"],
-      [3, 6, "string.regexp"],
-      [6, 13, "string.escape"],
-    ],
-  },
-  {
-    name: "only the first caret in a POSIX property is a negation operator",
-    languages: ["swift_regex"],
-    source: String.raw`\p{^L}[:^^L:]`,
-    captures: [
-      [0, 2, "character.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 5, "character.special"],
-      [5, 7, "punctuation.bracket"],
-      [7, 8, "punctuation.delimiter"],
-      [8, 9, "operator"],
-      [9, 11, "character.special"],
-      [11, 12, "punctuation.delimiter"],
-      [12, 13, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "class operations and counted repetitions keep delimiters separate",
-    languages: ["swift_regex"],
-    source: String.raw`[a-z&&[^\d]]{,3}+`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "string.regexp"],
-      [2, 3, "operator"],
-      [3, 4, "string.regexp"],
-      [4, 6, "operator"],
-      [6, 7, "punctuation.bracket"],
-      [7, 8, "operator"],
-      [8, 10, "character.special"],
-      [10, 13, "punctuation.bracket"],
-      [13, 14, "punctuation.delimiter"],
-      [14, 15, "number"],
-      [15, 16, "punctuation.bracket"],
-      [16, 17, "operator"],
-    ],
-  },
-  {
-    name: "extended mode keeps scalar digits and ignores interstitial whitespace",
-    languages: ["swift_regex"],
-    source: String.raw`(?x)\u{65 301} (?#hi)`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "keyword.modifier"],
-      [3, 4, "punctuation.bracket"],
-      [4, 6, "string.escape"],
-      [6, 7, "punctuation.bracket"],
-      [7, 9, "string.escape"],
-      [10, 13, "string.escape"],
-      [13, 14, "punctuation.bracket"],
-      [15, 16, "punctuation.bracket"],
-      [16, 17, "punctuation.special"],
-      [17, 20, "comment"],
-      [20, 21, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "names, flags and quantifiers keep their roles across a quoted plus",
-    languages: ["go_regex"],
-    source: String.raw`(?P<n>(?i-m:\Q+\E+)){1,2}?`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 3, "punctuation.special"],
-      [3, 4, "punctuation.bracket"],
-      [4, 5, "label"],
-      [5, 7, "punctuation.bracket"],
-      [7, 8, "punctuation.special"],
-      [8, 9, "keyword.modifier"],
-      [9, 10, "operator"],
-      [10, 11, "keyword.modifier"],
-      [11, 12, "punctuation.delimiter"],
-      [12, 14, "punctuation.special"],
-      [14, 15, "string.regexp"],
-      [15, 17, "punctuation.special"],
-      [17, 18, "operator"],
-      [18, 21, "punctuation.bracket"],
-      [21, 22, "number"],
-      [22, 23, "punctuation.delimiter"],
-      [23, 24, "number"],
-      [24, 25, "punctuation.bracket"],
-      [25, 26, "operator"],
-    ],
-  },
-  {
-    name: "ranges, literal hyphens and class negations use separate captures",
-    languages: ["go_regex"],
-    source: String.raw`[a-z-][[:^digit:]]\p{^Greek}`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "string.regexp"],
-      [2, 3, "operator"],
-      [3, 5, "string.regexp"],
-      [5, 8, "punctuation.bracket"],
-      [8, 9, "punctuation.delimiter"],
-      [9, 10, "operator"],
-      [10, 15, "character.special"],
-      [15, 16, "punctuation.delimiter"],
-      [16, 18, "punctuation.bracket"],
-      [18, 20, "character.special"],
-      [20, 21, "punctuation.bracket"],
-      [21, 22, "operator"],
-      [22, 27, "character.special"],
-      [27, 28, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "control, hexadecimal and octal escapes retain both markers and digits",
-    languages: ["go_regex"],
-    source: String.raw`\r\d\x{41}\077`,
-    captures: [
-      [0, 2, "string.escape"],
-      [2, 4, "character.special"],
-      [4, 6, "string.escape"],
-      [6, 7, "punctuation.bracket"],
-      [7, 9, "string.escape"],
-      [9, 10, "punctuation.bracket"],
-      [10, 14, "string.escape"],
-    ],
-  },
-  {
-    name: "boundaries and anchors surround wildcard and property captures",
-    languages: ["go_regex"],
-    source: String.raw`^\b.\PZ\z$`,
-    captures: [
-      [0, 3, "operator"],
-      [3, 7, "character.special"],
-      [7, 10, "operator"],
-    ],
-  },
-  {
     name: "a property separator is distinct from its name and value",
-    languages: ["rs_regex", "pcre2"],
+    languages: ["rs_regex"],
     source: "\\p{Script=Greek}",
     captures: [
       [0, 2, "character.special"],
@@ -628,242 +281,6 @@ const finalCaptureCases = [
     ],
   },
   {
-    name: "PCRE2 UTF8 is one option name before a Unicode literal",
-    languages: ["pcre2"],
-    source: "(*UTF8)é",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 6, "keyword.modifier"],
-      [6, 7, "punctuation.bracket"],
-      [7, 9, "string.regexp"],
-    ],
-  },
-  {
-    name: "PCRE2 option and verb introducers differ from repetition and value separators",
-    languages: ["pcre2"],
-    source: "(*UTF)(*LIMIT_MATCH=2)(*ACCEPT)*(*F)",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 5, "keyword.modifier"],
-      [5, 7, "punctuation.bracket"],
-      [7, 8, "punctuation.special"],
-      [8, 19, "keyword.modifier"],
-      [19, 20, "punctuation.delimiter"],
-      [20, 21, "number"],
-      [21, 23, "punctuation.bracket"],
-      [23, 24, "punctuation.special"],
-      [24, 30, "keyword"],
-      [30, 31, "punctuation.bracket"],
-      [31, 32, "operator"],
-      [32, 33, "punctuation.bracket"],
-      [33, 34, "punctuation.special"],
-      [34, 35, "keyword"],
-      [35, 36, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "PCRE2 R condition names are labels while explicit recursion uses keywords",
-    languages: ["pcre2"],
-    source: "(?(R)a)(?R)(?(R&x)b)",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 4, "label"],
-      [4, 5, "punctuation.bracket"],
-      [5, 6, "string.regexp"],
-      [6, 8, "punctuation.bracket"],
-      [8, 9, "punctuation.special"],
-      [9, 10, "keyword"],
-      [10, 12, "punctuation.bracket"],
-      [12, 13, "punctuation.special"],
-      [13, 14, "punctuation.bracket"],
-      [14, 15, "keyword"],
-      [15, 16, "operator"],
-      [16, 17, "label"],
-      [17, 18, "punctuation.bracket"],
-      [18, 19, "string.regexp"],
-      [19, 20, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "PCRE2 DEFINE and VERSION are keywords and version equality is an operator",
-    languages: ["pcre2"],
-    source: "(?(DEFINE)a)(?(VERSION=10)b)",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 9, "keyword"],
-      [9, 10, "punctuation.bracket"],
-      [10, 11, "string.regexp"],
-      [11, 13, "punctuation.bracket"],
-      [13, 14, "punctuation.special"],
-      [14, 15, "punctuation.bracket"],
-      [15, 22, "keyword"],
-      [22, 23, "operator"],
-      [23, 25, "number"],
-      [25, 26, "punctuation.bracket"],
-      [26, 27, "string.regexp"],
-      [27, 28, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "PCRE2 version separators differ from wildcard and literal dots",
-    languages: ["pcre2"],
-    source: "(?(VERSION>=10.50).|[.])",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 10, "keyword"],
-      [10, 12, "operator"],
-      [12, 14, "number"],
-      [14, 15, "punctuation.delimiter"],
-      [15, 17, "number"],
-      [17, 18, "punctuation.bracket"],
-      [18, 19, "character.special"],
-      [19, 20, "operator"],
-      [20, 21, "punctuation.bracket"],
-      [21, 22, "string.regexp"],
-      [22, 24, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "PCRE2 quantified escapes and boundaries leave property negation padding uncolored",
-    languages: ["pcre2"],
-    source: String.raw`\N{2}\p{_- ^Lu}[[:<:]]*`,
-    captures: [
-      [0, 2, "character.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 4, "number"],
-      [4, 5, "punctuation.bracket"],
-      [5, 7, "character.special"],
-      [7, 8, "punctuation.bracket"],
-      [11, 12, "operator"],
-      [12, 14, "character.special"],
-      [14, 15, "punctuation.bracket"],
-      [15, 23, "operator"],
-    ],
-  },
-  {
-    name: "PCRE2 class escapes are literals and Unicode escape padding is uncolored",
-    languages: ["pcre2"],
-    source: String.raw`[\g\k\N{U+ }]`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 7, "string.escape"],
-      [7, 8, "punctuation.bracket"],
-      [8, 10, "string.escape"],
-      [11, 13, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "PCRE2 x after xx restores literal class whitespace highlighting",
-    languages: ["pcre2"],
-    source: "(?xx)(?x)[a b]",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 4, "keyword.modifier"],
-      [4, 6, "punctuation.bracket"],
-      [6, 7, "punctuation.special"],
-      [7, 8, "keyword.modifier"],
-      [8, 10, "punctuation.bracket"],
-      [10, 13, "string.regexp"],
-      [13, 14, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "PCRE2 names and quote markers retain their leaf captures",
-    languages: ["pcre2"],
-    source: String.raw`(?<x>a)\k<x>\Q+\E`,
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 3, "punctuation.bracket"],
-      [3, 4, "label"],
-      [4, 5, "punctuation.bracket"],
-      [5, 6, "string.regexp"],
-      [6, 7, "punctuation.bracket"],
-      [7, 9, "punctuation.special"],
-      [9, 10, "punctuation.bracket"],
-      [10, 11, "label"],
-      [11, 12, "punctuation.bracket"],
-      [12, 14, "punctuation.special"],
-      [14, 15, "string.regexp"],
-      [15, 17, "punctuation.special"],
-    ],
-  },
-  {
-    name: "PCRE2 extended layout leaves whitespace uncolored",
-    languages: ["pcre2"],
-    source: "(?xx)[a b] #z\n",
-    captures: [
-      [0, 1, "punctuation.bracket"],
-      [1, 2, "punctuation.special"],
-      [2, 4, "keyword.modifier"],
-      [4, 6, "punctuation.bracket"],
-      [6, 7, "string.regexp"],
-      [8, 9, "string.regexp"],
-      [9, 10, "punctuation.bracket"],
-      [11, 13, "comment"],
-    ],
-  },
-  {
-    name: "PCRE2 anchors stay operators beside callout string delimiters",
-    languages: ["pcre2"],
-    source: "^a.$(?C$x$)",
-    captures: [
-      [0, 1, "operator"],
-      [1, 2, "string.regexp"],
-      [2, 3, "character.special"],
-      [3, 4, "operator"],
-      [4, 5, "punctuation.bracket"],
-      [5, 7, "punctuation.special"],
-      [7, 8, "punctuation.bracket"],
-      [8, 9, "string"],
-      [9, 11, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "PCRE2 comment group markers stay comments beside callout delimiters",
-    languages: ["pcre2"],
-    source: "a(?#c)(?C#d#)",
-    captures: [
-      [0, 1, "string.regexp"],
-      [1, 2, "punctuation.bracket"],
-      [2, 3, "punctuation.special"],
-      [3, 5, "comment"],
-      [5, 6, "punctuation.bracket"],
-      [6, 7, "punctuation.bracket"],
-      [7, 9, "punctuation.special"],
-      [9, 10, "punctuation.bracket"],
-      [10, 11, "string"],
-      [11, 13, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "PCRE2 alphabetic group stars are introducers while the non-atomic star is an operator",
-    languages: ["pcre2"],
-    source: ".(?*a)(*napla:b)",
-    captures: [
-      [0, 1, "character.special"],
-      [1, 2, "punctuation.bracket"],
-      [2, 3, "punctuation.special"],
-      [3, 4, "operator"],
-      [4, 5, "string.regexp"],
-      [5, 7, "punctuation.bracket"],
-      [7, 8, "punctuation.special"],
-      [8, 13, "keyword"],
-      [13, 14, "punctuation.delimiter"],
-      [14, 15, "string.regexp"],
-      [15, 16, "punctuation.bracket"],
-    ],
-  },
-  {
     name: "HTML-sensitive Unicode literals retain source bytes and captures",
     languages: grammars.map(({ name }) => name),
     source: `é😀<&>"'`,
@@ -874,13 +291,13 @@ const finalCaptureCases = [
     name: "empty patterns have no captures",
     languages: grammars
       .map(({ name }) => name)
-      .filter((name) => !name.startsWith("posix_")),
+      .filter((name) => name !== "posix_ere"),
     source: "",
     captures: [],
   },
   {
     name: "an empty regular expression has no captures",
-    languages: ["posix_bre", "posix_ere"],
+    languages: ["posix_ere"],
     source: "",
     captures: [],
     valid: false,
@@ -1572,7 +989,7 @@ const finalCaptureCases = [
   },
   {
     name: "bracket expressions separate literal hyphens from the range operator",
-    languages: ["posix_bre", "posix_ere"],
+    languages: ["posix_ere"],
     source: "[^]a-z-]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1586,7 +1003,7 @@ const finalCaptureCases = [
   },
   {
     name: "compound bracket elements keep their delimiters and payload roles",
-    languages: ["posix_bre", "posix_ere"],
+    languages: ["posix_ere"],
     source: "[[.ch.][=a=][:alpha:]]",
     captures: [
       [0, 2, "punctuation.bracket"],
@@ -1605,57 +1022,6 @@ const finalCaptureCases = [
     ],
   },
   {
-    name: "expression operators differ from quoted literals and the wildcard",
-    languages: ["posix_bre"],
-    source: String.raw`^a.$\|b*c\+d\?$`,
-    captures: [
-      [0, 1, "operator"],
-      [1, 2, "string.regexp"],
-      [2, 3, "character.special"],
-      [3, 4, "string.regexp"],
-      [4, 6, "string.escape"],
-      [6, 7, "string.regexp"],
-      [7, 8, "operator"],
-      [8, 9, "string.regexp"],
-      [9, 11, "string.escape"],
-      [11, 12, "string.regexp"],
-      [12, 14, "string.escape"],
-      [14, 15, "operator"],
-    ],
-  },
-  {
-    name: "quoted characters are escapes",
-    languages: ["posix_bre"],
-    source: String.raw`\?\+\|\^\.\\`,
-    captures: [[0, 12, "string.escape"]],
-  },
-  {
-    name: "interval counts keep distinct roles",
-    languages: ["posix_bre"],
-    source: String.raw`a\{1,2\}`,
-    captures: [
-      [0, 1, "string.regexp"],
-      [1, 3, "punctuation.bracket"],
-      [3, 4, "number"],
-      [4, 5, "punctuation.delimiter"],
-      [5, 6, "number"],
-      [6, 8, "punctuation.bracket"],
-    ],
-  },
-  {
-    name: "subexpressions own their delimiters and back-references are symbols",
-    languages: ["posix_bre"],
-    source: String.raw`\(a\)\12`,
-    captures: [
-      [0, 2, "punctuation.bracket"],
-      [2, 3, "string.regexp"],
-      [3, 5, "punctuation.bracket"],
-      [5, 6, "string.special.symbol"],
-      [6, 7, "string.special.symbol"],
-      [7, 8, "string.regexp"],
-    ],
-  },
-  {
     name: "an unmatched closer retains its literal capture after a group",
     languages: ["posix_ere"],
     source: "(a))",
@@ -1668,7 +1034,7 @@ const finalCaptureCases = [
   },
   {
     name: "an opening bracket range endpoint retains its literal capture",
-    languages: ["posix_bre", "posix_ere"],
+    languages: ["posix_ere"],
     source: "[a-[]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1680,7 +1046,7 @@ const finalCaptureCases = [
   },
   {
     name: "a collating symbol meta character retains its element capture",
-    languages: ["posix_bre", "posix_ere"],
+    languages: ["posix_ere"],
     source: "[[.].]]",
     captures: [
       [0, 2, "punctuation.bracket"],

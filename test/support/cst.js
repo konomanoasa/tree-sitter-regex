@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
 
 const rootNodes = {
-  go_regex: "pattern",
   js_regex: "pattern",
-  pcre2: "pattern",
-  posix_bre: "basic_reg_exp",
   posix_ere: "extended_reg_exp",
   py_regex: "pattern",
   rs_regex: "pattern",
-  swift_regex: "pattern",
 };
 
 function sourceEndPoint(source) {

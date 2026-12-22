@@ -129,18 +129,13 @@ for (const build of windows ? ["CMake"] : ["CMake", "Make"]) {
       ),
     );
     assert.deepEqual(run(binary, highlights, directory).trim().split(/\r?\n/), [
-      "go_regex: captured .",
       "js_regex: captured a",
-      "pcre2: captured a",
-      "posix_bre: captured a",
       "posix_ere: captured a",
       "posix_ere: captured b",
       "py_regex: captured a",
       "rs_regex: captured a",
       "rs_regex: captured z",
       "rs_regex: captured b",
-      "swift_regex: captured n",
-      "swift_regex: captured n",
     ]);
   });
 }

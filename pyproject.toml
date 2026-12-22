@@ -28,37 +28,25 @@ build-backend = "setuptools.build_meta"
 include-package-data = false
 packages = [
     "tree_sitter_regex",
-    "tree_sitter_regex.queries_go_regex",
     "tree_sitter_regex.queries_js_regex",
-    "tree_sitter_regex.queries_pcre2",
-    "tree_sitter_regex.queries_posix_bre",
     "tree_sitter_regex.queries_posix_ere",
     "tree_sitter_regex.queries_py_regex",
     "tree_sitter_regex.queries_rs_regex",
-    "tree_sitter_regex.queries_swift_regex",
 ]
 
 [tool.setuptools.package-dir]
 tree_sitter_regex = "bindings/python"
-"tree_sitter_regex.queries_go_regex" = "go_regex/queries"
 "tree_sitter_regex.queries_js_regex" = "js_regex/queries"
-"tree_sitter_regex.queries_pcre2" = "pcre2/queries"
-"tree_sitter_regex.queries_posix_bre" = "posix_bre/queries"
 "tree_sitter_regex.queries_posix_ere" = "posix_ere/queries"
 "tree_sitter_regex.queries_py_regex" = "py_regex/queries"
 "tree_sitter_regex.queries_rs_regex" = "rs_regex/queries"
-"tree_sitter_regex.queries_swift_regex" = "swift_regex/queries"
 
 [tool.setuptools.package-data]
 tree_sitter_regex = ["*.pyi", "py.typed"]
-"tree_sitter_regex.queries_go_regex" = ["*.scm"]
 "tree_sitter_regex.queries_js_regex" = ["*.scm"]
-"tree_sitter_regex.queries_pcre2" = ["*.scm"]
-"tree_sitter_regex.queries_posix_bre" = ["*.scm"]
 "tree_sitter_regex.queries_posix_ere" = ["*.scm"]
 "tree_sitter_regex.queries_py_regex" = ["*.scm"]
 "tree_sitter_regex.queries_rs_regex" = ["*.scm"]
-"tree_sitter_regex.queries_swift_regex" = ["*.scm"]
 
 [tool.poe]
 executor.type = "simple"
@@ -90,24 +78,11 @@ cache-keys = [
     { file = "LICENSE-UNICODE" },
     { file = "README.md" },
     { file = "bindings/python/*" },
-    { file = "common/posix/scanner.h" },
     { file = "common/scanner.h" },
-    { file = "go_regex/queries/*.scm" },
-    { file = "go_regex/src/*.c" },
-    { file = "go_regex/src/*.h" },
-    { file = "go_regex/src/tree_sitter/*.h" },
     { file = "js_regex/queries/*.scm" },
     { file = "js_regex/src/*.c" },
     { file = "js_regex/src/*.h" },
     { file = "js_regex/src/tree_sitter/*.h" },
-    { file = "pcre2/queries/*.scm" },
-    { file = "pcre2/src/*.c" },
-    { file = "pcre2/src/*.h" },
-    { file = "pcre2/src/tree_sitter/*.h" },
-    { file = "posix_bre/queries/*.scm" },
-    { file = "posix_bre/src/*.c" },
-    { file = "posix_bre/src/*.h" },
-    { file = "posix_bre/src/tree_sitter/*.h" },
     { file = "posix_ere/queries/*.scm" },
     { file = "posix_ere/src/*.c" },
     { file = "posix_ere/src/*.h" },
@@ -122,8 +97,4 @@ cache-keys = [
     { file = "rs_regex/src/*.h" },
     { file = "rs_regex/src/tree_sitter/*.h" },
     { file = "setup.py" },
-    { file = "swift_regex/queries/*.scm" },
-    { file = "swift_regex/src/*.c" },
-    { file = "swift_regex/src/*.h" },
-    { file = "swift_regex/src/tree_sitter/*.h" },
 ]

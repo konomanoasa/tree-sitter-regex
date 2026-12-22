@@ -11,13 +11,9 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  pcre2NameDigits,
-  pcre2NameStart,
   rustNameLetters,
   rustNameNumbers,
   rustWhiteSpace,
-  swiftCanonicalMappings,
-  swiftCharacterRanges,
 } from "../unicode/characters.js";
 import { rangeRows } from "../unicode/ranges.js";
 
@@ -164,17 +160,6 @@ export function tokenName({ name }) {
 }
 
 function scannerRanges(name) {
-  if (name === "pcre2")
-    return [
-      "static const TSCharacterRange name_start[] = {",
-      ...rangeRows(pcre2NameStart),
-      "};",
-      "",
-      "static const TSCharacterRange name_digits[] = {",
-      ...rangeRows(pcre2NameDigits),
-      "};",
-      "",
-    ];
   if (name === "rs_regex")
     return [
       "static const TSCharacterRange name_letters[] = {",
@@ -187,23 +172,6 @@ function scannerRanges(name) {
       "",
       "static const struct { int lo, hi; } whitespace_ranges[] = {",
       ...rangeRows(rustWhiteSpace),
-      "};",
-      "",
-    ];
-  if (name === "swift_regex")
-    return [
-      ...swiftCharacterRanges.flatMap(([key, ranges]) => [
-        `static const TSCharacterRange ${key.toLowerCase()}[] = {`,
-        ...rangeRows(ranges),
-        "};",
-        "",
-      ]),
-      "typedef struct { int32_t scalar; uint8_t order; int32_t first, second; } CanonicalMapping;",
-      "static const CanonicalMapping canonical_mappings[] = {",
-      ...swiftCanonicalMappings.map(
-        ([scalar, order, first = 0, second = 0]) =>
-          `  {0x${scalar.toString(16)}, ${order}, 0x${first.toString(16)}, 0x${second.toString(16)}},`,
-      ),
       "};",
       "",
     ];

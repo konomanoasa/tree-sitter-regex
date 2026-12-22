@@ -13,14 +13,6 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, isAbsolute, join } from "node:path";
 import { grammars, packageName, root, tokenName } from "./tree-sitter.js";
 
-const scannerKinds = {
-  go_regex: "GO_REGEX_SCANNER",
-  js_regex: "JS_REGEX_SCANNER",
-  pcre2: "PCRE2_SCANNER",
-  py_regex: "PY_REGEX_SCANNER",
-  rs_regex: "RS_REGEX_SCANNER",
-  swift_regex: "SWIFT_REGEX_SCANNER",
-};
 const commandTimeoutMs = 60_000;
 const diagnosticTimeoutMs = 180_000;
 const commandOutputLimitBytes = 64 * 1024 * 1024;
@@ -35,21 +27,13 @@ const variants = grammars.map((grammar) => {
   const headers = grammar.externalFiles
     .filter((file) => file.endsWith(".h") && !file.endsWith("/tokens.h"))
     .map((file) => join(root, file));
-  const definitions = [
-    ...readFileSync(source, "utf8").matchAll(
-      /^#define ([A-Za-z_][A-Za-z0-9_]*) ([^ \t\r\n]+)$/gm,
-    ),
-  ].map(([, name, value]) => `-D${name}=${value}`);
   return {
     name: grammar.name,
     includeDirectory,
     source,
     headers,
     contractArguments: [
-      ...definitions,
-      ...(scannerKinds[grammar.name]
-        ? [`-D${scannerKinds[grammar.name]}`]
-        : []),
+      `-D${grammar.name.toUpperCase()}_SCANNER`,
       `-DREGEX_SCANNER_SOURCE="${source.replaceAll("\\", "/")}"`,
     ],
     reuseAllocator: [source, ...headers].some((file) =>
@@ -255,22 +239,10 @@ function main(args) {
   const sources = [
     ...new Set([
       "bindings/c/tree_sitter/tree-sitter-regex.h",
-      "bindings/go/go_regex_parser.c",
-      "bindings/go/go_regex_scanner.c",
-      "bindings/go/js_regex_parser.c",
-      "bindings/go/js_regex_scanner.c",
-      "bindings/go/pcre2_parser.c",
-      "bindings/go/pcre2_scanner.c",
-      "bindings/go/posix_bre_parser.c",
-      "bindings/go/posix_bre_scanner.c",
-      "bindings/go/posix_ere_parser.c",
-      "bindings/go/posix_ere_scanner.c",
-      "bindings/go/py_regex_parser.c",
-      "bindings/go/py_regex_scanner.c",
-      "bindings/go/rs_regex_parser.c",
-      "bindings/go/rs_regex_scanner.c",
-      "bindings/go/swift_regex_parser.c",
-      "bindings/go/swift_regex_scanner.c",
+      ...variants.flatMap(({ name }) => [
+        `bindings/go/${name}_parser.c`,
+        `bindings/go/${name}_scanner.c`,
+      ]),
       "bindings/swift/regex.h",
 
       ...variants.flatMap((variant) => variant.headers),

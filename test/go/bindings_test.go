@@ -17,14 +17,10 @@ func TestLanguagesParseRegularExpressions(t *testing.T) {
 		kind     string
 		text     string
 	}{
-		{"go_regex", sitter.NewLanguage(grammar.LanguageGoRegex()), `(?P<name>\Q.\E+)`, "pattern", 9, "quote_start", `\Q`},
 		{"js_regex", sitter.NewLanguage(grammar.LanguageJsRegex()), `(?<name>a+)\k<name>`, "pattern", 14, "identifier_text", "name"},
-		{"pcre2", sitter.NewLanguage(grammar.LanguagePcre2()), `(?<name>a+)\k<name>`, "pattern", 14, "group_name", "name"},
-		{"posix_bre", sitter.NewLanguage(grammar.LanguagePosixBre()), `\(a\)\1`, "basic_reg_exp", 6, "group_number", "1"},
 		{"posix_ere", sitter.NewLanguage(grammar.LanguagePosixEre()), "(a|b)+", "extended_reg_exp", 3, "ordinary_character", "b"},
 		{"py_regex", sitter.NewLanguage(grammar.LanguagePyRegex()), "(?P<name>a+)(?P=name)", "pattern", 16, "group_name", "name"},
 		{"rs_regex", sitter.NewLanguage(grammar.LanguageRsRegex()), "(?x:[a-z&&[^b]]+)", "pattern", 2, "flag_set", "x"},
-		{"swift_regex", sitter.NewLanguage(grammar.LanguageSwiftRegex()), `(?<n>\u{65 301}+)\k<n>`, "pattern", 11, "hexadecimal_digits", "301"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			parser := sitter.NewParser()

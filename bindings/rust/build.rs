@@ -8,16 +8,12 @@ fn main() {
   }
 
   let grammars = [
-    ("go_regex/src", "tree-sitter-go-regex"),
     ("js_regex/src", "tree-sitter-js-regex"),
-    ("pcre2/src", "tree-sitter-pcre2"),
-    ("posix_bre/src", "tree-sitter-posix-bre"),
     ("posix_ere/src", "tree-sitter-posix-ere"),
     ("py_regex/src", "tree-sitter-py-regex"),
     ("rs_regex/src", "tree-sitter-rs-regex"),
-    ("swift_regex/src", "tree-sitter-swift-regex"),
   ];
-  let headers = ["common/posix/scanner.h", "common/scanner.h"];
+  let headers = ["common/scanner.h"];
   for path in grammars
     .iter()
     .map(|&(directory, _)| directory)

@@ -56,15 +56,11 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
       "README.md",
       "bindings/python",
       "common",
-      "go_regex",
       "js_regex",
-      "pcre2",
-      "posix_bre",
       "posix_ere",
       "py_regex",
       "pyproject.toml",
       "rs_regex",
-      "swift_regex",
       "setup.py",
     ]) {
       cpSync(join(root, path), join(source, path), { recursive: true });

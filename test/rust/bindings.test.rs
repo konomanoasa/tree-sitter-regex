@@ -34,18 +34,6 @@ fn assert_binding(
 }
 
 #[test]
-fn go_regex_parses_a_pattern_and_highlights_a_literal() {
-  assert_binding(
-    "go_regex",
-    grammar::LANGUAGE_GO_REGEX.into(),
-    grammar::NODE_TYPES_GO_REGEX,
-    grammar::HIGHLIGHTS_QUERY_GO_REGEX,
-    r"(?P<name>\Q.\E+)",
-    "pattern",
-  );
-}
-
-#[test]
 fn js_regex_parses_a_pattern_and_highlights_a_literal() {
   assert_binding(
     "js_regex",
@@ -54,30 +42,6 @@ fn js_regex_parses_a_pattern_and_highlights_a_literal() {
     grammar::HIGHLIGHTS_QUERY_JS_REGEX,
     r"(?<name>a+)\k<name>",
     "pattern",
-  );
-}
-
-#[test]
-fn pcre2_parses_a_pattern_and_highlights_a_literal() {
-  assert_binding(
-    "pcre2",
-    grammar::LANGUAGE_PCRE2.into(),
-    grammar::NODE_TYPES_PCRE2,
-    grammar::HIGHLIGHTS_QUERY_PCRE2,
-    r"(?<name>a+)\k<name>",
-    "pattern",
-  );
-}
-
-#[test]
-fn posix_bre_parses_a_pattern_and_highlights_a_literal() {
-  assert_binding(
-    "posix_bre",
-    grammar::LANGUAGE_POSIX_BRE.into(),
-    grammar::NODE_TYPES_POSIX_BRE,
-    grammar::HIGHLIGHTS_QUERY_POSIX_BRE,
-    r"\(a\)\1",
-    "basic_reg_exp",
   );
 }
 
@@ -113,18 +77,6 @@ fn rs_regex_parses_a_pattern_and_highlights_a_literal() {
     grammar::NODE_TYPES_RS_REGEX,
     grammar::HIGHLIGHTS_QUERY_RS_REGEX,
     "(?x:[a-z&&[^b]]+)",
-    "pattern",
-  );
-}
-
-#[test]
-fn swift_regex_parses_a_pattern_and_highlights_a_literal() {
-  assert_binding(
-    "swift_regex",
-    grammar::LANGUAGE_SWIFT_REGEX.into(),
-    grammar::NODE_TYPES_SWIFT_REGEX,
-    grammar::HIGHLIGHTS_QUERY_SWIFT_REGEX,
-    r"(?<n>\u{65 301}+)\k<n>",
     "pattern",
   );
 }

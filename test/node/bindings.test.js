@@ -1,41 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  go_regex,
   js_regex,
-  pcre2,
-  posix_bre,
   posix_ere,
   py_regex,
   rs_regex,
-  swift_regex,
 } from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 
 const cases = [
   {
-    name: "go_regex",
-    language: go_regex,
-    source: String.raw`(?P<name>\Q.\E+)`,
-    rootType: "pattern",
-  },
-  {
     name: "js_regex",
     language: js_regex,
     source: String.raw`(?<name>a+)\k<name>`,
     rootType: "pattern",
-  },
-  {
-    name: "pcre2",
-    language: pcre2,
-    source: String.raw`(?<name>a+)\k<name>`,
-    rootType: "pattern",
-  },
-  {
-    name: "posix_bre",
-    language: posix_bre,
-    source: String.raw`\(a\)\1`,
-    rootType: "basic_reg_exp",
   },
   {
     name: "posix_ere",
@@ -53,12 +31,6 @@ const cases = [
     name: "rs_regex",
     language: rs_regex,
     source: "(?x:[a-z&&[^b]]+)",
-    rootType: "pattern",
-  },
-  {
-    name: "swift_regex",
-    language: swift_regex,
-    source: String.raw`(?<n>\u{65 301}+)\k<n>`,
     rootType: "pattern",
   },
 ];

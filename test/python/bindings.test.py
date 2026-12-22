@@ -10,32 +10,11 @@ class BindingsTest(unittest.TestCase):
     def test_languages_parse_source_and_packaged_queries_capture_literals(self):
         for name, factory, highlights, source, root in [
             (
-                "go_regex",
-                grammar.language_go_regex,
-                grammar.HIGHLIGHTS_QUERY_GO_REGEX,
-                rb"(?P<name>\Q.\E+)",
-                "pattern",
-            ),
-            (
                 "js_regex",
                 grammar.language_js_regex,
                 grammar.HIGHLIGHTS_QUERY_JS_REGEX,
                 b"(?<name>a+)\\k<name>",
                 "pattern",
-            ),
-            (
-                "pcre2",
-                grammar.language_pcre2,
-                grammar.HIGHLIGHTS_QUERY_PCRE2,
-                b"(?<name>a+)\\k<name>",
-                "pattern",
-            ),
-            (
-                "posix_bre",
-                grammar.language_posix_bre,
-                grammar.HIGHLIGHTS_QUERY_POSIX_BRE,
-                b"\\(a\\)\\1",
-                "basic_reg_exp",
             ),
             (
                 "posix_ere",
@@ -56,13 +35,6 @@ class BindingsTest(unittest.TestCase):
                 grammar.language_rs_regex,
                 grammar.HIGHLIGHTS_QUERY_RS_REGEX,
                 b"(?x:[a-z&&[^b]]+)",
-                "pattern",
-            ),
-            (
-                "swift_regex",
-                grammar.language_swift_regex,
-                grammar.HIGHLIGHTS_QUERY_SWIFT_REGEX,
-                rb"(?<n>\u{65 301}+)\k<n>",
                 "pattern",
             ),
         ]:
