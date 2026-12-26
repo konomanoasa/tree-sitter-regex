@@ -1,5 +1,17 @@
 cmake_minimum_required(VERSION 3.21)
 
+option(TREE_SITTER_BUILD_C_TEST "Build the C binding test" OFF)
+if(TREE_SITTER_BUILD_C_TEST)
+  if(NOT DEFINED ENV{VCPKG_ROOT})
+    message(FATAL_ERROR "Set VCPKG_ROOT to build the C binding test.")
+  endif()
+  set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
+  set(VCPKG_INSTALLED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg_installed" CACHE PATH "Local vcpkg packages")
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type")
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+  set(BUILD_SHARED_LIBS OFF)
+endif()
+
 file(READ tree-sitter.json manifest)
 string(JSON VERSION GET "${manifest}" metadata version)
 string(JSON DESCRIPTION GET "${manifest}" metadata description)
@@ -57,11 +69,33 @@ configure_file(bindings/c/tree-sitter-regex.pc.in tree-sitter-regex.pc @ONLY)
 install(TARGETS tree-sitter-regex)
 install(FILES bindings/c/tree_sitter/tree-sitter-regex.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/tree_sitter")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tree-sitter-regex.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+set(highlights "")
 foreach(grammar IN LISTS grammars)
-  install(FILES queries/${grammar}/highlights.scm DESTINATION "${CMAKE_INSTALL_DATADIR}/tree-sitter/queries/${grammar}")
+  set(query "${CMAKE_CURRENT_SOURCE_DIR}/queries/${grammar}/highlights.scm")
+  list(APPEND highlights "${query}")
+  install(FILES "${query}" DESTINATION "${CMAKE_INSTALL_DATADIR}/tree-sitter/queries/${grammar}")
 endforeach()
 
 add_custom_target(ts-test
   COMMAND node scripts/tree-sitter.js test-corpus --rebuild
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 )
+
+if(TREE_SITTER_BUILD_C_TEST)
+  set(runtime "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
+  find_package(unofficial-tree-sitter CONFIG REQUIRED PATHS "${runtime}" NO_DEFAULT_PATH)
+  add_executable(regex-binding-test test/c/bindings.test.c)
+  target_compile_options(regex-binding-test PRIVATE -UNDEBUG)
+  target_link_libraries(regex-binding-test PRIVATE
+    tree-sitter-regex
+    unofficial::tree-sitter::tree-sitter
+  )
+  set_target_properties(regex-binding-test PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+  )
+  enable_testing()
+  add_test(NAME regex-binding COMMAND regex-binding-test ${highlights})
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/runtime-prefix.txt" "${runtime}\n")
+endif()
