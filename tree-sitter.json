@@ -64,7 +64,7 @@
     }
   ],
   "metadata": {
-    "version": "0.19.2",
+    "version": "0.19.3",
     "description": "Tree-sitter grammars for regex.",
     "license": "MIT",
     "links": {

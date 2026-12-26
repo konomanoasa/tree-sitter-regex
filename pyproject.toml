@@ -1,6 +1,6 @@
 [project]
 name = "konomanoasa-tree-sitter-regex"
-version = "0.19.2"
+version = "0.19.3"
 description = "Tree-sitter grammars for regex."
 readme = "README.md"
 license = "MIT"
