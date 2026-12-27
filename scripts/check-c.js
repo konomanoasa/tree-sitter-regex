@@ -1,106 +1,18 @@
-import { spawnSync } from "node:child_process";
-import {
-  accessSync,
-  constants,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, isAbsolute, join } from "node:path";
-import { grammars, packageName, root, tokenName } from "./tree-sitter.js";
-
-const commandTimeoutMs = 60_000;
-const diagnosticTimeoutMs = 180_000;
-const commandOutputLimitBytes = 64 * 1024 * 1024;
+import { join } from "node:path";
+import {
+  configureClangd,
+  diagnosticTimeoutMs,
+  goSources,
+  llvmCommands,
+  run,
+  scannerContract,
+  variants,
+} from "./configure-clangd.js";
+import { packageName, tokenName } from "./tree-sitter.js";
 
 const warnings = ["-Wall", "-Wextra", "-Werror", "-pedantic"];
-const scannerContract = join(root, "test", "scanner.test.c");
-
-const variants = grammars.map((grammar) => {
-  const includeDirectory = join(root, grammar.path, "src");
-  const source = join(includeDirectory, "scanner.c");
-  const headers = grammar.externalFiles
-    .filter((file) => file.endsWith(".h") && !file.endsWith("/tokens.h"))
-    .map((file) => join(root, file));
-  return {
-    name: grammar.name,
-    includeDirectory,
-    source,
-    headers,
-    contractArguments: [
-      `-D${grammar.name.toUpperCase()}_SCANNER`,
-      `-DREGEX_SCANNER_SOURCE="${source.replaceAll("\\", "/")}"`,
-    ],
-    reuseAllocator: [source, ...headers].some((file) =>
-      readFileSync(file, "utf8").includes('"tree_sitter/alloc.h"'),
-    ),
-  };
-});
-
-function run(command, args, options = {}) {
-  const result = spawnSync(command, args, {
-    cwd: root,
-    encoding: "utf8",
-    timeout: commandTimeoutMs,
-    killSignal: "SIGKILL",
-    maxBuffer: commandOutputLimitBytes,
-    stdio: "inherit",
-    ...options,
-  });
-  if (result.error) {
-    throw new Error(`${command} ${args.join(" ")}: ${result.error.message}`, {
-      cause: result.error,
-    });
-  }
-  if (result.status !== 0) {
-    const diagnostics = (result.stderr || result.stdout || "").trim();
-    const outcome = result.signal
-      ? `terminated by ${result.signal}`
-      : `failed with status ${result.status}`;
-    throw new Error(
-      `${command} ${args.join(" ")} ${outcome}${diagnostics ? `\n${diagnostics}` : ""}`,
-    );
-  }
-  return result;
-}
-
-function executableCandidates(name) {
-  if (process.platform !== "win32") return [name];
-  const extensions = (process.env.PATHEXT ?? ".EXE;.CMD;.BAT")
-    .split(";")
-    .filter(Boolean)
-    .map((extension) => extension.toLowerCase());
-  if (extensions.some((extension) => name.toLowerCase().endsWith(extension)))
-    return [name];
-  return [name, ...extensions.map((extension) => name + extension)];
-}
-
-function isExecutable(path) {
-  try {
-    accessSync(path, constants.X_OK);
-    return statSync(path).isFile();
-  } catch {
-    return false;
-  }
-}
-
-function findExecutable(name, directories) {
-  if (isAbsolute(name) || name.includes("/") || name.includes("\\")) {
-    if (isExecutable(name)) return name;
-    throw new Error(`Cannot execute ${name}.`);
-  }
-  for (const directory of directories) {
-    for (const candidate of executableCandidates(name)) {
-      const path = join(directory, candidate);
-      if (isExecutable(path)) return path;
-    }
-  }
-  throw new Error(`Cannot find ${name} on PATH.`);
-}
 
 function versionMajor(command) {
   const version = run(command, ["--version"], { stdio: "pipe" }).stdout;
@@ -108,45 +20,6 @@ function versionMajor(command) {
   if (match === null)
     throw new Error(`Cannot determine the version of ${command}.`);
   return Number(match[1]);
-}
-
-function llvmCommands() {
-  const directories = (process.env.PATH ?? "").split(delimiter);
-  const clangFormat = findExecutable(
-    process.env.CLANG_FORMAT ?? "clang-format",
-    directories,
-  );
-  const directory = dirname(realpathSync(clangFormat));
-  return {
-    clang: findExecutable(
-      process.env.CLANG ?? "clang",
-      process.env.CLANG === undefined ? [directory] : directories,
-    ),
-    clangd: findExecutable(
-      process.env.CLANGD ?? "clangd",
-      process.env.CLANGD === undefined ? [directory] : directories,
-    ),
-    clangFormat,
-  };
-}
-
-export function configureCBinding() {
-  const directory = join(root, ".cmake-build");
-  run(
-    "cmake",
-    [
-      "-S",
-      root,
-      "-B",
-      directory,
-      "-DTREE_SITTER_BUILD_C_TEST=ON",
-      ...(process.platform === "win32"
-        ? ["-G", "Ninja", `-DCMAKE_C_COMPILER=${process.env.CC ?? "clang"}`]
-        : []),
-    ],
-    { timeout: diagnosticTimeoutMs },
-  );
-  return directory;
 }
 
 function checkExternalTokenOrder(clang, directory, src) {
@@ -172,7 +45,7 @@ function checkExternalTokenOrder(clang, directory, src) {
 }
 
 function checkDiagnostics(clang, clangd, sources) {
-  configureCBinding();
+  configureClangd(clang);
   for (const source of sources) {
     run(clangd, ["--log=error", "--tweaks=", `--check=${source}`], {
       timeout: diagnosticTimeoutMs,
@@ -236,12 +109,10 @@ function main(args) {
   const sources = [
     ...new Set([
       "bindings/c/tree_sitter/tree-sitter-regex.h",
-      ...variants.flatMap(({ name }) => [
-        `bindings/go/${name}_parser.c`,
-        `bindings/go/${name}_scanner.c`,
-      ]),
+      ...goSources,
+      "bindings/node/binding.cc",
+      "bindings/python/binding.c",
       "bindings/swift/regex.h",
-
       ...variants.flatMap((variant) => variant.headers),
       ...variants.map((variant) => variant.source),
       "test/c/bindings.test.c",
@@ -249,16 +120,7 @@ function main(args) {
     ]),
   ];
   const testing = ["--test", "--sanitize"].includes(args[0]);
-  const { clang, clangd, clangFormat } = testing
-    ? {
-        clang: findExecutable(
-          process.env.CC ?? "clang",
-          (process.env.PATH ?? "").split(delimiter),
-        ),
-        clangd: "",
-        clangFormat: "",
-      }
-    : llvmCommands();
+  const { clang, clangd, clangFormat } = llvmCommands(testing);
   if (
     !testing &&
     new Set([clang, clangd, clangFormat].map(versionMajor)).size !== 1
