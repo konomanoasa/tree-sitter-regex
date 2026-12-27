@@ -85,10 +85,14 @@ static MockLexer make_lexer(const char *source, size_t length) {
 
 #include REGEX_SCANNER_SOURCE
 
-#if defined(GO_REGEX_SCANNER)
+#if defined(EL_REGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_el_regex_external_scanner_##suffix
+#elif defined(GO_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_go_regex_external_scanner_##suffix
 #elif defined(JS_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_js_regex_external_scanner_##suffix
+#elif defined(PCRE2_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_pcre2_external_scanner_##suffix
 #elif defined(POSIX_ERE_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_posix_ere_external_scanner_##suffix
 #elif defined(RS_REGEX_SCANNER)
@@ -146,6 +150,8 @@ static void test_disabled_and_blocked_recovery_scans_preserve_state(void) {
 #if defined(JS_REGEX_SCANNER)
   *(Scanner *)scanner =
     (Scanner){.capture_count = 2, .has_named_capture = true};
+#elif defined(PCRE2_SCANNER)
+  ((Scanner *)scanner)->can_recover_pattern = false;
 #endif
   bool valid_symbols[TOKEN_COUNT] = {false};
   assert_scans_decline(scanner, valid_symbols);
@@ -156,10 +162,12 @@ static void test_disabled_and_blocked_recovery_scans_preserve_state(void) {
   REGEX_SCANNER(destroy)(scanner);
 }
 
-#if defined(JS_REGEX_SCANNER)
+#if defined(JS_REGEX_SCANNER) || defined(PCRE2_SCANNER)
 static void test_unallocated_payload_declines_without_state(void) {
   void *scanner = REGEX_SCANNER(create)();
+#if defined(JS_REGEX_SCANNER)
   ((Scanner *)scanner)->capture_count = 1;
+#endif
   char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
   unsigned length = serialize_state(scanner, buffer);
   assert(length > 0);
@@ -191,7 +199,9 @@ static void test_stateless_lifecycle_and_serialization(void) {
 }
 #endif
 
-#if defined(GO_REGEX_SCANNER) || defined(JS_REGEX_SCANNER)
+#if defined(EL_REGEX_SCANNER) || \
+  defined(GO_REGEX_SCANNER) || \
+  defined(JS_REGEX_SCANNER)
 static void check_token_bytes(
   void *scanner,
   const char *source,
@@ -218,6 +228,42 @@ static void check_token(
   size_t end
 ) {
   check_token_bytes(scanner, source, strlen(source), token, accepted, end);
+}
+#endif
+
+#if defined(EL_REGEX_SCANNER)
+static void test_emacs_contextual_token_boundaries(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  check_token(scanner, "$", END_ANCHOR, true, 1);
+  check_token(scanner, "$\\|a", END_ANCHOR, true, 1);
+  check_token(scanner, "$a", END_ANCHOR, false, 0);
+  check_token(scanner, "\\(?2:", SPECIAL_GROUP_OPEN, true, 2);
+  check_token(scanner, "\\(a", SPECIAL_GROUP_OPEN, false, 0);
+  check_token(scanner, "\\{,02\\}", LITERAL_INTERVAL_OPEN, true, 2);
+  check_token(scanner, "\\{,x\\}", LITERAL_INTERVAL_OPEN, false, 0);
+  check_token(scanner, "-]", RANGE_OPERATOR, false, 0);
+  check_token_bytes(scanner, "\\\0", 2, ESCAPED_CHARACTER, true, 2);
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_emacs_class_closer_lookahead_survives_restoration(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  bool valid[TOKEN_COUNT] = {[CLASS_OPEN] = true, [CLASS_LITERAL_OPEN] = true};
+  MockLexer first = make_lexer("[:a[:b]", 7);
+  assert(REGEX_SCANNER(scan)(scanner, &first.lexer, valid));
+  assert(first.lexer.result_symbol == CLASS_LITERAL_OPEN);
+  assert(first.mark == 1 && first.offset == first.length);
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  unsigned length = serialize_state(scanner, buffer);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  MockLexer named = make_lexer("[:word:]", 8);
+  assert(REGEX_SCANNER(scan)(scanner, &named.lexer, valid));
+  assert(named.lexer.result_symbol == CLASS_OPEN && named.mark == 1);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  MockLexer next = make_lexer("[:b]", 4);
+  assert(REGEX_SCANNER(scan)(scanner, &next.lexer, valid));
+  assert(next.lexer.result_symbol == CLASS_LITERAL_OPEN && next.offset == 1);
+  REGEX_SCANNER(destroy)(scanner);
 }
 #endif
 
@@ -399,6 +445,338 @@ static void test_identifier_unicode_tokens(void) {
   check_token(&scanner, "\\uDC00", UNICODE_PAIR_SEPARATOR, true, 2);
 }
 
+#elif defined(PCRE2_SCANNER)
+static bool scan_pcre2(void *scanner, const char *source, TSSymbol token) {
+  MockLexer mock = make_lexer(source, strlen(source));
+  bool valid[TOKEN_COUNT] = {false};
+  valid[token] = true;
+  bool emitted = REGEX_SCANNER(scan)(scanner, &mock.lexer, valid);
+  if (emitted) assert(mock.lexer.result_symbol == token);
+  return emitted;
+}
+
+static void check_pcre2_recovery(
+  void *scanner,
+  const char *source,
+  TSSymbol token,
+  size_t end
+) {
+  bool valid[TOKEN_COUNT];
+  for (unsigned i = 0; i < TOKEN_COUNT; i++) valid[i] = true;
+  if (token == ERROR_SENTINEL) {
+    assert_scan_declines(scanner, valid, source, strlen(source));
+    return;
+  }
+  MockLexer mock = make_lexer(source, strlen(source));
+  assert(REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
+  assert(mock.lexer.result_symbol == token);
+  assert((mock.mark == SIZE_MAX ? mock.offset : mock.mark) == end);
+}
+
+static void test_pcre2_recovery_respects_serialized_lexical_context(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  void *restored = REGEX_SCANNER(create)();
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  const struct {
+    const char *source;
+    TSSymbol token;
+  } blocked[] = {
+    {"[", CLASS_OPEN},
+    {"(?<name>", SCOPE_OPEN},
+    {"(?#", ITEM_OPEN},
+    {"\\g<", G_PREFIX},
+    {"\\k<", K_PREFIX},
+    {"\\c)", CONTROL_PREFIX},
+    {"\\p{L}", PROPERTY_PREFIX},
+    {"{2}", QUANTIFIER_OPEN},
+  };
+  for (unsigned i = 0; i < COUNT(blocked); i++) {
+    REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+    assert(scan_pcre2(scanner, "(", CAPTURE_OPEN));
+    assert(scan_pcre2(scanner, "a", LITERAL_CHARACTER));
+    assert(scan_pcre2(scanner, blocked[i].source, blocked[i].token));
+    unsigned length = serialize_state(scanner, buffer);
+    REGEX_SCANNER(deserialize)(restored, buffer, length);
+    check_pcre2_recovery(restored, ")", ERROR_SENTINEL, 0);
+    check_pcre2_recovery(restored, "|", ERROR_SENTINEL, 0);
+    check_pcre2_recovery(restored, "x", ERROR_SENTINEL, 0);
+    check_pcre2_recovery(restored, " ", ERROR_SENTINEL, 0);
+    check_pcre2_recovery(restored, "*", ERROR_SENTINEL, 0);
+
+    bool valid[TOKEN_COUNT] = {false};
+    valid[PATTERN_CONTEXT] = true;
+    assert_scan_declines(restored, valid, "", 0);
+    MockLexer mock = make_lexer("*", 1);
+    assert(REGEX_SCANNER(scan)(restored, &mock.lexer, valid));
+    assert(mock.lexer.result_symbol == PATTERN_CONTEXT);
+    assert(mock.offset == 0);
+    assert_scan_declines(restored, valid, "*", 1);
+    ((Scanner *)scanner)->can_recover_pattern = true;
+    char expected[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+    unsigned expected_length = serialize_state(scanner, expected);
+    length = serialize_state(restored, buffer);
+    assert(length == expected_length);
+    assert(memcmp(buffer, expected, length) == 0);
+    REGEX_SCANNER(deserialize)(scanner, buffer, length);
+    check_pcre2_recovery(scanner, "|", PIPE, 1);
+    check_pcre2_recovery(scanner, ")", SCOPE_CLOSE, 1);
+  }
+
+  for (unsigned in_class = 0; in_class < 2; in_class++) {
+    REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+    assert(scan_pcre2(scanner, "(", CAPTURE_OPEN));
+    bool valid[TOKEN_COUNT] = {false};
+    valid[HEX_SHORT_PREFIX] = true;
+    valid[CLASS_CHARACTER] = in_class;
+    MockLexer mock = make_lexer("\\xG", 3);
+    assert(REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
+    assert(mock.lexer.result_symbol == HEX_SHORT_PREFIX);
+    assert(mock.mark == 2);
+    unsigned length = serialize_state(scanner, buffer);
+    REGEX_SCANNER(deserialize)(restored, buffer, length);
+    check_pcre2_recovery(
+      restored,
+      "G",
+      in_class ? ERROR_SENTINEL : LITERAL_CHARACTER,
+      1
+    );
+    check_pcre2_recovery(
+      restored,
+      "4",
+      in_class ? ERROR_SENTINEL : LITERAL_CHARACTER,
+      1
+    );
+    check_pcre2_recovery(restored, "|", in_class ? ERROR_SENTINEL : PIPE, 1);
+    check_pcre2_recovery(
+      restored,
+      ")",
+      in_class ? ERROR_SENTINEL : SCOPE_CLOSE,
+      1
+    );
+  }
+
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  assert(scan_pcre2(scanner, "(?|", SCOPE_OPEN));
+  assert(scan_pcre2(scanner, "nxx", ENABLE_FLAGS));
+  assert(scan_pcre2(scanner, "(?<name>", SCOPE_OPEN));
+  assert(scan_pcre2(scanner, "a", LITERAL_CHARACTER));
+  unsigned length = serialize_state(scanner, buffer);
+  REGEX_SCANNER(deserialize)(restored, buffer, length);
+  check_pcre2_recovery(restored, "\\j", ERROR_SENTINEL, 0);
+  check_pcre2_recovery(restored, "\\Q", QUOTE_START, 2);
+  length = serialize_state(restored, buffer);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  check_pcre2_recovery(scanner, ")", LITERAL_CHARACTER, 1);
+  check_pcre2_recovery(scanner, "|", LITERAL_CHARACTER, 1);
+  check_pcre2_recovery(scanner, "\\E", QUOTE_END, 2);
+  check_pcre2_recovery(scanner, ")", SCOPE_CLOSE, 1);
+  check_pcre2_recovery(scanner, "|", PIPE, 1);
+  assert(((Scanner *)scanner)->captures == 0);
+  assert(((Scanner *)scanner)->flags == (NO_CAPTURE | EXTENDED_MORE));
+  check_pcre2_recovery(scanner, ")", SCOPE_CLOSE, 1);
+  assert(((Scanner *)scanner)->captures == 1);
+  assert(((Scanner *)scanner)->flags == 0);
+  check_pcre2_recovery(scanner, ")", ERROR_SENTINEL, 0);
+  REGEX_SCANNER(destroy)(scanner);
+  REGEX_SCANNER(destroy)(restored);
+}
+
+static void test_pcre2_recovery_supplies_pattern_tokens(void) {
+  const struct {
+    const char *flags;
+    const char *source;
+    TSSymbol token;
+    size_t end;
+  } cases[] = {
+    {"", "xyz", LITERAL_CHARACTER, 1},
+    {"", "#text", LITERAL_CHARACTER, 1},
+    {"", " \t", LITERAL_CHARACTER, 1},
+    {"", "{text", LITERAL_CHARACTER, 1},
+    {"", "*a", QUANTIFIER_STAR, 1},
+    {"", "+a", QUANTIFIER_PLUS, 1},
+    {"", "?a", QUANTIFIER_QUESTION, 1},
+    {"xx", " \t\nabc", VERBOSE_WHITESPACE, 3},
+    {"x", "#text\nabc", COMMENT_MARKER, 1},
+  };
+  void *scanner = REGEX_SCANNER(create)();
+  void *restored = REGEX_SCANNER(create)();
+  for (unsigned i = 0; i < COUNT(cases); i++) {
+    REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+    if (*cases[i].flags)
+      assert(scan_pcre2(scanner, cases[i].flags, ENABLE_FLAGS));
+    assert(scan_pcre2(scanner, "a", LITERAL_CHARACTER));
+    char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+    unsigned length = serialize_state(scanner, buffer);
+    REGEX_SCANNER(deserialize)(restored, buffer, length);
+    check_pcre2_recovery(
+      restored,
+      cases[i].source,
+      cases[i].token,
+      cases[i].end
+    );
+    assert(scan_pcre2(scanner, cases[i].source, cases[i].token));
+    char expected[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+    unsigned expected_length = serialize_state(scanner, expected);
+    length = serialize_state(restored, buffer);
+    assert(length == expected_length);
+    assert(memcmp(buffer, expected, length) == 0);
+  }
+  check_pcre2_recovery(restored, "", ERROR_SENTINEL, 0);
+  check_pcre2_recovery(restored, "{2,3}", ERROR_SENTINEL, 0);
+  REGEX_SCANNER(destroy)(scanner);
+  REGEX_SCANNER(destroy)(restored);
+}
+
+static void test_pcre2_lookahead_preserves_escape_and_class_openers(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  bool valid[TOKEN_COUNT] = {
+    [CLASS_OPEN] = true,
+    [NAMED_UNICODE_PREFIX] = true
+  };
+  assert_scan_declines(scanner, valid, "[:a:]", 5);
+  valid[POSIX_OPEN] = true;
+  const struct {
+    const char *source;
+    TSSymbol token;
+    size_t end;
+  } cases[] = {
+    {"[:a:]", POSIX_OPEN, 1},
+    {"[:a]", CLASS_OPEN, 1},
+    {"\\N{U+ \t}", NAMED_UNICODE_PREFIX, 2},
+  };
+  for (unsigned i = 0; i < COUNT(cases); i++) {
+    MockLexer mock = make_lexer(cases[i].source, strlen(cases[i].source));
+    assert(REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
+    assert(mock.lexer.result_symbol == cases[i].token);
+    assert(mock.mark == cases[i].end);
+    assert(mock.offset == mock.length - 1);
+  }
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_pcre2_group_name_lookahead_stops_at_the_name_boundary(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  const bool valid[TOKEN_COUNT] = {[GROUP_NAME] = true};
+  static const struct {
+    const char *source;
+    size_t end;
+  } cases[] = {
+    {"1name", 0},
+    {"_a1>x", 3},
+    {"\xe9_1\xd7x>", 4},
+    {"a\xd7x\xd7x", 2},
+    {"a1", 2},
+  };
+  for (unsigned i = 0; i < COUNT(cases); i++) {
+    MockLexer mock = make_lexer(cases[i].source, strlen(cases[i].source));
+    assert(!REGEX_SCANNER(scan)(scanner, &mock.lexer, valid));
+    assert(mock.offset == cases[i].end);
+  }
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_pcre2_complete_state_roundtrip_and_reset(void) {
+  void *scanner = REGEX_SCANNER(create)();
+  void *restored = REGEX_SCANNER(create)();
+  assert(scan_pcre2(scanner, "(?|", SCOPE_OPEN));
+  assert(scan_pcre2(scanner, "nxx", ENABLE_FLAGS));
+  assert(scan_pcre2(scanner, "(?<name>", SCOPE_OPEN));
+  assert(scan_pcre2(scanner, "\\Q", QUOTE_START));
+  char before[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  char after[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  unsigned length = serialize_state(scanner, before);
+  REGEX_SCANNER(deserialize)(restored, before, length);
+  assert(serialize_state(restored, after) == length);
+  assert(memcmp(before, after, length) == 0);
+  bool disabled[TOKEN_COUNT] = {false};
+  assert_scans_decline(restored, disabled);
+  const bool closing[TOKEN_COUNT] = {[QUOTE_END] = true};
+  assert_scan_declines(restored, closing, "x", 1);
+  assert_scan_declines(restored, closing, "\\x", 2);
+  assert(scan_pcre2(restored, "\\E", QUOTE_END));
+  assert(scan_pcre2(restored, ")", SCOPE_CLOSE));
+  assert(scan_pcre2(restored, "|", PIPE));
+  assert(scan_pcre2(restored, ")", SCOPE_CLOSE));
+  REGEX_SCANNER(deserialize)(restored, NULL, 0);
+  assert(serialize_state(restored, after) == SERIAL_HEADER);
+  assert(!scan_pcre2(restored, ")", SCOPE_CLOSE));
+  assert(scan_pcre2(restored, "(", CAPTURE_OPEN));
+  REGEX_SCANNER(destroy)(scanner);
+  REGEX_SCANNER(destroy)(restored);
+}
+
+static void test_pcre2_scope_restoration_across_deep_plain_groups(void) {
+  Scanner *scanner = REGEX_SCANNER(create)();
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  const unsigned depth = 2000;
+  for (unsigned i = 0; i < depth; i++)
+    assert(scan_pcre2(scanner, "(", CAPTURE_OPEN));
+  assert(serialize_state(scanner, buffer) == SERIAL_HEADER);
+  assert(scan_pcre2(scanner, "(?|", SCOPE_OPEN));
+  assert(scan_pcre2(scanner, "(", CAPTURE_OPEN));
+  assert(scan_pcre2(scanner, ")", SCOPE_CLOSE));
+  assert(scan_pcre2(scanner, "n", ENABLE_FLAGS));
+  assert(scan_pcre2(scanner, "|", PIPE));
+  assert(scanner->captures == depth);
+  assert(scanner->flags == NO_CAPTURE);
+  for (unsigned i = 0; i < depth; i++)
+    assert(scan_pcre2(scanner, "(", NO_CAPTURE_OPEN));
+  assert(scan_pcre2(scanner, "xx", ENABLE_FLAGS));
+  unsigned length = serialize_state(scanner, buffer);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  assert(scanner->flags == (NO_CAPTURE | EXTENDED_MORE));
+  for (unsigned i = 0; i < depth; i++)
+    assert(scan_pcre2(scanner, ")", SCOPE_CLOSE));
+  assert(scanner->flags == NO_CAPTURE);
+  assert(scan_pcre2(scanner, ")", SCOPE_CLOSE));
+  assert(scanner->flags == 0);
+  assert(scanner->captures == depth + 1);
+  assert(scanner->plain_depth == depth);
+  assert(serialize_state(scanner, buffer) == SERIAL_HEADER);
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_pcre2_flag_changes_fill_the_last_scope_byte(void) {
+  Scanner *scanner = REGEX_SCANNER(create)();
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  const unsigned capacity = sizeof(scanner->scopes);
+  for (unsigned i = 0; i < capacity; i++) {
+    assert(scan_pcre2(scanner, "(?:", SCOPE_OPEN));
+    assert(scan_pcre2(scanner, "x", i % 2 ? DISABLE_FLAGS : ENABLE_FLAGS));
+  }
+  assert(serialize_state(scanner, buffer) == sizeof(buffer));
+  assert(scan_pcre2(scanner, "(?:", SCOPE_OPEN));
+  const bool change[TOKEN_COUNT] = {[DISABLE_FLAGS] = true};
+  assert_scan_declines(scanner, change, "x", 1);
+  assert(scan_pcre2(scanner, ")", SCOPE_CLOSE));
+  REGEX_SCANNER(deserialize)(scanner, buffer, sizeof(buffer));
+  for (unsigned i = capacity; i > 0; i--) {
+    assert(scanner->flags == (i % 2 ? EXTENDED : 0));
+    assert(scan_pcre2(scanner, ")", SCOPE_CLOSE));
+  }
+  assert(scanner->flags == 0);
+  REGEX_SCANNER(destroy)(scanner);
+}
+
+static void test_pcre2_full_scope_buffer_preserves_pending_restorations(void) {
+  Scanner *scanner = REGEX_SCANNER(create)();
+  char buffer[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
+  unsigned count = 0;
+  while (count < sizeof(buffer) && scan_pcre2(scanner, "(?|", SCOPE_OPEN))
+    count++;
+  assert(count == sizeof(scanner->scopes) / 3);
+  const bool open[TOKEN_COUNT] = {[SCOPE_OPEN] = true};
+  assert_scan_declines(scanner, open, "(?|", 3);
+  unsigned length = serialize_state(scanner, buffer);
+  REGEX_SCANNER(deserialize)(scanner, NULL, 0);
+  REGEX_SCANNER(deserialize)(scanner, buffer, length);
+  for (unsigned i = 0; i < count; i++)
+    assert(scan_pcre2(scanner, ")", SCOPE_CLOSE));
+  assert(!scan_pcre2(scanner, ")", SCOPE_CLOSE));
+  assert(serialize_state(scanner, buffer) == SERIAL_HEADER);
+  REGEX_SCANNER(destroy)(scanner);
+}
 #elif defined(POSIX_ERE_SCANNER)
 static void enable_compound_payload(bool *valid_symbols, bool collating) {
   if (collating) {
@@ -749,7 +1127,10 @@ static void test_reuse_allocator_contract(void) {
 
 int main(void) {
   test_disabled_and_blocked_recovery_scans_preserve_state();
-#if defined(JS_REGEX_SCANNER)
+#if defined(EL_REGEX_SCANNER)
+  test_emacs_contextual_token_boundaries();
+  test_emacs_class_closer_lookahead_survives_restoration();
+#elif defined(JS_REGEX_SCANNER)
   test_unallocated_payload_declines_without_state();
   test_serialization_and_reset();
   test_capture_context_and_failed_scan();
@@ -760,6 +1141,16 @@ int main(void) {
   test_go_missing_ascii_closer_is_scanned_once();
   test_go_flag_setting_ends_before_the_body();
   test_go_count_lookahead_and_quote_state();
+#elif defined(PCRE2_SCANNER)
+  test_unallocated_payload_declines_without_state();
+  test_pcre2_recovery_respects_serialized_lexical_context();
+  test_pcre2_recovery_supplies_pattern_tokens();
+  test_pcre2_lookahead_preserves_escape_and_class_openers();
+  test_pcre2_group_name_lookahead_stops_at_the_name_boundary();
+  test_pcre2_complete_state_roundtrip_and_reset();
+  test_pcre2_scope_restoration_across_deep_plain_groups();
+  test_pcre2_flag_changes_fill_the_last_scope_byte();
+  test_pcre2_full_scope_buffer_preserves_pending_restorations();
 #elif defined(POSIX_ERE_SCANNER)
   test_stateless_lifecycle_and_serialization();
   test_compound_payloads_end_at_their_closer_or_the_input_end();

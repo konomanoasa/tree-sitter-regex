@@ -3,8 +3,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  el_regex,
   go_regex,
   js_regex,
+  pcre2,
   posix_ere,
   py_regex,
   rs_regex,
@@ -15,7 +17,7 @@ import { parseCst, selectNodes } from "./support/cst.js";
 import { parse, parseSummary, pyRegexGrammar } from "./support/parser.js";
 
 const largeLiteralCharacters = 80_000;
-const wideAlternatives = "a|".repeat(16_000);
+const wideAlternativeCount = 16_000;
 const spacedAtomCount = 40_000;
 const incompleteCollatingSymbolCount = 80_000;
 const nestedGroupDepth = 2_000;
@@ -45,14 +47,28 @@ function checkLeaves(root, expected) {
 test("decoding failures trigger recovery in atoms, classes and delimited text", () => {
   const parser = new Parser();
   const languages = {
+    el_regex,
     go_regex,
     js_regex,
+    pcre2,
     posix_ere,
     py_regex,
     rs_regex,
   };
   const payloads = {
+    el_regex: [
+      ["\\s", ""],
+      ["\\C", ""],
+      ["\\", ""],
+    ],
     go_regex: [["\\p{A", "}"]],
+    pcre2: [
+      ["[[:a", ":]]"],
+      ["(?#a", ")"],
+      ["(*MARK:a", ")"],
+      ['(?C"a', '")'],
+      ["(?x)#", ""],
+    ],
     py_regex: [
       ["(?P<a", ">x)"],
       ["(?#a", ")"],
@@ -103,7 +119,14 @@ test("decoding failures trigger recovery in atoms, classes and delimited text", 
 
 test("regular expression atoms remain whole across a UTF-16 buffer boundary", () => {
   const parser = new Parser();
-  for (const language of [js_regex, posix_ere, py_regex, rs_regex]) {
+  for (const language of [
+    el_regex,
+    js_regex,
+    pcre2,
+    posix_ere,
+    py_regex,
+    rs_regex,
+  ]) {
     parser.setLanguage(language);
     for (const parts of [
       ["😀"],
@@ -137,7 +160,9 @@ function snapshot(node) {
 }
 
 for (const [name, { language, sources }] of Object.entries({
+  el_regex: { language: el_regex, sources: ["\\(😀", "\\(?😀:a\\)"] },
   js_regex: { language: js_regex, sources: ["(?😀", "(?<\\😀x>a)"] },
+  pcre2: { language: pcre2, sources: ["\\p𝒜", "(?(?#c)\\E𝒜(?=a)a|b)"] },
   posix_ere: { language: posix_ere, sources: ["[[:😀(", "[[:a:😀]]"] },
   py_regex: {
     language: py_regex,
@@ -163,7 +188,7 @@ for (const [name, { language, sources }] of Object.entries({
 
 test("a UTF-16 buffer boundary preserves the whole capture name", () => {
   const parser = new Parser();
-  for (const language of [js_regex, rs_regex]) {
+  for (const language of [js_regex, pcre2, rs_regex]) {
     parser.setLanguage(language);
     for (const name of ["𝒜", "a𝒜b"]) {
       const parts = ["(", "?", "<", name, ">", "x", ")"];
@@ -177,7 +202,7 @@ test("a UTF-16 buffer boundary preserves the whole capture name", () => {
 
 test("extended syntax keeps the line marker separate from a continuous comment body", () => {
   const parser = new Parser();
-  for (const language of [py_regex, rs_regex]) {
+  for (const language of [pcre2, py_regex, rs_regex]) {
     parser.setLanguage(language);
     for (const tail of [["#"], ["#", "abc"], ["#", " 😀文字"], ["#", "😀a"]]) {
       const parts = ["(", "?", "x", ")", "a", ...tail];
@@ -188,6 +213,28 @@ test("extended syntax keeps the line marker separate from a continuous comment b
       );
     }
   }
+});
+
+test("el_regex: group fields use offsets in the decoded regexp body", () => {
+  const parser = new Parser();
+  parser.setLanguage(el_regex);
+  const root = parser.parse("\\(a\\)").rootNode;
+  assert.equal(root.hasError, false);
+  const [group] = root.descendantsOfType("capturing_group");
+  assert.deepEqual([group.startIndex, group.endIndex], [0, 5]);
+  assert.deepEqual(
+    group.children.map((node, i) => [
+      group.fieldNameForChild(i),
+      node.text,
+      node.startIndex,
+      node.endIndex,
+    ]),
+    [
+      ["opening", "\\(", 0, 2],
+      ["body", "a", 2, 3],
+      ["closing", "\\)", 3, 5],
+    ],
+  );
 });
 
 test("go_regex: UTF-16 buffer boundaries preserve each code point in atoms, classes and quotes", () => {
@@ -212,17 +259,38 @@ test("go_regex: UTF-16 buffer boundaries preserve each code point in atoms, clas
   }
 });
 
-test("go_regex: unknown ASCII class names exclude negation and retain their source spelling", () => {
+test("unknown class names exclude negation and retain their source spelling", () => {
   const parser = new Parser();
-  parser.setLanguage(go_regex);
-  const root = parser.parse("[[:^A\r2:][:unknown:]]").rootNode;
-  assert.equal(root.hasError, false);
-  assert.deepEqual(
-    root
-      .descendantsOfType("ascii_class")
-      .map((node) => node.childForFieldName("name")?.text),
-    ["A\r2", "unknown"],
-  );
+  for (const { language, source, type, names } of [
+    {
+      language: go_regex,
+      source: "[[:^A\r2:][:unknown:]]",
+      type: "ascii_class",
+      names: ["A\r2", "unknown"],
+    },
+    {
+      language: pcre2,
+      source: "[[:^^abc:][:unknown:]]",
+      type: "posix_character_class",
+      names: ["^abc", "unknown"],
+    },
+    {
+      language: pcre2,
+      source: "[a[:<:]][[:>:]a][[:^<:]]",
+      type: "posix_character_class",
+      names: ["<", ">", "<"],
+    },
+  ]) {
+    parser.setLanguage(language);
+    const root = parser.parse(source).rootNode;
+    assert.equal(root.hasError, false, source);
+    assert.deepEqual(
+      root
+        .descendantsOfType(type)
+        .map((node) => node.childForFieldName("name")?.text),
+      names,
+    );
+  }
 });
 
 test("go_regex: a raw body retains its interior BOM and UTF-16 and UTF-8 positions", () => {
@@ -597,6 +665,7 @@ for (const file of readdirSync(join(root, "test", "corpus")).sort()) {
   }
 }
 
+const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
 const jsRegexGrammar = grammars.find(({ name }) => name === "js_regex");
 const nodes = JSON.parse(
   readFileSync(
@@ -685,13 +754,17 @@ test(`${pyRegexGrammar.name}: names, numbers, literals, and comment content are 
 });
 
 for (const grammar of grammars) {
+  const prefix = grammar.name === "el_regex" ? "\\" : "";
+  const opening = `${prefix}(`;
+  const closing = `${prefix})`;
+  const wideAlternatives = `a${prefix}|`.repeat(wideAlternativeCount);
   test(`${grammar.name}: large expressions and nested groups parse through EOF`, () => {
     for (const [name, source] of [
       ["long literal", "x".repeat(largeLiteralCharacters)],
       ["wide alternatives", `${wideAlternatives}a`],
       [
         "deep groups",
-        `${"(".repeat(nestedGroupDepth)}a${")".repeat(nestedGroupDepth)}`,
+        `${opening.repeat(nestedGroupDepth)}a${closing.repeat(nestedGroupDepth)}`,
       ],
       ["space-separated atoms", "a ".repeat(spacedAtomCount)],
     ]) {
@@ -700,7 +773,7 @@ for (const grammar of grammars) {
   });
 
   test(`${grammar.name}: long unterminated constructs parse through EOF with native recovery`, () => {
-    const sources = [`(${"x".repeat(largeLiteralCharacters)}`];
+    const sources = [`${opening}${"x".repeat(largeLiteralCharacters)}`];
     if (grammar.name === "posix_ere")
       sources.push("[[.".repeat(incompleteCollatingSymbolCount));
     for (const source of sources) {
@@ -714,3 +787,40 @@ for (const grammar of grammars) {
     );
   });
 }
+
+test("pcre2: separates a reference sign from the decimal digits", () => {
+  const parser = new Parser();
+  parser.setLanguage(pcre2);
+  for (const parts of [
+    ["\\g", "{", "-", "12", "}"],
+    ["\\g", "<", "+", "12", ">"],
+    ["(", "?", "-", "12", ")"],
+  ])
+    checkLeaves(parser.parse(parts.join("")).rootNode, parts);
+});
+
+test("pcre2: names and decimal numbers are public terminal nodes", () => {
+  const types = ["condition_name", "decimal_digits", "group_name"];
+  assert.deepEqual(
+    publicSchema(pcre2Grammar).filter(({ type }) => types.includes(type)),
+    types.map((type) => ({ named: true, type })),
+  );
+});
+
+test("pcre2: a range keeps its initial FEFF and NUL while excluding surrounding text", () => {
+  const source = "/\uFEFFa\0b/";
+  const parser = new Parser();
+  parser.setLanguage(pcre2);
+  const root = parser.parse(source, undefined, {
+    includedRanges: [
+      {
+        startIndex: 1,
+        endIndex: 5,
+        startPosition: { row: 0, column: 1 },
+        endPosition: { row: 0, column: 5 },
+      },
+    ],
+  }).rootNode;
+  assert.deepEqual([root.startIndex, root.endIndex], [1, 5]);
+  checkLeaves(root, ["\uFEFF", "a", "\0", "b"]);
+});

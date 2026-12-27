@@ -17,8 +17,10 @@ func TestLanguagesParseRegularExpressions(t *testing.T) {
 		kind     string
 		text     string
 	}{
+		{"el_regex", sitter.NewLanguage(grammar.LanguageElRegex()), `\(?2:a\)\2`, "pattern", 3, "decimal_digits", "2"},
 		{"go_regex", sitter.NewLanguage(grammar.LanguageGoRegex()), `(?P<name>\Q.\E+)`, "pattern", 9, "quote_start", `\Q`},
 		{"js_regex", sitter.NewLanguage(grammar.LanguageJsRegex()), `(?<name>a+)\k<name>`, "pattern", 14, "identifier_text", "name"},
+		{"pcre2", sitter.NewLanguage(grammar.LanguagePcre2()), "(?|a|b)+", "pattern", 3, "literal_character", "a"},
 		{"posix_ere", sitter.NewLanguage(grammar.LanguagePosixEre()), "(a|b)+", "extended_reg_exp", 3, "ordinary_character", "b"},
 		{"py_regex", sitter.NewLanguage(grammar.LanguagePyRegex()), "(?P<name>a+)(?P=name)", "pattern", 16, "group_name", "name"},
 		{"rs_regex", sitter.NewLanguage(grammar.LanguageRsRegex()), "(?x:[a-z&&[^b]]+)", "pattern", 2, "flag_set", "x"},

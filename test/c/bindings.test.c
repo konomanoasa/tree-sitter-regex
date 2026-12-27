@@ -72,14 +72,22 @@ static void check_language(
 }
 
 int main(int argc, char **argv) {
-  assert(argc == 6);
+  assert(argc == 8);
+  check_language(
+    tree_sitter_el_regex(),
+    "el_regex",
+    "\\(?2:a\\)\\2",
+    "pattern",
+    "string.regexp",
+    argv[1]
+  );
   check_language(
     tree_sitter_go_regex(),
     "go_regex",
     "(?P<name>\\Q.\\E+)",
     "pattern",
     "string.regexp",
-    argv[1]
+    argv[2]
   );
   check_language(
     tree_sitter_js_regex(),
@@ -87,7 +95,15 @@ int main(int argc, char **argv) {
     "(?<name>a+)\\k<name>",
     "pattern",
     "string.regexp",
-    argv[2]
+    argv[3]
+  );
+  check_language(
+    tree_sitter_pcre2(),
+    "pcre2",
+    "(?|a|b)+",
+    "pattern",
+    "string.regexp",
+    argv[4]
   );
   check_language(
     tree_sitter_posix_ere(),
@@ -95,7 +111,7 @@ int main(int argc, char **argv) {
     "(a|b)+",
     "extended_reg_exp",
     "string.regexp",
-    argv[3]
+    argv[5]
   );
   check_language(
     tree_sitter_py_regex(),
@@ -103,7 +119,7 @@ int main(int argc, char **argv) {
     "(?P<name>a+)(?P=name)",
     "pattern",
     "string.regexp",
-    argv[4]
+    argv[6]
   );
   check_language(
     tree_sitter_rs_regex(),
@@ -111,7 +127,7 @@ int main(int argc, char **argv) {
     "(?x:[a-z&&[^b]]+)",
     "pattern",
     "string.regexp",
-    argv[5]
+    argv[7]
   );
   return 0;
 }

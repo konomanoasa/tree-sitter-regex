@@ -157,3 +157,239 @@ test(`${pyRegexGrammar.name}: scoped flags support ${pyRegexVerboseScopeDepth} n
   const source = `${headers}a b${") ".repeat(pyRegexVerboseScopeDepth)}`;
   assert.equal(parseSummary(pyRegexGrammar, source).successful, true);
 });
+
+const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
+
+test("pcre2: repaired name and decimal tokens match fresh parses", () => {
+  for (const { source, edit, expectedSource } of [
+    {
+      source: String.raw`\k<>`,
+      edit: { byte: 3, deleteBytes: 0, insert: "name" },
+      expectedSource: String.raw`\k<name>`,
+    },
+    {
+      source: "(?<>a)",
+      edit: { byte: 3, deleteBytes: 0, insert: "é" },
+      expectedSource: "(?<é>a)",
+    },
+    {
+      source: "(*LIMIT_MATCH=)",
+      edit: { byte: 14, deleteBytes: 0, insert: "001" },
+      expectedSource: "(*LIMIT_MATCH=001)",
+    },
+    {
+      source: "(?(VERSION=)a)",
+      edit: { byte: 11, deleteBytes: 0, insert: "1001" },
+      expectedSource: "(?(VERSION=1001)a)",
+    },
+    {
+      source: "(?(VERSION=10.)a)",
+      edit: { byte: 14, deleteBytes: 0, insert: "01001" },
+      expectedSource: "(?(VERSION=10.01001)a)",
+    },
+  ]) {
+    assert.equal(parse(pcre2Grammar, source).status, 1, source);
+    assert.equal(applyEdits(source, [edit]).toString(), expectedSource);
+    const expected = parse(pcre2Grammar, expectedSource);
+    assert.equal(expected.status, 0, expectedSource);
+    assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+  }
+});
+
+test("pcre2: repairs preserve lexical context and scope state", () => {
+  for (const { source, edit, expectedSource } of [
+    {
+      source: String.raw`\N{U+}`,
+      edit: { byte: 5, deleteBytes: 0, insert: "\t" },
+      expectedSource: "\\N{U+\t}",
+    },
+    {
+      source: String.raw`[\g-\j]`,
+      edit: { byte: 5, deleteBytes: 1, insert: "k" },
+      expectedSource: String.raw`[\g-\k]`,
+    },
+    {
+      source: "abc(de))xyz",
+      edit: { byte: 7, deleteBytes: 1, insert: "" },
+      expectedSource: "abc(de)xyz",
+    },
+    {
+      source: "(a**){tail",
+      edit: { byte: 3, deleteBytes: 1, insert: "" },
+      expectedSource: "(a*){tail",
+    },
+    {
+      source: "(?x)(a**) #tail\nb",
+      edit: { byte: 7, deleteBytes: 1, insert: "" },
+      expectedSource: "(?x)(a*) #tail\nb",
+    },
+    {
+      source: "(a**)b",
+      edit: { byte: 3, deleteBytes: 1, insert: "" },
+      expectedSource: "(a*)b",
+    },
+    {
+      source: "(a{2}*)b",
+      edit: { byte: 5, deleteBytes: 1, insert: "" },
+      expectedSource: "(a{2})b",
+    },
+    {
+      source: "(?:^*)b",
+      edit: { byte: 4, deleteBytes: 1, insert: "" },
+      expectedSource: "(?:^)b",
+    },
+    {
+      source: "(?:(?#x)*)b",
+      edit: { byte: 8, deleteBytes: 1, insert: "" },
+      expectedSource: "(?:(?#x))b",
+    },
+    {
+      source: String.raw`(\x{41}\j)b`,
+      edit: { byte: 8, deleteBytes: 1, insert: "n" },
+      expectedSource: String.raw`(\x{41}\n)b`,
+    },
+    {
+      source: String.raw`(?|(a{2}*)|(b))\2`,
+      edit: { byte: 8, deleteBytes: 1, insert: "" },
+      expectedSource: String.raw`(?|(a{2})|(b))\2`,
+    },
+    {
+      source: "(?x:a**) b",
+      edit: { byte: 6, deleteBytes: 1, insert: "" },
+      expectedSource: "(?x:a*) b",
+    },
+    {
+      source: "(?n:a**)(b)",
+      edit: { byte: 6, deleteBytes: 1, insert: "" },
+      expectedSource: "(?n:a*)(b)",
+    },
+    {
+      source: String.raw`(?|(a)**|(b))\2`,
+      edit: { byte: 7, deleteBytes: 1, insert: "" },
+      expectedSource: String.raw`(?|(a)*|(b))\2`,
+    },
+    {
+      source: String.raw`(a\j)b`,
+      edit: { byte: 3, deleteBytes: 1, insert: "n" },
+      expectedSource: String.raw`(a\n)b`,
+    },
+    {
+      source: String.raw`(a\xG)b`,
+      edit: { byte: 4, deleteBytes: 1, insert: "41" },
+      expectedSource: String.raw`(a\x41)b`,
+    },
+    {
+      source: String.raw`(a\xG\Q)|b\E)c`,
+      edit: { byte: 4, deleteBytes: 1, insert: "41" },
+      expectedSource: String.raw`(a\x41\Q)|b\E)c`,
+    },
+    {
+      source: String.raw`([a\xG)|x])b`,
+      edit: { byte: 5, deleteBytes: 1, insert: "41" },
+      expectedSource: String.raw`([a\x41)|x])b`,
+    },
+    {
+      source: String.raw`([a-\d)|x])b`,
+      edit: { byte: 3, deleteBytes: 1, insert: "" },
+      expectedSource: String.raw`([a\d)|x])b`,
+    },
+    {
+      source: String.raw`(a**\Q)|b\E)c`,
+      edit: { byte: 3, deleteBytes: 1, insert: "" },
+      expectedSource: String.raw`(a*\Q)|b\E)c`,
+    },
+    {
+      source: "(a**(?#|)b)c",
+      edit: { byte: 3, deleteBytes: 1, insert: "" },
+      expectedSource: "(a*(?#|)b)c",
+    },
+    {
+      source: String.raw`(a\k<)|b>)c`,
+      edit: { byte: 5, deleteBytes: 2, insert: "" },
+      expectedSource: String.raw`(a\k<b>)c`,
+    },
+    {
+      source: String.raw`(a\g{)|b})c`,
+      edit: { byte: 5, deleteBytes: 2, insert: "" },
+      expectedSource: String.raw`(a\g{b})c`,
+    },
+  ]) {
+    assert.equal(parse(pcre2Grammar, source).status, 1, source);
+    assert.equal(applyEdits(source, [edit]).toString(), expectedSource);
+    const expected = parse(pcre2Grammar, expectedSource);
+    assert.equal(expected.status, 0, expectedSource);
+    assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+  }
+});
+
+test("pcre2: completed nested group headers preserve fields after closing repairs", () => {
+  const repairedGroupDepths = [1, 4, 20];
+  for (const opening of [
+    "(?:",
+    "(?<name>",
+    "(?P<name>",
+    "(?'name'",
+    "(?|",
+    "(?>",
+    "(*atomic:",
+    "(?nxx:",
+    "(?=",
+    "(?<=",
+    "(*napla:",
+    "(*sr:",
+    "(*asr:",
+    "(*scs:(1)",
+    "(?(1)",
+    "(?(DEFINE)",
+    "(?(?=a)",
+    "(?(?#c)(?=a)",
+  ]) {
+    for (const depth of repairedGroupDepths) {
+      const source = `z${opening.repeat(depth)}a`;
+      const closing = ")".repeat(depth);
+      const expectedSource = `${source}${closing}b`;
+      const edit = {
+        byte: source.length,
+        deleteBytes: 0,
+        insert: `${closing}b`,
+      };
+      assert.equal(parse(pcre2Grammar, source).status, 1, source);
+      assert.equal(applyEdits(source, [edit]).toString(), expectedSource);
+      const expected = parse(pcre2Grammar, expectedSource);
+      assert.equal(expected.status, 0, expectedSource);
+      assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+    }
+  }
+});
+
+test("pcre2: only scopes requiring saved state reach the serialization limit", () => {
+  const serializationBufferBytes = 1_024;
+  const headerBytes = 11;
+  const scopeBytes = serializationBufferBytes - headerBytes;
+  const smallBranchResetBytes = 3;
+  const repeatedFlagDepth = 2_000;
+  const repeated = `${"(?n:".repeat(repeatedFlagDepth)}a${")".repeat(repeatedFlagDepth)}`;
+  assert.equal(parseSummary(pcre2Grammar, repeated).successful, true);
+  for (const { name, opening, capacity } of [
+    {
+      name: "alternating flags",
+      opening: (i) => (i % 2 ? "(?-n:" : "(?n:"),
+      capacity: scopeBytes,
+    },
+    {
+      name: "branch reset",
+      opening: () => "(?|",
+      capacity: Math.floor(scopeBytes / smallBranchResetBytes),
+    },
+  ]) {
+    for (const depth of [capacity - 1, capacity, capacity + 1]) {
+      const groups = Array.from({ length: depth }, (_, i) => opening(i));
+      const source = `${groups.join("")}a${")".repeat(depth)}`;
+      assert.equal(
+        parseSummary(pcre2Grammar, source).successful,
+        depth <= capacity,
+        `${name} depth ${depth}`,
+      );
+    }
+  }
+});

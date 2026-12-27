@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  el_regex,
   go_regex,
   js_regex,
+  pcre2,
   posix_ere,
   py_regex,
   rs_regex,
@@ -10,6 +12,12 @@ import {
 import Parser from "tree-sitter";
 
 const cases = [
+  {
+    name: "el_regex",
+    language: el_regex,
+    source: String.raw`\(?2:a\)\2`,
+    rootType: "pattern",
+  },
   {
     name: "go_regex",
     language: go_regex,
@@ -20,6 +28,12 @@ const cases = [
     name: "js_regex",
     language: js_regex,
     source: String.raw`(?<name>a+)\k<name>`,
+    rootType: "pattern",
+  },
+  {
+    name: "pcre2",
+    language: pcre2,
+    source: "(?|a|b)+",
     rootType: "pattern",
   },
   {

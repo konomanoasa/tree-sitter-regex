@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { pcre2NameDigits, pcre2NameStart } from "../unicode/characters.js";
 import data from "../unicode/properties.json" with { type: "json" };
 import { characterClass } from "../unicode/ranges.js";
 import {
@@ -67,8 +68,10 @@ test("grammar names, scopes, paths and file types match the supported languages"
       ],
     ),
     [
+      ["el_regex", "source.el.regex", "el_regex", undefined],
       ["go_regex", "source.go.regex", "go_regex", undefined],
       ["js_regex", "source.js.regex", "js_regex", undefined],
+      ["pcre2", "source.pcre2", "pcre2", undefined],
       ["posix_ere", "source.posix.ere", "posix_ere", undefined],
       ["py_regex", "source.py.regex", "py_regex", undefined],
       ["rs_regex", "source.rs.regex", "rs_regex", undefined],
@@ -76,7 +79,22 @@ test("grammar names, scopes, paths and file types match the supported languages"
   );
 });
 
-const { ID_Start, ID_Continue } = data.properties;
+test("PCRE2: Unicode 17 group names distinguish initial letters and subsequent digits", () => {
+  assert.equal(data.languages.pcre2.version, "17.0.0");
+  const start = characterClass(pcre2NameStart);
+  const digits = characterClass(pcre2NameDigits);
+  const name = new RegExp(`^${start}(?:${start}|${digits})*$`, "u");
+  for (const { text, valid } of [
+    { text: "_", valid: true },
+    { text: "名٢", valid: true },
+    { text: "٢名", valid: false },
+    { text: "\u{10400}", valid: true },
+    { text: "\u{3d000}", valid: false },
+  ])
+    assert.equal(name.test(text), valid, text);
+});
+
+const { ID_Start, ID_Continue } = data.languages.js_regex.properties;
 const start = new RegExp(`^${characterClass(ID_Start)}$`, "u");
 
 const continuation = new RegExp(`^${characterClass(ID_Continue)}$`, "u");

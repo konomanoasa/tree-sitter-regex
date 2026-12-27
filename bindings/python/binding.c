@@ -2,11 +2,23 @@
 
 #include "../../js_regex/src/tree_sitter/parser.h"
 
+const TSLanguage *tree_sitter_el_regex(void);
 const TSLanguage *tree_sitter_go_regex(void);
 const TSLanguage *tree_sitter_js_regex(void);
+const TSLanguage *tree_sitter_pcre2(void);
 const TSLanguage *tree_sitter_posix_ere(void);
 const TSLanguage *tree_sitter_py_regex(void);
 const TSLanguage *tree_sitter_rs_regex(void);
+
+static PyObject *language_el_regex(PyObject *self, PyObject *args) {
+  (void)self;
+  (void)args;
+  return PyCapsule_New(
+    (void *)tree_sitter_el_regex(),
+    "tree_sitter.Language",
+    NULL
+  );
+}
 
 static PyObject *language_go_regex(PyObject *self, PyObject *args) {
   (void)self;
@@ -23,6 +35,16 @@ static PyObject *language_js_regex(PyObject *self, PyObject *args) {
   (void)args;
   return PyCapsule_New(
     (void *)tree_sitter_js_regex(),
+    "tree_sitter.Language",
+    NULL
+  );
+}
+
+static PyObject *language_pcre2(PyObject *self, PyObject *args) {
+  (void)self;
+  (void)args;
+  return PyCapsule_New(
+    (void *)tree_sitter_pcre2(),
     "tree_sitter.Language",
     NULL
   );
@@ -59,6 +81,10 @@ static PyObject *language_rs_regex(PyObject *self, PyObject *args) {
 }
 
 static PyMethodDef methods[] = {
+  {"language_el_regex",
+    language_el_regex,
+    METH_NOARGS,
+    "Return the el_regex language capsule."},
   {"language_go_regex",
     language_go_regex,
     METH_NOARGS,
@@ -67,6 +93,10 @@ static PyMethodDef methods[] = {
     language_js_regex,
     METH_NOARGS,
     "Return the js_regex language capsule."},
+  {"language_pcre2",
+    language_pcre2,
+    METH_NOARGS,
+    "Return the pcre2 language capsule."},
   {"language_posix_ere",
     language_posix_ere,
     METH_NOARGS,

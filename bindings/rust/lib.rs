@@ -1,12 +1,21 @@
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
+  fn tree_sitter_el_regex() -> *const ();
   fn tree_sitter_go_regex() -> *const ();
   fn tree_sitter_js_regex() -> *const ();
+  fn tree_sitter_pcre2() -> *const ();
   fn tree_sitter_posix_ere() -> *const ();
   fn tree_sitter_py_regex() -> *const ();
   fn tree_sitter_rs_regex() -> *const ();
 }
+
+pub const LANGUAGE_EL_REGEX: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_el_regex) };
+pub const NODE_TYPES_EL_REGEX: &str =
+  include_str!("../../el_regex/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_EL_REGEX: &str =
+  include_str!("../../queries/el_regex/highlights.scm");
 
 pub const LANGUAGE_GO_REGEX: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_go_regex) };
@@ -21,6 +30,13 @@ pub const NODE_TYPES_JS_REGEX: &str =
   include_str!("../../js_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_JS_REGEX: &str =
   include_str!("../../queries/js_regex/highlights.scm");
+
+pub const LANGUAGE_PCRE2: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_pcre2) };
+pub const NODE_TYPES_PCRE2: &str =
+  include_str!("../../pcre2/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_PCRE2: &str =
+  include_str!("../../queries/pcre2/highlights.scm");
 
 pub const LANGUAGE_POSIX_ERE: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_posix_ere) };

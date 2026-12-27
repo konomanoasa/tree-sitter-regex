@@ -2,6 +2,17 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
+      "name": "el_regex",
+      "title": "Emacs regexp",
+      "scope": "source.el.regex",
+      "path": "el_regex",
+      "highlights": "queries/el_regex/highlights.scm",
+      "external-files": [
+        "common/scanner.h",
+        "el_regex/src/tokens.h"
+      ]
+    },
+    {
       "name": "go_regex",
       "title": "Go regexp",
       "scope": "source.go.regex",
@@ -21,6 +32,20 @@
       "external-files": [
         "common/scanner.h",
         "js_regex/src/tokens.h",
+        "unicode/characters.js",
+        "unicode/properties.json",
+        "unicode/ranges.js"
+      ]
+    },
+    {
+      "name": "pcre2",
+      "title": "PCRE2",
+      "scope": "source.pcre2",
+      "path": "pcre2",
+      "highlights": "queries/pcre2/highlights.scm",
+      "external-files": [
+        "common/scanner.h",
+        "pcre2/src/tokens.h",
         "unicode/characters.js",
         "unicode/properties.json",
         "unicode/ranges.js"

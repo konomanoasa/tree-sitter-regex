@@ -11,6 +11,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  pcre2NameDigits,
+  pcre2NameStart,
   rustNameLetters,
   rustNameNumbers,
   rustWhiteSpace,
@@ -160,6 +162,17 @@ export function tokenName({ name }) {
 }
 
 function scannerRanges(name) {
+  if (name === "pcre2")
+    return [
+      "static const TSCharacterRange name_start[] = {",
+      ...rangeRows(pcre2NameStart),
+      "};",
+      "",
+      "static const TSCharacterRange name_digits[] = {",
+      ...rangeRows(pcre2NameDigits),
+      "};",
+      "",
+    ];
   if (name === "rs_regex")
     return [
       "static const TSCharacterRange name_letters[] = {",

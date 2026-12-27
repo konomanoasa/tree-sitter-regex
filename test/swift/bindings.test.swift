@@ -4,6 +4,13 @@ import TreeSitterRegex
 import XCTest
 
 final class TreeSitterRegexTests: XCTestCase {
+  func testElRegexHighlightsStringRegexp() throws {
+    try checkHighlights(
+      Language(language: tree_sitter_el_regex()), source: "\\(?2:a\\)\\2",
+      grammar: "el_regex", rootType: "pattern",
+      capture: "string.regexp", ranges: [NSRange(location: 5, length: 1)])
+  }
+
   func testGoRegexHighlightsStringRegexp() throws {
     try checkHighlights(
       Language(language: tree_sitter_go_regex()), source: "(?P<name>\\Q.\\E+)",
@@ -17,6 +24,16 @@ final class TreeSitterRegexTests: XCTestCase {
       source: "(?<name>a+)\\k<name>", grammar: "js_regex",
       rootType: "pattern", capture: "string.regexp",
       ranges: [NSRange(location: 8, length: 1)])
+  }
+
+  func testPcre2HighlightsStringRegexp() throws {
+    try checkHighlights(
+      Language(language: tree_sitter_pcre2()), source: "(?|a|b)+",
+      grammar: "pcre2", rootType: "pattern",
+      capture: "string.regexp",
+      ranges: [
+        NSRange(location: 3, length: 1), NSRange(location: 5, length: 1),
+      ])
   }
 
   func testPosixEreHighlightsStringRegexp() throws {

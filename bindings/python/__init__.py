@@ -1,19 +1,27 @@
 from importlib.resources import files
 
 from .binding import (
+    language_el_regex,
     language_go_regex,
     language_js_regex,
+    language_pcre2,
     language_posix_ere,
     language_py_regex,
     language_rs_regex,
 )
 
 _queries = files(__package__).joinpath("queries")
+HIGHLIGHTS_QUERY_EL_REGEX: str = _queries.joinpath(
+    "el_regex/highlights.scm"
+).read_text("utf-8")
 HIGHLIGHTS_QUERY_GO_REGEX: str = _queries.joinpath(
     "go_regex/highlights.scm"
 ).read_text("utf-8")
 HIGHLIGHTS_QUERY_JS_REGEX: str = _queries.joinpath(
     "js_regex/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_PCRE2: str = _queries.joinpath(
+    "pcre2/highlights.scm"
 ).read_text("utf-8")
 HIGHLIGHTS_QUERY_POSIX_ERE: str = _queries.joinpath(
     "posix_ere/highlights.scm"
@@ -26,13 +34,17 @@ HIGHLIGHTS_QUERY_RS_REGEX: str = _queries.joinpath(
 ).read_text("utf-8")
 
 __all__ = [
+    "HIGHLIGHTS_QUERY_EL_REGEX",
     "HIGHLIGHTS_QUERY_GO_REGEX",
     "HIGHLIGHTS_QUERY_JS_REGEX",
+    "HIGHLIGHTS_QUERY_PCRE2",
     "HIGHLIGHTS_QUERY_POSIX_ERE",
     "HIGHLIGHTS_QUERY_PY_REGEX",
     "HIGHLIGHTS_QUERY_RS_REGEX",
+    "language_el_regex",
     "language_go_regex",
     "language_js_regex",
+    "language_pcre2",
     "language_posix_ere",
     "language_py_regex",
     "language_rs_regex",

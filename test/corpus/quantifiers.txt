@@ -1472,3 +1472,322 @@ a\Q+\E+
 0:4 - 0:6           quote_end `\\E`
 0:6 - 0:7           quantifier: quantifier
 0:6 - 0:7             "+"
+
+==================
+Leading repetition symbols and intervals keep their literal operands
+:language(el_regex)
+:cst
+==================
+^*\|\{2\}+
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:2        concatenation
+0:0  - 0:1          anchor `^`
+0:1  - 0:2          literal_character `*`
+0:2  - 0:4        "\\|"
+0:4  - 0:10       concatenation
+0:4  - 0:6          literal_escape `\\{`
+0:6  - 0:7          literal_character `2`
+0:7  - 0:10         repetition
+0:7  - 0:9            operand: literal_escape `\\}`
+0:9  - 0:10           quantifier: quantifier
+0:9  - 0:10             "+"
+
+==================
+Simple lazy modifiers and optional bounded repetitions have distinct operands
+:language(el_regex)
+:cst
+==================
+x+?a\{02,4\}?
+---
+
+0:0  - 0:13   pattern
+0:0  - 0:13     body: alternation
+0:0  - 0:13       concatenation
+0:0  - 0:3          repetition
+0:0  - 0:1            operand: literal_character `x`
+0:1  - 0:3            quantifier: quantifier
+0:1  - 0:2              "+"
+0:2  - 0:3              "?"
+0:3  - 0:13         repetition
+0:3  - 0:12           operand: repetition
+0:3  - 0:4              operand: literal_character `a`
+0:4  - 0:12             quantifier: quantifier
+0:4  - 0:6                "\\{"
+0:6  - 0:8                minimum: decimal_digits `02`
+0:8  - 0:9                ","
+0:9  - 0:10               maximum: decimal_digits `4`
+0:10 - 0:12               "\\}"
+0:12 - 0:13           quantifier: quantifier
+0:12 - 0:13             "?"
+
+==================
+Intervals preserve omitted counts
+:language(el_regex)
+:cst
+==================
+a\{,2\}b\{3,\}c\{\}d\{,\}
+---
+
+0:0  - 0:25   pattern
+0:0  - 0:25     body: alternation
+0:0  - 0:25       concatenation
+0:0  - 0:7          repetition
+0:0  - 0:1            operand: literal_character `a`
+0:1  - 0:7            quantifier: quantifier
+0:1  - 0:3              "\\{"
+0:3  - 0:4              ","
+0:4  - 0:5              maximum: decimal_digits `2`
+0:5  - 0:7              "\\}"
+0:7  - 0:14         repetition
+0:7  - 0:8            operand: literal_character `b`
+0:8  - 0:14           quantifier: quantifier
+0:8  - 0:10             "\\{"
+0:10 - 0:11             minimum: decimal_digits `3`
+0:11 - 0:12             ","
+0:12 - 0:14             "\\}"
+0:14 - 0:19         repetition
+0:14 - 0:15           operand: literal_character `c`
+0:15 - 0:19           quantifier: quantifier
+0:15 - 0:17             "\\{"
+0:17 - 0:19             "\\}"
+0:19 - 0:25         repetition
+0:19 - 0:20           operand: literal_character `d`
+0:20 - 0:25           quantifier: quantifier
+0:20 - 0:22             "\\{"
+0:22 - 0:23             ","
+0:23 - 0:25             "\\}"
+
+==================
+A leading interval must still have valid bounds syntax
+:language(el_regex)
+:error
+==================
+\{x\}
+---
+
+==================
+PCRE2 intervals preserve whitespace bounds and modifiers
+:language(pcre2)
+==================
+a{ 2 , 4 }?b{,3}+c{4,}d{12}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          (quantifier_whitespace)
+          minimum: (decimal_digits)
+          (quantifier_whitespace)
+          (quantifier_whitespace)
+          maximum: (decimal_digits)
+          (quantifier_whitespace)))
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          maximum: (decimal_digits)))
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          minimum: (decimal_digits)))
+      (repetition
+        operand: (literal_character)
+        quantifier: (quantifier
+          count: (decimal_digits))))))
+
+==================
+PCRE2 repetition owns a named group with two alternatives
+:language(pcre2)
+==================
+(?<名>a|b)+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (named_capturing_group
+          name: (group_name)
+          body: (alternation
+            (concatenation
+              (literal_character))
+            (concatenation
+              (literal_character))))
+        quantifier: (quantifier)))))
+
+==================
+PCRE2 non-newline repetition and named Unicode escapes have distinct operands
+:language(pcre2)
+==================
+\N{2}\N{U+41}{2}
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (repetition
+        (character_class_escape)
+        (quantifier
+          (decimal_digits)))
+      (repetition
+        (unicode_escape
+          (hexadecimal_digits))
+        (quantifier
+          (decimal_digits))))))
+
+==================
+PCRE2 named Unicode escape is the repetition operand
+:language(pcre2)
+==================
+\N{U+41}{2}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (unicode_escape
+          digits: (hexadecimal_digits))
+        quantifier: (quantifier
+          count: (decimal_digits))))))
+
+==================
+PCRE2 rejects a nonnumeric brace suffix after \N
+:language(pcre2)
+:error
+==================
+\N{abc}
+---
+
+==================
+PCRE2 rejects an unclosed brace suffix after \N
+:language(pcre2)
+:error
+==================
+\N{2
+---
+
+==================
+PCRE2 incomplete interval spellings remain literal
+:language(pcre2)
+==================
+a{,}b{no}c{1
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character))))
+
+==================
+PCRE2 non-newline escape accepts interval 2,
+:language(pcre2)
+==================
+\N{2}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (character_class_escape)
+        quantifier: (quantifier
+          count: (decimal_digits))))))
+
+==================
+PCRE2 non-newline escape accepts interval 0,
+:language(pcre2)
+==================
+\N{0}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (character_class_escape)
+        quantifier: (quantifier
+          count: (decimal_digits))))))
+
+==================
+PCRE2 non-newline escape accepts interval 1,
+:language(pcre2)
+==================
+\N{1,}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (character_class_escape)
+        quantifier: (quantifier
+          minimum: (decimal_digits))))))
+
+==================
+PCRE2 non-newline escape accepts interval ,2
+:language(pcre2)
+==================
+\N{,2}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (character_class_escape)
+        quantifier: (quantifier
+          maximum: (decimal_digits))))))
+
+==================
+PCRE2 non-newline escape accepts interval 1,2? with spaces
+:language(pcre2)
+==================
+\N{ 1 , 2 }?
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (character_class_escape)
+        quantifier: (quantifier
+          (quantifier_whitespace)
+          minimum: (decimal_digits)
+          (quantifier_whitespace)
+          (quantifier_whitespace)
+          maximum: (decimal_digits)
+          (quantifier_whitespace))))))
+
+==================
+PCRE2 quotation preserves the last repeated character
+:language(pcre2)
+==================
+\Qab\E+
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (quote_start)
+      (literal_character)
+      (repetition
+        (literal_character)
+        (quote_end)
+        (quantifier)))))

@@ -34,6 +34,18 @@ fn assert_binding(
 }
 
 #[test]
+fn el_regex_parses_a_pattern_and_highlights_a_literal() {
+  assert_binding(
+    "el_regex",
+    grammar::LANGUAGE_EL_REGEX.into(),
+    grammar::NODE_TYPES_EL_REGEX,
+    grammar::HIGHLIGHTS_QUERY_EL_REGEX,
+    r"\(?2:a\)\2",
+    "pattern",
+  );
+}
+
+#[test]
 fn go_regex_parses_a_pattern_and_highlights_a_literal() {
   assert_binding(
     "go_regex",
@@ -53,6 +65,18 @@ fn js_regex_parses_a_pattern_and_highlights_a_literal() {
     grammar::NODE_TYPES_JS_REGEX,
     grammar::HIGHLIGHTS_QUERY_JS_REGEX,
     r"(?<name>a+)\k<name>",
+    "pattern",
+  );
+}
+
+#[test]
+fn pcre2_parses_a_pattern_and_highlights_a_literal() {
+  assert_binding(
+    "pcre2",
+    grammar::LANGUAGE_PCRE2.into(),
+    grammar::NODE_TYPES_PCRE2,
+    grammar::HIGHLIGHTS_QUERY_PCRE2,
+    "(?|a|b)+",
     "pattern",
   );
 }

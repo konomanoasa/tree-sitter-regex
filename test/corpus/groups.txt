@@ -763,6 +763,7 @@ An unterminated capturing group requires recovery
 ==================
 An opening parenthesis alone remains an incomplete construct
 :language(js_regex)
+:language(pcre2)
 :language(posix_ere)
 :error
 ==================
@@ -1434,3 +1435,240 @@ Lookbehind requires recovery (Go)
 ==================
 (?<=x)
 ---
+
+==================
+A shy group contains an explicitly numbered capture
+:language(el_regex)
+:cst
+==================
+\(?:\(?12:a\)\)
+---
+
+0:0  - 0:15   pattern
+0:0  - 0:15     body: alternation
+0:0  - 0:15       concatenation
+0:0  - 0:15         non_capturing_group
+0:0  - 0:2            "\\("
+0:2  - 0:3            "?"
+0:3  - 0:4            ":"
+0:4  - 0:13           body: alternation
+0:4  - 0:13             concatenation
+0:4  - 0:13               numbered_capturing_group
+0:4  - 0:6                  "\\("
+0:6  - 0:7                  "?"
+0:7  - 0:9                  number: decimal_digits `12`
+0:9  - 0:10                 ":"
+0:10 - 0:11                 body: alternation
+0:10 - 0:11                   concatenation
+0:10 - 0:11                     literal_character `a`
+0:11 - 0:13                 "\\)"
+0:13 - 0:15           "\\)"
+
+==================
+A question mark introduces a required group header
+:language(el_regex)
+:error
+==================
+\(?x:a\)
+---
+
+==================
+Explicit group numbers cannot start with zero
+:language(el_regex)
+:error
+==================
+\(?01:a\)
+---
+
+==================
+An unclosed capturing group needs a closer
+:language(el_regex)
+:error
+==================
+\(a
+---
+
+==================
+PCRE2 Unicode 17 group names reject Unicode 18 letter U+0558
+:language(pcre2)
+:error
+==================
+(?<՘>a)
+---
+
+==================
+A named PCRE2 capture requires a closing parenthesis
+:language(pcre2)
+:error
+==================
+(?<name>
+---
+
+==================
+PCRE2 default parentheses capture
+:language(pcre2)
+==================
+(a)
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (capturing_group
+        (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+PCRE2 inline n makes parentheses noncapturing
+:language(pcre2)
+==================
+(?n)(a)
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (global_flags
+        (flag_set))
+      (non_capturing_group
+        (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+PCRE2 quote and Python capture spellings remain distinct
+:language(pcre2)
+==================
+(?'foo'a)(?P<bar>b)(?P=bar)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (backreference
+        name: (group_name)))))
+
+==================
+A Tolong Siki digit cannot start a PCRE2 capture name
+:language(pcre2)
+:error
+==================
+(?<𑷠>a)
+---
+
+==================
+A combining acute accent cannot continue a PCRE2 capture name
+:language(pcre2)
+:error
+==================
+(?<á>b)
+---
+
+==================
+A Roman numeral cannot start a PCRE2 capture name
+:language(pcre2)
+:error
+==================
+(?<Ⅰ>a)
+---
+
+==================
+A superscript digit cannot continue a PCRE2 capture name
+:language(pcre2)
+:error
+==================
+(?<a²>b)
+---
+
+==================
+PCRE2 Unicode 17 names retain definitions and references
+:language(pcre2)
+==================
+(?<𐥀𑷠>a)\k<𐥀𑷠>(?&𐥀𑷠)(?(𐥀𑷠)b)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (backreference
+        name: (group_name))
+      (subroutine_call
+        name: (group_name))
+      (conditional_group
+        condition: (condition_name)
+        yes_pattern: (concatenation
+          (literal_character))))))
+
+==================
+PCRE2 rejects an incomplete group introducer at end of input
+:language(pcre2)
+:error
+==================
+(?
+---
+
+==================
+PCRE2 missing name or number in "(?<>a)"
+:language(pcre2)
+:error
+==================
+(?<>a)
+---
+
+==================
+PCRE2 noncapturing and atomic groups remain distinct
+:language(pcre2)
+==================
+(?:a)(?>b)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (non_capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (atomic_group
+        body: (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+PCRE2 atomic and script run groups retain their kinds
+:language(pcre2)
+==================
+(*atomic:a)(*sr:b)(*asr:c)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (atomic_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (script_run_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (atomic_script_run_group
+        body: (alternation
+          (concatenation
+            (literal_character)))))))

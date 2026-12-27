@@ -6,12 +6,20 @@ import "C"
 
 import "unsafe"
 
+func LanguageElRegex() unsafe.Pointer {
+	return unsafe.Pointer(C.tree_sitter_el_regex())
+}
+
 func LanguageGoRegex() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_go_regex())
 }
 
 func LanguageJsRegex() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_js_regex())
+}
+
+func LanguagePcre2() unsafe.Pointer {
+	return unsafe.Pointer(C.tree_sitter_pcre2())
 }
 
 func LanguagePosixEre() unsafe.Pointer {

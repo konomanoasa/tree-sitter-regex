@@ -2,14 +2,22 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { mergeRanges } from "../unicode/ranges.js";
 
 const output = new URL("../unicode/properties.json", import.meta.url);
-const version = "18.0.0";
-const sources = [
-  `https://www.unicode.org/Public/${version}/ucd/DerivedCoreProperties.txt`,
-  `https://www.unicode.org/Public/${version}/ucd/PropList.txt`,
-  `https://www.unicode.org/Public/${version}/ucd/extracted/DerivedGeneralCategory.txt`,
-];
+const requests = new Map();
 
-async function readUcd(source) {
+async function language(version, files, properties) {
+  const sources = files.map(
+    (file) => `https://www.unicode.org/Public/${version}/ucd/${file}.txt`,
+  );
+  const texts = await Promise.all(
+    sources.map((source) => {
+      if (!requests.has(source)) requests.set(source, readUcd(source, version));
+      return requests.get(source);
+    }),
+  );
+  return { version, sources, properties: properties(...texts) };
+}
+
+async function readUcd(source, version) {
   const response = await fetch(source, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`${source} returned ${response.status}`);
   const text = await response.text();
@@ -35,15 +43,27 @@ const check = process.argv[2] === "--check";
 if (process.argv.length !== (check ? 3 : 2))
   throw new Error("Usage: node scripts/generate-unicode.js [--check]");
 
-const [core, propList, categories] = await Promise.all(sources.map(readUcd));
-const properties = {
-  Alphabetic: propertyRanges(core, /^Alphabetic$/),
-  ID_Continue: propertyRanges(core, /^ID_Continue$/),
-  ID_Start: propertyRanges(core, /^ID_Start$/),
-  Number: propertyRanges(categories, /^N[a-z]$/),
-  White_Space: propertyRanges(propList, /^White_Space$/),
-};
-const data = { version, sources, properties };
+const categories = "extracted/DerivedGeneralCategory";
+const [js_regex, pcre2, rs_regex] = await Promise.all([
+  language("18.0.0", ["DerivedCoreProperties"], (core) => ({
+    ID_Continue: propertyRanges(core, /^ID_Continue$/),
+    ID_Start: propertyRanges(core, /^ID_Start$/),
+  })),
+  language("17.0.0", [categories], (general) => ({
+    Decimal_Number: propertyRanges(general, /^Nd$/),
+    Letter: propertyRanges(general, /^L[a-z]$/),
+  })),
+  language(
+    "18.0.0",
+    ["DerivedCoreProperties", "PropList", categories],
+    (core, propList, general) => ({
+      Alphabetic: propertyRanges(core, /^Alphabetic$/),
+      Number: propertyRanges(general, /^N[a-z]$/),
+      White_Space: propertyRanges(propList, /^White_Space$/),
+    }),
+  ),
+]);
+const data = { languages: { js_regex, pcre2, rs_regex } };
 const json = JSON.stringify(data, null, 2).replace(
   /\[\n +([0-9]+(?:,\n +[0-9]+)*)\n +\]/g,
   (_, row) => `[${row.replaceAll(/,\n +/g, ", ")}]`,

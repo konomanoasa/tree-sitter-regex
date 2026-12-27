@@ -1260,3 +1260,538 @@ Numeric backreferences are unsupported (Rust)
 ==================
 (a)\1
 ---
+
+==================
+A backreference consumes one digit and leaves the next literal
+:language(el_regex)
+:cst
+==================
+\(a\)\12\0
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:10     body: alternation
+0:0  - 0:10       concatenation
+0:0  - 0:5          capturing_group
+0:0  - 0:2            "\\("
+0:2  - 0:3            body: alternation
+0:2  - 0:3              concatenation
+0:2  - 0:3                literal_character `a`
+0:3  - 0:5            "\\)"
+0:5  - 0:7          backreference
+0:5  - 0:6            "\\"
+0:6  - 0:7            group: decimal_digits `1`
+0:7  - 0:8          literal_character `2`
+0:8  - 0:10         literal_escape `\\0`
+
+==================
+PCRE2 named capture and reference keep their names
+:language(pcre2)
+==================
+(?<foo>a)\k<foo>
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (backreference
+        name: (group_name)))))
+
+==================
+PCRE2 branch reset with too few captures leaves an octal escape
+:language(pcre2)
+==================
+(?|(a)|(b)(c))\11
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (branch_reset_group
+        body: (alternation
+          (concatenation
+            (capturing_group
+              body: (alternation
+                (concatenation
+                  (literal_character)))))
+          (concatenation
+            (capturing_group
+              body: (alternation
+                (concatenation
+                  (literal_character))))
+            (capturing_group
+              body: (alternation
+                (concatenation
+                  (literal_character)))))))
+      (octal_escape
+        digits: (octal_digits)))))
+
+==================
+PCRE2 a three-digit octal escape wins over an eleven-capture prefix
+:language(pcre2)
+==================
+(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)\118
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (octal_escape
+        digits: (octal_digits))
+      (literal_character))))
+
+==================
+PCRE2 branch reset counts the largest branch of 11 captures
+:language(pcre2)
+==================
+(?|()()()()()()()()()()()|())\11
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (branch_reset_group
+        body: (alternation
+          (concatenation
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group))
+          (concatenation
+            (capturing_group))))
+      (numeric_backreference
+        group: (group_number)))))
+
+==================
+PCRE2 branch reset counts the largest branch of 10 captures
+:language(pcre2)
+==================
+(?|()()()()()()()()()()|())\11
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (branch_reset_group
+        body: (alternation
+          (concatenation
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group)
+            (capturing_group))
+          (concatenation
+            (capturing_group))))
+      (octal_escape
+        digits: (octal_digits)))))
+
+==================
+PCRE2 three-digit reference uses 118 preceding captures
+:language(pcre2)
+==================
+()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()\118
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (capturing_group)
+      (numeric_backreference
+        group: (group_number)))))
+
+==================
+PCRE2 name and decimal leaves preserve nonempty source
+:language(pcre2)
+:cst
+==================
+(?<name>a){012}(?(VERSION=1001.01001)b)\k<name>
+---
+
+0:0  - 0:47   pattern
+0:0  - 0:47     body: alternation
+0:0  - 0:47       concatenation
+0:0  - 0:15         repetition
+0:0  - 0:10           operand: named_capturing_group
+0:0  - 0:1              "("
+0:1  - 0:2              "?"
+0:2  - 0:3              "<"
+0:3  - 0:7              name: group_name `name`
+0:7  - 0:8              ">"
+0:8  - 0:9              body: alternation
+0:8  - 0:9                concatenation
+0:8  - 0:9                  literal_character `a`
+0:9  - 0:10             ")"
+0:10 - 0:15           quantifier: quantifier
+0:10 - 0:11             "{"
+0:11 - 0:14             count: decimal_digits `012`
+0:14 - 0:15             "}"
+0:15 - 0:39         conditional_group
+0:15 - 0:16           "("
+0:16 - 0:17           "?"
+0:17 - 0:18           "("
+0:18 - 0:36           condition: version_condition
+0:18 - 0:25             "VERSION"
+0:25 - 0:26             "="
+0:26 - 0:30             decimal_digits `1001`
+0:30 - 0:31             "."
+0:31 - 0:36             decimal_digits `01001`
+0:36 - 0:37           ")"
+0:37 - 0:38           yes_pattern: concatenation
+0:37 - 0:38             literal_character `b`
+0:38 - 0:39           ")"
+0:39 - 0:47         backreference
+0:39 - 0:41           "\\k"
+0:41 - 0:42           "<"
+0:42 - 0:46           name: group_name `name`
+0:46 - 0:47           ">"
+
+==================
+PCRE2 missing name or number in "\\k<>"
+:language(pcre2)
+:error
+==================
+\k<>
+---
+
+==================
+PCRE2 backreference spellings retain numbers and names
+:language(pcre2)
+==================
+\g{-1}\g2\g{name}\k'name'
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (backreference
+        group: (group_number
+          (decimal_digits)))
+      (backreference
+        group: (group_number))
+      (backreference
+        name: (group_name))
+      (backreference
+        name: (group_name)))))
+
+==================
+PCRE2 two-digit backreference uses eleven preceding captures
+:language(pcre2)
+==================
+(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)(a)\11
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (capturing_group
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (numeric_backreference
+        group: (group_number)))))
+
+==================
+PCRE2 rejects a digit as an angle-bracket backreference name
+:language(pcre2)
+:error
+==================
+\k<1>
+---
+
+==================
+PCRE2 rejects a signed number as a quoted backreference name
+:language(pcre2)
+:error
+==================
+\k'-1'
+---
+
+==================
+PCRE2 rejects a spaced signed number as a braced backreference name
+:language(pcre2)
+:error
+==================
+\k{ +1 }
+---
+
+==================
+PCRE2 subroutine calls preserve their source forms
+:language(pcre2)
+==================
+(?R)(?0)(?-1)(?+2)(?&name)(?P>name)\g<name>\g'1'
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (subroutine_call)
+      (subroutine_call
+        group: (group_number))
+      (subroutine_call
+        group: (group_number
+          (decimal_digits)))
+      (subroutine_call
+        group: (group_number
+          (decimal_digits)))
+      (subroutine_call
+        name: (group_name))
+      (subroutine_call
+        name: (group_name))
+      (subroutine_call
+        name: (group_name))
+      (subroutine_call
+        group: (group_number)))))
+
+==================
+PCRE2 recursive calls retain their group lists
+:language(pcre2)
+==================
+(?R(1,<name>,'other'))
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (subroutine_call
+        (group_list
+          group: (group_number)
+          name: (group_name)
+          name: (group_name))))))
+
+==================
+PCRE2 distinguishes a named group definition, subroutine call and backreference
+:language(pcre2)
+==================
+(?<n>a)(?&n)\k<n>
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (subroutine_call
+        name: (group_name))
+      (backreference
+        name: (group_name)))))

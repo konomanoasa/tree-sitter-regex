@@ -1123,7 +1123,8 @@ A Python class octal escape above the byte maximum requires recovery
 ---
 
 ==================
-Out of range code points require recovery (Rust)
+Out of range code points require recovery
+:language(pcre2)
 :language(rs_regex)
 :error
 ==================
@@ -1131,7 +1132,8 @@ Out of range code points require recovery (Rust)
 ---
 
 ==================
-Surrogate escapes require recovery (Rust)
+Surrogate escapes require recovery
+:language(pcre2)
 :language(rs_regex)
 :error
 ==================
@@ -1453,8 +1455,9 @@ A byte matcher requires recovery (Go)
 ---
 
 ==================
-A Unicode escape from a different dialect requires recovery (Go)
+A Unicode escape from a different dialect requires recovery
 :language(go_regex)
+:language(pcre2)
 :error
 ==================
 \u0041
@@ -1515,3 +1518,437 @@ An escaped non-ASCII letter requires recovery (Go)
 ==================
 \é
 ---
+
+==================
+Syntax and category codes each consume one character
+:language(el_regex)
+:cst
+==================
+\s-\S \cc\C😀\w\W\n
+---
+
+0:0  - 0:21   pattern
+0:0  - 0:21     body: alternation
+0:0  - 0:21       concatenation
+0:0  - 0:3          syntax_class
+0:0  - 0:2            "\\s"
+0:2  - 0:3            code: class_code `-`
+0:3  - 0:6          syntax_class
+0:3  - 0:5            "\\S"
+0:5  - 0:6            code: class_code ` `
+0:6  - 0:9          category_class
+0:6  - 0:8            "\\c"
+0:8  - 0:9            code: class_code `c`
+0:9  - 0:15         category_class
+0:9  - 0:11           "\\C"
+0:11 - 0:15           code: class_code `😀`
+0:15 - 0:17         word_class `\\w`
+0:17 - 0:19         word_class `\\W`
+0:19 - 0:21         literal_escape `\\n`
+
+==================
+A syntax class introducer requires a code
+:language(el_regex)
+:error
+==================
+\s
+---
+
+==================
+A symbol boundary requires a direction
+:language(el_regex)
+:error
+==================
+\_x
+---
+
+==================
+A trailing backslash requires an escaped character
+:language(el_regex)
+:error
+==================
+a\
+---
+
+==================
+PCRE2 named Unicode escapes with only padding retain whitespace without digits
+:language(pcre2)
+:cst
+==================
+\N{U+ }
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:7         unicode_escape
+0:0 - 0:2           "\\N"
+0:2 - 0:3           "{"
+0:3 - 0:5           "U+"
+0:5 - 0:6           escape_whitespace ` `
+0:6 - 0:7           "}"
+
+==================
+PCRE2 named Unicode escapes reject an empty argument without padding
+:language(pcre2)
+:error
+==================
+\N{U+}
+---
+
+==================
+PCRE2 named Unicode escapes reject digits after padding
+:language(pcre2)
+:error
+==================
+\N{U+ 41}
+---
+
+==================
+PCRE2 braced hexadecimal escapes require digits even with padding
+:language(pcre2)
+:error
+==================
+\x{ }
+---
+
+==================
+PCRE2 braced octal escapes require digits even with padding
+:language(pcre2)
+:error
+==================
+\o{ }
+---
+
+==================
+PCRE2 braced escape and reference padding remains source
+:language(pcre2)
+==================
+\x4Z\o{ 101 }\N{ U+41 }\g{ -1 }\k{ name }
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (hex_escape
+        digits: (hexadecimal_digits))
+      (literal_character)
+      (octal_escape
+        (escape_whitespace)
+        digits: (octal_digits)
+        (escape_whitespace))
+      (unicode_escape
+        (escape_whitespace)
+        digits: (hexadecimal_digits)
+        (escape_whitespace))
+      (backreference
+        (escape_whitespace)
+        group: (group_number
+          (decimal_digits))
+        (escape_whitespace))
+      (backreference
+        (escape_whitespace)
+        name: (group_name)
+        (escape_whitespace)))))
+
+==================
+PCRE2 quotation leaves the last character as the repeated operand
+:language(pcre2)
+==================
+\Qabc\E+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (quote_start)
+      (literal_character)
+      (literal_character)
+      (repetition
+        operand: (literal_character)
+        (quote_end)
+        quantifier: (quantifier)))))
+
+==================
+PCRE2 NUL and non-BMP characters retain their source
+:language(pcre2)
+:cst
+==================
+ \ 😀[ 😀]
+---
+
+0:0  - 0:14   pattern
+0:0  - 0:14     body: alternation
+0:0  - 0:14       concatenation
+0:0  - 0:1          literal_character `\0`
+0:1  - 0:3          literal_escape `\\\0`
+0:3  - 0:7          literal_character `😀`
+0:7  - 0:14         character_class
+0:7  - 0:8            "["
+0:8  - 0:9            class_character `\0`
+0:9  - 0:13           class_character `😀`
+0:13 - 0:14           "]"
+
+==================
+PCRE2 rejects a braced \u escape above the Unicode maximum
+:language(pcre2)
+:error
+==================
+\u{110000}
+---
+
+==================
+PCRE2 rejects a braced \u escape for an ASCII letter
+:language(pcre2)
+:error
+==================
+\u{41}
+---
+
+==================
+PCRE2 rejects a standalone \U escape
+:language(pcre2)
+:error
+==================
+\U
+---
+
+==================
+PCRE2 rejects the unrecognized \j escape
+:language(pcre2)
+:error
+==================
+\j
+---
+
+==================
+PCRE2 normal hexadecimal braces form one escape
+:language(pcre2)
+==================
+\x{41}
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (hex_escape
+        (hexadecimal_digits)))))
+
+==================
+PCRE2 rejects a braced hex escape for a surrogate
+:language(pcre2)
+:error
+==================
+\x{D800}
+---
+
+==================
+PCRE2 quoted plus remains literal after a named reference
+:language(pcre2)
+==================
+(?<x>a)\k<x>\Q+\E
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (named_capturing_group
+        name: (group_name)
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (backreference
+        name: (group_name))
+      (quote_start)
+      (literal_character)
+      (quote_end))))
+
+==================
+PCRE2 ignored property prefixes are separate from negation and the property name
+:language(pcre2)
+==================
+\p{-^Lu}\p{_^Lu}
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        (property_name))
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        (property_name)))))
+
+==================
+PCRE2 property names preserve ignored vertical whitespace
+:language(pcre2)
+==================
+\p{
+^L
+u}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
+
+==================
+PCRE2 property prefix "\\p-" precedes negation
+:language(pcre2)
+==================
+\p{-^Lu}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
+
+==================
+PCRE2 property prefix "\\p_" precedes negation
+:language(pcre2)
+==================
+\p{_^Lu}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
+
+==================
+PCRE2 property prefix "\\p_- " precedes negation
+:language(pcre2)
+==================
+\p{_- ^ _L-u}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
+
+==================
+PCRE2 property prefix "\\P-" precedes negation
+:language(pcre2)
+==================
+\P{-^Lu}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        (property_ignored)
+        name: (property_name)))))
+
+==================
+PCRE2 hexadecimal octal Unicode and property escapes keep payloads
+:language(pcre2)
+==================
+\x41\x{1F600}\o{101}\N{U+41}\p{sc: Latin}\PL
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (hex_escape
+        digits: (hexadecimal_digits))
+      (hex_escape
+        digits: (hexadecimal_digits))
+      (octal_escape
+        digits: (octal_digits))
+      (unicode_escape
+        digits: (hexadecimal_digits))
+      (unicode_property
+        (property_escape)
+        name: (property_name)
+        value: (property_value))
+      (unicode_property
+        (property_escape)
+        name: (property_name)))))
+
+==================
+PCRE2 property negation separates leading ignored characters from the name
+:language(pcre2)
+:error
+==================
+\p{-^^Lu}
+---
+
+==================
+PCRE2 control numeric and assertion escapes remain distinct
+:language(pcre2)
+==================
+\a\e\f\n\r\t\cA\0\777\8\A\b\B\K\R\X\C\N\z
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_escape)
+      (control_character_escape
+        character: (control_character))
+      (octal_escape
+        digits: (octal_digits))
+      (octal_escape
+        digits: (octal_digits))
+      (numeric_backreference
+        group: (group_number))
+      (anchor_escape)
+      (word_boundary_escape)
+      (word_boundary_escape)
+      (match_reset)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (character_class_escape)
+      (anchor_escape))))
+
+==================
+PCRE2 property names and values are separated by the source operator
+:language(pcre2)
+:cst
+==================
+\p{Script=Greek}\p{Script:Greek}
+---
+
+0:0  - 0:32   pattern
+0:0  - 0:32     body: alternation
+0:0  - 0:32       concatenation
+0:0  - 0:16         unicode_property
+0:0  - 0:2            property_escape `\\p`
+0:2  - 0:3            "{"
+0:3  - 0:9            name: property_name `Script`
+0:9  - 0:10           "="
+0:10 - 0:15           value: property_value `Greek`
+0:15 - 0:16           "}"
+0:16 - 0:32         unicode_property
+0:16 - 0:18           property_escape `\\p`
+0:18 - 0:19           "{"
+0:19 - 0:25           name: property_name `Script`
+0:25 - 0:26           ":"
+0:26 - 0:31           value: property_value `Greek`
+0:31 - 0:32           "}"

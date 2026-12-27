@@ -412,6 +412,7 @@ An unclosed class inside a group requires recovery
 
 ==================
 Rejects incomplete structures using standard recovery
+:language(pcre2)
 :language(posix_ere)
 :error
 ==================
@@ -1166,6 +1167,7 @@ Hyphens beside class escapes remain members first, last, and after a range
 
 ==================
 A class escape cannot end a character range
+:language(pcre2)
 :language(py_regex)
 :error
 ==================
@@ -1378,6 +1380,7 @@ An unterminated character class requires recovery
 ==================
 Malformed empty character class uses standard recovery
 :language(go_regex)
+:language(pcre2)
 :language(posix_ere)
 :error
 ==================
@@ -1916,3 +1919,592 @@ A negation and first bracket still need a closer (Go)
 ==================
 [^]
 ---
+
+==================
+Initial closing bracket and trailing hyphen are class characters
+:language(el_regex)
+:cst
+==================
+[^]-a\-]
+---
+
+0:0 - 0:8   pattern
+0:0 - 0:8     body: alternation
+0:0 - 0:8       concatenation
+0:0 - 0:8         character_class
+0:0 - 0:1           "["
+0:1 - 0:2           "^"
+0:2 - 0:5           class_range
+0:2 - 0:3             start: class_character `]`
+0:3 - 0:4             "-"
+0:4 - 0:5             end: class_character `a`
+0:5 - 0:6           class_character `\\`
+0:6 - 0:7           class_character `-`
+0:7 - 0:8           "]"
+
+==================
+Named classes and character ranges retain their delimiters
+:language(el_regex)
+:cst
+==================
+[[:word:]a-z]
+---
+
+0:0  - 0:13   pattern
+0:0  - 0:13     body: alternation
+0:0  - 0:13       concatenation
+0:0  - 0:13         character_class
+0:0  - 0:1            "["
+0:1  - 0:9            named_class
+0:1  - 0:2              "["
+0:2  - 0:3              ":"
+0:3  - 0:7              name: class_name `word`
+0:7  - 0:8              ":"
+0:8  - 0:9              "]"
+0:9  - 0:12           class_range
+0:9  - 0:10             start: class_character `a`
+0:10 - 0:11             "-"
+0:11 - 0:12             end: class_character `z`
+0:12 - 0:13           "]"
+
+==================
+An incomplete class marker without its paired closer stays literal
+:language(el_regex)
+:cst
+==================
+[[:abc]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:7         character_class
+0:0 - 0:1           "["
+0:1 - 0:2           class_character `[`
+0:2 - 0:3           class_character `:`
+0:3 - 0:4           class_character `a`
+0:4 - 0:5           class_character `b`
+0:5 - 0:6           class_character `c`
+0:6 - 0:7           "]"
+
+==================
+A bracket expression needs a closing bracket after its initial literal
+:language(el_regex)
+:error
+==================
+[]
+---
+
+==================
+PCRE2 class negation does not consume a later literal caret
+:language(pcre2)
+==================
+[^^]
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (character_class
+        (class_character)))))
+
+==================
+PCRE2 class negation follows ignored quote markers and extended whitespace
+:language(pcre2)
+==================
+[\E^a](?xx)[ ^b]
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (character_class
+        (quote_end)
+        (class_character))
+      (global_flags
+        (flag_set))
+      (character_class
+        (verbose_whitespace)
+        (class_character)))))
+
+==================
+PCRE2 property prefix inside a class precedes negation
+:language(pcre2)
+==================
+[\p{_^Lu}]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (unicode_property
+          (property_escape)
+          (property_ignored)
+          name: (property_name))))))
+
+==================
+PCRE2 class range endpoints treat g and k escapes as literal characters
+:language(pcre2)
+:cst
+==================
+[\g-\k]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:7         character_class
+0:0 - 0:1           "["
+0:1 - 0:6           class_range
+0:1 - 0:3             start: literal_escape `\\g`
+0:3 - 0:4             "-"
+0:4 - 0:6             end: literal_escape `\\k`
+0:6 - 0:7           "]"
+
+==================
+PCRE2 incomplete and negated POSIX spellings keep ordinary class characters
+:language(pcre2)
+==================
+[:a][^:a:]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character))
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)))))
+
+==================
+PCRE2 rejects a POSIX name outside a character class
+:language(pcre2)
+:error
+==================
+[:alpha:]
+---
+
+==================
+PCRE2 rejects a standalone POSIX collating element
+:language(pcre2)
+:error
+==================
+[.a.]
+---
+
+==================
+PCRE2 rejects a standalone POSIX equivalence class
+:language(pcre2)
+:error
+==================
+[=a=]
+---
+
+==================
+PCRE2 incomplete POSIX ":alpha" prefix stays literal
+:language(pcre2)
+==================
+[[:alpha]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character))
+      (literal_character))))
+
+==================
+PCRE2 incomplete POSIX ":" prefix stays literal
+:language(pcre2)
+==================
+[[:]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)))))
+
+==================
+PCRE2 incomplete POSIX ".a" prefix stays literal
+:language(pcre2)
+==================
+[[.a]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)))))
+
+==================
+PCRE2 incomplete POSIX "=a" prefix stays literal
+:language(pcre2)
+==================
+[[=a]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)))))
+
+==================
+PCRE2 incomplete POSIX ":[:" prefix stays literal
+:language(pcre2)
+==================
+[[:[:]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)))))
+
+==================
+PCRE2 complete POSIX delimiter pair forms a class
+:language(pcre2)
+==================
+[[:alpha:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (posix_character_class
+          name: (class_name))))))
+
+==================
+PCRE2 a later complete POSIX pair closes after its own name
+:language(pcre2)
+==================
+[[:a[:alpha:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)
+        (posix_character_class
+          name: (class_name))))))
+
+==================
+PCRE2 incomplete POSIX prefixes retain literal class characters and the first closing bracket
+:language(pcre2)
+==================
+[[:alpha]][[:][[.a][[=a]
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character))
+      (literal_character)
+      (character_class
+        (class_character)
+        (class_character))
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character))
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)))))
+
+==================
+PCRE2 rejects an opening class bracket at end of input
+:language(pcre2)
+:error
+==================
+[
+---
+
+==================
+Quoting the closing bracket after a digit class leaves the PCRE2 bracket expression unterminated
+:language(pcre2)
+:error
+==================
+[\d-\Q]
+---
+
+==================
+PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "[[.a.]]"
+:language(pcre2)
+:error
+==================
+[[.a.]]
+---
+
+==================
+PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "[[=a=]]"
+:language(pcre2)
+:error
+==================
+[[=a=]]
+---
+
+==================
+PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "[z[.ch.]]"
+:language(pcre2)
+:error
+==================
+[z[.ch.]]
+---
+
+==================
+PCRE2 retains an unknown POSIX class name after negation
+:language(pcre2)
+==================
+[[:^unknown:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (posix_character_class
+          name: (class_name))))))
+
+==================
+PCRE2 an escaped bracket stays inside the POSIX class name
+:language(pcre2)
+==================
+[[:a\]:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (posix_character_class
+          name: (class_name))))))
+
+==================
+PCRE2 class brackets introduce POSIX syntax only with a complete delimiter pair — "[[.a\\].]]"
+:language(pcre2)
+:error
+==================
+[[.a\].]]
+---
+
+==================
+PCRE2 a different opening marker stays inside the POSIX class name
+:language(pcre2)
+==================
+[[:a[.b:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (posix_character_class
+          name: (class_name))))))
+
+==================
+PCRE2 a literal hyphen after a range can start the next range
+:language(pcre2)
+==================
+[a-z--0]
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (character_class
+        (class_range
+          (class_character)
+          (class_character))
+        (class_range
+          (class_character)
+          (class_character))))))
+
+==================
+PCRE2 quoted class hyphens and brackets stay literal
+:language(pcre2)
+==================
+[a\Q-\Ez][\Q]\E]
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (quote_start)
+        (class_character)
+        (quote_end)
+        (class_character))
+      (character_class
+        (quote_start)
+        (class_character)
+        (quote_end)))))
+
+==================
+PCRE2 ranges and character escapes are separate members
+:language(pcre2)
+==================
+[a-z\d]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_range
+          start: (class_character)
+          end: (class_character))
+        (character_class_escape)))))
+
+==================
+PCRE2 leading close and trailing hyphen remain members
+:language(pcre2)
+==================
+[]a-]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)))))
+
+==================
+Quoting the closing bracket leaves a literal range unterminated in PCRE2
+:language(pcre2)
+:error
+==================
+[a-\Q]
+---
+
+==================
+PCRE2 a backslash pair leaves a closing bracket structural
+:language(pcre2)
+==================
+[[:a\\]:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)
+        (literal_escape))
+      (literal_character)
+      (literal_character)
+      (literal_character))))
+
+==================
+PCRE2 escaped nested bracket keeps the POSIX prefix literal
+:language(pcre2)
+==================
+[[:a\[:]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (class_character)
+        (class_character)
+        (class_character)
+        (literal_escape)
+        (class_character)))))
+
+==================
+PCRE2 POSIX class names retain negation
+:language(pcre2)
+==================
+[[:alpha:][:^digit:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (posix_character_class
+          name: (class_name))
+        (posix_character_class
+          name: (class_name))))))
+
+==================
+PCRE2 rejects \N followed by braces inside a character class
+:language(pcre2)
+:error
+==================
+[\N{2}]
+---
+
+==================
+PCRE2 escaped bracket cannot introduce a collating symbol
+:language(pcre2)
+==================
+[\[.a.]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (literal_escape)
+        (class_character)
+        (class_character)
+        (class_character)))))
+
+==================
+PCRE2 quoted bracket cannot introduce a collating symbol
+:language(pcre2)
+==================
+[\Q[.a.]\E]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (character_class
+        (quote_start)
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)
+        (class_character)
+        (quote_end)))))

@@ -378,6 +378,7 @@ Empty alternatives retain a verbose trailing newline
 
 ==================
 Rejects incomplete structures using standard recovery
+:language(pcre2)
 :language(py_regex)
 :error
 ==================
@@ -816,3 +817,59 @@ A repeated capture binds before the next branch (Go)
 0:5 - 0:6       "|"
 0:6 - 0:7       concatenation
 0:6 - 0:7         literal_character `c`
+
+==================
+Escaped alternation binds inside a repeated group
+:language(el_regex)
+:cst
+==================
+\(a\|b\)+
+---
+
+0:0 - 0:9   pattern
+0:0 - 0:9     body: alternation
+0:0 - 0:9       concatenation
+0:0 - 0:9         repetition
+0:0 - 0:8           operand: capturing_group
+0:0 - 0:2             "\\("
+0:2 - 0:6             body: alternation
+0:2 - 0:3               concatenation
+0:2 - 0:3                 literal_character `a`
+0:3 - 0:5               "\\|"
+0:5 - 0:6               concatenation
+0:5 - 0:6                 literal_character `b`
+0:6 - 0:8             "\\)"
+0:8 - 0:9           quantifier: quantifier
+0:8 - 0:9             "+"
+
+==================
+Bare parentheses and bar are literal characters
+:language(el_regex)
+:cst
+==================
+(a|b)
+---
+
+0:0 - 0:5   pattern
+0:0 - 0:5     body: alternation
+0:0 - 0:5       concatenation
+0:0 - 0:1         literal_character `(`
+0:1 - 0:2         literal_character `a`
+0:2 - 0:3         literal_character `|`
+0:3 - 0:4         literal_character `b`
+0:4 - 0:5         literal_character `)`
+
+==================
+Empty alternatives retain each separator
+:language(el_regex)
+:cst
+==================
+\|x\|
+---
+
+0:0 - 0:5   pattern
+0:0 - 0:5     body: alternation
+0:0 - 0:2       "\\|"
+0:2 - 0:3       concatenation
+0:2 - 0:3         literal_character `x`
+0:3 - 0:5       "\\|"

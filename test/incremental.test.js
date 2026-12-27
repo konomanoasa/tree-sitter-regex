@@ -5,6 +5,7 @@ import { test } from "node:test";
 import {
   go_regex,
   js_regex,
+  pcre2,
   py_regex,
   rs_regex,
 } from "@konomanoasa/tree-sitter-regex";
@@ -21,11 +22,13 @@ import {
 } from "./support/parser.js";
 
 const goGrammar = grammars.find(({ name }) => name === "go_regex");
+const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
 const posixEreGrammar = grammars.find(({ name }) => name === "posix_ere");
 
 for (const [name, language] of Object.entries({
   go_regex,
   js_regex,
+  pcre2,
   py_regex,
 })) {
   test(`${name}: editing one capture reuses group openers on both sides`, () => {
@@ -58,6 +61,12 @@ for (const { name, language, source, positions } of [
     name: "go_regex",
     language: go_regex,
     source: "`` ``",
+    positions: [1, 4, 1],
+  },
+  {
+    name: "pcre2",
+    language: pcre2,
+    source: "// //",
     positions: [1, 4, 1],
   },
   {
@@ -116,6 +125,7 @@ for (const grammar of [pyRegexGrammar, rustGrammar]) {
 
 for (const [name, language] of Object.entries({
   go_regex,
+  pcre2,
   rs_regex,
 })) {
   test(`${name}: fresh parsing after a prefix edit reclassifies a BOM at byte zero`, () => {
@@ -413,6 +423,7 @@ function createEditHistoryGenerator() {
 }
 
 const reproducedSources = {
+  el_regex: ["\\(?2:^a\\|b$\\)\\2", "[[:word:]😀-😁]", "\\(?:", "a\\{,"],
   go_regex: [
     "(?P<n>\\Q.\\E+)",
     "[[:alpha]]\\Q[x]",
@@ -427,6 +438,13 @@ const reproducedSources = {
     String.raw`\u{41}|(a`,
     "[a-",
     "a**",
+  ],
+  pcre2: [
+    String.raw`(?xx)(?<x>a)\k<x>[a b]`,
+    String.raw`(?|(a)|(b))\11`,
+    String.raw`\Q(a)\E+`,
+    "(*CR)(?x)#comment\na\rb",
+    "(?<x>",
   ],
   posix_ere: ["[[:alpha:]]a*", "[[.ch", "[a-]x", "a\\"],
   py_regex: [
@@ -495,6 +513,43 @@ test("regex: fixed-seed generated histories converge", (context) => {
 });
 
 const editCases = [
+  {
+    name: "inserting a literal before a branch anchor changes its role",
+    languages: ["el_regex"],
+    before: "a\\|^b",
+    after: "a\\|x^b",
+    byte: 3,
+    deleteBytes: 0,
+    insert: "x",
+  },
+  {
+    name: "inserting a class closer turns literal characters into a named class",
+    languages: ["el_regex"],
+    before: "[[:word]",
+    after: "[[:word:]]",
+    byte: 7,
+    deleteBytes: 0,
+    insert: ":]",
+  },
+  {
+    name: "restoring the escaped closing parenthesis repairs the group",
+    languages: ["el_regex"],
+    before: "\\(a",
+    beforeError: true,
+    after: "\\(a\\)",
+    byte: 3,
+    deleteBytes: 0,
+    insert: "\\)",
+  },
+  {
+    name: "a supplementary operand changes before its count",
+    languages: ["el_regex"],
+    before: "😀\\{2\\}",
+    after: "a\\{2\\}",
+    byte: 0,
+    deleteBytes: 4,
+    insert: "a",
+  },
   {
     name: "adding a scoped body makes the flag group the repeated operand",
     languages: ["go_regex"],
@@ -1281,8 +1336,10 @@ for (const { name, source, edited, edit, reverse } of pyRegexEditCases) {
   });
 }
 const unicodePayloadClosings = {
+  el_regex: ['"\\\\)"', "operand: capturing_group"],
   go_regex: ['")"', "operand: capturing_group"],
   js_regex: ['")"', "operand: extended_atom"],
+  pcre2: ['")"', "operand: capturing_group"],
   py_regex: ['")"', "operand: capturing_group"],
   rs_regex: ['")"', "operand: capturing_group"],
   posix_ere: ['")"', "ere_expression"],
@@ -1290,8 +1347,9 @@ const unicodePayloadClosings = {
 
 for (const grammar of grammars) {
   test(`${grammar.name}: every byte inside a Unicode payload can be deleted and repaired through an edit history`, () => {
-    const prefix = "(";
-    const suffix = ")+|z";
+    const operatorPrefix = grammar.name === "el_regex" ? "\\" : "";
+    const prefix = `${operatorPrefix}(`;
+    const suffix = `${operatorPrefix})+${operatorPrefix}|z`;
     const payload = "é😀";
     const source = `${prefix}${payload}${suffix}`;
     const changed = `${prefix}x${suffix}`;
@@ -1341,7 +1399,7 @@ for (const grammar of grammars) {
           assert.equal(result.status, 0, label);
           assert.deepEqual(
             selectNodes(result, [node]),
-            [[node, `0:${end}-0:${end + 1}`, owner]],
+            [[node, `0:${end}-0:${end + prefix.length}`, owner]],
             label,
           );
         }
@@ -1350,3 +1408,215 @@ for (const grammar of grammars) {
     }
   });
 }
+
+test("pcre2: supplementary boundary decisions survive source edits", () => {
+  for (const { source, edit } of [
+    {
+      source: "(*UTF)é",
+      edit: { byte: 5, deleteBytes: 0, insert: "8" },
+    },
+    {
+      source: "(*UTF8)é",
+      edit: { byte: 5, deleteBytes: 1, insert: "" },
+    },
+    {
+      source: "(*UTF8é",
+      edit: { byte: 6, deleteBytes: 0, insert: ")" },
+    },
+    {
+      source: String.raw`\N{2}`,
+      edit: { byte: 3, deleteBytes: 1, insert: "U+41" },
+    },
+    {
+      source: String.raw`\N{U+41}`,
+      edit: { byte: 3, deleteBytes: 4, insert: "2" },
+    },
+    {
+      source: String.raw`\N{2`,
+      edit: { byte: 4, deleteBytes: 0, insert: "}" },
+    },
+    {
+      source: "(?xx)(?x)[a b]",
+      edit: { byte: 7, deleteBytes: 1, insert: "xx" },
+    },
+    { source: "(?i-m:a)", edit: { byte: 4, deleteBytes: 1, insert: "" } },
+    { source: "[[:<:]]", edit: { byte: 7, deleteBytes: 0, insert: "*" } },
+    { source: "(?(?#c)(?=a)b)", edit: { byte: 2, deleteBytes: 5, insert: "" } },
+    { source: "(?(?=a)b)", edit: { byte: 2, deleteBytes: 0, insert: "(?#c)" } },
+    {
+      source: "\\p{Script=Greek}",
+      edit: { byte: 9, deleteBytes: 1, insert: ":" },
+    },
+    {
+      source: "\\p{^Lu}",
+      edit: { byte: 3, deleteBytes: 0, insert: "_- " },
+    },
+  ]) {
+    const expected = parse(pcre2Grammar, applyEdits(source, [edit]).toString());
+    assert.equal(expected.status, 0, expected.rows.join("\n"));
+    assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+  }
+});
+
+test("pcre2: condition prefix edits reclassify VERSION and R", () => {
+  for (const { source, edit } of [
+    {
+      source: "(?(VERSIONX)a)",
+      edit: { byte: 10, deleteBytes: 1, insert: "=10" },
+    },
+    {
+      source: "(?(VERSIONX)a)",
+      edit: { byte: 3, deleteBytes: 1, insert: "v" },
+    },
+    { source: "(?(Rx)a)", edit: { byte: 4, deleteBytes: 1, insert: "" } },
+    { source: "(?(R)a)", edit: { byte: 4, deleteBytes: 0, insert: "&x" } },
+  ]) {
+    const expected = parse(pcre2Grammar, applyEdits(source, [edit]).toString());
+    assert.equal(expected.status, 0, expected.rows.join("\n"));
+    assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+  }
+});
+
+test("pcre2: POSIX delimiters and Unicode group names reparse after edits", () => {
+  for (const { source, edit } of [
+    { source: "[[:<:]]", edit: { byte: 1, deleteBytes: 0, insert: "a" } },
+    { source: "[[:>:]a]", edit: { byte: 6, deleteBytes: 1, insert: "" } },
+    { source: "[:alpha:]", edit: { byte: 7, deleteBytes: 1, insert: "" } },
+    { source: "[.a.]", edit: { byte: 1, deleteBytes: 0, insert: "^" } },
+    { source: "[[:alpha]]", edit: { byte: 8, deleteBytes: 0, insert: ":" } },
+    { source: "[[:alpha:]]", edit: { byte: 8, deleteBytes: 1, insert: "" } },
+    { source: "[[.a.]]", edit: { byte: 4, deleteBytes: 1, insert: "" } },
+    { source: "[[=a=]]", edit: { byte: 4, deleteBytes: 1, insert: "" } },
+    {
+      source: "(?<a>b)",
+      edit: { byte: 3, deleteBytes: 1, insert: "\u{10940}\u{11de0}" },
+    },
+    {
+      source: "(?<\u{10940}>b)",
+      edit: { byte: 3, deleteBytes: 4, insert: "a" },
+    },
+  ]) {
+    const expected = parse(pcre2Grammar, applyEdits(source, [edit]).toString());
+    assert.equal(expected.status, 0, expected.rows.join("\n"));
+    assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+  }
+});
+
+test("pcre2: group names extend after a partial UTF-8 edit even beyond the engine limit", () => {
+  const maxNameCodeUnits = 128;
+  for (const name of [
+    "\u{10940}\u{11de0}",
+    "a".repeat(maxNameCodeUnits - 1),
+    "a".repeat(maxNameCodeUnits),
+    "a".repeat(maxNameCodeUnits + 1),
+  ]) {
+    const prefix = `(?<${name}`;
+    const source = `${prefix}×é>x)`;
+    const edit = {
+      byte: Buffer.byteLength(prefix) + 1,
+      deleteBytes: 2,
+      insert: "",
+    };
+    const edited = `${prefix}é>x)`;
+    assert.equal(applyEdits(source, [edit]).toString(), edited);
+    const expected = parse(pcre2Grammar, edited);
+    assert.equal(expected.status, 0, expected.rows.join("\n"));
+    assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+  }
+});
+
+test("pcre2: verbose whitespace extends after an edit across two characters", () => {
+  const source = "(?x) \u0084\u0085a";
+  const edit = { byte: 6, deleteBytes: 2, insert: "" };
+  const expected = parse(pcre2Grammar, "(?x) \u0085a");
+  assert.equal(expected.status, 0, expected.rows.join("\n"));
+  assert.deepEqual(parse(pcre2Grammar, source, [edit]), expected, source);
+});
+
+test("pcre2: inline option and capture changes survive edits and resets", () => {
+  const noAutoCaptureGroupCount = 11;
+  const branchResetRepetitions = 4;
+  const cases = [
+    ["(?x:a b)c d", { byte: 2, deleteBytes: 1, insert: "xx" }],
+    [
+      "(?n)(a)".repeat(noAutoCaptureGroupCount) + String.raw`\11`,
+      { byte: 2, deleteBytes: 1, insert: "-n" },
+    ],
+    ["(?x)# a\nb c", { byte: 0, deleteBytes: 0, insert: "(*CR)" }],
+    ["(?x)[a b] c", { byte: 2, deleteBytes: 1, insert: "xx" }],
+    [String.raw`\Q(a)\E(b)\11`, { byte: 0, deleteBytes: 2, insert: "" }],
+    [
+      "(?|(a)|(b)(c))(d)".repeat(branchResetRepetitions) + String.raw`\11`,
+      { byte: 2, deleteBytes: 1, insert: ":" },
+    ],
+    ["(?<x>a", { byte: 6, deleteBytes: 0, insert: ")" }],
+  ];
+  for (const [source, edit] of cases) {
+    const expected = parse(pcre2Grammar, applyEdits(source, [edit]).toString());
+    assert.equal(expected.status, 0, expected.rows.join("\n"));
+    const actual = parse(pcre2Grammar, source, [edit]);
+    assert.deepEqual(actual, expected, `${source}`);
+  }
+});
+
+test("pcre2: inserting and undoing a start option changes which character ends a comment", () => {
+  const source = "(?x)#a\0b\nc";
+  const edited = "(*NUL)(?x)#a\0b\nc";
+  const insert = { byte: 0, deleteBytes: 0, insert: "(*NUL)" };
+  const undo = { byte: 0, deleteBytes: 6, insert: "" };
+  const original = parse(pcre2Grammar, source);
+  const changed = parse(pcre2Grammar, edited);
+  assert.equal(original.status, 0);
+  assert.equal(changed.status, 0);
+  assert.deepEqual(parse(pcre2Grammar, source, [insert]), changed);
+  assert.deepEqual(parse(pcre2Grammar, edited, [undo]), original);
+  assert.deepEqual(parse(pcre2Grammar, source, [insert, undo]), original);
+});
+
+test("pcre2: branch reset restores capture numbers independently of inline flags", () => {
+  const source = String.raw`()()()()()()()()()(?|(a)(b)(?n)|(c)\11)(d)\11`;
+  const edited = String.raw`()()()()()()()()()(?:(a)(b)(?n)|(c)\11)(d)\11`;
+  const replace = { byte: 20, deleteBytes: 1, insert: ":" };
+  const undo = { byte: 20, deleteBytes: 1, insert: "|" };
+  const original = parse(pcre2Grammar, source);
+  const changed = parse(pcre2Grammar, edited);
+  assert.equal(original.status, 0);
+  assert.equal(changed.status, 0);
+  const roles = [
+    "non_capturing_group",
+    "octal_escape",
+    "numeric_backreference",
+  ];
+  assert.deepEqual(
+    selectNodes(original, roles).map(([label]) => label),
+    ["non_capturing_group", "octal_escape", "numeric_backreference"],
+  );
+  assert.deepEqual(
+    selectNodes(changed, roles).map(([label]) => label),
+    [
+      "non_capturing_group",
+      "non_capturing_group",
+      "numeric_backreference",
+      "numeric_backreference",
+    ],
+  );
+  assert.deepEqual(parse(pcre2Grammar, source, [replace]), changed);
+  assert.deepEqual(parse(pcre2Grammar, source, [replace, undo]), original);
+});
+
+test("pcre2: quoting and unquoting a class hyphen replaces the range and restores its endpoints", () => {
+  const source = "[a-z]";
+  const quoted = String.raw`[a\Q-\Ez]`;
+  const quote = { byte: 2, deleteBytes: 1, insert: String.raw`\Q-\E` };
+  const undo = { byte: 2, deleteBytes: 5, insert: "-" };
+  const original = parse(pcre2Grammar, source);
+  const changed = parse(pcre2Grammar, quoted);
+  assert.equal(original.status, 0);
+  assert.equal(changed.status, 0);
+  assert.deepEqual(selectNodes(original, ["class_range"]), [
+    ["class_range", "0:1-0:4", "character_class"],
+  ]);
+  assert.deepEqual(selectNodes(changed, ["class_range"]), []);
+  assert.deepEqual(parse(pcre2Grammar, source, [quote]), changed);
+  assert.deepEqual(parse(pcre2Grammar, source, [quote, undo]), original);
+});

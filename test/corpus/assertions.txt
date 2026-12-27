@@ -372,3 +372,257 @@ Anchors and boundaries are distinct repeatable atoms (Go)
 0:10 - 0:11           operand: anchor `$`
 0:11 - 0:12           quantifier: quantifier
 0:11 - 0:12             "+"
+
+==================
+Caret and dollar depend on branch and group boundaries
+:language(el_regex)
+:cst
+==================
+a^b$c\|\(^x$\)\|$
+---
+
+0:0  - 0:17   pattern
+0:0  - 0:17     body: alternation
+0:0  - 0:5        concatenation
+0:0  - 0:1          literal_character `a`
+0:1  - 0:2          literal_character `^`
+0:2  - 0:3          literal_character `b`
+0:3  - 0:4          literal_character `$`
+0:4  - 0:5          literal_character `c`
+0:5  - 0:7        "\\|"
+0:7  - 0:14       concatenation
+0:7  - 0:14         capturing_group
+0:7  - 0:9            "\\("
+0:9  - 0:12           body: alternation
+0:9  - 0:12             concatenation
+0:9  - 0:10               anchor `^`
+0:10 - 0:11               literal_character `x`
+0:11 - 0:12               anchor `$`
+0:12 - 0:14           "\\)"
+0:14 - 0:16       "\\|"
+0:16 - 0:17       concatenation
+0:16 - 0:17         anchor `$`
+
+==================
+Buffer point word and symbol assertions retain their spellings
+:language(el_regex)
+:cst
+==================
+\`\=\b\B\<\>\_<\_>\'
+---
+
+0:0  - 0:20   pattern
+0:0  - 0:20     body: alternation
+0:0  - 0:20       concatenation
+0:0  - 0:2          anchor `\\\``
+0:2  - 0:4          anchor
+0:2  - 0:4            "\\="
+0:4  - 0:6          word_boundary `\\b`
+0:6  - 0:8          word_boundary `\\B`
+0:8  - 0:10         word_boundary `\\<`
+0:10 - 0:12         word_boundary `\\>`
+0:12 - 0:15         symbol_boundary `\\_<`
+0:15 - 0:18         symbol_boundary `\\_>`
+0:18 - 0:20         anchor
+0:18 - 0:20           "\\'"
+
+==================
+PCRE2 symbolic lookaround introducers remain separate
+:language(pcre2)
+==================
+(?=a)(?!b)(?<=c)(?<!d)(?*e)(?<*f)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (positive_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (positive_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (non_atomic_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (non_atomic_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+PCRE2 word lookaround names remain separate
+:language(pcre2)
+==================
+(*pla:a)(*nla:b)(*plb:c)(*nlb:d)(*napla:e)(*naplb:f)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (positive_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (positive_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (negative_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (non_atomic_lookahead_assertion
+        body: (alternation
+          (concatenation
+            (literal_character))))
+      (non_atomic_lookbehind_assertion
+        body: (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+PCRE2 substring scanning retains the group list before its body
+:language(pcre2)
+==================
+(*scs:(1,<name>)a)
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (scan_substring_assertion
+        (group_list
+          group: (group_number)
+          name: (group_name))
+        body: (alternation
+          (concatenation
+            (literal_character)))))))
+
+==================
+PCRE2 quantified compatibility word boundaries preserve the source operands
+:language(pcre2)
+==================
+[[:<:]]*[[:>:]]{0}
+---
+
+(pattern
+  (alternation
+    (concatenation
+      (repetition
+        (word_boundary_assertion)
+        (quantifier))
+      (repetition
+        (word_boundary_assertion)
+        (quantifier
+          (decimal_digits))))))
+
+==================
+PCRE2 compatibility boundaries surround literal text
+:language(pcre2)
+==================
+[[:<:]]word[[:>:]]
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (word_boundary_assertion)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (literal_character)
+      (word_boundary_assertion))))
+
+==================
+PCRE2 word boundary < accepts *
+:language(pcre2)
+==================
+[[:<:]]*
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (word_boundary_assertion)
+        quantifier: (quantifier)))))
+
+==================
+PCRE2 word boundary > accepts +
+:language(pcre2)
+==================
+[[:>:]]+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (word_boundary_assertion)
+        quantifier: (quantifier)))))
+
+==================
+PCRE2 word boundary < accepts {0}
+:language(pcre2)
+==================
+[[:<:]]{0}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (word_boundary_assertion)
+        quantifier: (quantifier
+          count: (decimal_digits))))))
+
+==================
+PCRE2 word boundary > accepts ??
+:language(pcre2)
+==================
+[[:>:]]??
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (repetition
+        operand: (word_boundary_assertion)
+        quantifier: (quantifier)))))
+
+==================
+PCRE2 verbose layout remains inside word-boundary repetition
+:language(pcre2)
+==================
+(?x)[[:<:]] (?#c){1,2}+
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (global_flags
+        enable: (flag_set))
+      (repetition
+        operand: (word_boundary_assertion)
+        (verbose_whitespace)
+        (comment_group
+          (comment_content))
+        quantifier: (quantifier
+          minimum: (decimal_digits)
+          maximum: (decimal_digits))))))
