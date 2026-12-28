@@ -19,15 +19,6 @@
         "rs_regex/src/parser.c",
         "rs_regex/src/scanner.c"
       ],
-      "include_dirs": [
-        "el_regex/src",
-        "go_regex/src",
-        "js_regex/src",
-        "pcre2/src",
-        "posix_ere/src",
-        "py_regex/src",
-        "rs_regex/src"
-      ],
       "dependencies": [
         "<!(node -p \"require('node-addon-api').targets\"):node_addon_api_except"
       ],

@@ -30,17 +30,7 @@ setup(
                 "rs_regex/src/parser.c",
                 "rs_regex/src/scanner.c",
             ],
-            include_dirs=[
-                "el_regex/src",
-                "go_regex/src",
-                "js_regex/src",
-                "pcre2/src",
-                "posix_ere/src",
-                "py_regex/src",
-                "rs_regex/src",
-            ],
             depends=[
-                "common/scanner.h",
                 "el_regex/src/tokens.h",
                 "el_regex/src/tree_sitter/alloc.h",
                 "el_regex/src/tree_sitter/parser.h",

@@ -4,7 +4,6 @@ import { join } from "node:path";
 import {
   configureClangd,
   diagnosticTimeoutMs,
-  goSources,
   llvmCommands,
   run,
   scannerContract,
@@ -60,13 +59,7 @@ function checkDiagnostics(clang, clangd, sources) {
       "-fsyntax-only",
     ];
     run(clang, [...flags, variant.source]);
-    for (const source of [...variant.headers, scannerContract])
-      run(clang, [
-        ...flags,
-        ...variant.contractArguments,
-        source.endsWith(".h") ? "-xc-header" : "-xc",
-        source,
-      ]);
+    run(clang, [...flags, ...variant.contractArguments, scannerContract]);
   }
 }
 
@@ -107,17 +100,13 @@ function main(args) {
     );
   }
   const sources = [
-    ...new Set([
-      "bindings/c/tree_sitter/tree-sitter-regex.h",
-      ...goSources,
-      "bindings/node/binding.cc",
-      "bindings/python/binding.c",
-      "bindings/swift/regex.h",
-      ...variants.flatMap((variant) => variant.headers),
-      ...variants.map((variant) => variant.source),
-      "test/c/bindings.test.c",
-      scannerContract,
-    ]),
+    "bindings/c/tree_sitter/tree-sitter-regex.h",
+    "bindings/node/binding.cc",
+    "bindings/python/binding.c",
+    "bindings/swift/regex.h",
+    ...variants.map((variant) => variant.source),
+    "test/c/bindings.test.c",
+    scannerContract,
   ];
   const testing = ["--test", "--sanitize"].includes(args[0]);
   const { clang, clangd, clangFormat } = llvmCommands(testing);

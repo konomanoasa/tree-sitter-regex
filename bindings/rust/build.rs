@@ -16,20 +16,14 @@ fn main() {
     ("py_regex/src", "tree-sitter-py-regex"),
     ("rs_regex/src", "tree-sitter-rs-regex"),
   ];
-  let headers = ["common/scanner.h"];
-  for path in grammars
-    .iter()
-    .map(|&(directory, _)| directory)
-    .chain(headers)
-  {
-    println!("cargo::rerun-if-changed={path}");
+  for (directory, _) in grammars {
+    println!("cargo::rerun-if-changed={directory}");
   }
 
   for (directory, library) in grammars {
     let directory = Path::new(directory);
     build
       .clone()
-      .include(directory)
       .files([directory.join("parser.c"), directory.join("scanner.c")])
       .compile(library);
   }

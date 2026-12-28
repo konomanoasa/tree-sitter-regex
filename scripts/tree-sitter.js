@@ -42,16 +42,18 @@ export const grammars = configuration.grammars.map((grammar) => {
     "external-files": externalFiles,
   } = grammar;
   if (
-    ![name, path, scope].every(
+    ![name, path, scope, highlights].every(
       (value) => typeof value === "string" && value.length > 0,
     )
   )
-    throw new Error("Each grammar requires a name, path and scope.");
+    throw new Error(
+      "Each grammar requires a name, path, scope and highlights file.",
+    );
   return {
     name,
     path,
     scope,
-    highlights: [].concat(highlights ?? []),
+    highlights,
     externalFiles: externalFiles ?? [],
   };
 });
@@ -127,6 +129,13 @@ export function createTreeSitter() {
     [Symbol.dispose]: close,
     run(args, options = {}) {
       if (closed) throw new Error("Tree-sitter runner is closed.");
+      if (
+        (args[0] === "test" || args[0] === "t") &&
+        args.some((arg) => arg === "--update" || /^-[dD0rh]*u/.test(arg))
+      )
+        throw new Error(
+          "Corpus updates are disabled. Edit test/corpus manually.",
+        );
       return spawnSync(treeSitterExecutable(), args, {
         cwd: root,
         encoding: "utf8",
@@ -236,6 +245,15 @@ export function generateParsers(outputRoot = root) {
       join(output, "tokens.h"),
       tokenHeader(grammar.name, externals),
     );
+    cpSync(
+      join(root, grammar.highlights),
+      join(
+        outputRoot,
+        "bindings/swift/queries",
+        grammar.name,
+        "highlights.scm",
+      ),
+    );
   }
 }
 
@@ -268,8 +286,7 @@ function testCorpus(runner, args) {
   if (
     args.some(
       (arg) =>
-        ["--debug-graph", "--open-log"].includes(arg) ||
-        /^-[d0rhu]*D/.test(arg),
+        ["--debug-graph", "--open-log"].includes(arg) || /^-[d0rh]*D/.test(arg),
     )
   ) {
     throw new Error("Use tree-sitter test directly to keep debug output.");
@@ -278,16 +295,17 @@ function testCorpus(runner, args) {
   copyFiles(
     [
       "package.json",
-      ...grammars.flatMap(({ path, externalFiles }) => [
+      ...grammars.flatMap(({ path, externalFiles, highlights }) => [
         join(path, "grammar.js"),
         join(path, "src"),
         ...externalFiles,
+        highlights,
       ]),
+      "test/corpus",
       "tree-sitter.json",
     ],
     cwd,
   );
-  symlinkSync(join(root, "test"), join(cwd, "test"), "junction");
   return resultStatus(runner.run(["test", ...args], { cwd, stdio: "inherit" }));
 }
 
@@ -324,7 +342,7 @@ function checkQueries() {
       "--format",
       "--config",
       readFileSync(join(root, ".tsqueryrc.json"), "utf8"),
-      "queries",
+      ...grammars.map(({ highlights }) => highlights),
     ],
     {
       cwd: root,
@@ -361,8 +379,6 @@ function main(args) {
   );
 }
 
-if (import.meta.main === undefined)
-  throw new Error("Node.js 24.21.0 or later is required.");
 if (import.meta.main) {
   try {
     process.exitCode = main(process.argv.slice(2));

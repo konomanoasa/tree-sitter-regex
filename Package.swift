@@ -24,9 +24,8 @@ let package = Package(
         "py_regex/src/parser.c", "py_regex/src/scanner.c",
         "rs_regex/src/parser.c", "rs_regex/src/scanner.c",
       ],
-      resources: [.copy("queries")],
-      publicHeadersPath: "bindings/swift",
-      cSettings: [.headerSearchPath("js_regex/src")]
+      resources: [.copy("bindings/swift/queries")],
+      publicHeadersPath: "bindings/swift"
     ),
     .testTarget(
       name: "TreeSitterRegexTests",

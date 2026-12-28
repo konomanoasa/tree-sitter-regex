@@ -55,7 +55,6 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
       "LICENSE-UNICODE",
       "README.md",
       "bindings/python",
-      "common",
       "el_regex",
       "go_regex",
       "js_regex",
@@ -63,7 +62,6 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
       "posix_ere",
       "py_regex",
       "pyproject.toml",
-      "queries",
       "rs_regex",
       "setup.py",
     ]) {

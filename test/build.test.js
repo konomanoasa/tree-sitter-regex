@@ -11,9 +11,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createTreeSitter } from "../scripts/tree-sitter.js";
 import { pcre2NameDigits, pcre2NameStart } from "../unicode/characters.js";
 import data from "../unicode/properties.json" with { type: "json" };
 import { characterClass } from "../unicode/ranges.js";
@@ -68,13 +69,13 @@ test("grammar names, scopes, paths and file types match the supported languages"
       ],
     ),
     [
-      ["el_regex", "source.el.regex", "el_regex", undefined],
-      ["go_regex", "source.go.regex", "go_regex", undefined],
-      ["js_regex", "source.js.regex", "js_regex", undefined],
-      ["pcre2", "source.pcre2", "pcre2", undefined],
-      ["posix_ere", "source.posix.ere", "posix_ere", undefined],
-      ["py_regex", "source.py.regex", "py_regex", undefined],
-      ["rs_regex", "source.rs.regex", "rs_regex", undefined],
+      ["el_regex", "source.regexp.elisp", "el_regex", undefined],
+      ["go_regex", "source.regexp.go", "go_regex", undefined],
+      ["js_regex", "source.regexp.javascript", "js_regex", undefined],
+      ["pcre2", "source.regexp.pcre2", "pcre2", undefined],
+      ["posix_ere", "source.regexp.posix", "posix_ere", undefined],
+      ["py_regex", "source.regexp.python", "py_regex", undefined],
+      ["rs_regex", "source.regexp.rust", "rs_regex", undefined],
     ],
   );
 });
@@ -180,6 +181,18 @@ test("regex: generated classes contain the published Unicode 18 identifier total
   assert.equal(continuations, 162_100);
 });
 
+test("each grammar has its own highlight query and matching Swift resource", () => {
+  for (const { name, path, highlights } of configuration.grammars) {
+    assert.equal(highlights, posix.join(path, "queries/highlights.scm"));
+    assert.deepEqual(
+      readFileSync(
+        join(root, "bindings/swift/queries", name, "highlights.scm"),
+      ),
+      readFileSync(join(root, highlights)),
+    );
+  }
+});
+
 function checkGenerated(directory, expectedStatus) {
   return execute(
     process.execPath,
@@ -189,15 +202,25 @@ function checkGenerated(directory, expectedStatus) {
   ).stderr;
 }
 
-test("generation reports stale and missing files without rewriting them", {
+test("generation reports stale, missing and extra files without rewriting them", {
   skip: !referencePlatform,
 }, () => {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   using scratch = mkdtempDisposableSync(join(cache, "generated-check-"));
   const directory = scratch.path;
-  const paths = new Set(["package.json", "scripts", "tree-sitter.json"]);
-  for (const { path, "external-files": files } of configuration.grammars) {
+  const paths = new Set([
+    "bindings/swift/queries",
+    "package.json",
+    "scripts",
+    "tree-sitter.json",
+  ]);
+  for (const {
+    path,
+    highlights,
+    "external-files": files,
+  } of configuration.grammars) {
+    paths.add(highlights);
     paths.add(join(path, "grammar.js"));
     paths.add(join(path, "src"));
     for (const file of files) paths.add(file);
@@ -213,10 +236,18 @@ test("generation reports stale and missing files without rewriting them", {
   const missingFiles = configuration.grammars.map(({ path }) =>
     join(path, "src", "parser.c"),
   );
+  const swift = join("bindings", "swift", "queries");
+  const [first, second] = configuration.grammars;
+  staleFiles.push(join(swift, first.name, "highlights.scm"));
+  missingFiles.push(join(swift, second.name, "highlights.scm"));
+  const extra = join(swift, "extra.scm");
+  writeFileSync(join(directory, extra), "(unexpected)\n");
   for (const file of staleFiles) appendFileSync(join(directory, file), "\n");
   for (const file of missingFiles) rmSync(join(directory, file));
 
   const diagnostic = checkGenerated(directory, 1);
+  assert.ok(diagnostic.includes(extra), diagnostic);
+  assert.ok(existsSync(join(directory, extra)));
   for (const file of staleFiles) {
     assert.ok(diagnostic.includes(file), diagnostic);
     assert.equal(
@@ -229,6 +260,20 @@ test("generation reports stale and missing files without rewriting them", {
     assert.equal(existsSync(join(directory, file)), false);
   }
 });
+
+for (const args of [
+  ["test", "--update"],
+  ["t", "-u"],
+  ["test", "-ru"],
+]) {
+  test(`${args.join(" ")} rejects corpus updates`, () => {
+    using runner = createTreeSitter();
+    assert.throws(
+      () => runner.run(args, { cwd: runner.directory }),
+      /Corpus updates are disabled/,
+    );
+  });
+}
 
 for (const fixture of [
   {

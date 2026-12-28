@@ -10,6 +10,8 @@
 [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for
 regular expressions.
 
+These grammars were written from scratch.
+
 ## Installation
 
 ```sh
@@ -37,15 +39,12 @@ npm test
 
 ## Specifications
 
-- [ECMAScript 2026 regular expression patterns](https://tc39.es/ecma262/2026/multipage/text-processing.html#sec-patterns)
-- [ECMAScript 2026 Annex B regular expression patterns](https://tc39.es/ecma262/2026/multipage/additional-ecmascript-features-for-web-browsers.html#sec-regular-expressions-patterns)
+- [ECMA-262, 17th edition](https://262.ecma-international.org/17.0/)
 - [GNU Emacs 31.1 regular expression syntax](https://www.gnu.org/software/emacs/manual/html_node/elisp/Syntax-of-Regexps.html)
 - [Go 1.27.5 regular expression syntax](https://pkg.go.dev/regexp/syntax@go1.27.5)
 - [Go 1.27 string literals](https://go.dev/ref/spec#String_literals)
-- [PCRE2 10.50 pattern syntax](https://github.com/PCRE2Project/pcre2/blob/pcre2-10.50/doc/pcre2pattern.adoc)
-- [PCRE2 10.50 API options](https://github.com/PCRE2Project/pcre2/blob/pcre2-10.50/doc/pcre2api.adoc)
-- [POSIX.1-2024 regular expressions](https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/basedefs/V1_chap09.html)
-- [POSIX.1-2024 character class names](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html#tag_07_03_01)
+- [PCRE2 10.50 manual](https://www.pcre.org/current/doc/html/)
+- [POSIX.1-2024](https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/mindex.html)
 - [Python 3.15.3 regular expression syntax](https://docs.python.org/3.15/library/re.html#regular-expression-syntax)
 - [Python 3.15.3 physical lines](https://docs.python.org/3.15/reference/lexical_analysis.html#physical-lines)
 - [Rust regex 1.13.2 syntax](https://docs.rs/regex/1.13.2/regex/#syntax)

@@ -1,6 +1,6 @@
 package tree_sitter_regex
 
-// #cgo CFLAGS: -std=c17 -I${SRCDIR}/../../js_regex/src
+// #cgo CFLAGS: -std=c17
 // #include "../c/tree_sitter/tree-sitter-regex.h"
 import "C"
 

@@ -71,7 +71,7 @@ install(FILES bindings/c/tree_sitter/tree-sitter-regex.h DESTINATION "${CMAKE_IN
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tree-sitter-regex.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
 set(highlights "")
 foreach(grammar IN LISTS grammars)
-  set(query "${CMAKE_CURRENT_SOURCE_DIR}/queries/${grammar}/highlights.scm")
+  set(query "${CMAKE_CURRENT_SOURCE_DIR}/${grammar}/queries/highlights.scm")
   list(APPEND highlights "${query}")
   install(FILES "${query}" DESTINATION "${CMAKE_INSTALL_DATADIR}/tree-sitter/queries/${grammar}")
 endforeach()

@@ -20,28 +20,19 @@ export const scannerContract = "test/scanner.test.c";
 export const variants = grammars.map((grammar) => {
   const includeDirectory = join(root, grammar.path, "src");
   const source = join(includeDirectory, "scanner.c");
-  const headers = grammar.externalFiles
-    .filter((file) => file.endsWith(".h") && !file.endsWith("/tokens.h"))
-    .map((file) => join(root, file));
   return {
     name: grammar.name,
     includeDirectory,
     source,
-    headers,
     contractArguments: [
       `-D${grammar.name.toUpperCase()}_SCANNER`,
       `-DREGEX_SCANNER_SOURCE="${source.replaceAll("\\", "/")}"`,
     ],
-    reuseAllocator: [source, ...headers].some((file) =>
-      readFileSync(file, "utf8").includes('"tree_sitter/alloc.h"'),
+    reuseAllocator: readFileSync(source, "utf8").includes(
+      '"tree_sitter/alloc.h"',
     ),
   };
 });
-
-export const goSources = variants.flatMap(({ name }) => [
-  `bindings/go/${name}_parser.c`,
-  `bindings/go/${name}_scanner.c`,
-]);
 
 export function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -194,21 +185,19 @@ function pythonBindingCommand(clang) {
   );
   const { include, platinclude } = JSON.parse(stdout);
   const includes = [...new Set([include, platinclude])];
-  return cCommand(clang, "bindings/python/binding.c", [
-    ...variants.flatMap(({ includeDirectory }) => ["-I", includeDirectory]),
-    ...includes.flatMap((path) => ["-I", path]),
-  ]);
+  return cCommand(
+    clang,
+    "bindings/python/binding.c",
+    includes.flatMap((path) => ["-I", path]),
+  );
 }
 
 export function configureClangd(clang) {
   const scannerTest = variants.find(({ name }) => name === "py_regex");
-  const sharedIncludes = ["-I", "js_regex/src"];
   const commands = [
     ...readCommands(configureCBinding()),
     nodeBindingCommand(),
     pythonBindingCommand(clang),
-    ...goSources.map((file) => cCommand(clang, file, sharedIncludes)),
-    cCommand(clang, "common/scanner.h", ["-xc-header", ...sharedIncludes]),
     cCommand(clang, scannerContract, [
       "-I",
       scannerTest.includeDirectory,

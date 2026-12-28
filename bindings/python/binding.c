@@ -1,6 +1,6 @@
 #include <Python.h>
 
-#include "../../js_regex/src/tree_sitter/parser.h"
+typedef struct TSLanguage TSLanguage;
 
 const TSLanguage *tree_sitter_el_regex(void);
 const TSLanguage *tree_sitter_go_regex(void);

@@ -1,4 +1,3 @@
-#include "../../common/scanner.h"
 #include "tokens.h"
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
@@ -6,6 +5,25 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+
+static int32_t take_scalar(TSLexer *lexer) {
+  int32_t first = lexer->lookahead;
+  lexer->advance(lexer, false);
+  if (first < 0xd800 || first > 0xdfff) return first;
+  int32_t low = lexer->lookahead;
+  if (first > 0xdbff || low < 0xdc00 || low > 0xdfff) return -1;
+  lexer->advance(lexer, false);
+  return 0x10000 + ((first - 0xd800) << 10) + (low - 0xdc00);
+}
+
+static bool scan_supplementary(TSLexer *lexer, TSSymbol token) {
+  int32_t c = lexer->lookahead;
+  if (c <= 0xffff && (c < 0xd800 || c > 0xdbff)) return false;
+  if (take_scalar(lexer) < 0) return false;
+  lexer->mark_end(lexer);
+  lexer->result_symbol = token;
+  return true;
+}
 
 enum {
   EXTENDED = 1,
@@ -149,7 +167,6 @@ static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   return true;
 }
 
-// Read each frame from its end so ordinary groups need only a depth counter.
 static unsigned write_number(uint8_t *out, uint64_t value) {
   unsigned size = 0;
   out[size++] = value & 0x7f;
