@@ -2694,8 +2694,8 @@ TS_PUBLIC const TSLanguage *tree_sitter_posix_ere(void) {
     .max_reserved_word_set_size = 0,
     .metadata = {
       .major_version = 0,
-      .minor_version = 19,
-      .patch_version = 4,
+      .minor_version = 20,
+      .patch_version = 0,
     },
   };
   return &language;
