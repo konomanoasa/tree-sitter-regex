@@ -2,20 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { mergeRanges } from "../unicode/ranges.js";
 
 const output = new URL("../unicode/properties.json", import.meta.url);
+const categoryFile = "extracted/DerivedGeneralCategory";
 const requests = new Map();
-
-async function language(version, files, properties) {
-  const sources = files.map(
-    (file) => `https://www.unicode.org/Public/${version}/ucd/${file}.txt`,
-  );
-  const texts = await Promise.all(
-    sources.map((source) => {
-      if (!requests.has(source)) requests.set(source, readUcd(source, version));
-      return requests.get(source);
-    }),
-  );
-  return { version, sources, properties: properties(...texts) };
-}
 
 async function readUcd(source, version) {
   const response = await fetch(source, { signal: AbortSignal.timeout(30_000) });
@@ -39,26 +27,38 @@ function propertyRanges(text, property) {
   return mergeRanges(ranges);
 }
 
+async function language(version, files, properties) {
+  const sources = files.map(
+    (file) => `https://www.unicode.org/Public/${version}/ucd/${file}.txt`,
+  );
+  const texts = await Promise.all(
+    sources.map((source) => {
+      if (!requests.has(source)) requests.set(source, readUcd(source, version));
+      return requests.get(source);
+    }),
+  );
+  return { version, sources, properties: properties(...texts) };
+}
+
 const check = process.argv[2] === "--check";
 if (process.argv.length !== (check ? 3 : 2))
   throw new Error("Usage: node scripts/generate-unicode.js [--check]");
 
-const categories = "extracted/DerivedGeneralCategory";
 const [js_regex, pcre2, rs_regex] = await Promise.all([
   language("18.0.0", ["DerivedCoreProperties"], (core) => ({
     ID_Continue: propertyRanges(core, /^ID_Continue$/),
     ID_Start: propertyRanges(core, /^ID_Start$/),
   })),
-  language("17.0.0", [categories], (general) => ({
-    Decimal_Number: propertyRanges(general, /^Nd$/),
-    Letter: propertyRanges(general, /^L[a-z]$/),
+  language("17.0.0", [categoryFile], (categories) => ({
+    Decimal_Number: propertyRanges(categories, /^Nd$/),
+    Letter: propertyRanges(categories, /^L[a-z]$/),
   })),
   language(
     "18.0.0",
-    ["DerivedCoreProperties", "PropList", categories],
-    (core, propList, general) => ({
+    ["DerivedCoreProperties", "PropList", categoryFile],
+    (core, propList, categories) => ({
       Alphabetic: propertyRanges(core, /^Alphabetic$/),
-      Number: propertyRanges(general, /^N[a-z]$/),
+      Number: propertyRanges(categories, /^N[a-z]$/),
       White_Space: propertyRanges(propList, /^White_Space$/),
     }),
   ),

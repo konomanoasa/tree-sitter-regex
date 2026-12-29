@@ -11,13 +11,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, posix } from "node:path";
+import { dirname, join, normalize } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createTreeSitter } from "../scripts/tree-sitter.js";
-import { pcre2NameDigits, pcre2NameStart } from "../unicode/characters.js";
-import data from "../unicode/properties.json" with { type: "json" };
-import { characterClass } from "../unicode/ranges.js";
+import { copyFiles, createTreeSitter } from "../scripts/tree-sitter.js";
 import {
   assertLicenses,
   configuration,
@@ -58,137 +55,90 @@ test("npm metadata matches the grammar, lockfile and license", {
   });
 });
 
-test("grammar names, scopes, paths and file types match the supported languages", () => {
-  assert.deepEqual(
-    configuration.grammars.map(
-      ({ name, scope, path, "file-types": fileTypes }) => [
-        name,
-        scope,
-        path,
-        fileTypes,
+test("grammar registrations match the supported languages", () => {
+  assert.deepEqual(configuration.grammars, [
+    {
+      name: "el_regex",
+      title: "Emacs Lisp regexp",
+      scope: "source.regexp.elisp",
+      path: "el_regex",
+      highlights: "el_regex/queries/highlights.scm",
+      "external-files": ["el_regex/src/tokens.h"],
+    },
+    {
+      name: "go_regex",
+      title: "Go regexp package",
+      scope: "source.regexp.go",
+      path: "go_regex",
+      highlights: "go_regex/queries/highlights.scm",
+      "external-files": ["go_regex/src/tokens.h"],
+    },
+    {
+      name: "js_regex",
+      title: "JavaScript RegExp",
+      scope: "source.regexp.javascript",
+      path: "js_regex",
+      highlights: "js_regex/queries/highlights.scm",
+      "external-files": [
+        "js_regex/src/tokens.h",
+        "unicode/characters.js",
+        "unicode/properties.json",
+        "unicode/ranges.js",
       ],
-    ),
-    [
-      ["el_regex", "source.regexp.elisp", "el_regex", undefined],
-      ["go_regex", "source.regexp.go", "go_regex", undefined],
-      ["js_regex", "source.regexp.javascript", "js_regex", undefined],
-      ["pcre2", "source.regexp.pcre2", "pcre2", undefined],
-      ["posix_ere", "source.regexp.posix", "posix_ere", undefined],
-      ["py_regex", "source.regexp.python", "py_regex", undefined],
-      ["rs_regex", "source.regexp.rust", "rs_regex", undefined],
-    ],
-  );
-});
-
-test("PCRE2: Unicode 17 group names distinguish initial letters and subsequent digits", () => {
-  assert.equal(data.languages.pcre2.version, "17.0.0");
-  const start = characterClass(pcre2NameStart);
-  const digits = characterClass(pcre2NameDigits);
-  const name = new RegExp(`^${start}(?:${start}|${digits})*$`, "u");
-  for (const { text, valid } of [
-    { text: "_", valid: true },
-    { text: "名٢", valid: true },
-    { text: "٢名", valid: false },
-    { text: "\u{10400}", valid: true },
-    { text: "\u{3d000}", valid: false },
-  ])
-    assert.equal(name.test(text), valid, text);
-});
-
-const { ID_Start, ID_Continue } = data.languages.js_regex.properties;
-const start = new RegExp(`^${characterClass(ID_Start)}$`, "u");
-
-const continuation = new RegExp(`^${characterClass(ID_Continue)}$`, "u");
-
-test("regex: Unicode 18 identifiers distinguish letters, marks, digits, and gaps", () => {
-  const cases = [
-    { codePoint: 0x0558, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x05c8, expectedStart: false, expectedContinue: true },
-    { codePoint: 0x10940, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x10959, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x1095a, expectedStart: false, expectedContinue: false },
-    { codePoint: 0x11db0, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x11dd8, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x11dd9, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x11ddb, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x11ddc, expectedStart: false, expectedContinue: false },
-    { codePoint: 0x11de0, expectedStart: false, expectedContinue: true },
-    { codePoint: 0x11de9, expectedStart: false, expectedContinue: true },
-    { codePoint: 0x11dea, expectedStart: false, expectedContinue: false },
-    { codePoint: 0x16ea0, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x16ed3, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x16ed4, expectedStart: false, expectedContinue: false },
-    { codePoint: 0x1e6c0, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x1e6e3, expectedStart: false, expectedContinue: true },
-    { codePoint: 0x1e6f6, expectedStart: false, expectedContinue: false },
-    { codePoint: 0x323b0, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x33479, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x3347a, expectedStart: false, expectedContinue: false },
-    { codePoint: 0x3d000, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x3fc3f, expectedStart: true, expectedContinue: true },
-    { codePoint: 0x3fc40, expectedStart: false, expectedContinue: false },
-  ];
-  for (const { codePoint, expectedStart, expectedContinue } of cases) {
-    const character = String.fromCodePoint(codePoint);
-    const label = `U+${codePoint.toString(16).toUpperCase()}`;
-    assert.equal(start.test(character), expectedStart, `${label} ID_Start`);
-    assert.equal(
-      continuation.test(character),
-      expectedContinue,
-      `${label} ID_Continue`,
-    );
-  }
-});
-
-test("regex: Unicode properties preserve the distinction from ECMAScript identifier additions", () => {
-  const cases = [
-    { character: "A", expectedStart: true, expectedContinue: true },
-    { character: "z", expectedStart: true, expectedContinue: true },
-    { character: "0", expectedStart: false, expectedContinue: true },
-    { character: "$", expectedStart: false, expectedContinue: false },
-    { character: "_", expectedStart: false, expectedContinue: true },
-    { character: "\u0301", expectedStart: false, expectedContinue: true },
-    { character: "\u200c", expectedStart: false, expectedContinue: true },
-    { character: "\u200d", expectedStart: false, expectedContinue: true },
-    { character: "\u0000", expectedStart: false, expectedContinue: false },
-    { character: "\ud800", expectedStart: false, expectedContinue: false },
-    { character: "\udfff", expectedStart: false, expectedContinue: false },
-    { character: "\u{10ffff}", expectedStart: false, expectedContinue: false },
-  ];
-  for (const { character, expectedStart, expectedContinue } of cases) {
-    assert.equal(
-      start.test(character),
-      expectedStart,
-      JSON.stringify(character),
-    );
-    assert.equal(
-      continuation.test(character),
-      expectedContinue,
-      JSON.stringify(character),
-    );
-  }
-});
-
-test("regex: generated classes contain the published Unicode 18 identifier totals", () => {
-  let starts = 0;
-  let continuations = 0;
-  for (let codePoint = 0; codePoint <= 0x10ffff; codePoint += 1) {
-    const character = String.fromCodePoint(codePoint);
-    if (start.test(character)) starts += 1;
-    if (continuation.test(character)) continuations += 1;
-  }
-  assert.equal(starts, 158_739);
-  assert.equal(continuations, 162_100);
+    },
+    {
+      name: "pcre2",
+      title: "PCRE2",
+      scope: "source.regexp.pcre2",
+      path: "pcre2",
+      highlights: "pcre2/queries/highlights.scm",
+      "external-files": [
+        "pcre2/src/tokens.h",
+        "unicode/characters.js",
+        "unicode/properties.json",
+        "unicode/ranges.js",
+      ],
+    },
+    {
+      name: "posix_ere",
+      title: "POSIX ERE",
+      scope: "source.regexp.posix",
+      path: "posix_ere",
+      highlights: "posix_ere/queries/highlights.scm",
+      "external-files": ["posix_ere/src/tokens.h"],
+    },
+    {
+      name: "py_regex",
+      title: "Python re module",
+      scope: "source.regexp.python",
+      path: "py_regex",
+      highlights: "py_regex/queries/highlights.scm",
+      "external-files": ["py_regex/src/tokens.h"],
+    },
+    {
+      name: "rs_regex",
+      title: "Rust regex crate",
+      scope: "source.regexp.rust",
+      path: "rs_regex",
+      highlights: "rs_regex/queries/highlights.scm",
+      "external-files": [
+        "rs_regex/src/tokens.h",
+        "unicode/characters.js",
+        "unicode/properties.json",
+        "unicode/ranges.js",
+      ],
+    },
+  ]);
 });
 
 test("each grammar has its own highlight query and matching Swift resource", () => {
-  for (const { name, path, highlights } of configuration.grammars) {
-    assert.equal(highlights, posix.join(path, "queries/highlights.scm"));
+  for (const { name, highlights } of configuration.grammars) {
     assert.deepEqual(
       readFileSync(
         join(root, "bindings/swift/queries", name, "highlights.scm"),
       ),
       readFileSync(join(root, highlights)),
+      name,
     );
   }
 });
@@ -202,42 +152,49 @@ function checkGenerated(directory, expectedStatus) {
   ).stderr;
 }
 
-test("generation reports stale, missing and extra files without rewriting them", {
+test("generation reports changes and missing files without rewriting them", {
   skip: !referencePlatform,
 }, () => {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   using scratch = mkdtempDisposableSync(join(cache, "generated-check-"));
   const directory = scratch.path;
-  const paths = new Set([
-    "bindings/swift/queries",
-    "package.json",
-    "scripts",
-    "tree-sitter.json",
-  ]);
-  for (const {
-    path,
-    highlights,
-    "external-files": files,
-  } of configuration.grammars) {
-    paths.add(highlights);
-    paths.add(join(path, "grammar.js"));
-    paths.add(join(path, "src"));
-    for (const file of files) paths.add(file);
-  }
-  for (const path of paths)
-    cpSync(join(root, path), join(directory, path), { recursive: true });
-
+  const { grammars } = configuration;
+  copyFiles(
+    [
+      "bindings/swift/queries",
+      "package.json",
+      "scripts",
+      "tree-sitter.json",
+      ...grammars.flatMap(({ path, highlights, "external-files": files }) => [
+        join(path, "grammar.js"),
+        join(path, "src"),
+        highlights,
+        ...files,
+      ]),
+    ],
+    directory,
+  );
   checkGenerated(directory, 0);
 
-  const staleFiles = configuration.grammars.flatMap(({ path }) =>
-    ["node-types.json", "tokens.h"].map((file) => join(path, "src", file)),
-  );
-  const missingFiles = configuration.grammars.map(({ path }) =>
+  const headers = [
+    "el_regex/src/tokens.h",
+    "go_regex/src/tokens.h",
+    "js_regex/src/tokens.h",
+    "pcre2/src/tokens.h",
+    "posix_ere/src/tokens.h",
+    "py_regex/src/tokens.h",
+    "rs_regex/src/tokens.h",
+  ].map((file) => normalize(file));
+  const staleFiles = [
+    ...headers,
+    ...grammars.map(({ path }) => join(path, "src", "node-types.json")),
+  ];
+  const missingFiles = grammars.map(({ path }) =>
     join(path, "src", "parser.c"),
   );
   const swift = join("bindings", "swift", "queries");
-  const [first, second] = configuration.grammars;
+  const [first, second] = grammars;
   staleFiles.push(join(swift, first.name, "highlights.scm"));
   missingFiles.push(join(swift, second.name, "highlights.scm"));
   const extra = join(swift, "extra.scm");
@@ -365,7 +322,7 @@ syncBuiltinESMExports();
   });
 }
 
-test("npm archives reproduce all generated files for every grammar", () => {
+test("npm archives reproduce all generated files", () => {
   using scratch = mkdtempDisposableSync(join(tmpdir(), "grammar-dist-"));
   const directory = scratch.path;
   const source = unpackNpmArchive(directory);

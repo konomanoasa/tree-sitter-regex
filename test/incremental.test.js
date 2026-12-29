@@ -9,12 +9,12 @@ import {
   py_regex,
   rs_regex,
 } from "@konomanoasa/tree-sitter-regex";
-import Parser from "tree-sitter";
 import { grammars } from "../scripts/tree-sitter.js";
 import { hasRecovery, selectNodes } from "./support/cst.js";
 import {
   applyEdits,
   cache,
+  createParser,
   parse,
   parseFile,
   pyRegexGrammar,
@@ -32,8 +32,7 @@ for (const [name, language] of Object.entries({
   py_regex,
 })) {
   test(`${name}: editing one capture reuses group openers on both sides`, () => {
-    const parser = new Parser();
-    parser.setLanguage(language);
+    const parser = createParser(language);
     const source = "(a)(a)(a)(a)(a)(a)(a)";
     const edited = "(a)(a)(a)(b)(a)(a)(a)";
     const tree = parser.parse(source);
@@ -77,8 +76,7 @@ for (const { name, language, source, positions } of [
   },
 ]) {
   test(`${name}: moving an empty literal range places the fresh root at the new delimiter`, () => {
-    const parser = new Parser();
-    parser.setLanguage(language);
+    const parser = createParser(language);
     for (const column of positions) {
       const position = { row: 0, column };
       const tree = parser.parse(source, undefined, {
@@ -129,8 +127,7 @@ for (const [name, language] of Object.entries({
   rs_regex,
 })) {
   test(`${name}: fresh parsing after a prefix edit reclassifies a BOM at byte zero`, () => {
-    const parser = new Parser();
-    parser.setLanguage(language);
+    const parser = createParser(language);
     for (const { before, edit, oldError, literals } of [
       {
         before: "|\uFEFFa",

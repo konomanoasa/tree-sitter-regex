@@ -1,37 +1,18 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before } from "node:test";
+import Parser from "tree-sitter";
 import { createTreeSitter, grammars } from "../../scripts/tree-sitter.js";
-import { parseCst, sourceEndPoint } from "./cst.js";
+import { parseCst } from "./cst.js";
 
-const commandTimeoutMs = 60_000;
-const cstOutputLimitBytes = 16 * 1024 * 1024;
-const summaryTimeoutMicros = 10_000_000;
+export function createParser(language) {
+  const parser = new Parser();
+  parser.setLanguage(language);
+  return parser;
+}
 
-let cache;
-let runner;
-
-before(() => {
-  cache = mkdtempSync(join(tmpdir(), "tree-sitter-regex-parser-"));
-  try {
-    runner = createTreeSitter();
-  } catch (error) {
-    rmSync(cache, { recursive: true, force: true });
-    throw error;
-  }
-});
-
-after(() => {
-  try {
-    runner?.close();
-  } finally {
-    if (cache !== undefined) rmSync(cache, { recursive: true, force: true });
-  }
-});
-
-function applyEdits(source, edits) {
+export function applyEdits(source, edits) {
   let bytes = Buffer.from(source);
   for (const edit of edits) {
     const { byte, deleteBytes, insert } = edit;
@@ -62,10 +43,42 @@ function formatEdit({ byte, deleteBytes, insert }) {
   return `${byte} ${deleteBytes} ${insert}`;
 }
 
-function runParse(paths, language, edits) {
+let runner;
+export let cache;
+
+before(() => {
+  runner = createTreeSitter();
+  cache = runner.directory;
+});
+after(() => runner?.close());
+
+const commandTimeoutMs = 60_000;
+const cstOutputLimitBytes = 16 * 1024 * 1024;
+
+export function runParserCommand(args, options = {}) {
+  const result = runner.run(args, {
+    timeout: commandTimeoutMs,
+    ...options,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  assert.ok(
+    result.status === 0 || result.status === 1,
+    (result.stdout ?? "") + result.stderr,
+  );
+  return result;
+}
+
+export const goGrammar = grammars.find(({ name }) => name === "go_regex");
+
+export const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
+
+export const pyRegexGrammar = grammars.find(({ name }) => name === "py_regex");
+
+export function runParse(paths, language, edits) {
   const grammar = grammars.find(({ name }) => name === language);
   assert.ok(grammar, language);
-  const arguments_ = [
+  const args = [
     "parse",
     "--scope",
     grammar.scope,
@@ -75,18 +88,11 @@ function runParse(paths, language, edits) {
     ...paths,
   ];
   if (edits.length > 0) {
-    arguments_.push("--edits", ...edits.map(formatEdit));
+    args.push("--edits", ...edits.map(formatEdit));
   }
-  const result = runner.run(arguments_, {
-    encoding: "utf8",
+  const result = runParserCommand(args, {
     maxBuffer: cstOutputLimitBytes,
-    timeout: commandTimeoutMs,
   });
-  assert.ifError(result.error);
-  assert.ok(
-    result.status === 0 || result.status === 1,
-    result.stderr || result.stdout,
-  );
   const cst = result.stdout
     .split("\n")
     .filter((line) => /^[0-9]/.test(line))
@@ -95,15 +101,13 @@ function runParse(paths, language, edits) {
   return { cst, status: result.status };
 }
 
-function parseFile(path, language, edits = []) {
+export function parseFile(path, language, edits = []) {
   const { cst, status } = runParse([path], language, edits);
   return parseCst(cst, applyEdits(readFileSync(path), edits), language, status);
 }
 
-const pyRegexGrammar = grammars.find(({ name }) => name === "py_regex");
-
-function parse(grammar, source, edits = []) {
-  const path = join(cache, "pattern.txt");
+export function parse(grammar, source, edits = []) {
+  const path = join(cache, "input.txt");
   writeFileSync(path, source);
   const result = parseFile(path, grammar.name, edits);
   return {
@@ -112,54 +116,3 @@ function parse(grammar, source, edits = []) {
     recovery: result.recovery,
   };
 }
-
-function parseSummary(grammar, source, timeoutMicros = summaryTimeoutMicros) {
-  const sourcePath = join(cache, "summary.txt");
-  writeFileSync(sourcePath, source);
-  const result = runner.run(
-    [
-      "parse",
-      "--scope",
-      grammar.scope,
-      "--encoding",
-      "utf8",
-      "--quiet",
-      "--json-summary",
-      "--timeout",
-      String(timeoutMicros),
-      sourcePath,
-    ],
-    { encoding: "utf8", timeout: commandTimeoutMs },
-  );
-  assert.ifError(result.error);
-  assert.ok(
-    result.status === 0 || result.status === 1,
-    result.stdout + result.stderr,
-  );
-  const start = result.stdout.indexOf("{\n");
-  assert.notEqual(start, -1, "parser produced no summary");
-  const { parse_summaries: summaries } = JSON.parse(result.stdout.slice(start));
-  assert.equal(summaries?.length, 1, "parser produced no complete root");
-  const summary = summaries[0];
-  assert.equal(
-    `${summary.end.row}:${summary.end.column}`,
-    sourceEndPoint(source),
-    "root must reach the source end",
-  );
-  assert.equal(
-    summary.bytes,
-    Buffer.byteLength(source),
-    "parser omitted source bytes",
-  );
-  return summary;
-}
-
-export {
-  applyEdits,
-  cache,
-  parse,
-  parseFile,
-  parseSummary,
-  pyRegexGrammar,
-  runParse,
-};

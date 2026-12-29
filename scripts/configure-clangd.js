@@ -20,16 +20,23 @@ export const scannerContract = "test/scanner.test.c";
 export const variants = grammars.map((grammar) => {
   const includeDirectory = join(root, grammar.path, "src");
   const source = join(includeDirectory, "scanner.c");
+  const headers = grammar.externalFiles
+    .filter((file) => file.endsWith(".h") && !file.endsWith("/tokens.h"))
+    .map((file) => join(root, file));
   return {
     name: grammar.name,
     includeDirectory,
     source,
+    headers,
+    headerArguments: ["-xc-header"],
     contractArguments: [
+      "-I",
+      includeDirectory,
       `-D${grammar.name.toUpperCase()}_SCANNER`,
       `-DREGEX_SCANNER_SOURCE="${source.replaceAll("\\", "/")}"`,
     ],
-    reuseAllocator: readFileSync(source, "utf8").includes(
-      '"tree_sitter/alloc.h"',
+    reuseAllocator: [source, ...headers].some((file) =>
+      readFileSync(file, "utf8").includes("tree_sitter/alloc.h"),
     ),
   };
 });
@@ -193,16 +200,16 @@ function pythonBindingCommand(clang) {
 }
 
 export function configureClangd(clang) {
-  const scannerTest = variants.find(({ name }) => name === "py_regex");
+  const variant = variants.find(({ name }) => name === "py_regex");
+  if (!variant) throw new Error("Missing representative grammar for clangd.");
   const commands = [
     ...readCommands(configureCBinding()),
     nodeBindingCommand(),
     pythonBindingCommand(clang),
-    cCommand(clang, scannerContract, [
-      "-I",
-      scannerTest.includeDirectory,
-      ...scannerTest.contractArguments,
-    ]),
+    ...variant.headers.map((file) =>
+      cCommand(clang, file, variant.headerArguments),
+    ),
+    cCommand(clang, scannerContract, variant.contractArguments),
   ];
   writeFileSync(
     join(root, "compile_commands.json"),

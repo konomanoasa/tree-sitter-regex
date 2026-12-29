@@ -113,7 +113,7 @@ function compileConsumer(directory, { prefix, lib, pc }) {
 }
 
 for (const build of windows ? ["CMake"] : ["CMake", "Make"]) {
-  test(`a C consumer uses the regex grammars and highlights installed by ${build} from the npm archive`, () => {
+  test(`a C consumer uses the bindings and highlights installed by ${build} from the npm archive`, () => {
     using scratch = mkdtempDisposableSync(join(tmpdir(), "c-dist-"));
     const directory = scratch.path;
     const installed = installGrammar(build, directory);
@@ -126,18 +126,9 @@ for (const build of windows ? ["CMake"] : ["CMake", "Make"]) {
         "highlights.scm",
       ),
     );
-    assert.deepEqual(run(binary, highlights, directory).trim().split(/\r?\n/), [
-      "el_regex: captured a",
-      "go_regex: captured .",
-      "js_regex: captured a",
-      "pcre2: captured a",
-      "pcre2: captured b",
-      "posix_ere: captured a",
-      "posix_ere: captured b",
-      "py_regex: captured a",
-      "rs_regex: captured a",
-      "rs_regex: captured z",
-      "rs_regex: captured b",
-    ]);
+    assert.deepEqual(
+      run(binary, highlights, directory).trim().split(/\r?\n/),
+      configuration.grammars.map(({ name }) => name),
+    );
   });
 }

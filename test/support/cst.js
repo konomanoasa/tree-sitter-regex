@@ -1,5 +1,47 @@
 import assert from "node:assert/strict";
 
+export function checkLeaves(root, expected) {
+  assert.equal(root.hasError, false, root.text);
+  const leaves = [];
+  function visit(node) {
+    if (node.childCount === 0)
+      leaves.push([node.startIndex, node.endIndex, node.text]);
+    else node.children.forEach(visit);
+  }
+  visit(root);
+  let end = root.startIndex;
+  assert.deepEqual(
+    leaves,
+    expected.map((part) => {
+      const start = end;
+      end += part.length;
+      return [start, end, part];
+    }),
+    root.text,
+  );
+}
+
+export function sourceEndPoint(source) {
+  const bytes = Buffer.from(source);
+  let row = 0;
+  for (const byte of bytes) if (byte === 0x0a) row++;
+  return `${row}:${bytes.length - bytes.lastIndexOf(0x0a) - 1}`;
+}
+
+function readRoot(cst, expectedEnd) {
+  const root =
+    /^[0-9]+:[0-9]+ +- +([0-9]+:[0-9]+) +(•?)([^ \n]+)(?: |\n|$)/.exec(cst);
+  assert.ok(root, "parser produced no CST root");
+  assert.equal(root[1], expectedEnd, "root must reach the edited source end");
+  return { kind: root[3], hasError: root[2] === "•" };
+}
+
+const recoveryMarker = /^[0-9: \t-]+•/m;
+
+export function hasRecovery(cst) {
+  return recoveryMarker.test(cst);
+}
+
 const rootNodes = {
   el_regex: "pattern",
   go_regex: "pattern",
@@ -10,14 +52,16 @@ const rootNodes = {
   rs_regex: "pattern",
 };
 
-function sourceEndPoint(source) {
-  const bytes = Buffer.from(source);
-  let row = 0;
-  for (const byte of bytes) if (byte === 0x0a) row += 1;
-  return `${row}:${bytes.length - bytes.lastIndexOf(0x0a) - 1}`;
+export function parseCst(cst, source, language, status = 0) {
+  const expectedRoot = rootNodes[language];
+  assert.ok(expectedRoot, `unknown language: ${language}`);
+  const root = readRoot(cst, sourceEndPoint(source));
+  if (status === 0) assert.equal(root.kind, expectedRoot, cst);
+  const recovery = hasRecovery(cst);
+  return { status: recovery ? 1 : status, cst, recovery };
 }
 
-function selectNodes(result, labels) {
+export function selectNodes(result, labels) {
   const stack = [];
   const selected = [];
   for (const line of result.rows) {
@@ -35,24 +79,3 @@ function selectNodes(result, labels) {
   }
   return selected;
 }
-
-function hasRecovery(cst) {
-  return /^[0-9: \t-]+•/m.test(cst);
-}
-
-function parseCst(cst, source, language, status = 0) {
-  const expectedRoot = rootNodes[language];
-  assert.ok(expectedRoot, `unknown language: ${language}`);
-  const root = /^[0-9]+:[0-9]+ +- +([0-9]+:[0-9]+) +•?([^ \n]+)/.exec(cst);
-  assert.ok(root, "parser produced no CST root");
-  assert.equal(
-    root[1],
-    sourceEndPoint(source),
-    "root must reach the edited source end",
-  );
-  if (status === 0) assert.equal(root[2], expectedRoot, cst);
-  const recovery = hasRecovery(cst);
-  return { status: recovery ? 1 : status, cst, recovery };
-}
-
-export { hasRecovery, parseCst, selectNodes, sourceEndPoint };

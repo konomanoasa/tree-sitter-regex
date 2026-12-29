@@ -17,6 +17,7 @@ import {
   packageName,
   root,
 } from "../scripts/tree-sitter.js";
+import { createParser } from "./support/parser.js";
 
 const commandTimeoutMs = 60_000;
 const firstThemeColor = 17;
@@ -188,8 +189,7 @@ function assertCommand(arguments_) {
 }
 
 test("go_regex: standalone CRs have no capture while CRs inside escapes retain the leaf capture", () => {
-  const parser = new Parser();
-  parser.setLanguage(go_regex);
+  const parser = createParser(go_regex);
   const source = "a\r+\\r\\\rd\\x4\r1";
   const root = parser.parse(source).rootNode;
   assert.equal(root.hasError, false);
