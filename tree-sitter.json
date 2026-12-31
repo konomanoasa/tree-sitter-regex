@@ -2,6 +2,16 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
+      "name": "cpp_regex",
+      "title": "C++ Modified ECMAScript",
+      "scope": "source.regexp.cpp",
+      "path": "cpp_regex",
+      "highlights": "cpp_regex/queries/highlights.scm",
+      "external-files": [
+        "cpp_regex/src/tokens.h"
+      ]
+    },
+    {
       "name": "el_regex",
       "title": "Emacs Lisp regexp",
       "scope": "source.regexp.elisp",

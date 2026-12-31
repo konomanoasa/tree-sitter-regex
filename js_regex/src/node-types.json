@@ -471,11 +471,6 @@
     }
   },
   {
-    "type": "identifier_text",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "identity_escape",
     "named": true,
     "fields": {},
@@ -891,11 +886,6 @@
     }
   },
   {
-    "type": "source_character_identity_escape",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "term",
     "named": true,
     "fields": {
@@ -1072,6 +1062,10 @@
     "named": true
   },
   {
+    "type": "identifier_text",
+    "named": true
+  },
+  {
     "type": "octal_digits",
     "named": true
   },
@@ -1081,6 +1075,10 @@
   },
   {
     "type": "source_character",
+    "named": true
+  },
+  {
+    "type": "source_character_identity_escape",
     "named": true
   },
   {

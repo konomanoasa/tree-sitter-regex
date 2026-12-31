@@ -55,13 +55,14 @@ check_language(const TSLanguage *language, const char *name, const char *path) {
 }
 
 int main(int argc, char **argv) {
-  assert(argc == 8);
-  check_language(tree_sitter_el_regex(), "el_regex", argv[1]);
-  check_language(tree_sitter_go_regex(), "go_regex", argv[2]);
-  check_language(tree_sitter_js_regex(), "js_regex", argv[3]);
-  check_language(tree_sitter_pcre2(), "pcre2", argv[4]);
-  check_language(tree_sitter_posix_ere(), "posix_ere", argv[5]);
-  check_language(tree_sitter_py_regex(), "py_regex", argv[6]);
-  check_language(tree_sitter_rs_regex(), "rs_regex", argv[7]);
+  assert(argc == 9);
+  check_language(tree_sitter_cpp_regex(), "cpp_regex", argv[1]);
+  check_language(tree_sitter_el_regex(), "el_regex", argv[2]);
+  check_language(tree_sitter_go_regex(), "go_regex", argv[3]);
+  check_language(tree_sitter_js_regex(), "js_regex", argv[4]);
+  check_language(tree_sitter_pcre2(), "pcre2", argv[5]);
+  check_language(tree_sitter_posix_ere(), "posix_ere", argv[6]);
+  check_language(tree_sitter_py_regex(), "py_regex", argv[7]);
+  check_language(tree_sitter_rs_regex(), "rs_regex", argv[8]);
   return 0;
 }

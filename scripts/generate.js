@@ -1,6 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  jsNameContinue,
+  jsNameStart,
   pcre2NameDigits,
   pcre2NameStart,
   rustNameLetters,
@@ -13,34 +15,25 @@ export function tokenName({ name }) {
   return name.replace(/^_/, "").toUpperCase();
 }
 
+const scannerTables = {
+  js_regex: { name_start: jsNameStart, name_continue: jsNameContinue },
+  pcre2: { name_start: pcre2NameStart, name_digits: pcre2NameDigits },
+  rs_regex: {
+    name_letters: rustNameLetters,
+    name_numbers: rustNameNumbers,
+    whitespace: rustWhiteSpace,
+  },
+};
+
 function scannerRanges(name) {
-  if (name === "pcre2")
-    return [
-      "static const TSCharacterRange name_start[] = {",
-      ...rangeRows(pcre2NameStart),
+  return Object.entries(scannerTables[name] ?? {}).flatMap(
+    ([table, ranges]) => [
+      `static const TSCharacterRange ${table}[] = {`,
+      ...rangeRows(ranges),
       "};",
       "",
-      "static const TSCharacterRange name_digits[] = {",
-      ...rangeRows(pcre2NameDigits),
-      "};",
-      "",
-    ];
-  if (name === "rs_regex")
-    return [
-      "static const TSCharacterRange name_letters[] = {",
-      ...rangeRows(rustNameLetters),
-      "};",
-      "",
-      "static const TSCharacterRange name_numbers[] = {",
-      ...rangeRows(rustNameNumbers),
-      "};",
-      "",
-      "static const struct { int lo, hi; } whitespace_ranges[] = {",
-      ...rangeRows(rustWhiteSpace),
-      "};",
-      "",
-    ];
-  return [];
+    ],
+  );
 }
 
 function tokenHeader(name, externals) {

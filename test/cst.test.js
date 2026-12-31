@@ -2,9 +2,24 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import {
+  cpp_regex,
+  el_regex,
+  go_regex,
+  js_regex,
+  pcre2,
+  posix_ere,
+  py_regex,
+  rs_regex,
+} from "@konomanoasa/tree-sitter-regex";
 import { grammars, root } from "../scripts/tree-sitter.js";
 import { parseCst, selectNodes } from "./support/cst.js";
-import { parse, pcre2Grammar, pyRegexGrammar } from "./support/parser.js";
+import {
+  createParser,
+  parse,
+  pcre2Grammar,
+  pyRegexGrammar,
+} from "./support/parser.js";
 
 const cstSource = "é\n(a)";
 const cstOutput = [
@@ -94,6 +109,20 @@ test("regex: CST recovery includes missing nodes even when the CLI exits success
   });
 });
 
+test("regex: an incomplete name or number leaves an error or missing node", () => {
+  for (const { language, source } of [
+    { language: js_regex, source: "(?<>)" },
+    { language: pcre2, source: "a\\g" },
+  ]) {
+    const nodes = [createParser(language).parse(source).rootNode];
+    for (const node of nodes) nodes.push(...node.children);
+    assert.ok(
+      nodes.some((node) => node.isError || node.isMissing),
+      source,
+    );
+  }
+});
+
 function parseCorpus(text) {
   const sections = text.split("==================\n");
   assert.equal(sections.shift(), "", "corpus must begin with a header");
@@ -121,6 +150,7 @@ function parseCorpus(text) {
   return cases;
 }
 
+const corpusSources = new Map(grammars.map(({ name }) => [name, []]));
 for (const file of readdirSync(join(root, "test", "corpus")).sort()) {
   if (!file.endsWith(".txt")) continue;
   const cases = parseCorpus(
@@ -130,12 +160,50 @@ for (const file of readdirSync(join(root, "test", "corpus")).sort()) {
     for (const language of languages) {
       const grammar = grammars.find(({ name }) => name === language);
       assert.ok(grammar, `${file}: unknown language ${language}`);
+      corpusSources.get(language).push(source);
       test(`${language}: corpus source bounds and fresh determinism: ${file}: ${name}`, () => {
         const first = parse(grammar, source);
         assert.deepEqual(parse(grammar, source), first);
       });
     }
   }
+}
+
+for (const [name, language] of Object.entries({
+  cpp_regex,
+  el_regex,
+  go_regex,
+  js_regex,
+  pcre2,
+  posix_ere,
+  py_regex,
+  rs_regex,
+})) {
+  test(`${name}: field lookups return the first direct child with the field and ignore the fields of a child`, () => {
+    const fields = new Set(
+      language.nodeTypeInfo.flatMap((info) =>
+        "fields" in info ? Object.keys(info.fields) : [],
+      ),
+    );
+    const parser = createParser(language);
+    for (const source of corpusSources.get(name)) {
+      const nodes = [parser.parse(source).rootNode];
+      if (nodes[0].hasError) continue;
+      for (const node of nodes) {
+        nodes.push(...node.children);
+        for (const field of fields) {
+          const direct = node.children.find(
+            (_, index) => node.fieldNameForChild(index) === field,
+          );
+          assert.equal(
+            node.childForFieldName(field)?.id,
+            direct?.id,
+            `${node.type}.${field} in ${JSON.stringify(source)}`,
+          );
+        }
+      }
+    }
+  });
 }
 
 const jsRegexGrammar = grammars.find(({ name }) => name === "js_regex");

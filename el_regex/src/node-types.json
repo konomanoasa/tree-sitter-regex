@@ -15,11 +15,6 @@
     }
   },
   {
-    "type": "anchor",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "backreference",
     "named": true,
     "fields": {
@@ -418,7 +413,7 @@
         ]
       },
       "modifier": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -438,7 +433,7 @@
         ]
       },
       "operator": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -588,19 +583,11 @@
     "named": false
   },
   {
-    "type": "\\'",
-    "named": false
-  },
-  {
     "type": "\\(",
     "named": false
   },
   {
     "type": "\\)",
-    "named": false
-  },
-  {
-    "type": "\\=",
     "named": false
   },
   {
@@ -638,6 +625,10 @@
   {
     "type": "^",
     "named": false
+  },
+  {
+    "type": "anchor",
+    "named": true
   },
   {
     "type": "class_character",

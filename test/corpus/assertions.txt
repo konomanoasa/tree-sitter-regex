@@ -415,16 +415,14 @@ Buffer point word and symbol assertions retain their spellings
 0:0  - 0:20     body: alternation
 0:0  - 0:20       concatenation
 0:0  - 0:2          anchor `\\\``
-0:2  - 0:4          anchor
-0:2  - 0:4            "\\="
+0:2  - 0:4          anchor `\\=`
 0:4  - 0:6          word_boundary `\\b`
 0:6  - 0:8          word_boundary `\\B`
 0:8  - 0:10         word_boundary `\\<`
 0:10 - 0:12         word_boundary `\\>`
 0:12 - 0:15         symbol_boundary `\\_<`
 0:15 - 0:18         symbol_boundary `\\_>`
-0:18 - 0:20         anchor
-0:18 - 0:20           "\\'"
+0:18 - 0:20         anchor `\\'`
 
 ==================
 PCRE2 symbolic lookaround introducers remain separate
@@ -626,3 +624,38 @@ PCRE2 verbose layout remains inside word-boundary repetition
         quantifier: (quantifier
           minimum: (decimal_digits)
           maximum: (decimal_digits))))))
+
+==================
+C++ anchors and boundaries are assertions around a wildcard
+:language(cpp_regex)
+:cst
+==================
+^\b.\B$
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: disjunction
+0:0 - 0:7       alternative
+0:0 - 0:1         term
+0:0 - 0:1           assertion
+0:0 - 0:1             "^"
+0:1 - 0:3         term
+0:1 - 0:3           assertion
+0:1 - 0:3             "\\b"
+0:3 - 0:4         term
+0:3 - 0:4           operand: atom
+0:3 - 0:4             "."
+0:4 - 0:6         term
+0:4 - 0:6           assertion
+0:4 - 0:6             "\\B"
+0:6 - 0:7         term
+0:6 - 0:7           assertion
+0:6 - 0:7             "$"
+
+==================
+C++ rejects lookbehind
+:language(cpp_regex)
+:error
+==================
+(?<=a)b
+---

@@ -17,7 +17,7 @@ static int32_t take_scalar(TSLexer *lexer) {
 
 typedef struct {
   bool quoted;
-  bool no_ascii_closer;
+  bool searched_ascii_closer;
 } Scanner;
 
 static void advance(TSLexer *lexer) {
@@ -28,17 +28,24 @@ static void skip_cr(TSLexer *lexer) {
   while (lexer->lookahead == '\r') advance(lexer);
 }
 
+static bool consume(TSLexer *lexer, int32_t c) {
+  if (lexer->lookahead != c) return false;
+  advance(lexer);
+  skip_cr(lexer);
+  return true;
+}
+
 static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   if (!valid[token]) return false;
   lexer->result_symbol = token;
   return true;
 }
 
-static bool is_digit(int32_t c) {
+static bool is_ascii_digit(int32_t c) {
   return '0' <= c && c <= '9';
 }
 
-static bool is_letter(int32_t c) {
+static bool is_ascii_letter(int32_t c) {
   return ('A' <= c && c <= 'Z') || ('a' <= c && c <= 'z');
 }
 
@@ -48,17 +55,17 @@ static bool scan_flag_setting(TSLexer *lexer) {
   do {
     advance(lexer);
     skip_cr(lexer);
-  } while (is_letter(lexer->lookahead) || lexer->lookahead == '-');
+  } while (is_ascii_letter(lexer->lookahead) || lexer->lookahead == '-');
   return lexer->lookahead == ')';
 }
 
 static bool scan_number(TSLexer *lexer) {
-  if (!is_digit(lexer->lookahead)) return false;
+  if (!is_ascii_digit(lexer->lookahead)) return false;
   bool zero = lexer->lookahead == '0';
   do {
     advance(lexer);
     skip_cr(lexer);
-  } while (!zero && is_digit(lexer->lookahead));
+  } while (!zero && is_ascii_digit(lexer->lookahead));
   return true;
 }
 
@@ -73,17 +80,33 @@ static bool scan_count(TSLexer *lexer) {
   return lexer->lookahead == '}';
 }
 
-static bool has_ascii_closer(TSLexer *lexer) {
-  advance(lexer);
-  skip_cr(lexer);
-  bool colon = false;
-  while (!lexer->eof(lexer)) {
-    if (colon && lexer->lookahead == ']') return true;
-    colon = lexer->lookahead == ':';
+static bool has_ascii_closer(Scanner *scanner, TSLexer *lexer) {
+  consume(lexer, '^');
+  while (
+    is_ascii_letter(lexer->lookahead) || is_ascii_digit(lexer->lookahead)
+  ) {
     advance(lexer);
     skip_cr(lexer);
   }
+  if (consume(lexer, ':') && lexer->lookahead == ']') return true;
+  if (scanner->searched_ascii_closer) return false;
+  scanner->searched_ascii_closer = true;
+  while (!lexer->eof(lexer)) {
+    if (!consume(lexer, ':')) advance(lexer);
+    else if (lexer->lookahead == ']') return true;
+  }
   return false;
+}
+
+static bool scan_property_name(TSLexer *lexer, const bool *valid) {
+  bool found = false;
+  while (!lexer->eof(lexer) && lexer->lookahead != '}') {
+    if (take_scalar(lexer) < 0) break;
+    lexer->mark_end(lexer);
+    found = true;
+    skip_cr(lexer);
+  }
+  return found && emit(lexer, valid, PROPERTY_NAME);
 }
 
 static bool scan_escape(TSLexer *lexer, const bool *valid, bool *quoted) {
@@ -100,8 +123,8 @@ static bool scan_escape(TSLexer *lexer, const bool *valid, bool *quoted) {
     lexer->eof(lexer) ||
     c < 0 ||
     c >= 128 ||
-    is_digit(c) ||
-    is_letter(c) ||
+    is_ascii_digit(c) ||
+    is_ascii_letter(c) ||
     !emit(lexer, valid, LITERAL_ESCAPE)
   ) {
     return false;
@@ -124,23 +147,20 @@ bool tree_sitter_go_regex_external_scanner_scan(
   TSLexer *lexer,
   const bool *valid
 ) {
+  static const bool recovery[TOKEN_COUNT] = {
+    [SOURCE_CHARACTER] = true,
+    [QUOTED_CHARACTER] = true,
+  };
   Scanner *scanner = payload;
-  if (!scanner || valid[ERROR_SENTINEL] || lexer->eof(lexer)) return false;
+  if (!scanner || lexer->eof(lexer)) return false;
+  if (valid[ERROR_SENTINEL]) valid = recovery;
   int32_t c = lexer->lookahead;
   if (c == '\r') return false;
   if (c == '^' && valid[PROPERTY_NEGATION]) {
     advance(lexer);
     return emit(lexer, valid, PROPERTY_NEGATION);
   }
-  if (valid[PROPERTY_NAME]) {
-    if (c == '}') return false;
-    do {
-      if (take_scalar(lexer) < 0) return false;
-      lexer->mark_end(lexer);
-      skip_cr(lexer);
-    } while (!lexer->eof(lexer) && lexer->lookahead != '}');
-    return emit(lexer, valid, PROPERTY_NAME);
-  }
+  if (valid[PROPERTY_NAME]) return scan_property_name(lexer, valid);
   if (c == '\\') return scan_escape(lexer, valid, &scanner->quoted);
   if (scanner->quoted || c == 0 || c >= 128) {
     enum Token token = scanner->quoted ? QUOTED_CHARACTER : SOURCE_CHARACTER;
@@ -153,26 +173,32 @@ bool tree_sitter_go_regex_external_scanner_scan(
     lexer->mark_end(lexer);
     return scan_flag_setting(lexer) && emit(lexer, valid, FLAG_OPEN);
   }
-  if (c == '[' && valid[ASCII_OPEN] && !scanner->no_ascii_closer) {
+  if (valid[PYTHON_QUESTION] && consume(lexer, '?')) {
+    if (lexer->lookahead != 'P') return false;
+    advance(lexer);
+    return emit(lexer, valid, PYTHON_QUESTION);
+  }
+  if (c == '[' && valid[ASCII_OPEN]) {
     advance(lexer);
     lexer->mark_end(lexer);
     skip_cr(lexer);
-    if (lexer->lookahead != ':') return false;
-    if (has_ascii_closer(lexer)) return emit(lexer, valid, ASCII_OPEN);
-    if (!emit(lexer, valid, CLASS_CHARACTER)) return false;
-    scanner->no_ascii_closer = true;
-    return true;
+    if (!consume(lexer, ':')) return false;
+    return emit(
+      lexer,
+      valid,
+      has_ascii_closer(scanner, lexer) ? ASCII_OPEN : CLASS_CHARACTER
+    );
   }
-  if (c == '-' && valid[RANGE_OPERATOR]) {
+  if (c == '-') {
     advance(lexer);
     lexer->mark_end(lexer);
     skip_cr(lexer);
     return lexer->lookahead != ']' && emit(lexer, valid, RANGE_OPERATOR);
   }
-  if (c == '{' && (valid[COUNT_OPEN] || valid[LITERAL_BRACE])) {
+  if (c == '{' && valid[LITERAL_BRACE]) {
     advance(lexer);
     lexer->mark_end(lexer);
-    return emit(lexer, valid, scan_count(lexer) ? COUNT_OPEN : LITERAL_BRACE);
+    return !scan_count(lexer) && emit(lexer, valid, LITERAL_BRACE);
   }
   return false;
 }
@@ -180,8 +206,9 @@ bool tree_sitter_go_regex_external_scanner_scan(
 unsigned
 tree_sitter_go_regex_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *scanner = payload;
-  if (!scanner || (!scanner->quoted && !scanner->no_ascii_closer)) return 0;
-  buffer[0] = scanner->quoted | (scanner->no_ascii_closer << 1);
+  if (!scanner || (!scanner->quoted && !scanner->searched_ascii_closer))
+    return 0;
+  buffer[0] = scanner->quoted | (scanner->searched_ascii_closer << 1);
   return 1;
 }
 
@@ -194,5 +221,5 @@ void tree_sitter_go_regex_external_scanner_deserialize(
   if (!scanner) return;
   const unsigned flags = length == 1 ? (unsigned char)buffer[0] : 0;
   scanner->quoted = (flags & 1) != 0;
-  scanner->no_ascii_closer = (flags & 2) != 0;
+  scanner->searched_ascii_closer = (flags & 2) != 0;
 }

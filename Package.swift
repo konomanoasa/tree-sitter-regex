@@ -16,6 +16,7 @@ let package = Package(
       name: "TreeSitterRegex",
       path: ".",
       sources: [
+        "cpp_regex/src/parser.c", "cpp_regex/src/scanner.c",
         "el_regex/src/parser.c", "el_regex/src/scanner.c",
         "go_regex/src/parser.c", "go_regex/src/scanner.c",
         "js_regex/src/parser.c", "js_regex/src/scanner.c",

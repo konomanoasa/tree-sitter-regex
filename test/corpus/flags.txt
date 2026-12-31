@@ -33,40 +33,6 @@ Modifier consistency is left to the consumer
 0:13 - 0:14             ")"
 
 ==================
-Modifier spelling remains structural before flag validity checks
-:language(js_regex)
-:cst
-==================
-(?ii-m:x)(?-:)
----
-
-0:0  - 0:14   pattern
-0:0  - 0:14     body: disjunction
-0:0  - 0:14       alternative
-0:0  - 0:9          term
-0:0  - 0:9            operand: extended_atom
-0:0  - 0:1              "("
-0:1  - 0:2              "?"
-0:2  - 0:4              enable: regular_expression_modifiers `ii`
-0:4  - 0:5              "-"
-0:5  - 0:6              disable: regular_expression_modifiers `m`
-0:6  - 0:7              ":"
-0:7  - 0:8              body: disjunction
-0:7  - 0:8                alternative
-0:7  - 0:8                  term
-0:7  - 0:8                    operand: extended_atom
-0:7  - 0:8                      extended_pattern_character
-0:7  - 0:8                        source_character `x`
-0:8  - 0:9              ")"
-0:9  - 0:14         term
-0:9  - 0:14           operand: extended_atom
-0:9  - 0:10             "("
-0:10 - 0:11             "?"
-0:11 - 0:12             "-"
-0:12 - 0:13             ":"
-0:13 - 0:14             ")"
-
-==================
 Scoped x enable restores normal mode
 :language(py_regex)
 ==================
@@ -489,12 +455,32 @@ An inner flag scope restores literal whitespace (Rust)
             (literal_character)))))))
 
 ==================
-Duplicate inline flags require recovery (Rust)
+Duplicate and conflicting inline flags are left to the consumer (Rust)
 :language(rs_regex)
-:error
+:cst
 ==================
-(?x-x:a)
+(?ii)(?i-i:a)
 ---
+
+0:0  - 0:13   pattern
+0:0  - 0:13     body: alternation
+0:0  - 0:13       concatenation
+0:0  - 0:5          flag_setting
+0:0  - 0:1            "("
+0:1  - 0:2            "?"
+0:2  - 0:4            enable: flag_set `ii`
+0:4  - 0:5            ")"
+0:5  - 0:13         scoped_flags_group
+0:5  - 0:6            "("
+0:6  - 0:7            "?"
+0:7  - 0:8            enable: flag_set `i`
+0:8  - 0:9            "-"
+0:9  - 0:10           disable: flag_set `i`
+0:10 - 0:11           ":"
+0:11 - 0:12           body: alternation
+0:11 - 0:12             concatenation
+0:11 - 0:12               literal_character `a`
+0:12 - 0:13           ")"
 
 ==================
 Flag settings retain empty and duplicate sets beside a scoped group (Go)

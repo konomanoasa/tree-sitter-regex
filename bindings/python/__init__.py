@@ -1,6 +1,7 @@
 from importlib.resources import files
 
 from .binding import (
+    language_cpp_regex,
     language_el_regex,
     language_go_regex,
     language_js_regex,
@@ -11,6 +12,9 @@ from .binding import (
 )
 
 _queries = files(__package__).joinpath("queries")
+HIGHLIGHTS_QUERY_CPP_REGEX: str = _queries.joinpath(
+    "cpp_regex/highlights.scm"
+).read_text("utf-8")
 HIGHLIGHTS_QUERY_EL_REGEX: str = _queries.joinpath(
     "el_regex/highlights.scm"
 ).read_text("utf-8")
@@ -34,6 +38,7 @@ HIGHLIGHTS_QUERY_RS_REGEX: str = _queries.joinpath(
 ).read_text("utf-8")
 
 __all__ = [
+    "HIGHLIGHTS_QUERY_CPP_REGEX",
     "HIGHLIGHTS_QUERY_EL_REGEX",
     "HIGHLIGHTS_QUERY_GO_REGEX",
     "HIGHLIGHTS_QUERY_JS_REGEX",
@@ -41,6 +46,7 @@ __all__ = [
     "HIGHLIGHTS_QUERY_POSIX_ERE",
     "HIGHLIGHTS_QUERY_PY_REGEX",
     "HIGHLIGHTS_QUERY_RS_REGEX",
+    "language_cpp_regex",
     "language_el_regex",
     "language_go_regex",
     "language_js_regex",

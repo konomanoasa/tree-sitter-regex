@@ -1795,3 +1795,46 @@ PCRE2 distinguishes a named group definition, subroutine call and backreference
         name: (group_name))
       (backreference
         name: (group_name)))))
+
+==================
+C++ numeric references keep all digits and zero escapes end before a digit
+:language(cpp_regex)
+:cst
+==================
+\1(a)\12\01
+---
+
+0:0  - 0:11   pattern
+0:0  - 0:11     body: disjunction
+0:0  - 0:11       alternative
+0:0  - 0:2          term
+0:0  - 0:2            operand: atom
+0:0  - 0:2              atom_escape
+0:0  - 0:2                decimal_escape
+0:0  - 0:1                  "\\"
+0:1  - 0:2                  group: decimal_digits `1`
+0:2  - 0:5          term
+0:2  - 0:5            operand: atom
+0:2  - 0:3              "("
+0:3  - 0:4              body: disjunction
+0:3  - 0:4                alternative
+0:3  - 0:4                  term
+0:3  - 0:4                    operand: atom
+0:3  - 0:4                      pattern_character
+0:3  - 0:4                        source_character `a`
+0:4  - 0:5              ")"
+0:5  - 0:8          term
+0:5  - 0:8            operand: atom
+0:5  - 0:8              atom_escape
+0:5  - 0:8                decimal_escape
+0:5  - 0:6                  "\\"
+0:6  - 0:8                  group: decimal_digits `12`
+0:8  - 0:10         term
+0:8  - 0:10           operand: atom
+0:8  - 0:10             atom_escape
+0:8  - 0:10               decimal_escape
+0:8  - 0:10                 "\\0"
+0:10 - 0:11         term
+0:10 - 0:11           operand: atom
+0:10 - 0:11             pattern_character
+0:10 - 0:11               source_character `1`

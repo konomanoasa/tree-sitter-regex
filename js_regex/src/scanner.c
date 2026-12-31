@@ -26,16 +26,6 @@ static bool scan_supplementary(TSLexer *lexer, TSSymbol token) {
   return true;
 }
 
-static bool scan_supplementary_or_escape(
-  TSLexer *lexer,
-  TSSymbol character,
-  TSSymbol escape
-) {
-  if (lexer->lookahead != '\\') return scan_supplementary(lexer, character);
-  lexer->advance(lexer, false);
-  return scan_supplementary(lexer, escape);
-}
-
 typedef struct {
   uint32_t capture_count;
   bool has_named_capture;
@@ -80,7 +70,7 @@ static bool is_trail_surrogate(uint32_t value) {
 static bool is_one_of(const char *characters, int32_t character) {
   return character > 0 &&
     character < 128 &&
-    strchr(characters, character) != NULL;
+    memchr(characters, character, strlen(characters)) != NULL;
 }
 
 static void skip_ascii_digits(TSLexer *lexer) {
@@ -209,7 +199,7 @@ static bool scan_unicode_escape(TSLexer *lexer, const bool *valid) {
   advance(lexer);
   lexer->mark_end(lexer);
   if (lexer->lookahead == '{' && valid[UNICODE_CODE_POINT_START])
-    return scan_braced_code_point(lexer) &&
+    return (scan_braced_code_point(lexer) || lexer->eof(lexer)) &&
       emit(lexer, valid, UNICODE_CODE_POINT_START);
   uint32_t value;
   if (!scan_hexadecimal_digits(lexer, 4, &value))
@@ -277,17 +267,50 @@ scan_escape(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
       return emit(lexer, valid, HEX_START);
   }
   if (c == 'k' && scanner->has_named_capture)
-    return lexer->lookahead == '<' && emit(lexer, valid, NAMED_REFERENCE_START);
+    return (lexer->lookahead == '<' || lexer->eof(lexer)) &&
+      emit(lexer, valid, NAMED_REFERENCE_START);
   return emit(lexer, valid, IDENTITY_SOURCE);
 }
 
-static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  if (valid[ERROR_SENTINEL])
-    return scan_supplementary_or_escape(
+static bool scan_identifier(TSLexer *lexer, const bool *valid) {
+  const uint32_t starts = sizeof(name_start) / sizeof(*name_start);
+  const uint32_t continues = sizeof(name_continue) / sizeof(*name_continue);
+  bool first = valid[IDENTIFIER_TEXT], supplementary = false;
+  for (;;) {
+    int32_t c = lexer->lookahead;
+    const bool listed = first ? set_contains(name_start, starts, c)
+                              : set_contains(name_continue, continues, c);
+    if (!listed && c < 0x80) break;
+    c = take_scalar(lexer);
+    if (!listed && c <= 0xffff) break;
+    supplementary |= c > 0xffff;
+    first = false;
+    lexer->mark_end(lexer);
+  }
+  return supplementary &&
+    emit(
       lexer,
-      SUPPLEMENTARY_CHARACTER,
-      IDENTITY_SOURCE
+      valid,
+      valid[IDENTIFIER_TEXT] ? IDENTIFIER_TEXT : IDENTIFIER_PART_TEXT
     );
+}
+
+static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
+  static const bool recovery[TOKEN_COUNT] = {
+    [DECIMAL_START] = true,
+    [OCTAL_START] = true,
+    [IDENTITY_SOURCE] = true,
+    [SUPPLEMENTARY_CHARACTER] = true,
+    [NULL_ZERO] = true,
+    [HEX_START] = true,
+    [UNICODE_FIXED_START] = true,
+    [CONTROL_START] = true,
+    [NAMED_REFERENCE_START] = true,
+    [LITERAL_BACKSLASH] = true,
+    [LITERAL_OPEN_BRACE] = true,
+    [QUANTIFIER_OPEN] = true,
+  };
+  if (valid[ERROR_SENTINEL]) valid = recovery;
   if (valid[PATTERN_START]) return scan_pattern_start(scanner, lexer);
   if (valid[SUPPLEMENTARY_CHARACTER] && lexer->lookahead >= 0xd800)
     return scan_supplementary(lexer, SUPPLEMENTARY_CHARACTER);
@@ -297,6 +320,8 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     if (valid[UNICODE_PAIR_SEPARATOR]) return scan_pair_separator(lexer, valid);
     return scan_escape(scanner, lexer, valid);
   }
+  if (valid[IDENTIFIER_TEXT] || valid[IDENTIFIER_PART_TEXT])
+    return scan_identifier(lexer, valid);
   return c == '{' &&
     (valid[QUANTIFIER_OPEN] || valid[LITERAL_OPEN_BRACE]) &&
     scan_brace(lexer, valid);

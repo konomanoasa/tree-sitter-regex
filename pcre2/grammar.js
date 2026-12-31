@@ -53,7 +53,7 @@ function item($, ...content) {
   return seq(
     field("opening", alias($._item_open, "(")),
     ...content,
-    field("closing", ")"),
+    field("closing", alias($._item_close, ")")),
   );
 }
 
@@ -67,9 +67,13 @@ function braced($, ...content) {
   ];
 }
 
+function groupNumber($) {
+  return choice(alias($.decimal_digits, $.group_number), $.group_number);
+}
+
 function reference($, open, close, named = false) {
   const name = field("name", $.group_name);
-  const group = named ? name : choice(name, field("group", $.group_number));
+  const group = named ? name : choice(name, field("group", groupNumber($)));
   return seq(
     ...(open === "{"
       ? braced($, group)
@@ -90,6 +94,33 @@ function classRange($, start) {
   );
 }
 
+function classItems($, first) {
+  const layout = repeat($._class_layout);
+  const hyphen = seq(alias($._class_hyphen, $.class_character), layout);
+  const member = seq(
+    choice(
+      ...(first ? [alias($._first_class_character, $.class_character)] : []),
+      $._class_endpoint,
+      $.character_class_escape,
+      $.unicode_property,
+      $.posix_character_class,
+    ),
+    layout,
+  );
+  const ranges = seq(
+    choice(
+      ...(first ? [alias($._class_range_from_first, $.class_range)] : []),
+      $.class_range,
+    ),
+    layout,
+    repeat($._class_ranges_from_hyphens),
+  );
+  return {
+    item: choice(member, seq(ranges, optional(hyphen))),
+    last: seq(choice(member, seq(ranges, hyphen)), hyphen),
+  };
+}
+
 export default grammar({
   name: "pcre2",
   externals: ($) => [
@@ -97,9 +128,13 @@ export default grammar({
     $._capture_open,
     $._no_capture_open,
     $._item_open,
+    $._item_close,
+    $._comment_open,
     $._scope_close,
     $._pipe,
     $._condition_open,
+    $._python_question,
+    $._callout_question,
     $._enable_flags,
     $._disable_flags,
     $._reset_flags,
@@ -128,7 +163,6 @@ export default grammar({
     $.anchor_escape,
     $.word_boundary_escape,
     $.match_reset,
-    $._quantifier_open,
     $._property_prefix,
     $._newline_name,
     $.comment_content,
@@ -136,9 +170,6 @@ export default grammar({
     ...calloutQuotes.map(([, name]) => $[name]),
     $._octal_brace_prefix,
     $._class_negation,
-    $._quantifier_star,
-    $._quantifier_plus,
-    $._quantifier_question,
     $._property_ignored,
     $._word_boundary_open,
     $._posix_open,
@@ -152,8 +183,6 @@ export default grammar({
   ],
   extras: () => [],
   conflicts: ($) => [
-    [$._concatenation, $.repetition],
-    [$._class_member, $.class_range],
     [$.quantifier],
     [$._set_expression, $.class_intersection],
     [$.class_union, $.class_intersection],
@@ -161,7 +190,7 @@ export default grammar({
     [$.class_symmetric_difference, $.class_intersection],
   ],
   rules: {
-    pattern: ($) => seq(repeat(resumePattern($, $.start_option)), body($)),
+    pattern: ($) => seq(repeat($.start_option), body($)),
     alternation: ($) =>
       choice(
         $.concatenation,
@@ -170,27 +199,30 @@ export default grammar({
           repeat1(seq(alias($._pipe, "|"), optional($.concatenation))),
         ),
       ),
-    concatenation: ($) => $._concatenation,
-    _concatenation: ($) => {
-      const term = choice(
-        $._quantifiable,
+    concatenation: ($) => repeat1(choice($._term, $._layout)),
+    _term: ($) =>
+      choice(
+        prec.right(
+          seq(
+            $._quantifiable,
+            repeat($._closed_layout),
+            optional($.quote_start),
+          ),
+        ),
         $.repetition,
         $.start_anchor,
         $.end_anchor,
         $.anchor_escape,
         $.word_boundary_escape,
         $.match_reset,
-        resumePattern(
-          $,
-          choice($.global_flags, $.callout, $.control_verb, $._layout),
-        ),
-      );
-      return choice(term, seq($._concatenation, term));
-    },
+        $.global_flags,
+        $.callout,
+        $.control_verb,
+      ),
     repetition: ($) =>
       seq(
         field("operand", $._quantifiable),
-        repeat($._layout),
+        repeat($._closed_layout),
         field("quantifier", $.quantifier),
       ),
     _quantifiable: ($) =>
@@ -198,20 +230,15 @@ export default grammar({
         $.literal_character,
         $.wildcard,
         $.character_class_escape,
-        resumePattern(
-          $,
-          choice(
-            $._character_escape,
-            $.unicode_property,
-            $.word_boundary_assertion,
-            $.numeric_backreference,
-            $.backreference,
-            $.subroutine_call,
-            $.character_class,
-            $.extended_character_class,
-            alias($._accept_verb, $.control_verb),
-          ),
-        ),
+        $._character_escape,
+        $.word_boundary_assertion,
+        $.numeric_backreference,
+        $.character_class,
+        $.extended_character_class,
+        $.unicode_property,
+        $.backreference,
+        $.subroutine_call,
+        alias($._accept_verb, $.control_verb),
         $.capturing_group,
         $.non_capturing_group,
         $.named_capturing_group,
@@ -234,13 +261,13 @@ export default grammar({
     end_anchor: () => "$",
     word_boundary_assertion: ($) =>
       seq(
-        alias($._word_boundary_open, "["),
+        field("opening", alias($._word_boundary_open, "[")),
         "[",
         ":",
         choice("<", ">"),
         ":",
         "]",
-        "]",
+        field("closing", "]"),
       ),
     capturing_group: ($) =>
       seq(
@@ -261,7 +288,12 @@ export default grammar({
       resumePattern($, field("opening", alias($._scope_open, "(")), "?", ":"),
     ...group("named_capturing_group", ($) =>
       choice(
-        seq(choice("?", "?P"), "<", field("name", $.group_name), ">"),
+        seq(
+          choice("?", alias($._python_question, "?P")),
+          "<",
+          field("name", $.group_name),
+          ">",
+        ),
         seq("?", "'", field("name", $.group_name), "'"),
       ),
     ),
@@ -293,17 +325,16 @@ export default grammar({
         field("opening", "("),
         $._group_list_item,
         repeat(seq(",", $._group_list_item)),
-        field("closing", ")"),
+        field("closing", alias($._item_close, ")")),
       ),
     _group_list_item: ($) =>
       choice(
-        field("group", $.group_number),
+        field("group", groupNumber($)),
         seq("<", field("name", $.group_name), ">"),
         seq("'", field("name", $.group_name), "'"),
       ),
     group_name: () => pcre2GroupName,
-    group_number: ($) =>
-      choice(/[0-9]+/, seq(field("sign", choice("+", "-")), $.decimal_digits)),
+    group_number: ($) => seq(field("sign", choice("+", "-")), $.decimal_digits),
     global_flags: ($) => item($, "?", optional($._flags)),
     ...group("scoped_flags_group", ($) => seq("?", $._flags, ":")),
     _flags: ($) => {
@@ -355,7 +386,7 @@ export default grammar({
           "condition",
           choice(
             $._condition_name,
-            $.group_number,
+            groupNumber($),
             $.recursion_condition,
             $.version_condition,
             $.assertion_condition,
@@ -418,7 +449,7 @@ export default grammar({
       choice(
         seq(
           alias($._g_prefix, "\\g"),
-          choice(field("group", $.group_number), reference($, "{", "}")),
+          choice(field("group", groupNumber($)), reference($, "{", "}")),
         ),
         seq(
           alias($._k_prefix, "\\k"),
@@ -428,19 +459,24 @@ export default grammar({
             reference($, "{", "}", true),
           ),
         ),
-        item($, "?P", "=", field("name", $.group_name)),
+        item(
+          $,
+          alias($._python_question, "?P"),
+          "=",
+          field("name", $.group_name),
+        ),
       ),
     subroutine_call: ($) =>
       choice(
         item(
           $,
           "?",
-          choice("R", field("group", $.group_number)),
+          choice("R", field("group", groupNumber($))),
           optional($.group_list),
         ),
         item(
           $,
-          choice(seq("?", "&"), seq("?P", ">")),
+          choice(seq("?", "&"), seq(alias($._python_question, "?P"), ">")),
           field("name", $.group_name),
           optional($.group_list),
         ),
@@ -531,17 +567,9 @@ export default grammar({
     quantifier: ($) =>
       seq(
         choice(
-          field(
-            "operator",
-            choice(
-              alias($._quantifier_star, "*"),
-              alias($._quantifier_plus, "+"),
-              alias($._quantifier_question, "?"),
-            ),
-          ),
-          resumePattern(
-            $,
-            field("opening", alias($._quantifier_open, "{")),
+          field("operator", choice("*", "+", "?")),
+          seq(
+            field("opening", "{"),
             optional($._quantifier_space),
             choice(
               field("count", $.decimal_digits),
@@ -558,16 +586,7 @@ export default grammar({
           ),
         ),
         optional(
-          seq(
-            repeat($._layout),
-            field(
-              "modifier",
-              choice(
-                alias($._quantifier_question, "?"),
-                alias($._quantifier_plus, "+"),
-              ),
-            ),
-          ),
+          seq(repeat($._closed_layout), field("modifier", choice("?", "+"))),
         ),
       ),
     _quantifier_space: ($) => alias(/[ \t]+/, $.quantifier_whitespace),
@@ -580,59 +599,19 @@ export default grammar({
         $._class_members,
         field("closing", alias($._class_close, "]")),
       ),
-    _class_members: ($) =>
-      choice(
-        seq(
-          choice(
-            $._class_member,
-            alias($._first_class_character, $.class_character),
-          ),
-          repeat($._class_layout),
-          optional($._class_following),
-        ),
-        seq(
-          choice(
-            $.class_range,
-            alias($._class_range_from_first, $.class_range),
-          ),
-          repeat($._class_layout),
-          optional($._class_after_range),
-        ),
-      ),
-    _class_following: ($) =>
-      choice(
-        seq(
-          $._class_member,
-          repeat($._class_layout),
-          optional($._class_following),
-        ),
-        seq(
-          $.class_range,
-          repeat($._class_layout),
-          optional($._class_after_range),
-        ),
-        seq(alias($._class_hyphen, $.class_character), repeat($._class_layout)),
-      ),
-    _class_after_range: ($) =>
-      choice(
-        $._class_following,
-        seq(
-          alias($._class_hyphen, $.class_character),
-          repeat($._class_layout),
-          $._class_following,
-        ),
-        seq(
-          alias($._class_range_from_hyphen, $.class_range),
-          repeat($._class_layout),
-          optional($._class_after_range),
-        ),
-      ),
-    _class_member: ($) =>
-      choice(
-        $._class_endpoint,
-        $.character_class_escape,
-        $.unicode_property,
-        $.posix_character_class,
+    _class_members: ($) => {
+      const { item, last } = classItems($, true);
+      return choice(
+        last,
+        seq(item, repeat($._class_item), optional($._last_class_item)),
+      );
+    },
+    _class_item: ($) => classItems($, false).item,
+    _last_class_item: ($) => classItems($, false).last,
+    _class_ranges_from_hyphens: ($) =>
+      seq(
+        alias($._class_range_from_hyphen, $.class_range),
+        repeat($._class_layout),
       ),
     _class_endpoint: ($) =>
       choice($.class_character, $._character_escape, $.backspace_escape),
@@ -686,7 +665,7 @@ export default grammar({
         repeat($._class_layout),
         $._set_expression,
         repeat($._class_layout),
-        field("closing", ")"),
+        field("closing", alias($._item_close, ")")),
       ),
     class_complement: ($) =>
       seq("!", repeat($._class_layout), field("operand", $._set_unary)),
@@ -720,14 +699,11 @@ export default grammar({
         $.quote_start,
         $.quote_end,
       ),
-    _layout: ($) =>
-      choice(
-        $.verbose_whitespace,
-        $.verbose_comment,
-        $.comment_group,
-        $.quote_start,
-        $.quote_end,
-      ),
+    _layout: ($) => choice($._blank, $.quote_start, $.quote_end),
+    _closed_layout: ($) =>
+      choice($._blank, $.quote_end, seq($.quote_start, $.quote_end)),
+    _blank: ($) =>
+      choice($.verbose_whitespace, $.verbose_comment, $.comment_group),
     verbose_comment: ($) =>
       choice(
         alias($._empty_comment, "#"),
@@ -736,11 +712,18 @@ export default grammar({
           alias($._comment_body, $.comment_content),
         ),
       ),
-    comment_group: ($) => item($, "?", "#", optional($.comment_content)),
+    comment_group: ($) =>
+      seq(
+        field("opening", alias($._comment_open, "(")),
+        "?",
+        "#",
+        optional($.comment_content),
+        field("closing", alias($._item_close, ")")),
+      ),
     callout: ($) =>
       item(
         $,
-        "?C",
+        alias($._callout_question, "?C"),
         optional(choice(field("number", $.decimal_digits), $.callout_string)),
       ),
     callout_string: ($) =>

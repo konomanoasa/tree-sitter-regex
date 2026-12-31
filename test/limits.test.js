@@ -75,7 +75,7 @@ for (const grammar of grammars) {
 
   test(`${grammar.name}: long unterminated constructs parse through EOF with native recovery`, () => {
     const sources = [`${opening}${"x".repeat(largeLiteralCharacters)}`];
-    if (grammar.name === "posix_ere")
+    if (grammar.name === "posix_ere" || grammar.name === "cpp_regex")
       sources.push("[[.".repeat(incompleteCollatingSymbolCount));
     for (const source of sources) {
       assert.equal(parseSummary(grammar, source).successful, false);
@@ -112,6 +112,7 @@ const rustGrammar = grammars.find(({ name }) => name === "rs_regex");
 const nestedClassDepth = 1024;
 const brokenCountRepetitions = 20_000;
 const brokenCountTimeoutMicros = 2_000_000;
+const commentLineCount = 40_000;
 
 test("rs_regex: nested classes reach EOF and a missing closing bracket recovers", () => {
   const nested = `${"[".repeat(nestedClassDepth)}a${"]".repeat(nestedClassDepth)}`;
@@ -130,10 +131,22 @@ test("rs_regex: repeated broken counts recover within the parser timeout", () =>
   );
 });
 
+test("rs_regex: comment lines after an unfinished count reach EOF", () => {
+  const source = `(?x)-{a{1,${"#c\n".repeat(commentLineCount)}`;
+  assert.equal(parseSummary(rustGrammar, source).successful, false);
+});
+
 test(`${pyRegexGrammar.name}: unfinished groups and escapes finish within the parser timeout`, () => {
   for (const source of ["(?-x:", "(?-x:a", "(?-x:\0", "\\", "a\\"]) {
     parseSummary(pyRegexGrammar, source, unfinishedEscapeTimeoutMicros);
   }
+});
+
+const verboseErrorCount = 100_000;
+
+test(`${pyRegexGrammar.name}: errors in unfinished verbose groups reach EOF`, () => {
+  const source = "a(?x:a\\400".repeat(verboseErrorCount);
+  assert.equal(parseSummary(pyRegexGrammar, source).successful, false);
 });
 
 const pyRegexVerboseScopeDepth = 2_048;

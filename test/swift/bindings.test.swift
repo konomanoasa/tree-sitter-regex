@@ -4,6 +4,11 @@ import TreeSitterRegex
 import XCTest
 
 final class TreeSitterRegexTests: XCTestCase {
+  func testCppRegexParsesEmptyInputAndRunsHighlights() throws {
+    try checkLanguage(
+      Language(language: tree_sitter_cpp_regex()), grammar: "cpp_regex")
+  }
+
   func testElRegexParsesEmptyInputAndRunsHighlights() throws {
     try checkLanguage(
       Language(language: tree_sitter_el_regex()), grammar: "el_regex")

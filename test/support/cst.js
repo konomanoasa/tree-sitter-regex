@@ -43,6 +43,7 @@ export function hasRecovery(cst) {
 }
 
 const rootNodes = {
+  cpp_regex: "pattern",
   el_regex: "pattern",
   go_regex: "pattern",
   js_regex: "pattern",

@@ -77,50 +77,69 @@
       ]
     },
     "concatenation": {
-      "type": "SYMBOL",
-      "name": "_terms"
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_term"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "flag_setting"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "quote_start"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "quote_end"
+          }
+        ]
+      }
     },
-    "_terms": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
+    "_term": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_atom"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "repetition"
+              }
+            ]
+          },
+          {
+            "type": "REPEAT",
+            "content": {
               "type": "SYMBOL",
-              "name": "_terms"
-            },
-            {
-              "type": "BLANK"
+              "name": "_marker"
             }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_atom"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "repetition"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "flag_setting"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "quote_start"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "quote_end"
-            }
-          ]
-        }
-      ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "quote_start"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
     },
     "_marker": {
       "type": "CHOICE",
@@ -155,12 +174,24 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "FIELD",
-              "name": "operand",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_atom"
-              }
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "operand",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_atom"
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_marker"
+                  }
+                }
+              ]
             },
             {
               "type": "SEQ",
@@ -174,19 +205,15 @@
                   }
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "_marker"
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_marker"
+                  }
                 }
               ]
             }
           ]
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_marker"
-          }
         },
         {
           "type": "FIELD",
@@ -232,12 +259,7 @@
                   "type": "FIELD",
                   "name": "opening",
                   "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_count_open"
-                    },
-                    "named": false,
+                    "type": "STRING",
                     "value": "{"
                   }
                 },
@@ -316,10 +338,6 @@
           ]
         }
       ]
-    },
-    "decimal_digits": {
-      "type": "PATTERN",
-      "value": "[0-9](\\r*[0-9])*"
     },
     "_atom": {
       "type": "CHOICE",
@@ -404,6 +422,10 @@
     "literal_character": {
       "type": "PATTERN",
       "value": "[\\x01-\\x7f&&[^\\r.^$\\\\()\\x5b*+?|{]]"
+    },
+    "decimal_digits": {
+      "type": "PATTERN",
+      "value": "[0-9](\\r*[0-9])*"
     },
     "wildcard": {
       "type": "STRING",
@@ -520,8 +542,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "\\?\\r*P"
+                "type": "SYMBOL",
+                "name": "_python_question"
               },
               "named": false,
               "value": "?P"
@@ -965,7 +987,7 @@
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
-                "name": "_initial_range"
+                "name": "initial_range"
               },
               "named": true,
               "value": "class_range"
@@ -1025,6 +1047,15 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "literal_character"
+          },
+          "named": true,
+          "value": "class_character"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "_source_character"
           },
           "named": true,
@@ -1038,7 +1069,7 @@
     },
     "class_character": {
       "type": "PATTERN",
-      "value": "[\\x01-\\x7f&&[^\\r\\\\\\x5d]]"
+      "value": "[.^$()\\x5b*+?|{]"
     },
     "class_range": {
       "type": "SEQ",
@@ -1074,7 +1105,7 @@
         }
       ]
     },
-    "_initial_range": {
+    "initial_range": {
       "type": "SEQ",
       "members": [
         {
@@ -1178,12 +1209,7 @@
       "name": "ignored_cr"
     }
   ],
-  "conflicts": [
-    [
-      "_terms",
-      "repetition"
-    ]
-  ],
+  "conflicts": [],
   "precedences": [],
   "externals": [
     {
@@ -1204,7 +1230,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_count_open"
+      "name": "_python_question"
     },
     {
       "type": "SYMBOL",

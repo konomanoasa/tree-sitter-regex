@@ -110,6 +110,36 @@ Basic classes treat doubled ampersands as ordinary members
 0:5 - 0:6               "]"
 
 ==================
+A hyphen before the first closing bracket is a member and the next bracket is a pattern character
+:language(js_regex)
+:cst
+==================
+[a0-]]
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     body: disjunction
+0:0 - 0:6       alternative
+0:0 - 0:5         term
+0:0 - 0:5           operand: extended_atom
+0:0 - 0:5             character_class
+0:0 - 0:1               "["
+0:1 - 0:4               nonempty_class_ranges
+0:1 - 0:2                 class_atom
+0:1 - 0:2                   class_atom_no_dash
+0:1 - 0:2                     source_character `a`
+0:2 - 0:4                 nonempty_class_ranges_no_dash
+0:2 - 0:3                   class_atom_no_dash
+0:2 - 0:3                     source_character `0`
+0:3 - 0:4                   class_atom
+0:3 - 0:4                     "-"
+0:4 - 0:5               "]"
+0:5 - 0:6         term
+0:5 - 0:6           operand: extended_atom
+0:5 - 0:6             extended_pattern_character
+0:5 - 0:6               source_character `]`
+
+==================
 POSIX ERE — Compound delimiters retain one-byte leaves
 :language(posix_ere)
 :cst
@@ -2508,3 +2538,320 @@ PCRE2 quoted bracket cannot introduce a collating symbol
         (class_character)
         (class_character)
         (quote_end)))))
+
+==================
+C++ empty and negated empty classes have no ranges
+:language(cpp_regex)
+:cst
+==================
+[][^]
+---
+
+0:0 - 0:5   pattern
+0:0 - 0:5     body: disjunction
+0:0 - 0:5       alternative
+0:0 - 0:2         term
+0:0 - 0:2           operand: atom
+0:0 - 0:2             character_class
+0:0 - 0:1               "["
+0:1 - 0:2               "]"
+0:2 - 0:5         term
+0:2 - 0:5           operand: atom
+0:2 - 0:5             character_class
+0:2 - 0:3               "["
+0:3 - 0:4               "^"
+0:4 - 0:5               "]"
+
+==================
+C++ named classes distinguish bracket markers and adjacent names
+:language(cpp_regex)
+:cst
+==================
+[[:digit:][=a=]]
+---
+
+0:0  - 0:16   pattern
+0:0  - 0:16     body: disjunction
+0:0  - 0:16       alternative
+0:0  - 0:16         term
+0:0  - 0:16           operand: atom
+0:0  - 0:16             character_class
+0:0  - 0:1                "["
+0:1  - 0:15               nonempty_class_ranges
+0:1  - 0:10                 class_atom
+0:1  - 0:10                   class_atom_ex_class
+0:1  - 0:2                      "["
+0:2  - 0:3                      ":"
+0:3  - 0:8                      name: class_name `digit`
+0:8  - 0:9                      ":"
+0:9  - 0:10                     "]"
+0:10 - 0:15                 class_atom
+0:10 - 0:15                   class_atom_equivalence
+0:10 - 0:11                     "["
+0:11 - 0:12                     "="
+0:12 - 0:13                     element: class_name `a`
+0:13 - 0:14                     "="
+0:14 - 0:15                     "]"
+0:15 - 0:16               "]"
+
+==================
+C++ a collating element can start a range ending in a character
+:language(cpp_regex)
+:cst
+==================
+[[.a.]-z]
+---
+
+0:0 - 0:9   pattern
+0:0 - 0:9     body: disjunction
+0:0 - 0:9       alternative
+0:0 - 0:9         term
+0:0 - 0:9           operand: atom
+0:0 - 0:9             character_class
+0:0 - 0:1               "["
+0:1 - 0:8               nonempty_class_ranges
+0:1 - 0:6                 start: class_atom
+0:1 - 0:6                   class_atom_collating_element
+0:1 - 0:2                     "["
+0:2 - 0:3                     "."
+0:3 - 0:4                     element: class_name `a`
+0:4 - 0:5                     "."
+0:5 - 0:6                     "]"
+0:6 - 0:7                 "-"
+0:7 - 0:8                 end: class_atom
+0:7 - 0:8                   class_atom_no_dash
+0:7 - 0:8                     source_character `z`
+0:8 - 0:9               "]"
+
+==================
+C++ only the full marker and bracket close a collating name
+:language(cpp_regex)
+:cst
+==================
+[[...]]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: disjunction
+0:0 - 0:7       alternative
+0:0 - 0:7         term
+0:0 - 0:7           operand: atom
+0:0 - 0:7             character_class
+0:0 - 0:1               "["
+0:1 - 0:6               nonempty_class_ranges
+0:1 - 0:6                 class_atom
+0:1 - 0:6                   class_atom_collating_element
+0:1 - 0:2                     "["
+0:2 - 0:3                     "."
+0:3 - 0:4                     element: class_name `.`
+0:4 - 0:5                     "."
+0:5 - 0:6                     "]"
+0:6 - 0:7               "]"
+
+==================
+C++ unknown class names retain their syntax and a following dash is literal
+:language(cpp_regex)
+:cst
+==================
+[[:x:]-z]
+---
+
+0:0 - 0:9   pattern
+0:0 - 0:9     body: disjunction
+0:0 - 0:9       alternative
+0:0 - 0:9         term
+0:0 - 0:9           operand: atom
+0:0 - 0:9             character_class
+0:0 - 0:1               "["
+0:1 - 0:8               nonempty_class_ranges
+0:1 - 0:6                 class_atom
+0:1 - 0:6                   class_atom_ex_class
+0:1 - 0:2                     "["
+0:2 - 0:3                     ":"
+0:3 - 0:4                     name: class_name `x`
+0:4 - 0:5                     ":"
+0:5 - 0:6                     "]"
+0:6 - 0:7                 class_atom
+0:6 - 0:7                   "-"
+0:7 - 0:8                 nonempty_class_ranges_no_dash
+0:7 - 0:8                   class_atom
+0:7 - 0:8                     class_atom_no_dash
+0:7 - 0:8                       source_character `z`
+0:8 - 0:9               "]"
+
+==================
+C++ class escapes preserve backspace and class membership before a trailing dash
+:language(cpp_regex)
+:cst
+==================
+[\b\d-]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: disjunction
+0:0 - 0:7       alternative
+0:0 - 0:7         term
+0:0 - 0:7           operand: atom
+0:0 - 0:7             character_class
+0:0 - 0:1               "["
+0:1 - 0:6               nonempty_class_ranges
+0:1 - 0:3                 class_atom
+0:1 - 0:3                   class_atom_no_dash
+0:1 - 0:3                     class_escape
+0:1 - 0:3                       "\\b"
+0:3 - 0:6                 nonempty_class_ranges_no_dash
+0:3 - 0:5                   class_atom_no_dash
+0:3 - 0:5                     class_escape
+0:3 - 0:5                       character_class_escape `\\d`
+0:5 - 0:6                   class_atom
+0:5 - 0:6                     "-"
+0:6 - 0:7               "]"
+
+==================
+C++ an ordinary opening bracket does not start a compound without a marker
+:language(cpp_regex)
+:cst
+==================
+[[]
+---
+
+0:0 - 0:3   pattern
+0:0 - 0:3     body: disjunction
+0:0 - 0:3       alternative
+0:0 - 0:3         term
+0:0 - 0:3           operand: atom
+0:0 - 0:3             character_class
+0:0 - 0:1               "["
+0:1 - 0:2               nonempty_class_ranges
+0:1 - 0:2                 class_atom
+0:1 - 0:2                   class_atom_no_dash
+0:1 - 0:2                     source_character `[`
+0:2 - 0:3               "]"
+
+==================
+C++ a range after a literal uses a non-dash start and preserves its end
+:language(cpp_regex)
+:cst
+==================
+[xa-z]
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     body: disjunction
+0:0 - 0:6       alternative
+0:0 - 0:6         term
+0:0 - 0:6           operand: atom
+0:0 - 0:6             character_class
+0:0 - 0:1               "["
+0:1 - 0:5               nonempty_class_ranges
+0:1 - 0:2                 class_atom
+0:1 - 0:2                   class_atom_no_dash
+0:1 - 0:2                     source_character `x`
+0:2 - 0:5                 nonempty_class_ranges_no_dash
+0:2 - 0:3                   start: class_atom_no_dash
+0:2 - 0:3                     source_character `a`
+0:3 - 0:4                   "-"
+0:4 - 0:5                   end: class_atom
+0:4 - 0:5                     class_atom_no_dash
+0:4 - 0:5                       source_character `z`
+0:5 - 0:6               "]"
+
+==================
+C++ rejects a character class escape as a range start
+:language(cpp_regex)
+:error
+==================
+[\d-a]
+---
+
+==================
+C++ rejects a named class as a range end
+:language(cpp_regex)
+:error
+==================
+[a-[:digit:]]
+---
+
+==================
+C++ rejects an equivalence class as a range end
+:language(cpp_regex)
+:error
+==================
+[a-[=z=]]
+---
+
+==================
+C++ rejects numeric references in classes
+:language(cpp_regex)
+:error
+==================
+[\1]
+---
+
+==================
+C++ requires a nonempty class name
+:language(cpp_regex)
+:error
+==================
+[[::]]
+---
+
+==================
+C++ requires the inner closing marker
+:language(cpp_regex)
+:error
+==================
+[[:digit]]
+---
+
+==================
+C++ requires the outer closing bracket
+:language(cpp_regex)
+:error
+==================
+[[.a.]
+---
+
+==================
+C++ a range end keeps the opening bracket before a colon or equals sign literal
+:language(cpp_regex)
+:cst
+==================
+[0-[:][0-[=]
+---
+
+0:0  - 0:12   pattern
+0:0  - 0:12     body: disjunction
+0:0  - 0:12       alternative
+0:0  - 0:6          term
+0:0  - 0:6            operand: atom
+0:0  - 0:6              character_class
+0:0  - 0:1                "["
+0:1  - 0:5                nonempty_class_ranges
+0:1  - 0:2                  start: class_atom
+0:1  - 0:2                    class_atom_no_dash
+0:1  - 0:2                      source_character `0`
+0:2  - 0:3                  "-"
+0:3  - 0:4                  end: class_atom
+0:3  - 0:4                    class_atom_no_dash
+0:3  - 0:4                      source_character `[`
+0:4  - 0:5                  class_atom
+0:4  - 0:5                    class_atom_no_dash
+0:4  - 0:5                      source_character `:`
+0:5  - 0:6                "]"
+0:6  - 0:12         term
+0:6  - 0:12           operand: atom
+0:6  - 0:12             character_class
+0:6  - 0:7                "["
+0:7  - 0:11               nonempty_class_ranges
+0:7  - 0:8                  start: class_atom
+0:7  - 0:8                    class_atom_no_dash
+0:7  - 0:8                      source_character `0`
+0:8  - 0:9                  "-"
+0:9  - 0:10                 end: class_atom
+0:9  - 0:10                   class_atom_no_dash
+0:9  - 0:10                     source_character `[`
+0:10 - 0:11                 class_atom
+0:10 - 0:11                   class_atom_no_dash
+0:10 - 0:11                     source_character `=`
+0:11 - 0:12               "]"

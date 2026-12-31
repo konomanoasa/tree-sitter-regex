@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cpp_regex,
   el_regex,
   go_regex,
   pcre2,
@@ -36,6 +37,21 @@ test("extended syntax keeps the line marker separate from a continuous comment b
   }
 });
 
+test("cpp_regex: each raw newline and escaped newline stays in one operand", () => {
+  const parser = createParser(cpp_regex);
+  for (const newline of ["\r\n", "\r", "\n"]) {
+    const escaped = `\\${newline}`;
+    const source = `${newline}+[${escaped}-${newline}]`;
+    const root = parser.parse(source).rootNode;
+    checkLeaves(root, [newline, "+", "[", escaped, "-", newline, "]"]);
+    const [term] = root.descendantsOfType("term");
+    assert.equal(term.childForFieldName("operand")?.text, newline);
+    const [range] = root.descendantsOfType("nonempty_class_ranges");
+    assert.equal(range.childForFieldName("start")?.text, escaped);
+    assert.equal(range.childForFieldName("end")?.text, newline);
+  }
+});
+
 test("el_regex: group fields use offsets in the decoded regexp body", () => {
   const parser = createParser(el_regex);
   const root = parser.parse("\\(a\\)").rootNode;
@@ -53,6 +69,49 @@ test("el_regex: group fields use offsets in the decoded regexp body", () => {
       ["opening", "\\(", 0, 2],
       ["body", "a", 2, 3],
       ["closing", "\\)", 3, 5],
+    ],
+  );
+});
+
+test("el_regex: only question marks after the first repetition symbol are modifiers", () => {
+  const parser = createParser(el_regex);
+  const root = parser.parse("a??+*?").rootNode;
+  assert.equal(root.hasError, false);
+  const [quantifier, ...others] = root.descendantsOfType("quantifier");
+  assert.equal(others.length, 0);
+  assert.deepEqual(
+    quantifier.children.map((node, i) => [
+      quantifier.fieldNameForChild(i),
+      node.text,
+    ]),
+    [
+      ["operator", "?"],
+      ["modifier", "?"],
+      ["operator", "+"],
+      ["operator", "*"],
+      ["modifier", "?"],
+    ],
+  );
+});
+
+test("pcre2: a bracketed word boundary has one pair of delimiter fields", () => {
+  const parser = createParser(pcre2);
+  const root = parser.parse("[[:<:]]").rootNode;
+  assert.equal(root.hasError, false);
+  const [boundary] = root.descendantsOfType("word_boundary_assertion");
+  assert.deepEqual(
+    boundary.children.map((node, i) => [
+      boundary.fieldNameForChild(i),
+      node.text,
+    ]),
+    [
+      ["opening", "["],
+      [undefined, "["],
+      [undefined, ":"],
+      [undefined, "<"],
+      [undefined, ":"],
+      [undefined, "]"],
+      ["closing", "]"],
     ],
   );
 });

@@ -18,7 +18,6 @@
   (literal_escape)
   (control_escape)
   (backspace_escape)
-  (control_character)
   (hexadecimal_digits)
   (octal_digits)
   "\\x"
@@ -29,10 +28,39 @@
 ] @string.escape
 
 [
-  (group_name)
   (condition_name)
   (verb_argument)
 ] @label
+
+[
+  (named_capturing_group
+    (group_name) @label)
+  (conditional_group
+    (group_name) @label)
+  (recursion_condition
+    (group_name) @label)
+  (backreference
+    (group_name) @label)
+  (subroutine_call
+    (group_name) @label)
+  (group_list
+    (group_name) @label)
+  (ERROR
+    [
+      _
+      (ERROR)
+    ]*
+    [
+      "<"
+      "'"
+      "{"
+      "="
+      ">"
+      "&"
+    ]
+    .
+    (group_name) @label)
+]
 
 [
   (quantifier
@@ -44,6 +72,27 @@
   (callout
     (decimal_digits) @number)
 ]
+
+; Without the leading siblings, only the first opener would be tried.
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  [
+    "?C"
+    (option_name)
+    "VERSION"
+  ]
+  .
+  [
+    "="
+    ">="
+    (decimal_digits)
+    "."
+  ]*
+  .
+  (decimal_digits) @number)
 
 [
   (flag_set)
@@ -88,13 +137,31 @@
   "{"
   "}"
   "<"
-  ">"
   "'"
   "\""
   "`"
   "%"
-  "#"
 ] @punctuation.bracket
+
+(_
+  [
+    (group_name)
+    (group_number)
+  ]
+  .
+  ">" @punctuation.bracket)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  [
+    (group_name)
+    (group_number)
+  ]
+  .
+  ">" @punctuation.bracket)
 
 [
   ","
@@ -104,13 +171,37 @@
 [
   (quote_start)
   (quote_end)
-  "?"
   "?P"
   "?C"
-  "*"
   "\\g"
   "\\k"
 ] @punctuation.special
+
+("("
+  .
+  [
+    "?"
+    "*"
+  ] @punctuation.special)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "("
+  .
+  [
+    "?"
+    "*"
+  ] @punctuation.special)
+
+(assertion_condition
+  .
+  [
+    "?"
+    "*"
+  ] @punctuation.special)
 
 [
   (anchor_escape)
@@ -121,7 +212,6 @@
   "$"
   "-"
   "+"
-  "="
   "!"
   "<="
   "<!"
@@ -130,8 +220,42 @@
   "&"
 ] @operator
 
+(_
+  [
+    "?"
+    "?P"
+    "VERSION"
+  ]
+  .
+  "=" @operator)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  [
+    "?"
+    "?P"
+    "VERSION"
+  ]
+  .
+  "=" @operator)
+
 ; Anchoring avoids a pending match per open group.
 (atomic_group
+  .
+  ">" @operator)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  [
+    "?"
+    "?P"
+  ]
   .
   ">" @operator)
 
@@ -161,6 +285,9 @@
 (octal_escape
   "\\" @string.escape)
 
+(control_character_escape
+  (control_character) @string.escape)
+
 (backreference
   (group_number
     !sign) @string.special.symbol)
@@ -169,11 +296,30 @@
   condition: (group_number
     !sign) @string.special.symbol)
 
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "?"
+  .
+  "("
+  .
+  (decimal_digits) @string.special.symbol)
+
 (subroutine_call
   (group_number
     !sign) @label)
 
 (group_list
+  (group_number
+    !sign) @label)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
   (group_number
     !sign) @label)
 
@@ -195,13 +341,36 @@
       (decimal_digits) @label))
 ]
 
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "?C"
+  .
+  [
+    "^"
+    "$"
+    "#"
+  ] @punctuation.bracket)
+
 (callout_string
   [
     "^"
     "$"
+    "#"
   ] @punctuation.bracket)
 
 (comment_group
+  "#" @comment)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "?"
+  .
   "#" @comment)
 
 (verbose_comment
@@ -224,3 +393,31 @@
 
 (unicode_property
   "=" @punctuation.delimiter)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  [
+    (option_name)
+    (property_name)
+  ]
+  .
+  "=" @punctuation.delimiter)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "VERSION"
+  .
+  [
+    "="
+    ">="
+  ]
+  .
+  (decimal_digits)
+  .
+  "." @punctuation.delimiter)

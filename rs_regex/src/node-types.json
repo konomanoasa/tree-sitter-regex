@@ -140,7 +140,7 @@
     "fields": {
       "left": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "class_difference",
@@ -528,11 +528,6 @@
     }
   },
   {
-    "type": "interval_whitespace",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "named_capturing_group",
     "named": true,
     "fields": {
@@ -649,11 +644,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "property_whitespace",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "quantifier",
@@ -1161,6 +1151,10 @@
     "named": true
   },
   {
+    "type": "interval_whitespace",
+    "named": true
+  },
+  {
     "type": "literal_character",
     "named": true
   },
@@ -1174,6 +1168,10 @@
   },
   {
     "type": "property_text",
+    "named": true
+  },
+  {
+    "type": "property_whitespace",
     "named": true
   },
   {

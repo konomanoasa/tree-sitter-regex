@@ -15,25 +15,6 @@ static int32_t take_scalar(TSLexer *lexer) {
   return 0x10000 + ((first - 0xd800) << 10) + (low - 0xdc00);
 }
 
-static bool scan_supplementary(TSLexer *lexer, TSSymbol token) {
-  int32_t c = lexer->lookahead;
-  if (c <= 0xffff && (c < 0xd800 || c > 0xdbff)) return false;
-  if (take_scalar(lexer) < 0) return false;
-  lexer->mark_end(lexer);
-  lexer->result_symbol = token;
-  return true;
-}
-
-static bool scan_supplementary_or_escape(
-  TSLexer *lexer,
-  TSSymbol character,
-  TSSymbol escape
-) {
-  if (lexer->lookahead != '\\') return scan_supplementary(lexer, character);
-  lexer->advance(lexer, false);
-  return scan_supplementary(lexer, escape);
-}
-
 static void advance(TSLexer *lexer) {
   lexer->advance(lexer, false);
 }
@@ -64,13 +45,6 @@ static bool scan_interval_tail(TSLexer *lexer) {
   advance(lexer);
   skip_ascii_digits(lexer);
   return lexer->lookahead == '}';
-}
-
-static bool scan_brace(TSLexer *lexer, const bool *valid) {
-  advance(lexer);
-  lexer->mark_end(lexer);
-  bool complete = scan_interval_tail(lexer);
-  return emit(lexer, valid, complete ? OPEN_BRACE : LITERAL_OPEN_BRACE);
 }
 
 static bool scan_source_character(TSLexer *lexer, enum Token token) {
@@ -116,9 +90,9 @@ static bool scan_text(TSLexer *lexer, const bool *valid, enum Token token) {
       advance(lexer);
       if (lexer->eof(lexer)) break;
       int32_t escaped = take_scalar(lexer);
-      if (escaped < 0) return false;
+      if (escaped < 0) break;
       if (escaped == '\r' && lexer->lookahead == '\n') advance(lexer);
-    } else if (take_scalar(lexer) < 0) return false;
+    } else if (take_scalar(lexer) < 0) break;
     numeric = numeric && is_ascii_digit(c);
     found = true;
     lexer->mark_end(lexer);
@@ -127,13 +101,13 @@ static bool scan_text(TSLexer *lexer, const bool *valid, enum Token token) {
 }
 
 static bool scan(TSLexer *lexer, const bool *valid) {
-  if (valid[ERROR_SENTINEL])
-    return scan_supplementary_or_escape(
-      lexer,
-      SOURCE_CHARACTER,
-      ESCAPED_SOURCE_CHARACTER
-    );
+  static const bool recovery[TOKEN_COUNT] = {
+    [SOURCE_CHARACTER] = true,
+    [ESCAPED_SOURCE_CHARACTER] = true,
+    [NUMERIC_ESCAPE_START] = true,
+  };
   if (lexer->eof(lexer)) return false;
+  if (valid[ERROR_SENTINEL]) valid = recovery;
   for (enum Token token = ANGLE_GROUP_NAME; token <= COMMENT_BODY; token++) {
     if (valid[token]) return scan_text(lexer, valid, token);
   }
@@ -151,10 +125,17 @@ static bool scan(TSLexer *lexer, const bool *valid) {
     advance(lexer);
     return lexer->lookahead == '#' && emit(lexer, valid, COMMENT_OPEN);
   }
-  if (
-    lexer->lookahead == '{' && (valid[OPEN_BRACE] || valid[LITERAL_OPEN_BRACE])
-  )
-    return scan_brace(lexer, valid);
+  if (lexer->lookahead == '?' && valid[PYTHON_QUESTION]) {
+    advance(lexer);
+    if (lexer->lookahead != 'P') return false;
+    advance(lexer);
+    return emit(lexer, valid, PYTHON_QUESTION);
+  }
+  if (lexer->lookahead == '{' && valid[LITERAL_OPEN_BRACE]) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    return !scan_interval_tail(lexer) && emit(lexer, valid, LITERAL_OPEN_BRACE);
+  }
   if (
     (lexer->lookahead == 0 || lexer->lookahead >= 128) &&
     valid[SOURCE_CHARACTER]

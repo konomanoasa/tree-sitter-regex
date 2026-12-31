@@ -3248,7 +3248,28 @@
   {
     "type": "word_boundary_assertion",
     "named": true,
-    "fields": {}
+    "fields": {
+      "closing": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "]",
+            "named": false
+          }
+        ]
+      },
+      "opening": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "[",
+            "named": false
+          }
+        ]
+      }
+    }
   },
   {
     "type": "!",

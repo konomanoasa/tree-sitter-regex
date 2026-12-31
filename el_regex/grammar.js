@@ -50,15 +50,15 @@ export default grammar({
           repeat1(seq("\\|", optional($.concatenation))),
         ),
       ),
-    concatenation: ($) => $._terms,
-    _terms: ($) =>
+    concatenation: ($) =>
+      choice(seq($._branch_start, repeat($._term)), repeat1($._term)),
+    _branch_start: ($) =>
       choice(
         $._leading_operator_term,
         seq(
           alias($._branch_anchor, $.anchor),
           optional($._leading_operator_term),
         ),
-        seq(optional($._terms), $._term),
       ),
     _term: ($) =>
       choice(
@@ -80,7 +80,12 @@ export default grammar({
         prec.right(
           seq(
             field("operator", choice("*", "+", "?")),
-            optional(field("modifier", "?")),
+            repeat(
+              choice(
+                field("operator", choice("*", "+")),
+                field("modifier", "?"),
+              ),
+            ),
           ),
         ),
         seq(
@@ -122,7 +127,7 @@ export default grammar({
     literal_escape: () =>
       new RustRegex(String.raw`\\[\x01-\x7f&&[^()|{1-9wWsScCbB<>_='\x60]]`),
     wildcard: () => ".",
-    anchor: () => choice("\\'", "\\="),
+    anchor: () => /\\['=]/,
     word_boundary: () => /\\[bB<>]/,
     symbol_boundary: () => /\\_[<>]/,
     word_class: () => /\\[wW]/,
@@ -151,7 +156,7 @@ export default grammar({
         choice(
           $._member,
           alias("]", $.class_character),
-          alias($._initial_range, $.class_range),
+          alias($.initial_range, $.class_range),
         ),
         repeat($._member),
         field("closing", "]"),
@@ -165,7 +170,7 @@ export default grammar({
     class_character: () => new RustRegex(String.raw`[\x01-\x7f&&[^\x5d]]`),
     _member: ($) => choice($._class_character, $.class_range, $.named_class),
     class_range: ($) => classRange($, $._class_character),
-    _initial_range: ($) => classRange($, alias("]", $.class_character)),
+    initial_range: ($) => classRange($, alias("]", $.class_character)),
     named_class: ($) =>
       seq(
         field("opening", alias($._class_open, "[")),

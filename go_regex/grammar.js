@@ -21,7 +21,7 @@ export default grammar({
     $._property_negation,
     $.property_name,
     $._flag_open,
-    $._count_open,
+    $._python_question,
     $._literal_brace,
     $.quote_start,
     $.quote_end,
@@ -33,7 +33,6 @@ export default grammar({
     $._error_sentinel,
   ],
   extras: ($) => [$.ignored_cr],
-  conflicts: ($) => [[$._terms, $.repetition]],
   rules: {
     pattern: ($) => body($),
     ignored_cr: () => /\r+/,
@@ -43,16 +42,14 @@ export default grammar({
         seq(optional($.concatenation), repeat1($._alternative)),
       ),
     _alternative: ($) => seq("|", optional($.concatenation)),
-    concatenation: ($) => $._terms,
-    _terms: ($) =>
-      seq(
-        optional($._terms),
-        choice(
-          $._atom,
-          $.repetition,
-          $.flag_setting,
-          $.quote_start,
-          $.quote_end,
+    concatenation: ($) =>
+      repeat1(choice($._term, $.flag_setting, $.quote_start, $.quote_end)),
+    _term: ($) =>
+      prec.right(
+        seq(
+          choice($._atom, $.repetition),
+          repeat($._marker),
+          optional($.quote_start),
         ),
       ),
     _marker: ($) =>
@@ -60,10 +57,9 @@ export default grammar({
     repetition: ($) =>
       seq(
         choice(
-          field("operand", $._atom),
-          seq(field("operand", $.repetition), $._marker),
+          seq(field("operand", $._atom), repeat($._marker)),
+          seq(field("operand", $.repetition), repeat1($._marker)),
         ),
-        repeat($._marker),
         field("quantifier", $.quantifier),
       ),
     quantifier: ($) =>
@@ -71,7 +67,7 @@ export default grammar({
         choice(
           field("operator", choice("*", "+", "?")),
           seq(
-            field("opening", alias($._count_open, "{")),
+            field("opening", "{"),
             choice(
               field("count", $.decimal_digits),
               seq(
@@ -85,7 +81,6 @@ export default grammar({
         ),
         optional(field("modifier", "?")),
       ),
-    decimal_digits: () => /[0-9](\r*[0-9])*/,
     _atom: ($) =>
       choice(
         $.literal_character,
@@ -104,8 +99,10 @@ export default grammar({
         $.named_capturing_group,
         $.scoped_flags_group,
       ),
+    // Error recovery reads a digit as the first rule that matches it.
     literal_character: () =>
       new RustRegex(String.raw`[\x01-\x7f&&[^\r.^$\\()\x5b*+?|{]]`),
+    decimal_digits: () => /[0-9](\r*[0-9])*/,
     wildcard: () => ".",
     anchor: () => /[\^$]|\\\r*[Az]/,
     word_boundary: () => /\\\r*[bB]/,
@@ -114,7 +111,7 @@ export default grammar({
     named_capturing_group: ($) =>
       group(
         $,
-        choice("?", alias(/\?\r*P/, "?P")),
+        choice("?", alias($._python_question, "?P")),
         "<",
         field("name", $.group_name),
         ">",
@@ -178,7 +175,7 @@ export default grammar({
         choice(
           $._member,
           alias("]", $.class_character),
-          alias($._initial_range, $.class_range),
+          alias($.initial_range, $.class_range),
         ),
         repeat($._member),
         field("closing", "]"),
@@ -194,12 +191,13 @@ export default grammar({
     _endpoint: ($) =>
       choice(
         $.class_character,
+        alias($.literal_character, $.class_character),
         alias($._source_character, $.class_character),
         $._escape,
       ),
-    class_character: () => new RustRegex(String.raw`[\x01-\x7f&&[^\r\\\x5d]]`),
+    class_character: () => /[.^$()\x5b*+?|{]/,
     class_range: ($) => classRange($, $._endpoint),
-    _initial_range: ($) => classRange($, alias("]", $.class_character)),
+    initial_range: ($) => classRange($, alias("]", $.class_character)),
     ascii_class: ($) =>
       seq(
         field("opening", alias($._ascii_open, "[")),

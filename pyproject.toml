@@ -28,6 +28,7 @@ build-backend = "setuptools.build_meta"
 include-package-data = false
 packages = [
     "tree_sitter_regex",
+    "tree_sitter_regex.queries.cpp_regex",
     "tree_sitter_regex.queries.el_regex",
     "tree_sitter_regex.queries.go_regex",
     "tree_sitter_regex.queries.js_regex",
@@ -39,6 +40,7 @@ packages = [
 
 [tool.setuptools.package-dir]
 tree_sitter_regex = "bindings/python"
+"tree_sitter_regex.queries.cpp_regex" = "cpp_regex/queries"
 "tree_sitter_regex.queries.el_regex" = "el_regex/queries"
 "tree_sitter_regex.queries.go_regex" = "go_regex/queries"
 "tree_sitter_regex.queries.js_regex" = "js_regex/queries"
@@ -49,6 +51,7 @@ tree_sitter_regex = "bindings/python"
 
 [tool.setuptools.package-data]
 tree_sitter_regex = ["*.pyi", "py.typed"]
+"tree_sitter_regex.queries.cpp_regex" = ["*.scm"]
 "tree_sitter_regex.queries.el_regex" = ["*.scm"]
 "tree_sitter_regex.queries.go_regex" = ["*.scm"]
 "tree_sitter_regex.queries.js_regex" = ["*.scm"]
@@ -87,6 +90,10 @@ cache-keys = [
     { file = "LICENSE-UNICODE" },
     { file = "README.md" },
     { file = "bindings/python/*" },
+    { file = "cpp_regex/queries/*.scm" },
+    { file = "cpp_regex/src/*.c" },
+    { file = "cpp_regex/src/*.h" },
+    { file = "cpp_regex/src/tree_sitter/*.h" },
     { file = "el_regex/queries/*.scm" },
     { file = "el_regex/src/*.c" },
     { file = "el_regex/src/*.h" },

@@ -6,7 +6,6 @@
 [
   (wildcard)
   (word_class)
-  (class_name)
   (class_code)
   "\\s"
   "\\S"
@@ -16,7 +15,37 @@
 
 (literal_escape) @string.escape
 
-(decimal_digits) @number
+(numbered_capturing_group
+  number: (decimal_digits) @number)
+
+; Without the leading siblings, only the first opener would be tried.
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "\\("
+  .
+  "?"
+  .
+  (decimal_digits) @number)
+
+(quantifier
+  (decimal_digits) @number)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "\\{"
+  .
+  [
+    (decimal_digits)
+    ","
+  ]*
+  .
+  (decimal_digits) @number)
 
 [
   "\\("
@@ -32,7 +61,31 @@
   ":"
 ] @punctuation.delimiter
 
-"?" @punctuation.special
+(":"
+  .
+  (class_name) @character.special)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  ":"
+  .
+  (class_name) @character.special)
+
+("\\("
+  .
+  "?" @punctuation.special)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "\\("
+  .
+  "?" @punctuation.special)
 
 [
   (anchor)

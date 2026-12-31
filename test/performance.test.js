@@ -17,6 +17,7 @@ const sizes = [256, 512, 1024];
 const workloads = [
   {
     languages: [
+      "cpp_regex",
       "el_regex",
       "go_regex",
       "js_regex",

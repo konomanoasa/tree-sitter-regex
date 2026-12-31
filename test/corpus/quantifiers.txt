@@ -1524,6 +1524,34 @@ x+?a\{02,4\}?
 0:12 - 0:13             "?"
 
 ==================
+Adjacent repetition symbols share one operand and quantifier until an interval
+:language(el_regex)
+:cst
+==================
+a+?*?\{2\}?+
+---
+
+0:0  - 0:12   pattern
+0:0  - 0:12     body: alternation
+0:0  - 0:12       concatenation
+0:0  - 0:12         repetition
+0:0  - 0:10           operand: repetition
+0:0  - 0:5              operand: repetition
+0:0  - 0:1                operand: literal_character `a`
+0:1  - 0:5                quantifier: quantifier
+0:1  - 0:2                  "+"
+0:2  - 0:3                  "?"
+0:3  - 0:4                  "*"
+0:4  - 0:5                  "?"
+0:5  - 0:10             quantifier: quantifier
+0:5  - 0:7                "\\{"
+0:7  - 0:8                count: decimal_digits `2`
+0:8  - 0:10               "\\}"
+0:10 - 0:12           quantifier: quantifier
+0:10 - 0:11             "?"
+0:11 - 0:12             "+"
+
+==================
 Intervals preserve omitted counts
 :language(el_regex)
 :cst
@@ -1791,3 +1819,131 @@ PCRE2 quotation preserves the last repeated character
         (literal_character)
         (quote_end)
         (quantifier)))))
+
+==================
+PCRE2 question quantifiers leave a following C or P literal
+:language(pcre2)
+:cst
+==================
+a?C|b*?P
+---
+
+0:0 - 0:8   pattern
+0:0 - 0:8     body: alternation
+0:0 - 0:3       concatenation
+0:0 - 0:2         repetition
+0:0 - 0:1           operand: literal_character `a`
+0:1 - 0:2           quantifier: quantifier
+0:1 - 0:2             "?"
+0:2 - 0:3         literal_character `C`
+0:3 - 0:4       "|"
+0:4 - 0:8       concatenation
+0:4 - 0:7         repetition
+0:4 - 0:5           operand: literal_character `b`
+0:5 - 0:7           quantifier: quantifier
+0:5 - 0:6             "*"
+0:6 - 0:7             "?"
+0:7 - 0:8         literal_character `P`
+
+==================
+Only an empty PCRE2 quote may separate a quantifier from its modifier
+:language(pcre2)
+:cst
+==================
+a*\Q+\E|b+\Q\E?
+---
+
+0:0  - 0:15   pattern
+0:0  - 0:15     body: alternation
+0:0  - 0:7        concatenation
+0:0  - 0:2          repetition
+0:0  - 0:1            operand: literal_character `a`
+0:1  - 0:2            quantifier: quantifier
+0:1  - 0:2              "*"
+0:2  - 0:4          quote_start `\\Q`
+0:4  - 0:5          literal_character `+`
+0:5  - 0:7          quote_end `\\E`
+0:7  - 0:8        "|"
+0:8  - 0:15       concatenation
+0:8  - 0:15         repetition
+0:8  - 0:9            operand: literal_character `b`
+0:9  - 0:15           quantifier: quantifier
+0:9  - 0:10             "+"
+0:10 - 0:12             quote_start `\\Q`
+0:12 - 0:14             quote_end `\\E`
+0:14 - 0:15             "?"
+
+==================
+C++ counts and lazy markers belong to the quantified term
+:language(cpp_regex)
+:cst
+==================
+a{2,4}?b{3}c{2,}d+?
+---
+
+0:0  - 0:19   pattern
+0:0  - 0:19     body: disjunction
+0:0  - 0:19       alternative
+0:0  - 0:7          term
+0:0  - 0:1            operand: atom
+0:0  - 0:1              pattern_character
+0:0  - 0:1                source_character `a`
+0:1  - 0:7            quantifier: quantifier
+0:1  - 0:6              quantifier_prefix
+0:1  - 0:2                "{"
+0:2  - 0:3                minimum: decimal_digits `2`
+0:3  - 0:4                ","
+0:4  - 0:5                maximum: decimal_digits `4`
+0:5  - 0:6                "}"
+0:6  - 0:7              "?"
+0:7  - 0:11         term
+0:7  - 0:8            operand: atom
+0:7  - 0:8              pattern_character
+0:7  - 0:8                source_character `b`
+0:8  - 0:11           quantifier: quantifier
+0:8  - 0:11             quantifier_prefix
+0:8  - 0:9                "{"
+0:9  - 0:10               count: decimal_digits `3`
+0:10 - 0:11               "}"
+0:11 - 0:16         term
+0:11 - 0:12           operand: atom
+0:11 - 0:12             pattern_character
+0:11 - 0:12               source_character `c`
+0:12 - 0:16           quantifier: quantifier
+0:12 - 0:16             quantifier_prefix
+0:12 - 0:13               "{"
+0:13 - 0:14               minimum: decimal_digits `2`
+0:14 - 0:15               ","
+0:15 - 0:16               "}"
+0:16 - 0:19         term
+0:16 - 0:17           operand: atom
+0:16 - 0:17             pattern_character
+0:16 - 0:17               source_character `d`
+0:17 - 0:19           quantifier: quantifier
+0:17 - 0:18             quantifier_prefix
+0:17 - 0:18               "+"
+0:18 - 0:19             "?"
+
+==================
+C++ rejects stacked quantifiers
+:language(cpp_regex)
+:error
+==================
+a**
+---
+
+==================
+C++ rejects a repetition without a closing brace
+:language(cpp_regex)
+:error
+==================
+a{2,
+---
+
+==================
+C++ rejects quantifiers on lookahead
+:language(cpp_regex)
+:error
+==================
+(?=a)+
+---

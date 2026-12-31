@@ -2,6 +2,9 @@
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
 
+#include <stdbool.h>
+#include <stdint.h>
+
 static int32_t take_scalar(TSLexer *lexer) {
   int32_t first = lexer->lookahead;
   lexer->advance(lexer, false);
@@ -12,27 +15,8 @@ static int32_t take_scalar(TSLexer *lexer) {
   return 0x10000 + ((first - 0xd800) << 10) + (low - 0xdc00);
 }
 
-static bool scan_supplementary(TSLexer *lexer, TSSymbol token) {
-  int32_t c = lexer->lookahead;
-  if (c <= 0xffff && (c < 0xd800 || c > 0xdbff)) return false;
-  if (take_scalar(lexer) < 0) return false;
-  lexer->mark_end(lexer);
-  lexer->result_symbol = token;
-  return true;
-}
-
-static bool scan_supplementary_or_escape(
-  TSLexer *lexer,
-  TSSymbol character,
-  TSSymbol escape
-) {
-  if (lexer->lookahead != '\\') return scan_supplementary(lexer, character);
-  lexer->advance(lexer, false);
-  return scan_supplementary(lexer, escape);
-}
-
 typedef struct {
-  bool no_class_closer;
+  bool searched_class_closer;
 } Scanner;
 
 static void advance(TSLexer *lexer) {
@@ -77,21 +61,26 @@ static bool scan_backslash(TSLexer *lexer, const bool *valid) {
   return take_scalar(lexer) >= 0 && emit(lexer, ESCAPED_CHARACTER);
 }
 
+static bool has_class_closer(Scanner *scanner, TSLexer *lexer) {
+  while ('a' <= lexer->lookahead && lexer->lookahead <= 'z') advance(lexer);
+  if (consume(lexer, ':') && lexer->lookahead == ']') return true;
+  if (scanner->searched_class_closer) return false;
+  scanner->searched_class_closer = true;
+  while (!lexer->eof(lexer)) {
+    if (!consume(lexer, ':')) advance(lexer);
+    else if (lexer->lookahead == ']') return true;
+  }
+  return false;
+}
+
 static bool scan_class_open(Scanner *scanner, TSLexer *lexer) {
   advance(lexer);
   lexer->mark_end(lexer);
-  if (!scanner->no_class_closer && consume(lexer, ':')) {
-    while (!lexer->eof(lexer)) {
-      if (lexer->lookahead == ':') {
-        advance(lexer);
-        if (lexer->lookahead == ']') return emit(lexer, CLASS_OPEN);
-      } else {
-        advance(lexer);
-      }
-    }
-    scanner->no_class_closer = true;
-  }
-  return emit(lexer, CLASS_LITERAL_OPEN);
+  return emit(
+    lexer,
+    consume(lexer, ':') && has_class_closer(scanner, lexer) ? CLASS_OPEN
+                                                            : CLASS_LITERAL_OPEN
+  );
 }
 
 void *tree_sitter_el_regex_external_scanner_create(void) {
@@ -107,14 +96,13 @@ bool tree_sitter_el_regex_external_scanner_scan(
   TSLexer *lexer,
   const bool *valid
 ) {
+  static const bool recovery[TOKEN_COUNT] = {
+    [SOURCE_CHARACTER] = true,
+    [ESCAPED_CHARACTER] = true,
+  };
   Scanner *scanner = payload;
   if (!scanner || lexer->eof(lexer)) return false;
-  if (valid[ERROR_SENTINEL])
-    return scan_supplementary_or_escape(
-      lexer,
-      SOURCE_CHARACTER,
-      ESCAPED_CHARACTER
-    );
+  if (valid[ERROR_SENTINEL]) valid = recovery;
   switch (lexer->lookahead) {
     case '^':
       if (!valid[BRANCH_ANCHOR]) return false;
@@ -154,7 +142,7 @@ bool tree_sitter_el_regex_external_scanner_scan(
 unsigned
 tree_sitter_el_regex_external_scanner_serialize(void *payload, char *buffer) {
   const Scanner *scanner = payload;
-  if (!scanner || !scanner->no_class_closer) return 0;
+  if (!scanner || !scanner->searched_class_closer) return 0;
   buffer[0] = 1;
   return 1;
 }
@@ -165,5 +153,5 @@ void tree_sitter_el_regex_external_scanner_deserialize(
   unsigned length
 ) {
   Scanner *scanner = payload;
-  if (scanner) scanner->no_class_closer = length == 1 && buffer[0] == 1;
+  if (scanner) scanner->searched_class_closer = length == 1 && buffer[0] == 1;
 }

@@ -322,6 +322,7 @@ Verbose mode preserves expression hierarchy and basic atoms
 
 ==================
 An alternation of empty branches retains only the separator
+:language(cpp_regex)
 :language(js_regex)
 :cst
 ==================
@@ -334,6 +335,7 @@ An alternation of empty branches retains only the separator
 
 ==================
 Empty input has no body or zero-width children
+:language(cpp_regex)
 :language(js_regex)
 :language(py_regex)
 :language(rs_regex)
@@ -873,3 +875,26 @@ Empty alternatives retain each separator
 0:2 - 0:3       concatenation
 0:2 - 0:3         literal_character `x`
 0:3 - 0:5       "\\|"
+
+==================
+C++ keeps both separators around an empty alternative
+:language(cpp_regex)
+:cst
+==================
+a||b
+---
+
+0:0 - 0:4   pattern
+0:0 - 0:4     body: disjunction
+0:0 - 0:1       alternative
+0:0 - 0:1         term
+0:0 - 0:1           operand: atom
+0:0 - 0:1             pattern_character
+0:0 - 0:1               source_character `a`
+0:1 - 0:2       "|"
+0:2 - 0:3       "|"
+0:3 - 0:4       alternative
+0:3 - 0:4         term
+0:3 - 0:4           operand: atom
+0:3 - 0:4             pattern_character
+0:3 - 0:4               source_character `b`

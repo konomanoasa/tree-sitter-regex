@@ -15,15 +15,6 @@ static int32_t take_scalar(TSLexer *lexer) {
   return 0x10000 + ((first - 0xd800) << 10) + (low - 0xdc00);
 }
 
-static bool scan_supplementary(TSLexer *lexer, TSSymbol token) {
-  int32_t c = lexer->lookahead;
-  if (c <= 0xffff && (c < 0xd800 || c > 0xdbff)) return false;
-  if (take_scalar(lexer) < 0) return false;
-  lexer->mark_end(lexer);
-  lexer->result_symbol = token;
-  return true;
-}
-
 typedef struct {
   int32_t terminator;
   enum Token single;
@@ -72,7 +63,7 @@ scan_payload(TSLexer *lexer, const bool *valid, const Compound *compound) {
   lexer->mark_end(lexer);
   while (!lexer->eof(lexer)) {
     int32_t character = take_scalar(lexer);
-    if (character < 0) return false;
+    if (character < 0) break;
     if (character == compound->terminator && lexer->lookahead == ']') break;
     if (count == 0) first = character;
     count += 1;
@@ -115,8 +106,9 @@ bool tree_sitter_posix_ere_external_scanner_scan(
   const bool *valid
 ) {
   (void)payload;
-  if (valid[ERROR_SENTINEL]) return scan_supplementary(lexer, SOURCE_CHARACTER);
+  static const bool recovery[TOKEN_COUNT] = {[SOURCE_CHARACTER] = true};
   if (lexer->eof(lexer)) return false;
+  if (valid[ERROR_SENTINEL]) valid = recovery;
   if (
     valid[SOURCE_CHARACTER] &&
     (lexer->lookahead == 0 || lexer->lookahead >= 128)

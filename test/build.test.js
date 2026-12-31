@@ -58,6 +58,14 @@ test("npm metadata matches the grammar, lockfile and license", {
 test("grammar registrations match the supported languages", () => {
   assert.deepEqual(configuration.grammars, [
     {
+      name: "cpp_regex",
+      title: "C++ Modified ECMAScript",
+      scope: "source.regexp.cpp",
+      path: "cpp_regex",
+      highlights: "cpp_regex/queries/highlights.scm",
+      "external-files": ["cpp_regex/src/tokens.h"],
+    },
+    {
       name: "el_regex",
       title: "Emacs Lisp regexp",
       scope: "source.regexp.elisp",
@@ -178,6 +186,7 @@ test("generation reports changes and missing files without rewriting them", {
   checkGenerated(directory, 0);
 
   const headers = [
+    "cpp_regex/src/tokens.h",
     "el_regex/src/tokens.h",
     "go_regex/src/tokens.h",
     "js_regex/src/tokens.h",

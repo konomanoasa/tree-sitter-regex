@@ -23,14 +23,18 @@
 
 (group_name) @label
 
-(decimal_digits) @number
+(quantifier
+  (decimal_digits) @number)
 
 (flag_set) @keyword.modifier
 
-[
-  (comment_content)
-  "#"
-] @comment
+(comment_content) @comment
+
+(comment_group
+  "#" @comment)
+
+(verbose_comment
+  "#" @comment)
 
 [
   "("
@@ -40,18 +44,47 @@
   "{"
   "}"
   "<"
-  ">"
 ] @punctuation.bracket
+
+((group_name)
+  .
+  ">" @punctuation.bracket)
+
+; Without the leading siblings, only the first opener would be tried.
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  (group_name)
+  .
+  ">" @punctuation.bracket)
 
 [
   ","
   ":"
 ] @punctuation.delimiter
 
-[
-  "?"
-  "?P"
-] @punctuation.special
+"?P" @punctuation.special
+
+("("
+  .
+  "?" @punctuation.special)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "("
+  .
+  "?" @punctuation.special)
+
+("("
+  .
+  (ERROR
+    .
+    "?" @punctuation.special))
 
 [
   (start_anchor)
@@ -69,9 +102,27 @@
   "<!"
 ] @operator
 
-(atomic_group
+("?"
   .
   ">" @operator)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "?"
+  .
+  ">" @operator)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "?"
+  .
+  "#" @comment)
 
 (quantifier
   "?" @operator)
@@ -80,6 +131,17 @@
   "\\" @string.escape)
 
 (group_id) @string.special.symbol
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "?"
+  .
+  "("
+  .
+  (decimal_digits) @string.special.symbol)
 
 (numeric_backreference
   "\\" @string.special.symbol)

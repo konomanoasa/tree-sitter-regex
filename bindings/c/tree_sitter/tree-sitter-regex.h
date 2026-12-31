@@ -7,6 +7,7 @@ typedef struct TSLanguage TSLanguage;
 extern "C" {
 #endif
 
+const TSLanguage *tree_sitter_cpp_regex(void);
 const TSLanguage *tree_sitter_el_regex(void);
 const TSLanguage *tree_sitter_go_regex(void);
 const TSLanguage *tree_sitter_js_regex(void);

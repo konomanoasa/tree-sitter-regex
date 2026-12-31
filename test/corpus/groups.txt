@@ -1672,3 +1672,69 @@ PCRE2 atomic and script run groups retain their kinds
         body: (alternation
           (concatenation
             (literal_character)))))))
+
+==================
+C++ groups and lookaheads own their delimiters and optional bodies
+:language(cpp_regex)
+:cst
+==================
+()(?:a|b)(?=a)(?!b)
+---
+
+0:0  - 0:19   pattern
+0:0  - 0:19     body: disjunction
+0:0  - 0:19       alternative
+0:0  - 0:2          term
+0:0  - 0:2            operand: atom
+0:0  - 0:1              "("
+0:1  - 0:2              ")"
+0:2  - 0:9          term
+0:2  - 0:9            operand: atom
+0:2  - 0:3              "("
+0:3  - 0:4              "?"
+0:4  - 0:5              ":"
+0:5  - 0:8              body: disjunction
+0:5  - 0:6                alternative
+0:5  - 0:6                  term
+0:5  - 0:6                    operand: atom
+0:5  - 0:6                      pattern_character
+0:5  - 0:6                        source_character `a`
+0:6  - 0:7                "|"
+0:7  - 0:8                alternative
+0:7  - 0:8                  term
+0:7  - 0:8                    operand: atom
+0:7  - 0:8                      pattern_character
+0:7  - 0:8                        source_character `b`
+0:8  - 0:9              ")"
+0:9  - 0:14         term
+0:9  - 0:14           operand: atom
+0:9  - 0:10             "("
+0:10 - 0:11             "?"
+0:11 - 0:12             "="
+0:12 - 0:13             body: disjunction
+0:12 - 0:13               alternative
+0:12 - 0:13                 term
+0:12 - 0:13                   operand: atom
+0:12 - 0:13                     pattern_character
+0:12 - 0:13                       source_character `a`
+0:13 - 0:14             ")"
+0:14 - 0:19         term
+0:14 - 0:19           operand: atom
+0:14 - 0:15             "("
+0:15 - 0:16             "?"
+0:16 - 0:17             "!"
+0:17 - 0:18             body: disjunction
+0:17 - 0:18               alternative
+0:17 - 0:18                 term
+0:17 - 0:18                   operand: atom
+0:17 - 0:18                     pattern_character
+0:17 - 0:18                       source_character `b`
+0:18 - 0:19             ")"
+
+==================
+C++ rejects named capture syntax
+:language(cpp_regex)
+:error
+==================
+(?<x>a)
+---

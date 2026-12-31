@@ -1,6 +1,7 @@
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
+  fn tree_sitter_cpp_regex() -> *const ();
   fn tree_sitter_el_regex() -> *const ();
   fn tree_sitter_go_regex() -> *const ();
   fn tree_sitter_js_regex() -> *const ();
@@ -9,6 +10,13 @@ unsafe extern "C" {
   fn tree_sitter_py_regex() -> *const ();
   fn tree_sitter_rs_regex() -> *const ();
 }
+
+pub const LANGUAGE_CPP_REGEX: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_cpp_regex) };
+pub const NODE_TYPES_CPP_REGEX: &str =
+  include_str!("../../cpp_regex/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_CPP_REGEX: &str =
+  include_str!("../../cpp_regex/queries/highlights.scm");
 
 pub const LANGUAGE_EL_REGEX: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_el_regex) };

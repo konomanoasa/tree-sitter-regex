@@ -21,6 +21,16 @@ fn check_language(
 }
 
 #[test]
+fn cpp_regex_parses_empty_input_and_runs_highlights() {
+  check_language(
+    "cpp_regex",
+    grammar::LANGUAGE_CPP_REGEX.into(),
+    grammar::NODE_TYPES_CPP_REGEX,
+    grammar::HIGHLIGHTS_QUERY_CPP_REGEX,
+  );
+}
+
+#[test]
 fn el_regex_parses_empty_input_and_runs_highlights() {
   check_language(
     "el_regex",

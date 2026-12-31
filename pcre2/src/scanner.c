@@ -63,6 +63,14 @@ typedef struct {
   uint32_t maximum;
 } Scope;
 
+typedef enum {
+  IN_PATTERN,
+  IN_CLASS,
+  IN_NESTED_CLASS,
+  IN_ITEM,
+  IN_HEADER,
+} Context;
+
 typedef struct {
   uint32_t captures;
   uint32_t plain_depth;
@@ -70,11 +78,12 @@ typedef struct {
   uint8_t flags;
   uint8_t newline;
   bool quoted;
-  bool can_recover_pattern;
+  Context context;
   uint8_t scopes[TREE_SITTER_SERIALIZATION_BUFFER_SIZE - SERIAL_HEADER];
 } Scanner;
 
 typedef enum {
+  NO_SCOPE,
   PLAIN_SCOPE,
   CAPTURE_SCOPE,
   BRANCH_RESET_SCOPE,
@@ -90,7 +99,7 @@ static void advance(TSLexer *lexer) {
   lexer->advance(lexer, false);
 }
 
-static bool take(TSLexer *lexer, int32_t c) {
+static bool consume(TSLexer *lexer, int32_t c) {
   if (lexer->lookahead != c) return false;
   advance(lexer);
   return true;
@@ -130,7 +139,7 @@ static bool is_property_ignored(int32_t c) {
 }
 
 static bool is_one_of(const char *characters, int32_t c) {
-  return c > 0 && c < 128 && strchr(characters, c) != NULL;
+  return c > 0 && c < 128 && memchr(characters, c, strlen(characters)) != NULL;
 }
 
 static bool is_option_letter(int32_t c) {
@@ -165,6 +174,16 @@ static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   if (!valid[token]) return false;
   lexer->result_symbol = token;
   return true;
+}
+
+// The introducer of a payload that the end of the input cuts short is supplied.
+static bool emit_prefix(
+  TSLexer *lexer,
+  const bool *valid,
+  bool complete,
+  enum Token token
+) {
+  return (complete || lexer->eof(lexer)) && emit(lexer, valid, token);
 }
 
 static unsigned write_number(uint8_t *out, uint64_t value) {
@@ -237,6 +256,7 @@ static bool set_flags(Scanner *scanner, uint8_t flags) {
 }
 
 static bool push_scope(Scanner *scanner, ScopeKind kind) {
+  if (kind == NO_SCOPE) return true;
   if (kind == BRANCH_RESET_SCOPE) {
     Scope scope = {
       .flags = scanner->flags | BRANCH_RESET,
@@ -266,7 +286,8 @@ static Opening scan_opening(const Scanner *scanner, TSLexer *lexer) {
   if (lexer->lookahead == '*') {
     advance(lexer);
     bool alpha = lexer->lookahead >= 'a' && lexer->lookahead <= 'z';
-    return (Opening){alpha ? SCOPE_OPEN : ITEM_OPEN, PLAIN_SCOPE};
+    return alpha ? (Opening){SCOPE_OPEN, PLAIN_SCOPE}
+                 : (Opening){ITEM_OPEN, NO_SCOPE};
   }
   if (lexer->lookahead != '?') {
     return scanner->flags & NO_CAPTURE ? (Opening){NO_CAPTURE_OPEN, PLAIN_SCOPE}
@@ -285,14 +306,14 @@ static Opening scan_opening(const Scanner *scanner, TSLexer *lexer) {
   if (c == 'P') {
     advance(lexer);
     return lexer->lookahead == '<' ? (Opening){SCOPE_OPEN, CAPTURE_SCOPE}
-                                   : (Opening){ITEM_OPEN, PLAIN_SCOPE};
+                                   : (Opening){ITEM_OPEN, NO_SCOPE};
   }
-  if (is_ascii_digit(c) || is_one_of("#&CR", c))
-    return (Opening){ITEM_OPEN, PLAIN_SCOPE};
+  if (c == '#') return (Opening){COMMENT_OPEN, NO_SCOPE};
+  if (is_ascii_digit(c) || is_one_of("&CR", c))
+    return (Opening){ITEM_OPEN, NO_SCOPE};
   if (c == '+' || c == '-') {
     advance(lexer);
-    if (is_ascii_digit(lexer->lookahead))
-      return (Opening){ITEM_OPEN, PLAIN_SCOPE};
+    if (is_ascii_digit(lexer->lookahead)) return (Opening){ITEM_OPEN, NO_SCOPE};
     while (is_ascii_letter(lexer->lookahead) || lexer->lookahead == '-')
       advance(lexer);
   } else if (is_ascii_letter(c) || c == '^' || c == ')') {
@@ -305,43 +326,52 @@ static Opening scan_opening(const Scanner *scanner, TSLexer *lexer) {
   } else {
     return (Opening){SCOPE_OPEN, PLAIN_SCOPE};
   }
-  enum Token token = lexer->lookahead == ':' ? SCOPE_OPEN : ITEM_OPEN;
-  return (Opening){token, PLAIN_SCOPE};
+  return lexer->lookahead == ':' ? (Opening){SCOPE_OPEN, PLAIN_SCOPE}
+                                 : (Opening){ITEM_OPEN, NO_SCOPE};
 }
 
 static bool scan_open(Scanner *scanner, TSLexer *lexer, const bool *valid) {
   advance(lexer);
   lexer->mark_end(lexer);
   if (valid[CONDITION_OPEN] && !valid[ERROR_SENTINEL]) {
-    if (valid[ITEM_OPEN] && lexer->lookahead == '?') {
+    if (lexer->lookahead == '?') {
       advance(lexer);
-      if (lexer->lookahead == 'C' || lexer->lookahead == '#')
-        return emit(lexer, valid, ITEM_OPEN);
+      if (lexer->lookahead == 'C') return emit(lexer, valid, ITEM_OPEN);
+      if (lexer->lookahead == '#') return emit(lexer, valid, COMMENT_OPEN);
     }
-    return push_scope(scanner, PLAIN_SCOPE) &&
-      emit(lexer, valid, CONDITION_OPEN);
+    return emit(lexer, valid, CONDITION_OPEN) &&
+      push_scope(scanner, PLAIN_SCOPE);
   }
   Opening opening = scan_opening(scanner, lexer);
-  if (!valid[opening.token]) return false;
-  return (opening.token == ITEM_OPEN || push_scope(scanner, opening.scope)) &&
-    emit(lexer, valid, opening.token);
+  return emit(lexer, valid, opening.token) &&
+    push_scope(scanner, opening.scope);
+}
+
+static bool pop_scope(Scanner *scanner) {
+  if (scanner->plain_depth) {
+    scanner->plain_depth--;
+    return true;
+  }
+  Scope scope;
+  unsigned end = scanner->scope_bytes;
+  if (!load_scope(scanner, &end, &scope)) return false;
+  if ((scope.flags & BRANCH_RESET) && scope.maximum > scanner->captures)
+    scanner->captures = scope.maximum;
+  scanner->flags = scope.flags & (LAYOUT_MASK | NO_CAPTURE);
+  scanner->plain_depth = scope.outer_depth;
+  scanner->scope_bytes = end;
+  return true;
 }
 
 static bool scan_close(Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  if (scanner->plain_depth) {
-    scanner->plain_depth--;
-  } else {
-    Scope scope;
-    unsigned end = scanner->scope_bytes;
-    if (!load_scope(scanner, &end, &scope)) return false;
-    if ((scope.flags & BRANCH_RESET) && scope.maximum > scanner->captures)
-      scanner->captures = scope.maximum;
-    scanner->flags = scope.flags & (LAYOUT_MASK | NO_CAPTURE);
-    scanner->plain_depth = scope.outer_depth;
-    scanner->scope_bytes = end;
-  }
+  const bool recovering = valid[ERROR_SENTINEL];
   advance(lexer);
-  return emit(lexer, valid, SCOPE_CLOSE);
+  if (recovering ? scanner->context == IN_ITEM : valid[ITEM_CLOSE])
+    return emit(lexer, valid, ITEM_CLOSE);
+  const bool closed = pop_scope(scanner);
+  if (recovering && (!closed || scanner->context == IN_HEADER))
+    return emit(lexer, valid, ITEM_CLOSE);
+  return closed && emit(lexer, valid, SCOPE_CLOSE);
 }
 
 static bool scan_pipe(Scanner *scanner, TSLexer *lexer, const bool *valid) {
@@ -434,24 +464,18 @@ static bool is_newline(const Scanner *scanner, int32_t c) {
 
 static bool
 scan_comment(const Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  while (!lexer->eof(lexer)) {
+  bool found = false, ended = false;
+  while (!ended && !lexer->eof(lexer)) {
     int32_t c = take_scalar(lexer);
-    if (c < 0) return false;
-    if (is_newline(scanner, c)) {
-      if (
-        c == '\r' &&
-        scanner->newline == NEWLINE_CRLF &&
-        lexer->lookahead != '\n'
-      )
-        continue;
-      if (
-        c == '\r' && lexer->lookahead == '\n' && scanner->newline != NEWLINE_CR
-      )
-        advance(lexer);
-      break;
-    }
+    if (c < 0) break;
+    bool crlf = c == '\r' && lexer->lookahead == '\n';
+    ended = is_newline(scanner, c) &&
+      (crlf || c != '\r' || scanner->newline != NEWLINE_CRLF);
+    if (ended && crlf && scanner->newline != NEWLINE_CR) advance(lexer);
+    lexer->mark_end(lexer);
+    found = true;
   }
-  return emit(lexer, valid, COMMENT_BODY);
+  return found && emit(lexer, valid, COMMENT_BODY);
 }
 
 static bool
@@ -464,7 +488,7 @@ scan_callout_text(TSLexer *lexer, const bool *valid, enum Token token) {
       advance(lexer);
       if (lexer->lookahead != delimiter) break;
     }
-    if (take_scalar(lexer) < 0) return false;
+    if (take_scalar(lexer) < 0) break;
     lexer->mark_end(lexer);
     found = true;
   }
@@ -472,15 +496,18 @@ scan_callout_text(TSLexer *lexer, const bool *valid, enum Token token) {
 }
 
 static bool scan_parenthesized_text(TSLexer *lexer, const bool *valid) {
-  if (lexer->lookahead == ')') return false;
-  do {
-    if (take_scalar(lexer) < 0) return false;
-  } while (!lexer->eof(lexer) && lexer->lookahead != ')');
-  return emit(
-    lexer,
-    valid,
-    valid[COMMENT_CONTENT] ? COMMENT_CONTENT : VERB_ARGUMENT
-  );
+  bool found = false;
+  while (!lexer->eof(lexer) && lexer->lookahead != ')') {
+    if (take_scalar(lexer) < 0) break;
+    lexer->mark_end(lexer);
+    found = true;
+  }
+  return found &&
+    emit(
+      lexer,
+      valid,
+      valid[COMMENT_CONTENT] ? COMMENT_CONTENT : VERB_ARGUMENT
+    );
 }
 
 static bool scan_group_name(TSLexer *lexer, const bool *valid) {
@@ -514,6 +541,38 @@ static bool scan_property_ignored(TSLexer *lexer, const bool *valid) {
     advance(lexer);
   } while (is_property_ignored(lexer->lookahead));
   return lexer->lookahead == '^' && emit(lexer, valid, PROPERTY_IGNORED);
+}
+
+static bool
+scan_enclosed(TSLexer *lexer, const char *symbols, int32_t closing) {
+  do {
+    advance(lexer);
+  } while (
+    is_ascii_letter(lexer->lookahead) ||
+    is_ascii_digit(lexer->lookahead) ||
+    is_one_of(symbols, lexer->lookahead) ||
+    lexer->lookahead > 0x7f
+  );
+  return lexer->lookahead == closing;
+}
+
+static bool scan_property(TSLexer *lexer) {
+  if (lexer->lookahead != '{') return is_ascii_letter(lexer->lookahead);
+  return scan_enclosed(lexer, " \t\n\v\f\r_-&^:=", '}');
+}
+
+static bool scan_reference(TSLexer *lexer, bool numbered) {
+  static const char symbols[] = " \t_+-";
+  switch (lexer->lookahead) {
+    case '{':
+      return scan_enclosed(lexer, symbols, '}');
+    case '<':
+      return scan_enclosed(lexer, symbols, '>');
+    case '\'':
+      return scan_enclosed(lexer, symbols, '\'');
+  }
+  if (is_one_of("+-", lexer->lookahead)) advance(lexer);
+  return numbered && is_ascii_digit(lexer->lookahead);
 }
 
 static bool scan_quantifier(TSLexer *lexer) {
@@ -553,21 +612,26 @@ static bool scan_braced_code_point(TSLexer *lexer, unsigned radix) {
   return scan_code_point(lexer, radix);
 }
 
+static bool scan_named_code_point(TSLexer *lexer) {
+  if (!consume(lexer, '+')) return false;
+  if (!is_horizontal_space(lexer->lookahead)) return scan_code_point(lexer, 16);
+  skip_horizontal_space(lexer);
+  return lexer->lookahead == '}';
+}
+
 static bool scan_braced_n(TSLexer *lexer, const bool *valid, bool in_class) {
   advance(lexer);
   skip_horizontal_space(lexer);
-  if (lexer->lookahead != 'U')
-    return !in_class &&
-      scan_quantifier(lexer) &&
-      emit(lexer, valid, CHARACTER_CLASS_ESCAPE);
-  advance(lexer);
-  if (lexer->lookahead != '+') return false;
-  advance(lexer);
-  if (is_horizontal_space(lexer->lookahead)) {
-    skip_horizontal_space(lexer);
-    if (lexer->lookahead != '}') return false;
-  } else if (!scan_code_point(lexer, 16)) return false;
-  return emit(lexer, valid, NAMED_UNICODE_PREFIX);
+  if (consume(lexer, 'U'))
+    return emit_prefix(
+      lexer,
+      valid,
+      scan_named_code_point(lexer),
+      NAMED_UNICODE_PREFIX
+    );
+  return !in_class &&
+    scan_quantifier(lexer) &&
+    emit(lexer, valid, CHARACTER_CLASS_ESCAPE);
 }
 
 static bool scan_backreference_number(const Scanner *scanner, TSLexer *lexer) {
@@ -620,30 +684,34 @@ static bool scan_escape(
       c == 'Q' &&
       in_class &&
       !valid[CLASS_CHARACTER] &&
-      !(take(lexer, '\\') && lexer->lookahead == 'E')
+      !(consume(lexer, '\\') && lexer->lookahead == 'E') &&
+      !lexer->eof(lexer)
     )
       return false;
     scanner->quoted = c == 'Q';
     return emit(lexer, valid, token);
   }
-  if (c == 'c')
-    return lexer->lookahead >= ' ' &&
-      lexer->lookahead <= '~' &&
-      emit(lexer, valid, CONTROL_PREFIX);
+  if (c == 'c') {
+    const bool printable = lexer->lookahead >= ' ' && lexer->lookahead <= '~';
+    return emit_prefix(lexer, valid, printable, CONTROL_PREFIX);
+  }
   if (c == 'g' || c == 'k') {
     if (in_class) return emit(lexer, valid, LITERAL_ESCAPE);
-    return emit(lexer, valid, c == 'g' ? G_PREFIX : K_PREFIX);
+    const enum Token token = c == 'g' ? G_PREFIX : K_PREFIX;
+    return emit_prefix(lexer, valid, scan_reference(lexer, c == 'g'), token);
   }
-  if (c == 'p' || c == 'P') return emit(lexer, valid, PROPERTY_PREFIX);
+  if (c == 'p' || c == 'P')
+    return emit_prefix(lexer, valid, scan_property(lexer), PROPERTY_PREFIX);
   if (c == 'x') {
     if (lexer->lookahead != '{') return emit(lexer, valid, HEX_SHORT_PREFIX);
-    return scan_braced_code_point(lexer, 16) &&
-      emit(lexer, valid, HEX_BRACE_PREFIX);
+    const bool complete = scan_braced_code_point(lexer, 16);
+    return emit_prefix(lexer, valid, complete, HEX_BRACE_PREFIX);
   }
-  if (c == 'o')
-    return lexer->lookahead == '{' &&
-      scan_braced_code_point(lexer, 8) &&
-      emit(lexer, valid, OCTAL_BRACE_PREFIX);
+  if (c == 'o') {
+    const bool complete =
+      lexer->lookahead == '{' && scan_braced_code_point(lexer, 8);
+    return emit_prefix(lexer, valid, complete, OCTAL_BRACE_PREFIX);
+  }
   if (c == 'N' && lexer->lookahead == '{')
     return scan_braced_n(lexer, valid, in_class);
   if (is_one_of("aefnrt", c)) return emit(lexer, valid, CONTROL_ESCAPE);
@@ -676,21 +744,20 @@ static bool scan_quoted(
     return take_scalar(lexer) >= 0 && emit(lexer, valid, literal);
   advance(lexer);
   lexer->mark_end(lexer);
-  if (!take(lexer, 'E')) return emit(lexer, valid, literal);
+  if (!consume(lexer, 'E')) return emit(lexer, valid, literal);
   lexer->mark_end(lexer);
   scanner->quoted = false;
   return emit(lexer, valid, QUOTE_END);
 }
 
 static bool scan_class_name(TSLexer *lexer, const bool *valid) {
-  if (valid[CLASS_NEGATION] && take(lexer, '^'))
+  if (valid[CLASS_NEGATION] && consume(lexer, '^'))
     return emit(lexer, valid, CLASS_NEGATION);
   bool found = false;
   while (!lexer->eof(lexer)) {
     lexer->mark_end(lexer);
     int32_t c = take_scalar(lexer);
-    if (c < 0) return false;
-    if (c == ':' && lexer->lookahead == ']')
+    if (c < 0 || (c == ':' && lexer->lookahead == ']'))
       return found && emit(lexer, valid, CLASS_NAME);
     found = true;
   }
@@ -727,13 +794,13 @@ scan_class_token(Scanner *scanner, TSLexer *lexer, const bool *valid) {
     } while (is_horizontal_space(lexer->lookahead));
     return emit(lexer, valid, CLASS_WHITESPACE);
   }
-  if (c == '^' && valid[CLASS_NEGATION]) {
+  if (c == '^' && valid[CLASS_NEGATION] && !valid[ERROR_SENTINEL]) {
     advance(lexer);
     return emit(lexer, valid, CLASS_NEGATION);
   }
   if (c == ']' || c == '-') {
     advance(lexer);
-    if (valid[FIRST_CLASS_CHARACTER])
+    if (valid[FIRST_CLASS_CHARACTER] && !valid[ERROR_SENTINEL])
       return emit(lexer, valid, FIRST_CLASS_CHARACTER);
     return emit(lexer, valid, c == '-' ? CLASS_HYPHEN : CLASS_CLOSE);
   }
@@ -774,56 +841,52 @@ scan_pattern_token(Scanner *scanner, TSLexer *lexer, const bool *valid) {
       valid[CAPTURE_OPEN] ||
       valid[NO_CAPTURE_OPEN] ||
       valid[ITEM_OPEN] ||
+      valid[COMMENT_OPEN] ||
       valid[CONDITION_OPEN])
   )
     return scan_open(scanner, lexer, valid);
-  if (c == ')' && valid[SCOPE_CLOSE]) return scan_close(scanner, lexer, valid);
   if (c == '|' && valid[PIPE]) return scan_pipe(scanner, lexer, valid);
-  if (c == '{' && (valid[QUANTIFIER_OPEN] || valid[LITERAL_CHARACTER])) {
+  if (is_one_of(".^$()[|*+?", c) || !valid[LITERAL_CHARACTER]) return false;
+  if (c == '{') {
     advance(lexer);
     lexer->mark_end(lexer);
-    const enum Token token =
-      scan_quantifier(lexer) ? QUANTIFIER_OPEN : LITERAL_CHARACTER;
-    return (!valid[ERROR_SENTINEL] || token == LITERAL_CHARACTER) &&
-      emit(lexer, valid, token);
+    return !scan_quantifier(lexer) && emit(lexer, valid, LITERAL_CHARACTER);
   }
-  if (c == '*' || c == '+' || c == '?') {
-    advance(lexer);
-    return emit(
-      lexer,
-      valid,
-      c == '*'     ? QUANTIFIER_STAR
-        : c == '+' ? QUANTIFIER_PLUS
-                   : QUANTIFIER_QUESTION
-    );
-  }
-  if (is_one_of(".^$()[|", c) || !valid[LITERAL_CHARACTER]) return false;
   return take_scalar(lexer) >= 0 && emit(lexer, valid, LITERAL_CHARACTER);
 }
 
 static bool
 scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
   if (lexer->eof(lexer)) return false;
-  if (valid[ERROR_SENTINEL]) {
-    if (scanner->quoted) return scan_quoted(scanner, lexer, valid, false);
+  const bool recovering = valid[ERROR_SENTINEL];
+  if (scanner->quoted) return scan_quoted(scanner, lexer, valid, in_class);
+  if (
+    lexer->lookahead == ')' &&
+    (valid[SCOPE_CLOSE] || valid[ITEM_CLOSE]) &&
+    !(recovering && in_class)
+  )
+    return scan_close(scanner, lexer, valid);
+  if (recovering) {
+    if (scanner->context == IN_ITEM || scanner->context == IN_HEADER)
+      return scan_supplementary(lexer, LITERAL_CHARACTER);
     if (lexer->lookahead == '\\')
-      return scan_escape(scanner, lexer, valid, false);
+      return scan_escape(scanner, lexer, valid, in_class);
+    if (in_class) return scan_class_token(scanner, lexer, valid);
     if (lexer->lookahead == '[') {
       advance(lexer);
       return emit(lexer, valid, CLASS_OPEN);
     }
     return scan_pattern_token(scanner, lexer, valid);
   }
-  if (scanner->quoted) return scan_quoted(scanner, lexer, valid, in_class);
   if (lexer->lookahead == '[' && valid[CLASS_OPEN]) {
     advance(lexer);
     lexer->mark_end(lexer);
-    if (valid[WORD_BOUNDARY_OPEN] && take(lexer, '[')) {
-      bool boundary = take(lexer, ':') &&
-        (take(lexer, '<') || take(lexer, '>')) &&
-        take(lexer, ':') &&
-        take(lexer, ']') &&
-        take(lexer, ']');
+    if (valid[WORD_BOUNDARY_OPEN] && consume(lexer, '[')) {
+      bool boundary = consume(lexer, ':') &&
+        (consume(lexer, '<') || consume(lexer, '>')) &&
+        consume(lexer, ':') &&
+        consume(lexer, ']') &&
+        consume(lexer, ']');
       return emit(lexer, valid, boundary ? WORD_BOUNDARY_OPEN : CLASS_OPEN);
     }
     return emit(
@@ -851,55 +914,62 @@ scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid, bool in_class) {
   }
   if ((valid[ENABLE_FLAGS] || valid[DISABLE_FLAGS]) && is_ascii_letter(c))
     return scan_flags(scanner, lexer, valid);
+  if (c == '?' && (valid[PYTHON_QUESTION] || valid[CALLOUT_QUESTION])) {
+    advance(lexer);
+    if (consume(lexer, 'C')) return emit(lexer, valid, CALLOUT_QUESTION);
+    return consume(lexer, 'P') && emit(lexer, valid, PYTHON_QUESTION);
+  }
   if (c == '\\') return scan_escape(scanner, lexer, valid, in_class);
   return in_class ? scan_class_token(scanner, lexer, valid)
                   : scan_pattern_token(scanner, lexer, valid);
 }
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid) {
-  if (valid[ERROR_SENTINEL] && !scanner->can_recover_pattern)
-    return scan_supplementary(lexer, LITERAL_CHARACTER);
+  const bool recovering = valid[ERROR_SENTINEL];
   if (
-    !valid[ERROR_SENTINEL] &&
+    !recovering &&
     valid[PATTERN_CONTEXT] &&
-    !scanner->can_recover_pattern &&
+    scanner->context != IN_PATTERN &&
     !lexer->eof(lexer)
   ) {
-    scanner->can_recover_pattern = true;
+    scanner->context = IN_PATTERN;
     return emit(lexer, valid, PATTERN_CONTEXT);
   }
-  const bool in_class = !valid[ERROR_SENTINEL] &&
-    (valid[CLASS_CHARACTER] ||
+  const bool in_class = recovering
+    ? scanner->context == IN_CLASS || scanner->context == IN_NESTED_CLASS
+    : valid[CLASS_CHARACTER] ||
       valid[FIRST_CLASS_CHARACTER] ||
       valid[CLASS_HYPHEN] ||
       valid[CLASS_CLOSE] ||
-      valid[CLASS_WHITESPACE]);
+      valid[CLASS_WHITESPACE];
   if (!scan_token(scanner, lexer, valid, in_class)) return false;
   switch (lexer->result_symbol) {
-    case HEX_SHORT_PREFIX:
-    case LITERAL_CHARACTER:
-    case LITERAL_ESCAPE:
-    case CONTROL_ESCAPE:
-    case ANCHOR_ESCAPE:
-    case WORD_BOUNDARY_ESCAPE:
-    case MATCH_RESET:
-    case CHARACTER_CLASS_ESCAPE:
-    case VERBOSE_WHITESPACE:
-    case COMMENT_BODY:
-    case EMPTY_COMMENT:
-    case QUOTE_START:
-    case QUOTE_END:
-    case QUANTIFIER_STAR:
-    case QUANTIFIER_PLUS:
-    case QUANTIFIER_QUESTION:
+    case CLASS_OPEN:
+      scanner->context = in_class ? IN_NESTED_CLASS : IN_CLASS;
+      break;
+    case CLASS_CLOSE:
+      scanner->context =
+        scanner->context == IN_NESTED_CLASS ? IN_HEADER : IN_PATTERN;
+      break;
+    case SCOPE_OPEN:
+    case CONDITION_OPEN:
+      scanner->context = IN_HEADER;
+      break;
+    case ITEM_OPEN:
+    case COMMENT_OPEN:
+    case COMMENT_MARKER:
+      scanner->context = IN_ITEM;
+      break;
+    case ITEM_CLOSE:
+      if (!in_class) scanner->context = IN_PATTERN;
+      break;
     case SCOPE_CLOSE:
-    case PIPE:
-    case CAPTURE_OPEN:
-    case NO_CAPTURE_OPEN:
-      scanner->can_recover_pattern = !in_class;
+    case COMMENT_BODY:
+      scanner->context = IN_PATTERN;
       break;
     default:
-      scanner->can_recover_pattern = false;
+      if (!recovering && valid[LITERAL_CHARACTER])
+        scanner->context = IN_PATTERN;
       break;
   }
   return true;
@@ -912,7 +982,7 @@ static void reset(Scanner *scanner) {
   scanner->flags = 0;
   scanner->newline = NEWLINE_LF;
   scanner->quoted = false;
-  scanner->can_recover_pattern = true;
+  scanner->context = IN_PATTERN;
 }
 
 void *tree_sitter_pcre2_external_scanner_create(void) {
@@ -941,8 +1011,7 @@ tree_sitter_pcre2_external_scanner_serialize(void *payload, char *buffer) {
   memcpy(buffer + sizeof(uint32_t), &scanner->plain_depth, sizeof(uint32_t));
   buffer[SERIAL_HEADER - 3] = (char)scanner->flags;
   buffer[SERIAL_HEADER - 2] = (char)scanner->newline;
-  buffer[SERIAL_HEADER - 1] =
-    (char)(scanner->quoted | (scanner->can_recover_pattern << 1));
+  buffer[SERIAL_HEADER - 1] = (char)(scanner->quoted | scanner->context << 1);
   memcpy(buffer + SERIAL_HEADER, scanner->scopes, scanner->scope_bytes);
   return SERIAL_HEADER + scanner->scope_bytes;
 }
@@ -965,7 +1034,7 @@ void tree_sitter_pcre2_external_scanner_deserialize(
   scanner->flags = (uint8_t)buffer[SERIAL_HEADER - 3];
   scanner->newline = (uint8_t)buffer[SERIAL_HEADER - 2];
   scanner->quoted = buffer[SERIAL_HEADER - 1] & 1;
-  scanner->can_recover_pattern = buffer[SERIAL_HEADER - 1] & 2;
+  scanner->context = (Context)(buffer[SERIAL_HEADER - 1] >> 1);
   scanner->scope_bytes = length - SERIAL_HEADER;
   memcpy(scanner->scopes, buffer + SERIAL_HEADER, scanner->scope_bytes);
 }

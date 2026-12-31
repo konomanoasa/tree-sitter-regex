@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cpp_regex,
   el_regex,
   go_regex,
   js_regex,
@@ -17,6 +18,7 @@ import { createParser, parse } from "./support/parser.js";
 test("decoding failures trigger recovery in atoms, classes and delimited text", () => {
   const parser = new Parser();
   const languages = {
+    cpp_regex,
     el_regex,
     go_regex,
     js_regex,
@@ -26,6 +28,10 @@ test("decoding failures trigger recovery in atoms, classes and delimited text", 
     rs_regex,
   };
   const payloads = {
+    cpp_regex: [
+      ["[[:a", ":]]"],
+      ["\\", ""],
+    ],
     el_regex: [
       ["\\s", ""],
       ["\\C", ""],
@@ -90,6 +96,7 @@ test("decoding failures trigger recovery in atoms, classes and delimited text", 
 test("regular expression atoms remain whole across a UTF-16 buffer boundary", () => {
   const parser = new Parser();
   for (const language of [
+    cpp_regex,
     el_regex,
     js_regex,
     pcre2,
@@ -130,6 +137,7 @@ function snapshot(node) {
 }
 
 for (const [name, { language, sources }] of Object.entries({
+  cpp_regex: { language: cpp_regex, sources: ["(?😀", "(?\\😀", "[[.😀"] },
   el_regex: { language: el_regex, sources: ["\\(😀", "\\(?😀:a\\)"] },
   js_regex: { language: js_regex, sources: ["(?😀", "(?<\\😀x>a)"] },
   pcre2: { language: pcre2, sources: ["\\p𝒜", "(?(?#c)\\E𝒜(?=a)a|b)"] },
@@ -248,33 +256,52 @@ test("go_regex: a NUL after a backslash is distinct from a missing escape payloa
   assert.equal(parser.parse("\\").rootNode.hasError, true);
 });
 
-test("rs_regex: only the UTF-8 body of a Rust raw string contributes source leaves", () => {
-  const source = 'r#"é+"#';
-  const parser = createParser(rs_regex);
-  const root = parser.parse(source, undefined, {
-    includedRanges: [
-      {
-        startIndex: 3,
-        endIndex: 5,
-        startPosition: { row: 0, column: 3 },
-        endPosition: { row: 0, column: 5 },
-      },
-    ],
-  }).rootNode;
-  assert.equal(root.hasError, false);
-  assert.equal(root.text, "é+");
-  const bytes = (index) => Buffer.byteLength(source.slice(0, index));
-  assert.deepEqual([bytes(root.startIndex), bytes(root.endIndex)], [3, 6]);
-  const operand = root
-    .descendantsOfType("repetition")[0]
-    .childForFieldName("operand");
-  assert.ok(operand);
-  assert.equal(operand.text, "é");
-  assert.deepEqual(
-    [bytes(operand.startIndex), bytes(operand.endIndex)],
-    [3, 5],
-  );
-});
+for (const { name, language, source, start, owner } of [
+  {
+    name: "cpp_regex",
+    language: cpp_regex,
+    source: 'R"tag(é+)tag"',
+    start: 6,
+    owner: "term",
+  },
+  {
+    name: "rs_regex",
+    language: rs_regex,
+    source: 'r#"é+"#',
+    start: 3,
+    owner: "repetition",
+  },
+]) {
+  test(`${name}: only the raw string body contributes source leaves`, () => {
+    const parser = createParser(language);
+    const root = parser.parse(source, undefined, {
+      includedRanges: [
+        {
+          startIndex: start,
+          endIndex: start + 2,
+          startPosition: { row: 0, column: start },
+          endPosition: { row: 0, column: start + 2 },
+        },
+      ],
+    }).rootNode;
+    assert.equal(root.hasError, false);
+    assert.equal(root.text, "é+");
+    const bytes = (index) => Buffer.byteLength(source.slice(0, index));
+    assert.deepEqual(
+      [bytes(root.startIndex), bytes(root.endIndex)],
+      [start, start + 3],
+    );
+    const operand = root
+      .descendantsOfType(owner)[0]
+      .childForFieldName("operand");
+    assert.ok(operand);
+    assert.equal(operand.text, "é");
+    assert.deepEqual(
+      [bytes(operand.startIndex), bytes(operand.endIndex)],
+      [start, start + 2],
+    );
+  });
+}
 
 test("pcre2: a range keeps its initial FEFF and NUL while excluding surrounding text", () => {
   const source = "/\uFEFFa\0b/";

@@ -190,7 +190,7 @@ function assertCommand(arguments_) {
 
 test("go_regex: standalone CRs have no capture while CRs inside escapes retain the leaf capture", () => {
   const parser = createParser(go_regex);
-  const source = "a\r+\\r\\\rd\\x4\r1";
+  const source = "a\r+\\r\\\rd\\x4\r1(\r?i:b)";
   const root = parser.parse(source).rootNode;
   assert.equal(root.hasError, false);
   const query = new Parser.Query(go_regex, go_regex.HIGHLIGHTS_QUERY);
@@ -205,11 +205,419 @@ test("go_regex: standalone CRs have no capture while CRs inside escapes retain t
       [5, 8, "character.special"],
       [8, 10, "string.escape"],
       [10, 13, "string.escape"],
+      [13, 14, "punctuation.bracket"],
+      [15, 16, "punctuation.special"],
+      [16, 17, "keyword.modifier"],
+      [17, 18, "punctuation.delimiter"],
+      [18, 19, "string.regexp"],
+      [19, 20, "punctuation.bracket"],
     ],
   );
 });
 
 const finalCaptureCases = [
+  {
+    name: "lookahead operators and modifiers have distinct roles",
+    languages: ["cpp_regex"],
+    source: "(?=a)(?!b)(?:c)??",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+      [2, 3, "operator"],
+      [3, 4, "string.regexp"],
+      [4, 6, "punctuation.bracket"],
+      [6, 7, "punctuation.special"],
+      [7, 8, "operator"],
+      [8, 9, "string.regexp"],
+      [9, 11, "punctuation.bracket"],
+      [11, 12, "punctuation.special"],
+      [12, 13, "punctuation.delimiter"],
+      [13, 14, "string.regexp"],
+      [14, 15, "punctuation.bracket"],
+      [15, 17, "operator"],
+    ],
+  },
+  {
+    name: "a question mark without an operand or group has no capture",
+    languages: [
+      "cpp_regex",
+      "go_regex",
+      "js_regex",
+      "pcre2",
+      "py_regex",
+      "rs_regex",
+    ],
+    source: "?a",
+    captures: [[1, 2, "string.regexp"]],
+    valid: false,
+  },
+  {
+    name: "an unfinished flag group keeps its introducer and flags",
+    languages: ["go_regex", "js_regex", "pcre2", "py_regex", "rs_regex"],
+    source: "(?i",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+      [2, 3, "keyword.modifier"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished group inside another group keeps its introducer",
+    languages: [
+      "cpp_regex",
+      "go_regex",
+      "js_regex",
+      "pcre2",
+      "py_regex",
+      "rs_regex",
+    ],
+    source: "(a(?",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished group inside another escaped group keeps its introducer",
+    languages: ["el_regex"],
+    source: "\\(a\\(?",
+    captures: [
+      [0, 2, "punctuation.bracket"],
+      [2, 3, "string.regexp"],
+      [3, 5, "punctuation.bracket"],
+      [5, 6, "punctuation.special"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished lookahead inside a group keeps its operator",
+    languages: ["cpp_regex", "js_regex", "pcre2", "py_regex"],
+    source: "(a(?=b",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+      [4, 5, "operator"],
+      [5, 6, "string.regexp"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished name inside a group keeps its label",
+    languages: ["go_regex", "pcre2", "rs_regex"],
+    source: "(a(?<n",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+      [4, 5, "punctuation.bracket"],
+      [5, 6, "label"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished class name inside a group keeps its capture",
+    languages: ["posix_ere"],
+    source: "(a[[:al",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 4, "punctuation.bracket"],
+      [4, 5, "punctuation.delimiter"],
+      [5, 7, "character.special"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished flag group inside a group keeps its disabling operator",
+    languages: ["go_regex", "js_regex", "pcre2", "py_regex", "rs_regex"],
+    source: "(a(?i-",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+      [4, 5, "keyword.modifier"],
+      [5, 6, "operator"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished comment inside a group is not a name",
+    languages: ["pcre2", "py_regex"],
+    source: "(a(?#b",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+      [4, 6, "comment"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished condition inside a group keeps its group number",
+    languages: ["pcre2", "py_regex"],
+    source: "(a(?(1",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+      [4, 5, "punctuation.bracket"],
+      [5, 6, "string.special.symbol"],
+    ],
+    valid: false,
+  },
+  {
+    name: "a name without a group end inside a group keeps its closing delimiter",
+    languages: ["pcre2", "py_regex"],
+    source: "(a(?P<n>",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 5, "punctuation.special"],
+      [5, 6, "punctuation.bracket"],
+      [6, 7, "label"],
+      [7, 8, "punctuation.bracket"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished collating element inside a group keeps its delimiter",
+    languages: ["cpp_regex", "posix_ere"],
+    source: "(a[[.x",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 4, "punctuation.bracket"],
+      [4, 5, "punctuation.delimiter"],
+      [5, 6, "character.special"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished interval inside a group keeps its count",
+    languages: ["cpp_regex", "posix_ere"],
+    source: "(a{1,2",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "number"],
+      [4, 5, "punctuation.delimiter"],
+      [5, 6, "number"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished group number inside a group keeps its capture",
+    languages: ["el_regex"],
+    source: String.raw`\(a\(?1`,
+    captures: [
+      [0, 2, "punctuation.bracket"],
+      [2, 3, "string.regexp"],
+      [3, 5, "punctuation.bracket"],
+      [5, 6, "punctuation.special"],
+      [6, 7, "number"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished option value inside a group keeps its number",
+    languages: ["pcre2"],
+    source: "(a(*LIMIT_HEAP=4",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+      [4, 14, "keyword.modifier"],
+      [14, 15, "punctuation.delimiter"],
+      [15, 16, "number"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished version condition inside a group keeps its operator and numbers",
+    languages: ["pcre2"],
+    source: "(a(?(VERSION>=10.5",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+      [4, 5, "punctuation.bracket"],
+      [5, 12, "keyword"],
+      [12, 14, "operator"],
+      [14, 16, "number"],
+      [16, 17, "punctuation.delimiter"],
+      [17, 18, "number"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished returned group list keeps its group number",
+    languages: ["pcre2"],
+    source: "(a(?R(1",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "punctuation.special"],
+      [4, 5, "keyword"],
+      [5, 6, "punctuation.bracket"],
+      [6, 7, "label"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished property inside a group keeps its name and separator",
+    languages: ["pcre2"],
+    source: String.raw`(a\p{Script=`,
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "string.regexp"],
+      [2, 4, "character.special"],
+      [4, 5, "punctuation.bracket"],
+      [5, 11, "character.special"],
+      [11, 12, "punctuation.delimiter"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished quote inside an extended class keeps its start",
+    languages: ["pcre2"],
+    source: String.raw`(?[[a]&\Q`,
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+      [2, 4, "punctuation.bracket"],
+      [4, 5, "string.regexp"],
+      [5, 6, "punctuation.bracket"],
+      [6, 7, "operator"],
+      [7, 9, "punctuation.special"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished boundary name keeps its operator",
+    languages: ["rs_regex"],
+    source: String.raw`\b{st`,
+    captures: [
+      [0, 2, "operator"],
+      [2, 3, "punctuation.bracket"],
+      [3, 5, "operator"],
+    ],
+    valid: false,
+  },
+  {
+    name: "a letter after an unsupported group introducer has no escape capture",
+    languages: ["cpp_regex"],
+    source: "(?i",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+    ],
+    valid: false,
+  },
+  {
+    name: "a letter in place of a count has no class name capture",
+    languages: ["posix_ere"],
+    source: "a{1,x}",
+    captures: [
+      [0, 1, "string.regexp"],
+      [1, 2, "punctuation.bracket"],
+      [2, 3, "number"],
+      [3, 4, "punctuation.delimiter"],
+      [5, 6, "punctuation.bracket"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished verb name has no label capture",
+    languages: ["pcre2"],
+    source: "(*SKI",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+    ],
+    valid: false,
+  },
+  {
+    name: "a digit outside groups, counts and references has no capture",
+    languages: ["el_regex"],
+    source: "\\)1",
+    captures: [[0, 2, "punctuation.bracket"]],
+    valid: false,
+  },
+  {
+    name: "a digit after an unsupported backslash has no number capture",
+    languages: ["rs_regex"],
+    source: "\\1",
+    captures: [],
+    valid: false,
+  },
+  {
+    name: "a hyphen outside classes and modifiers has no capture",
+    languages: ["js_regex"],
+    source: ")-",
+    captures: [[0, 1, "punctuation.bracket"]],
+    valid: false,
+  },
+  {
+    name: "a number sign outside comments has no capture",
+    languages: ["py_regex"],
+    source: ")#",
+    captures: [[0, 1, "punctuation.bracket"]],
+    valid: false,
+  },
+  {
+    name: "an unfinished atomic group keeps its operator",
+    languages: ["pcre2", "py_regex"],
+    source: "(?>",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+      [2, 3, "operator"],
+    ],
+    valid: false,
+  },
+  {
+    name: "an unfinished callout string keeps its opening delimiter",
+    languages: ["pcre2"],
+    source: "(?C^a",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 3, "punctuation.special"],
+      [3, 4, "punctuation.bracket"],
+      [4, 5, "string"],
+    ],
+    valid: false,
+  },
+  {
+    name: "verbose layout before a group introducer has no capture",
+    languages: ["rs_regex"],
+    source: "(?x)( ?i:a)",
+    captures: [
+      [0, 1, "punctuation.bracket"],
+      [1, 2, "punctuation.special"],
+      [2, 3, "keyword.modifier"],
+      [3, 5, "punctuation.bracket"],
+      [6, 7, "punctuation.special"],
+      [7, 8, "keyword.modifier"],
+      [8, 9, "punctuation.delimiter"],
+      [9, 10, "string.regexp"],
+      [10, 11, "punctuation.bracket"],
+    ],
+  },
   {
     name: "bare parentheses are literals and escaped group delimiters are brackets",
     languages: ["el_regex"],
@@ -713,13 +1121,13 @@ const finalCaptureCases = [
   },
   {
     name: "UTF-8 characters and literal punctuation retain literal captures",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: "é 😀-_,;:#",
     captures: [[0, 13, "string.regexp"]],
   },
   {
     name: "assertions differ from literal characters and wildcard",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: String.raw`^a|.$\b\B`,
     captures: [
       [0, 1, "operator"],
@@ -852,13 +1260,13 @@ const finalCaptureCases = [
   },
   {
     name: "character escapes retain source leaves for prefixes and digits",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: String.raw`\n\r\t\f\v\cA\0\x41\u0041\/`,
     captures: [[0, 27, "string.escape"]],
   },
   {
     name: "numeric backreferences use symbol captures",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: String.raw`(a)\1`,
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -869,13 +1277,13 @@ const finalCaptureCases = [
   },
   {
     name: "escaped regex punctuation remains an escape",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: String.raw`\^\$\.\*\+\?\(\)\[\]\{\}\|`,
     captures: [[0, 26, "string.escape"]],
   },
   {
     name: "classic classes separate range operators and backspace escape leaves",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: String.raw`[a-z\d\b]`,
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -889,7 +1297,7 @@ const finalCaptureCases = [
   },
   {
     name: "all shorthand character classes keep special character captures",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: String.raw`\d\D\s\S\w\W[\D\s\S\w\W]`,
     captures: [
       [0, 12, "character.special"],
@@ -900,7 +1308,7 @@ const finalCaptureCases = [
   },
   {
     name: "classic class hyphens remain literal at both edges",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: "[-a-]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -958,7 +1366,7 @@ const finalCaptureCases = [
   },
   {
     name: "character class negation differs from a literal caret",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: "[^^]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -969,7 +1377,7 @@ const finalCaptureCases = [
   },
   {
     name: "multi-digit references classify the prefix and each decimal digit",
-    languages: ["js_regex"],
+    languages: ["cpp_regex", "js_regex"],
     source: String.raw`()()()()()()()()()()\10`,
     captures: [
       [0, 20, "punctuation.bracket"],
@@ -1365,13 +1773,13 @@ const finalCaptureCases = [
   },
   {
     name: "quoted characters are escapes",
-    languages: ["posix_ere"],
+    languages: ["cpp_regex", "posix_ere"],
     source: String.raw`\(\.\\`,
     captures: [[0, 6, "string.escape"]],
   },
   {
     name: "interval counts and the repetition modifier keep distinct roles",
-    languages: ["posix_ere"],
+    languages: ["cpp_regex", "posix_ere"],
     source: "a{1,2}?",
     captures: [
       [0, 1, "string.regexp"],
@@ -1385,7 +1793,7 @@ const finalCaptureCases = [
   },
   {
     name: "groups own their delimiters",
-    languages: ["posix_ere"],
+    languages: ["cpp_regex", "posix_ere"],
     source: "(a|b)*",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1412,7 +1820,7 @@ const finalCaptureCases = [
   },
   {
     name: "compound bracket elements keep their delimiters and payload roles",
-    languages: ["posix_ere"],
+    languages: ["cpp_regex", "posix_ere"],
     source: "[[.ch.][=a=][:alpha:]]",
     captures: [
       [0, 2, "punctuation.bracket"],
@@ -1443,7 +1851,7 @@ const finalCaptureCases = [
   },
   {
     name: "an opening bracket range endpoint retains its literal capture",
-    languages: ["posix_ere"],
+    languages: ["cpp_regex", "posix_ere"],
     source: "[a-[]",
     captures: [
       [0, 1, "punctuation.bracket"],
@@ -1480,6 +1888,46 @@ for (const {
       assertCaptures(source, highlight(grammar.scope, source, valid), captures);
     });
   }
+}
+
+for (const { language, source, start, expected } of [
+  {
+    language: "js_regex",
+    source: "(?-i:a)",
+    start: 2,
+    expected: "operator",
+  },
+  {
+    language: "pcre2",
+    source: "(?=a)",
+    start: 2,
+    expected: "operator",
+  },
+  {
+    language: "pcre2",
+    source: String.raw`\k<n>`,
+    start: 4,
+    expected: "punctuation.bracket",
+  },
+]) {
+  const { scope } = grammars.find(({ name }) => name === language);
+  test(`${language}: a query limited to byte ${start} of ${source} keeps its capture`, () => {
+    const path = join(directory, "query.txt");
+    writeFileSync(path, source);
+    const output = assertCommand([
+      "query",
+      "--captures",
+      "--config-path",
+      join(directory, "highlight.json"),
+      "--scope",
+      scope,
+      "--byte-range",
+      `${start}:${start + 1}`,
+      join(root, language, "queries", "highlights.scm"),
+      path,
+    ]);
+    assert.deepEqual(output.match(/(?<= - )[a-z.]+/g), [expected]);
+  });
 }
 
 for (const grammar of grammars) {

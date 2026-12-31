@@ -23,7 +23,8 @@
 
 (group_name) @label
 
-(decimal_digits) @number
+(quantifier
+  (decimal_digits) @number)
 
 (flag_set) @keyword.modifier
 
@@ -44,11 +45,28 @@
 ] @punctuation.delimiter
 
 [
-  "?"
   "?P"
   (quote_start)
   (quote_end)
 ] @punctuation.special
+
+("("
+  .
+  (ignored_cr)*
+  .
+  "?" @punctuation.special)
+
+; Without the leading siblings, only the first opener would be tried.
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "("
+  .
+  (ignored_cr)*
+  .
+  "?" @punctuation.special)
 
 [
   (anchor)

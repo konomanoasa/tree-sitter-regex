@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cpp_regex,
   el_regex,
   go_regex,
   js_regex,
@@ -12,6 +13,7 @@ import {
 import Parser from "tree-sitter";
 
 const cases = [
+  { name: "cpp_regex", language: cpp_regex },
   { name: "el_regex", language: el_regex },
   { name: "go_regex", language: go_regex },
   { name: "js_regex", language: js_regex },

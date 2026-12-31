@@ -1,8 +1,14 @@
-import { rustGroupName, rustWhiteSpace } from "../unicode/characters.js";
-import { characterClass } from "../unicode/ranges.js";
+import { rustGroupName } from "../unicode/characters.js";
 
 function body($) {
   return optional(field("body", $.alternation));
+}
+
+function comment($) {
+  return seq(
+    alias($._comment_marker, "#"),
+    choice(alias($._comment_body, $.comment_text), $._comment_end),
+  );
 }
 
 function groupRules(mode) {
@@ -36,18 +42,10 @@ function group($, name) {
   );
 }
 
-function binaryClass($, operator) {
+function binaryClass($, left, operator) {
   return prec.left(
-    seq(
-      optional(field("left", $._set)),
-      operator,
-      optional(field("right", $.class_union)),
-    ),
+    seq(left, operator, optional(field("right", $.class_union))),
   );
-}
-
-function classMembers($) {
-  return choice($._after_single, $._after_other);
 }
 
 function classRange($, start) {
@@ -100,13 +98,13 @@ function hexEscape($, prefix, marker, width) {
   );
 }
 
+// Error recovery prefers strings, so "#" and "!" are patterns here.
 function propertyName($, ...texts) {
   return repeat1(
     choice(
-      ...[...texts, "#", $._source_character].map((text) =>
-        alias(text, $.property_text),
-      ),
-      $.property_whitespace,
+      ...[...texts, /#/].map((text) => alias(text, $.property_text)),
+      $._property_source,
+      alias($._whitespace, $.property_whitespace),
     ),
   );
 }
@@ -137,6 +135,7 @@ export default grammar({
     $._ascii_open,
     $._initial_character,
     $._literal_hyphen,
+    $._range_hyphen,
     $._boundary_start,
     $._source_character,
     $.literal_escape,
@@ -156,32 +155,55 @@ export default grammar({
     $._star_before_question,
     $._plus_before_question,
     $._question_before_question,
+    $._close_before_question,
     $.verbose_whitespace,
+    $._comment_whitespace,
     $._comment_marker,
-    $._empty_comment,
     $._comment_body,
+    $._comment_end,
     $._recovery_backslash,
   ],
-  extras: ($) => [$.verbose_whitespace, $.verbose_comment],
+  extras: ($) => [$.verbose_whitespace, $.verbose_comment, $._comment_lines],
+  // A rule among the extras keeps the generator from removing single-child reductions.
+  inline: ($) => [$._class_item, $._endpoint],
   rules: {
     pattern: ($) => body($),
-    verbose_comment: ($) =>
-      choice(
-        alias($._empty_comment, "#"),
-        seq(
-          alias($._comment_marker, "#"),
-          alias($._comment_body, $.comment_text),
-        ),
-      ),
+    verbose_comment: comment,
+    _comment_line: comment,
+    _comment_lines: ($) => {
+      const space = alias($._comment_whitespace, $.verbose_whitespace);
+      const line = alias($._comment_line, $.verbose_comment);
+      return seq(
+        space,
+        repeat(seq(line, space)),
+        line,
+        choice($.verbose_whitespace, $._comment_end),
+      );
+    },
     alternation: ($) =>
       choice(
         $.concatenation,
         seq(optional($.concatenation), repeat1($._alternative)),
       ),
     _alternative: ($) => seq("|", optional($.concatenation)),
-    concatenation: ($) => $._terms,
-    _terms: ($) => seq(optional($._terms), choice($._operand, $.flag_setting)),
-    _operand: ($) => choice($._atom, $.repetition),
+    concatenation: ($) => repeat1(choice($._operand, $.flag_setting)),
+    _operand: ($) =>
+      choice(
+        $.repetition,
+        $.literal_character,
+        alias($._source_character, $.literal_character),
+        $.wildcard,
+        $.anchor,
+        $.word_boundary,
+        $.character_class,
+        $._escape,
+        $.perl_class,
+        $.unicode_class,
+        group($, "capturing_group"),
+        group($, "non_capturing_group"),
+        group($, "named_capturing_group"),
+        group($, "scoped_flags_group"),
+      ),
     repetition: ($) =>
       prec.left(
         seq(field("operand", $._operand), field("quantifier", $.quantifier)),
@@ -200,57 +222,34 @@ export default grammar({
           ),
           field("modifier", "?"),
         ),
-        prec.right(
-          seq(
-            $._counted,
-            optional(
-              field(
-                "modifier",
-                choice("?", alias($._question_before_question, "?")),
-              ),
-            ),
+        seq($._count, field("closing", "}")),
+        seq(
+          $._count,
+          field("closing", alias($._close_before_question, "}")),
+          field(
+            "modifier",
+            choice("?", alias($._question_before_question, "?")),
           ),
         ),
       ),
-    _counted: ($) => {
-      const paddedNumber = (role) =>
-        seq(field(role, $.decimal_number), optional($.interval_whitespace));
+    _count: ($) => {
+      const space = optional(alias($._whitespace, $.interval_whitespace));
+      const paddedNumber = (role) => seq(field(role, $.decimal_number), space);
       return seq(
         field("opening", "{"),
-        optional($.interval_whitespace),
+        space,
         choice(
           paddedNumber("count"),
           seq(
             paddedNumber("minimum"),
             ",",
-            optional(
-              seq(optional($.interval_whitespace), paddedNumber("maximum")),
-            ),
+            optional(seq(space, paddedNumber("maximum"))),
           ),
         ),
-        field("closing", "}"),
       );
     },
     decimal_number: ($) => repeat1($.decimal_digits),
     decimal_digits: () => /[0-9]+/,
-    interval_whitespace: ($) => $._whitespace,
-    _whitespace: () => new RegExp(`${characterClass(rustWhiteSpace)}+`, "u"),
-    _atom: ($) =>
-      choice(
-        $.literal_character,
-        alias($._source_character, $.literal_character),
-        $.wildcard,
-        $.anchor,
-        $.word_boundary,
-        $.character_class,
-        $._escape,
-        $.perl_class,
-        $.unicode_class,
-        group($, "capturing_group"),
-        group($, "non_capturing_group"),
-        group($, "named_capturing_group"),
-        group($, "scoped_flags_group"),
-      ),
     literal_character: () =>
       new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^.^$\\()\x5b*+?|{]]`),
     wildcard: () => ".",
@@ -312,12 +311,12 @@ export default grammar({
         choice(
           field(
             "name",
-            alias(
-              choice(
+            choice(
+              alias(
                 new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^\\{]]`),
-                $._source_character,
+                $.property_text,
               ),
-              $.property_text,
+              $._property_source,
             ),
           ),
           seq(
@@ -336,10 +335,11 @@ export default grammar({
         ),
       ),
     property_name: ($) => propertyName($, $._plain_text),
+    // A single use keeps this alias from naming the token inside errors.
+    _property_source: ($) => alias($._source_character, $.property_text),
     _equal_name: ($) => propertyName($, $._equal_text),
     _colon_name: ($) => propertyName($, $._colon_text),
-    _unequal_name: ($) => propertyName($, $._unequal_text, "!"),
-    property_whitespace: ($) => $._whitespace,
+    _unequal_name: ($) => propertyName($, $._unequal_text, /!/),
     character_class: ($) =>
       seq(
         field("opening", alias($._class_open, "[")),
@@ -354,45 +354,52 @@ export default grammar({
         $.class_difference,
         $.class_symmetric_difference,
       ),
-    class_intersection: ($) => binaryClass($, "&&"),
-    class_difference: ($) => binaryClass($, "--"),
-    class_symmetric_difference: ($) => binaryClass($, "~~"),
-    class_union: classMembers,
-    _after_single: ($) =>
-      seq(
-        optional(classMembers($)),
-        choice($._endpoint, $.perl_class, $.unicode_class),
-      ),
-    _after_other: ($) =>
+    class_intersection: ($) =>
+      binaryClass($, optional(field("left", $._set)), "&&"),
+    class_difference: ($) => binaryClass($, field("left", $._set), "--"),
+    class_symmetric_difference: ($) =>
+      binaryClass($, optional(field("left", $._set)), "~~"),
+    class_union: ($) =>
       choice(
+        seq($._class_hyphens, repeat($._class_item)),
+        repeat1($._class_item),
+      ),
+    _class_item: ($) =>
+      choice(
+        $._endpoint,
+        $.perl_class,
+        $.unicode_class,
         seq(
-          optional(classMembers($)),
           choice(
             $.class_range,
             $.character_class,
             $.ascii_class,
             alias($._initial_character, $.class_character),
           ),
+          optional($._class_hyphens),
         ),
-        seq(
-          optional($._after_other),
-          choice(
-            alias("-", $.class_character),
-            alias($._hyphen_range, $.class_range),
-          ),
+      ),
+    _class_hyphens: ($) =>
+      repeat1(
+        choice(
+          alias("-", $.class_character),
+          alias($._hyphen_range, $.class_range),
         ),
       ),
     class_range: ($) => classRange($, $._endpoint),
-    _hyphen_range: ($) => prec(1, classRange($, alias("-", $.class_character))),
+    _hyphen_range: ($) =>
+      classRange($, alias($._range_hyphen, $.class_character)),
     _endpoint: ($) =>
       choice(
         $.class_character,
         alias($._source_character, $.class_character),
+        alias($._open_normal, $.class_character),
+        alias($._open_verbose, $.class_character),
         alias($._literal_hyphen, $.class_character),
         $._escape,
       ),
     class_character: () =>
-      new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^\\\x5b\x5d-]]`),
+      new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^(\\\x5b\x5d-]]`),
     ascii_class: ($) =>
       seq(
         field("opening", alias($._ascii_open, "[")),

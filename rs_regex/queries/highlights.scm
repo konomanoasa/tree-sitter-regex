@@ -23,7 +23,8 @@
 
 (group_name) @label
 
-(decimal_digits) @number
+(decimal_number
+  (decimal_digits) @number)
 
 (flag_set) @keyword.modifier
 
@@ -51,10 +52,31 @@
   "!="
 ] @punctuation.delimiter
 
-[
-  "?"
-  "?P"
-] @punctuation.special
+"?P" @punctuation.special
+
+("("
+  .
+  [
+    (verbose_whitespace)
+    (verbose_comment)
+  ]*
+  .
+  "?" @punctuation.special)
+
+; Without the leading siblings, only the first opener would be tried.
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "("
+  .
+  [
+    (verbose_whitespace)
+    (verbose_comment)
+  ]*
+  .
+  "?" @punctuation.special)
 
 [
   (anchor)

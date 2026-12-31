@@ -2,35 +2,37 @@ function alternation(first, alternative) {
   return choice(first, seq(optional(first), repeat1(alternative)));
 }
 
-function leftSequence(previous, first, following = first) {
-  return choice(first, seq(previous, following));
-}
-
 function classRange(start, end) {
   return seq(field("start", start), field("operator", "-"), field("end", end));
 }
 
 function modeRule(name, verbose) {
-  return `_${name}_${verbose ? "verbose" : "normal"}`;
+  return `${verbose ? "verbose" : "normal"}_${name}`;
 }
 
 function modeNode($, name, verbose) {
   return alias($[modeRule(name, verbose)], $[name]);
 }
 
-function body($, verbose, name = "alternation") {
-  return optional(
-    field("body", alias($[modeRule(name, verbose)], $.alternation)),
-  );
+function body($, verbose) {
+  return optional(field("body", modeNode($, "alternation", verbose)));
 }
 
-function classMembers($, starts, ranges) {
-  const member = choice(starts, $.character_class_escape);
-  return choice(
-    seq(member, optional($._class_members_after_member)),
-    seq(ranges, optional($._class_members_after_range)),
-    seq(member, alias("-", $.class_character)),
+function classItems($, member, range) {
+  const hyphen = alias("-", $.class_character);
+  const ranges = seq(
+    range,
+    repeat(alias($._class_range_from_hyphen, $.class_range)),
   );
+  return {
+    item: choice(member, seq(ranges, optional(hyphen))),
+    last: seq(choice(member, seq(ranges, hyphen)), hyphen),
+  };
+}
+
+function followingClassItems($) {
+  const member = choice($._class_endpoint, $.character_class_escape);
+  return classItems($, member, $.class_range);
 }
 
 function digitsEscape(prefix, digits, kind) {
@@ -87,33 +89,22 @@ function scopedFlags($, outerVerbose) {
   );
 }
 
-function rootRules(verbose) {
-  const rule = (name) => modeRule(name, verbose);
-  return {
-    [rule("root_prefix")]: ($) =>
-      repeat1(
-        choice(
-          verbose ? $._layout_verbose : $.comment_group,
-          alias($._global_flags_without_x, $.global_flags),
-          ...(verbose ? [alias($._global_flags_with_x, $.global_flags)] : []),
-        ),
+function rootPrefix($, verbose) {
+  return repeat1(
+    prec(
+      1,
+      choice(
+        verbose ? $._verbose_layout : $.comment_group,
+        alias($.global_flags_without_x, $.global_flags),
+        ...(verbose ? [alias($.global_flags_with_x, $.global_flags)] : []),
       ),
-    [rule("root_alternation")]: ($) =>
-      alternation(
-        alias($[rule("root_concatenation")], $.concatenation),
-        $[rule("alternative")],
-      ),
-    [rule("root_concatenation")]: ($) =>
-      leftSequence(
-        $[rule("root_concatenation")],
-        $[rule("term")],
-        choice($[rule("term")], $[rule("layout")]),
-      ),
-  };
+    ),
+  );
 }
 
 function modeRules(verbose) {
-  const rule = (name) => modeRule(name, verbose);
+  const node = (name) => modeRule(name, verbose);
+  const rule = (name) => `_${node(name)}`;
   const simpleGroups = [
     ["capturing_group"],
     ["non_capturing_group", "?", ":"],
@@ -124,18 +115,6 @@ function modeRules(verbose) {
     ["atomic_group", "?", ">"],
   ];
   return {
-    [rule("alternation")]: ($) =>
-      alternation(
-        modeNode($, "concatenation", verbose),
-        $[rule("alternative")],
-      ),
-    [rule("alternative")]: ($) =>
-      seq("|", optional(modeNode($, "concatenation", verbose))),
-    [rule("concatenation")]: ($) =>
-      leftSequence(
-        $[rule("concatenation")],
-        choice($[rule("term")], $[rule("layout")]),
-      ),
     [rule("term")]: ($) =>
       choice(
         prec.right(
@@ -144,28 +123,27 @@ function modeRules(verbose) {
         modeNode($, "repetition", verbose),
         $._non_quantifiable_atom,
       ),
-    [rule("repetition")]: ($) =>
+    [node("alternation")]: ($) =>
+      alternation(
+        modeNode($, "concatenation", verbose),
+        $[rule("alternative")],
+      ),
+    [rule("alternative")]: ($) =>
+      seq("|", optional(modeNode($, "concatenation", verbose))),
+    [node("concatenation")]: ($) =>
+      repeat1(choice($[rule("term")], $[rule("layout")])),
+    [node("repetition")]: ($) =>
       seq(
         field("operand", $[rule("quantifiable_atom")]),
         repeat($[rule("layout")]),
         field("quantifier", $.quantifier),
       ),
-    [rule("literal_character")]: ($) =>
-      choice(
-        alias(
-          verbose
-            ? new RustRegex(
-                String.raw`[\x01-\x7f&&[^.^$\\()\x5b*+?|{# \t\r\n\x0b\f]]`,
-              )
-            : new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^.^$\\()\x5b*+?|{]]`),
-          $.literal_character,
-        ),
-        alias($._source_character, $.literal_character),
-        alias($._literal_open_brace, $.literal_character),
-      ),
     [rule("quantifiable_atom")]: ($) =>
       choice(
-        $[rule("literal_character")],
+        $.literal_character,
+        ...(verbose ? [] : [alias($._layout_character, $.literal_character)]),
+        alias($._source_character, $.literal_character),
+        alias($._literal_open_brace, $.literal_character),
         $.wildcard,
         $._literal_escape,
         $.control_escape,
@@ -184,7 +162,7 @@ function modeRules(verbose) {
       ),
     ...Object.fromEntries(
       simpleGroups.map(([name, ...introducer]) => [
-        rule(name),
+        node(name),
         ($) =>
           seq(
             field("opening", "("),
@@ -194,17 +172,17 @@ function modeRules(verbose) {
           ),
       ]),
     ),
-    [rule("named_capturing_group")]: ($) =>
+    [node("named_capturing_group")]: ($) =>
       seq(
         field("opening", "("),
-        "?P",
+        alias($._python_question, "?P"),
         "<",
         field("name", alias($._angle_group_name, $.group_name)),
         ">",
         body($, verbose),
         field("closing", ")"),
       ),
-    [rule("conditional_group")]: ($) =>
+    [node("conditional_group")]: ($) =>
       seq(
         field("opening", "("),
         "?",
@@ -228,7 +206,7 @@ function modeRules(verbose) {
         ),
         field("closing", ")"),
       ),
-    [rule("scoped_flags_group")]: ($) => scopedFlags($, verbose),
+    [node("scoped_flags_group")]: ($) => scopedFlags($, verbose),
     [rule("layout")]: ($) =>
       verbose
         ? choice($.comment_group, $.verbose_whitespace, $.verbose_comment)
@@ -240,36 +218,34 @@ export default grammar({
   name: "py_regex",
   externals: ($) => [
     $._angle_group_name,
-    $._parenthesized_text,
+    $._reference_group_name,
     $._conditional_group_name,
     $._unicode_character_name,
+    $._comment_group_body,
     $._comment_body,
     $._comment_open,
     $._empty_comment,
-    $._open_brace,
+    $._python_question,
     $._literal_open_brace,
     $._source_character,
     $._escaped_source_character,
     $._numeric_escape_start,
     $._error_sentinel,
   ],
-  inline: ($) => [$._term_normal, $._term_verbose],
   extras: () => [],
   rules: {
     pattern: ($) =>
       seq(
-        optional($._root_prefix_normal),
+        optional(rootPrefix($, false)),
         choice(
-          body($, false, "root_alternation"),
+          body($, false),
           seq(
-            alias($._global_flags_with_x, $.global_flags),
-            optional($._root_prefix_verbose),
-            body($, true, "root_alternation"),
+            alias($.global_flags_with_x, $.global_flags),
+            optional(rootPrefix($, true)),
+            body($, true),
           ),
         ),
       ),
-    ...rootRules(false),
-    ...rootRules(true),
     ...modeRules(false),
     ...modeRules(true),
     _non_quantifiable_atom: ($) =>
@@ -277,8 +253,13 @@ export default grammar({
         alias("^", $.start_anchor),
         $.end_anchor,
         $.anchor_escape,
+        // One token for "\b" lets error recovery read it in either context.
+        alias("\\b", $.word_boundary_escape),
         $.word_boundary_escape,
       ),
+    literal_character: () =>
+      new RustRegex(String.raw`[\x01-\x7f&&[^.^$\\()\x5b*+?|{# \t\r\n\x0b\f]]`),
+    _layout_character: () => new RustRegex(String.raw`\r\n|[# \t\r\n\x0b\f]`),
     wildcard: () => ".",
     end_anchor: () => "$",
     _literal_escape: ($) =>
@@ -313,7 +294,7 @@ export default grammar({
       ),
     character_class_escape: () => /\\[dDsSwW]/,
     anchor_escape: () => token(choice("\\A", "\\z", "\\Z")),
-    word_boundary_escape: () => token(choice("\\b", "\\B")),
+    word_boundary_escape: () => "\\B",
     _outside_octal_escape: ($) =>
       digitsEscape(
         alias($._numeric_escape_start, "\\"),
@@ -332,28 +313,28 @@ export default grammar({
         $._class_body,
         field("closing", "]"),
       ),
-    _class_body: ($) =>
-      classMembers(
+    _class_body: ($) => {
+      const { item, last } = classItems(
         $,
         choice(
           alias("]", $.class_character),
           alias("-", $.class_character),
           $._class_endpoint,
+          $.character_class_escape,
         ),
         choice(
           alias($._class_range_from_leading_close, $.class_range),
           alias($._class_range_from_hyphen, $.class_range),
           $.class_range,
         ),
-      ),
-    _class_members_after_range: ($) =>
-      classMembers(
-        $,
-        choice(alias("-", $.class_character), $._class_endpoint),
-        choice(alias($._class_range_from_hyphen, $.class_range), $.class_range),
-      ),
-    _class_members_after_member: ($) =>
-      classMembers($, $._class_endpoint, $.class_range),
+      );
+      return choice(
+        last,
+        seq(item, repeat($._class_item), optional($._last_class_item)),
+      );
+    },
+    _class_item: ($) => followingClassItems($).item,
+    _last_class_item: ($) => followingClassItems($).last,
     class_range: ($) => classRange($._class_endpoint, $._class_range_end),
     _class_range_from_hyphen: ($) =>
       classRange(alias("-", $.class_character), $._class_range_end),
@@ -364,23 +345,18 @@ export default grammar({
     _class_endpoint: ($) =>
       choice(
         $.class_character,
+        alias($.literal_character, $.class_character),
+        alias($._layout_character, $.class_character),
         alias($._source_character, $.class_character),
         $._literal_escape,
         $.control_escape,
-        $.backspace_escape,
+        alias("\\b", $.backspace_escape),
         $.hex_escape,
         $.unicode_escape,
         $.named_unicode_escape,
         alias($._class_octal_escape, $.octal_escape),
       ),
-    class_character: () =>
-      token(
-        choice(
-          new RustRegex(String.raw`\r\n|[\x01-\x7f&&[^\\\]-]]`),
-          prec(1, "\0"),
-        ),
-      ),
-    backspace_escape: () => "\\b",
+    class_character: () => /[.^$()\x5b*+?|{]/,
     _class_octal_escape: ($) =>
       digitsEscape(
         alias($._numeric_escape_start, "\\"),
@@ -392,7 +368,7 @@ export default grammar({
         choice(
           field("operator", choice("*", "+", "?")),
           seq(
-            field("opening", alias($._open_brace, "{")),
+            field("opening", "{"),
             choice(
               field("count", $.decimal_digits),
               seq(
@@ -410,13 +386,13 @@ export default grammar({
     named_backreference: ($) =>
       seq(
         field("opening", "("),
-        "?P",
+        alias($._python_question, "?P"),
         "=",
-        field("name", alias($._parenthesized_text, $.group_name)),
+        field("name", alias($._reference_group_name, $.group_name)),
         field("closing", ")"),
       ),
-    _global_flags_with_x: ($) => globalFlags($, $._enable_flags_with_x),
-    _global_flags_without_x: ($) => globalFlags($, $._enable_flags_without_x),
+    global_flags_with_x: ($) => globalFlags($, $._enable_flags_with_x),
+    global_flags_without_x: ($) => globalFlags($, $._enable_flags_without_x),
     _enable_flags_with_x: () => /[aiLmsu]*x[aiLmsux]*/,
     _enable_flags_without_x: () => /[aiLmsu]+/,
     _disable_flags_with_x: () => /[ims]*x[imsx]*/,
@@ -426,7 +402,7 @@ export default grammar({
         field("opening", alias($._comment_open, "(")),
         "?",
         "#",
-        optional(alias($._parenthesized_text, $.comment_content)),
+        optional(alias($._comment_group_body, $.comment_content)),
         field("closing", ")"),
       ),
     verbose_whitespace: () => /[ \t\n\v\f\r]+/,

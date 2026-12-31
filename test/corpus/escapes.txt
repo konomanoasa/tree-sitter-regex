@@ -1952,3 +1952,81 @@ PCRE2 property names and values are separated by the source operator
 0:25 - 0:26           ":"
 0:26 - 0:31           value: property_value `Greek`
 0:31 - 0:32           "}"
+
+==================
+C++ control letters and fixed width numbers are separate from their introducers
+:language(cpp_regex)
+:cst
+==================
+\cA\x4F\u1234\n\_\d
+---
+
+0:0  - 0:19   pattern
+0:0  - 0:19     body: disjunction
+0:0  - 0:19       alternative
+0:0  - 0:3          term
+0:0  - 0:3            operand: atom
+0:0  - 0:3              atom_escape
+0:0  - 0:3                character_escape
+0:0  - 0:2                  "\\c"
+0:2  - 0:3                  control_letter `A`
+0:3  - 0:7          term
+0:3  - 0:7            operand: atom
+0:3  - 0:7              atom_escape
+0:3  - 0:7                character_escape
+0:3  - 0:7                  hex_escape_sequence
+0:3  - 0:5                    "\\x"
+0:5  - 0:7                    digits: hex_digits `4F`
+0:7  - 0:13         term
+0:7  - 0:13           operand: atom
+0:7  - 0:13             atom_escape
+0:7  - 0:13               character_escape
+0:7  - 0:13                 unicode_escape_sequence
+0:7  - 0:9                    "\\u"
+0:9  - 0:13                   digits: hex4_digits `1234`
+0:13 - 0:15         term
+0:13 - 0:15           operand: atom
+0:13 - 0:15             atom_escape
+0:13 - 0:15               character_escape
+0:13 - 0:15                 control_escape `\\n`
+0:15 - 0:17         term
+0:15 - 0:17           operand: atom
+0:15 - 0:17             atom_escape
+0:15 - 0:17               character_escape
+0:15 - 0:17                 identity_escape `\\_`
+0:17 - 0:19         term
+0:17 - 0:19           operand: atom
+0:17 - 0:19             atom_escape
+0:17 - 0:19               character_class_escape `\\d`
+
+==================
+C++ rejects unknown letter escapes
+:language(cpp_regex)
+:error
+==================
+\q
+---
+
+==================
+C++ requires a control letter
+:language(cpp_regex)
+:error
+==================
+\c1
+---
+
+==================
+C++ requires two digits for a hexadecimal escape
+:language(cpp_regex)
+:error
+==================
+\x4
+---
+
+==================
+C++ requires four digits for a Unicode escape
+:language(cpp_regex)
+:error
+==================
+\u123
+---

@@ -15,6 +15,7 @@ function language(name) {
   return result;
 }
 
+export const cpp_regex = language("cpp_regex");
 export const el_regex = language("el_regex");
 export const go_regex = language("go_regex");
 export const js_regex = language("js_regex");

@@ -1,6 +1,6 @@
 import {
-  jsIdentifierContinue,
-  jsIdentifierStart,
+  jsIdentifierPartText,
+  jsIdentifierText,
 } from "../unicode/characters.js";
 
 function alternation(member) {
@@ -94,6 +94,8 @@ export default grammar({
     $._literal_open_brace,
     $._quantifier_open,
     $._unicode_pair_separator,
+    $.identifier_text,
+    $._identifier_part_text,
     $._error_sentinel,
   ],
   rules: {
@@ -159,15 +161,15 @@ export default grammar({
       ),
     extended_pattern_character: ($) =>
       choice(
-        alias(
-          new RustRegex(
-            String.raw`[\x01-\u{d7ff}\u{e000}-\u{ffff}&&[^$()*+.?\[^{|\\]]`,
-          ),
-          $.source_character,
-        ),
+        alias($._ordinary_character, $.source_character),
         alias("\0", $.source_character),
         alias($._supplementary_character, $.source_character),
         alias($._literal_open_brace, $.source_character),
+        alias(/[\]]/, $.source_character),
+      ),
+    _ordinary_character: () =>
+      new RustRegex(
+        String.raw`[\x01-\u{d7ff}\u{e000}-\u{ffff}&&[^$()*+.?\[\]^{|\\]]`,
       ),
     group_specifier: ($) => seq("?", $.group_name),
     group_name: ($) =>
@@ -192,20 +194,8 @@ export default grammar({
           ),
         ),
       ),
-    identifier_text: ($) =>
-      seq(
-        choice($._identifier_start, $._supplementary_character),
-        optional($._identifier_part_text),
-      ),
-    _identifier_start: () =>
-      token(choice(new RustRegex(jsIdentifierStart), "$", "_")),
-    _identifier_part_text: ($) =>
-      repeat1(
-        choice(
-          token(repeat1(choice(new RustRegex(jsIdentifierContinue), "$"))),
-          $._supplementary_character,
-        ),
-      ),
+    identifier_text: () => jsIdentifierText,
+    _identifier_part_text: () => jsIdentifierPartText,
     regular_expression_modifiers: () => /[ims]+/,
     quantifier: ($) =>
       seq($.quantifier_prefix, optional(field("modifier", "?"))),
@@ -248,9 +238,11 @@ export default grammar({
     hex4_digits: () => /[0-9A-Fa-f]{4}/,
     code_point: ($) => $.hex_digits,
     hex_digits: () => /[0-9A-Fa-f]+/,
-    identity_escape: ($) => $.source_character_identity_escape,
-    source_character_identity_escape: ($) =>
-      choice($._identity_source, /\\[89]/),
+    identity_escape: ($) =>
+      choice(
+        alias($._identity_source, $.source_character_identity_escape),
+        alias(/\\[89]/, $.source_character_identity_escape),
+      ),
     legacy_octal_escape_sequence: ($) =>
       seq(alias($._octal_start, "\\"), field("digits", $.octal_digits)),
     octal_digits: () => /[0-3][0-7]{0,2}|[4-7][0-7]?/,
@@ -284,10 +276,8 @@ export default grammar({
     class_atom: ($) => choice("-", $.class_atom_no_dash),
     class_atom_no_dash: ($) =>
       choice(
-        alias(
-          new RustRegex(String.raw`[\x01-\u{d7ff}\u{e000}-\u{ffff}&&[^\\\]-]]`),
-          $.source_character,
-        ),
+        alias($._ordinary_character, $.source_character),
+        alias(/[$()*+.?\x5b^{|]/, $.source_character),
         alias("\0", $.source_character),
         alias($._supplementary_character, $.source_character),
         $.class_escape,

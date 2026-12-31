@@ -26,14 +26,52 @@
   "\\B"
   "*"
   "+"
-  "-"
   "="
   "!"
   "<="
   "<!"
 ] @operator
 
-"?" @punctuation.special
+("("
+  .
+  "?" @punctuation.special)
+
+; Without the leading siblings, only the first opener would be tried.
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  "("
+  .
+  "?" @punctuation.special)
+
+("("
+  .
+  (ERROR
+    .
+    "?" @punctuation.special))
+
+(group_specifier
+  "?" @punctuation.special)
+
+(_
+  operator: "-" @operator)
+
+(extended_atom
+  "-" @operator)
+
+(ERROR
+  [
+    _
+    (ERROR)
+  ]*
+  [
+    "?"
+    (regular_expression_modifiers)
+  ]
+  .
+  "-" @operator)
 
 (quantifier_prefix
   (decimal_digits) @number)

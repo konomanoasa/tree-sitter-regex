@@ -10,7 +10,7 @@ const ORDINARY_CHARACTER = new RustRegex(
 const QUOTED_CHARACTER = /\\[.\x5b\]$()|*+?{}\\^]/;
 
 function leading($, name) {
-  return alias($[`_leading_${name}`], $[name]);
+  return alias($[`leading_${name}`], $[name]);
 }
 
 function sourceCharacter($, name) {
@@ -33,8 +33,7 @@ function interval($) {
 }
 
 function levelRules(nested) {
-  const name = (rule) => (nested ? `_nested_${rule}` : rule);
-  const sequence = nested ? "_nested_ere_sequence" : "_ere_sequence";
+  const name = (rule) => (nested ? `nested_${rule}` : rule);
   const reference = ($, rule) =>
     nested ? alias($[name(rule)], $[rule]) : $[rule];
   return {
@@ -43,12 +42,7 @@ function levelRules(nested) {
         reference($, "ere_branch"),
         repeat(seq("|", reference($, "ere_branch"))),
       ),
-    [name("ere_branch")]: ($) => $[sequence],
-    [sequence]: ($) =>
-      choice(
-        reference($, "ere_expression"),
-        seq($[sequence], reference($, "ere_expression")),
-      ),
+    [name("ere_branch")]: ($) => repeat1(reference($, "ere_expression")),
     [name("ere_expression")]: ($) =>
       seq(
         choice(
@@ -60,13 +54,20 @@ function levelRules(nested) {
             optional(
               field(
                 "body",
-                alias($._nested_extended_reg_exp, $.extended_reg_exp),
+                alias($.nested_extended_reg_exp, $.extended_reg_exp),
               ),
             ),
             field("closing", ")"),
           ),
         ),
-        repeat(field("quantifier", $.ere_dupl_symbol)),
+        repeat(field("quantifier", reference($, "ere_dupl_symbol"))),
+      ),
+    [name("ere_dupl_symbol")]: ($) =>
+      prec.right(
+        seq(
+          choice(field("operator", choice("*", "+", "?")), interval($)),
+          optional(field("modifier", alias("?", $.repetition_modifier))),
+        ),
       ),
     [name("one_char_or_coll_elem_ere")]: ($) =>
       choice(
@@ -81,7 +82,7 @@ function levelRules(nested) {
 }
 
 function expressionTermRules(first) {
-  const name = (rule) => (first ? `_leading_${rule}` : rule);
+  const name = (rule) => (first ? `leading_${rule}` : rule);
   const reference = ($, rule) => (first ? leading($, rule) : $[rule]);
   return {
     [name("expression_term")]: ($) =>
@@ -98,7 +99,7 @@ function expressionTermRules(first) {
     [name("end_range")]: ($) =>
       choice(
         first
-          ? alias($._leading_bracket_character, $.collating_element_single)
+          ? alias($.leading_bracket_character, $.collating_element_single)
           : $.collating_element_single,
         sourceCharacter($, "collating_element_single"),
         alias($._bracket_open_character, $.collating_element_single),
@@ -127,13 +128,6 @@ export default grammar({
   rules: {
     ...levelRules(false),
     ...levelRules(true),
-    ere_dupl_symbol: ($) =>
-      prec.right(
-        seq(
-          choice(field("operator", choice("*", "+", "?")), interval($)),
-          optional(field("modifier", alias("?", $.repetition_modifier))),
-        ),
-      ),
     ordinary_character: () => ORDINARY_CHARACTER,
     quoted_character: () => QUOTED_CHARACTER,
     duplication_count: () => DUPLICATION_COUNT,
@@ -152,7 +146,7 @@ export default grammar({
       seq(leading($, "expression_term"), repeat($.expression_term)),
     ...expressionTermRules(false),
     ...expressionTermRules(true),
-    _leading_bracket_character: () => BRACKET_CHARACTER,
+    leading_bracket_character: () => BRACKET_CHARACTER,
 
     collating_symbol: ($) =>
       seq(

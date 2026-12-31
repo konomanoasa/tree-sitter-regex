@@ -18,6 +18,7 @@ enum Token {
   ASCII_OPEN,
   INITIAL_CHARACTER,
   LITERAL_HYPHEN,
+  RANGE_HYPHEN,
   BOUNDARY_START,
   SOURCE_CHARACTER,
   LITERAL_ESCAPE,
@@ -37,10 +38,12 @@ enum Token {
   STAR_BEFORE_QUESTION,
   PLUS_BEFORE_QUESTION,
   QUESTION_BEFORE_QUESTION,
+  CLOSE_BEFORE_QUESTION,
   VERBOSE_WHITESPACE,
+  COMMENT_WHITESPACE,
   COMMENT_MARKER,
-  EMPTY_COMMENT,
   COMMENT_BODY,
+  COMMENT_END,
   RECOVERY_BACKSLASH,
   TOKEN_COUNT,
 };
@@ -974,7 +977,7 @@ static const TSCharacterRange name_numbers[] = {
   {0x1fbf0, 0x1fbf9},
 };
 
-static const struct { int lo, hi; } whitespace_ranges[] = {
+static const TSCharacterRange whitespace[] = {
   {0x9, 0xd},
   {0x20, 0x20},
   {0x85, 0x85},
