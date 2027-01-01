@@ -102,7 +102,7 @@
     }
   ],
   "metadata": {
-    "version": "0.22.0",
+    "version": "0.22.1",
     "description": "Tree-sitter grammars for regex and Lua patterns.",
     "license": "MIT",
     "links": {
