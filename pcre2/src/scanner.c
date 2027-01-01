@@ -225,7 +225,7 @@ static bool load_scope(const Scanner *scanner, unsigned *end, Scope *scope) {
   uint64_t tag;
   if (!read_number(scanner->scopes, end, &tag)) return false;
   scope->flags = tag & ((1u << SCOPE_BITS) - 1);
-  scope->outer_depth = tag >> SCOPE_BITS;
+  scope->outer_depth = (uint32_t)(tag >> SCOPE_BITS);
   if (scope->flags & BRANCH_RESET) {
     uint64_t maximum, base;
     if (
