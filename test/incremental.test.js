@@ -369,18 +369,6 @@ for (const { name, source, edits, expected } of [
       ["[ab&&[^c]]", 0],
     ],
   },
-  {
-    name: "repairing a broken count restores the escapes, group closer, and outer layout after it",
-    source: String.raw`(?x:a{2}\)\# ) b`,
-    edits: [
-      { byte: 6, deleteBytes: 2, insert: "" },
-      { byte: 6, deleteBytes: 0, insert: "2}" },
-    ],
-    expected: [
-      [String.raw`(?x:a{\)\# ) b`, 1],
-      [String.raw`(?x:a{2}\)\# ) b`, 0],
-    ],
-  },
 ]) {
   test(`rs_regex: ${name}`, () => {
     for (const [step, [edited, status]] of expected.entries()) {

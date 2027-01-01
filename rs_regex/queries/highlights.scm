@@ -63,7 +63,6 @@
   .
   "?" @punctuation.special)
 
-; Without the leading siblings, only the first opener would be tried.
 (ERROR
   [
     _

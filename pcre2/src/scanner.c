@@ -176,7 +176,6 @@ static bool emit(TSLexer *lexer, const bool *valid, enum Token token) {
   return true;
 }
 
-// The introducer of a payload that the end of the input cuts short is supplied.
 static bool emit_prefix(
   TSLexer *lexer,
   const bool *valid,

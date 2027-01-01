@@ -61,6 +61,21 @@ test("regex: CST helpers retain field owners and UTF-8 byte columns across lines
   );
 });
 
+test("regex: an error marker does not make the next sibling a child of ERROR", () => {
+  const rows = [
+    "0:0 - 0:3   •pattern",
+    "0:0 - 0:1     •ERROR",
+    '0:0 - 0:1        "*"',
+    "0:1 - 0:3      body: alternation",
+    "0:1 - 0:3        concatenation",
+    "0:1 - 0:3          literal_character `é`",
+  ];
+  assert.deepEqual(selectNodes({ rows }, ['"*"', "body: alternation"]), [
+    ['"*"', "0:0-0:1", "ERROR"],
+    ["body: alternation", "0:1-0:3", "pattern"],
+  ]);
+});
+
 test("regex: CST helpers reject truncated roots and misplaced root names", () => {
   assert.throws(
     () => parseCst("", cstSource, "py_regex"),

@@ -1,0 +1,294 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { grammars } from "../scripts/tree-sitter.js";
+import { selectNodes } from "./support/cst.js";
+import { applyEdits, parse } from "./support/parser.js";
+
+function checkEdit(
+  language,
+  { prefix, remove = "", insert = "", suffix = "", recovery = true },
+  inspect,
+) {
+  const grammar = grammars.find(({ name }) => name === language);
+  assert.ok(grammar, language);
+  const source = prefix + remove + suffix;
+  const damaged = prefix + insert + suffix;
+  const byte = Buffer.byteLength(prefix);
+  const edit = { byte, deleteBytes: Buffer.byteLength(remove), insert };
+  const repair = {
+    byte,
+    deleteBytes: Buffer.byteLength(insert),
+    insert: remove,
+  };
+  assert.equal(applyEdits(source, [edit]).toString(), damaged);
+  assert.equal(applyEdits(damaged, [repair]).toString(), source);
+
+  const original = parse(grammar, source);
+  assert.equal(original.status, 0, source);
+  const fresh = parse(grammar, damaged);
+  assert.deepEqual(parse(grammar, damaged), fresh, damaged);
+  const incremental = parse(grammar, source, [edit]);
+  if (!recovery) assert.deepEqual(incremental, fresh, damaged);
+  for (const { stage, result } of [
+    { stage: "fresh", result: fresh },
+    { stage: "incremental", result: incremental },
+  ]) {
+    const message = `${stage}: ${damaged}\n${result.rows.join("\n")}`;
+    assert.equal(result.status, recovery ? 1 : 0, message);
+    assert.equal(result.recovery, recovery, message);
+    inspect(result, message);
+  }
+  assert.deepEqual(parse(grammar, damaged, [repair]), original, "repair");
+  assert.deepEqual(parse(grammar, source, [edit, repair]), original, "undo");
+}
+
+function branchKind(language) {
+  if (language === "posix_ere") return ["ere_branch", "extended_reg_exp"];
+  if (language === "cpp_regex" || language === "js_regex")
+    return ["alternative", "pattern/body: disjunction"];
+  return ["concatenation", "pattern/body: alternation"];
+}
+
+function ownerOf(result, label, start, end) {
+  const nodes = selectNodes(result, [label], (path) => path.join("/"));
+  return nodes.find(([, range]) => range === `0:${start}-0:${end}`)?.[2];
+}
+
+for (const [language, insert, operand, kind] of [
+  ["cpp_regex", "*", "i", "source_character `i`"],
+  ["el_regex", "\\)", "é", "literal_character `é`"],
+  ["go_regex", "*", "1", "literal_character `1`"],
+  ["go_regex", "*", "é", "literal_character `é`"],
+  ["js_regex", "*", "\\x41", "hex_escape_sequence"],
+  ["pcre2", "*", "é", "literal_character `é`"],
+  ["posix_ere", "*", "é", "ordinary_character `é`"],
+  ["py_regex", "*", "\\b", "word_boundary_escape `\\\\b`"],
+  ["py_regex", "*", "\\01", "octal_escape"],
+  ["py_regex", "*", "é", "literal_character `é`"],
+  ["rs_regex", "*", "#", "literal_character `#`"],
+  ["rs_regex", "*", "é", "literal_character `é`"],
+  ["rs_regex", "\\", "é", "literal_character `é`"],
+  ["rs_regex", "\\1", "(x)", "capturing_group"],
+  ["rs_regex", "\\1", "[x]", "character_class"],
+]) {
+  test(`${language}: ${insert} leaves ${operand} and both later branches at the top level`, () => {
+    const bar = language === "el_regex" ? "\\|" : "|";
+    const prefix = `a${bar}`;
+    const suffix = `${operand}${bar}b${bar}c`;
+    const [branch, outer] = branchKind(language);
+    const start = Buffer.byteLength(prefix + insert);
+    const end = start + Buffer.byteLength(operand);
+    const b = end + bar.length;
+    const c = b + 1 + bar.length;
+    checkEdit(language, { prefix, insert, suffix }, (result, message) => {
+      const first = ownerOf(result, branch, 0, 1);
+      if (language === "el_regex")
+        assert.ok(first?.startsWith("pattern/"), message);
+      else assert.equal(first, outer, message);
+      const operandOwner = ownerOf(result, kind, start, end);
+      assert.ok(operandOwner?.startsWith(`${outer}/${branch}`), message);
+      assert.doesNotMatch(operandOwner, /ERROR/, message);
+      for (const [from, to] of [
+        [start, end],
+        [b, b + 1],
+        [c, c + 1],
+      ])
+        assert.equal(ownerOf(result, branch, from, to), outer, message);
+    });
+  });
+}
+
+for (const { name: language } of grammars) {
+  const backslash = language === "el_regex" ? "\\" : "";
+  const bar = `${backslash}|`;
+  const [branch, outer] = branchKind(language);
+  const suffix = `${bar}b${bar}c`;
+  for (const [name, opening, remove] of [
+    ["group", `${backslash}(`, `${backslash})`],
+    ["character class", "[", "]"],
+  ]) {
+    test(`${language}: an unclosed ${name} keeps the first branch and repairs exactly`, () => {
+      const prefix = `a${bar}${opening}x`;
+      const b = prefix.length + bar.length;
+      const c = b + 1 + bar.length;
+      checkEdit(language, { prefix, remove, suffix }, (result, message) => {
+        assert.equal(ownerOf(result, branch, 0, 1), outer, message);
+        const owners = [b, c].map((offset) =>
+          ownerOf(result, branch, offset, offset + 1),
+        );
+        if (owners.every((owner) => owner === outer)) return;
+        if (name === "character class") {
+          const kind =
+            language === "posix_ere" ? "bracket_expression" : "character_class";
+          const owner = ownerOf(result, kind, 1 + bar.length, c + 1);
+          assert.ok(owner?.startsWith(`${outer}/`), message);
+          assert.doesNotMatch(owner, /ERROR/, message);
+          return;
+        }
+        for (const owner of owners) {
+          assert.ok(owner === outer || owner?.startsWith(`${outer}/`), message);
+          assert.doesNotMatch(owner, /ERROR/, message);
+        }
+      });
+    });
+  }
+}
+
+test("rs_regex: two missing flag group closers leave the first branch outside ERROR", () => {
+  const edit = { prefix: "a|(?x:(?i:x", remove: "))", suffix: "|b|c" };
+  const [branch, outer] = branchKind("rs_regex");
+  checkEdit("rs_regex", edit, (result, message) => {
+    assert.equal(ownerOf(result, branch, 0, 1), outer, message);
+    for (const offset of [10, 12, 14]) {
+      assert.ok(ownerOf(result, branch, offset, offset + 1), message);
+    }
+  });
+});
+
+for (const language of ["go_regex", "pcre2"]) {
+  test(`${language}: a quote extending to EOF makes both later bars literal`, () => {
+    const edit = {
+      prefix: "a|\\Qx",
+      remove: "\\E",
+      suffix: "|b|c",
+      recovery: false,
+    };
+    const bar = "literal_character `|`";
+    checkEdit(language, edit, (result, message) => {
+      assert.deepEqual(
+        selectNodes(result, [bar]),
+        [
+          [bar, "0:5-0:6", "concatenation"],
+          [bar, "0:7-0:8", "concatenation"],
+        ],
+        message,
+      );
+    });
+  });
+}
+
+for (const [name, prefix, remove] of [
+  ["count", "a|x{2", "}"],
+  ["group name", "a|(?<", "n>x)"],
+]) {
+  test(`rs_regex: a class opener in a ${name} retains the first branch and the trailing characters`, () => {
+    const edit = { prefix, remove, insert: "[", suffix: "|b|c" };
+    const [branch, outer] = branchKind("rs_regex");
+    checkEdit("rs_regex", edit, (result, message) => {
+      const first = ownerOf(result, branch, 0, 1);
+      if (name === "count") assert.equal(first, outer, message);
+      else assert.ok(first, message);
+      for (const { letter, start } of [
+        { letter: "b", start: 7 },
+        { letter: "c", start: 9 },
+      ]) {
+        const owner = ownerOf(result, branch, start, start + 1);
+        if (owner?.startsWith(outer) && !owner.includes("ERROR")) continue;
+        const label = `class_character \`${letter}\``;
+        assert.ok(ownerOf(result, label, start, start + 1), message);
+      }
+    });
+  });
+}
+
+for (const { name, language, edit, expected } of [
+  {
+    name: "an invalid hex escape leaves the quoted delimiters inside the group",
+    language: "pcre2",
+    edit: { prefix: "(a\\x", remove: "41", insert: "G", suffix: "\\Q)|b\\E)c" },
+    expected: [
+      ["literal_character `)`", "0:7-0:8", "concatenation"],
+      ["literal_character `|`", "0:8-0:9", "concatenation"],
+      ['")"', "0:12-0:13", "capturing_group"],
+      ["literal_character `c`", "0:13-0:14", "concatenation"],
+    ],
+  },
+  {
+    name: "an invalid hex escape leaves the class delimiters inside the class",
+    language: "pcre2",
+    edit: { prefix: "([a\\x", remove: "41", insert: "G", suffix: ")|x])b" },
+    expected: [
+      ["class_character `)`", "0:6-0:7", "character_class"],
+      ["class_character `|`", "0:7-0:8", "character_class"],
+      ['"]"', "0:9-0:10", "character_class"],
+      ['")"', "0:10-0:11", "capturing_group"],
+      ["literal_character `b`", "0:11-0:12", "concatenation"],
+    ],
+  },
+  {
+    name: "a repeated star preserves a comment and both real closers",
+    language: "pcre2",
+    edit: { prefix: "(a*", insert: "*", suffix: "(?#|)b)c" },
+    expected: [
+      ["comment_content `|`", "0:7-0:8", "comment_group"],
+      ['")"', "0:8-0:9", "comment_group"],
+      ['")"', "0:10-0:11", "capturing_group"],
+      ["literal_character `c`", "0:11-0:12", "concatenation"],
+    ],
+  },
+  {
+    name: "a broken count preserves escapes and the end of verbose mode",
+    language: "rs_regex",
+    edit: { prefix: "(?x:a{", remove: "2}", suffix: "\\)\\# ) b" },
+    expected: [
+      ["literal_escape `\\\\)`", "0:6-0:8", "concatenation"],
+      ["literal_escape `\\\\#`", "0:8-0:10", "concatenation"],
+      ["verbose_whitespace ` `", "0:10-0:11", "scoped_flags_group"],
+      ['")"', "0:11-0:12", "scoped_flags_group"],
+      ["literal_character ` `", "0:12-0:13", "concatenation"],
+    ],
+  },
+]) {
+  test(`${language}: ${name}`, () => {
+    const labels = expected.map(([label]) => label);
+    checkEdit(language, edit, (result, message) => {
+      assert.deepEqual(selectNodes(result, labels), expected, message);
+    });
+  });
+}
+
+for (const { language, lead = "", partial, remove, marker, construct } of [
+  {
+    language: "js_regex",
+    lead: "(?<n>a)",
+    partial: "\\k",
+    remove: "<n>",
+    marker: '"\\\\k"',
+  },
+  {
+    language: "pcre2",
+    partial: "\\p{Script=",
+    remove: "Greek}",
+    marker: "property_escape `\\\\p`",
+    construct: "unicode_property",
+  },
+  {
+    language: "rs_regex",
+    partial: "\\b{st",
+    remove: "art}",
+    marker: '"\\\\b"',
+    construct: "word_boundary",
+  },
+]) {
+  for (const grouped of [false, true]) {
+    const start = (grouped ? "a|(x" : "a|") + lead;
+    const edit = {
+      prefix: start + partial,
+      remove: remove + (grouped ? ")" : ""),
+    };
+    test(`${language}: truncation at ${edit.prefix} preserves ${marker}`, () => {
+      const offset = Buffer.byteLength(start);
+      const [branch, outer] = branchKind(language);
+      checkEdit(language, edit, (result, message) => {
+        const first = ownerOf(result, branch, 0, 1);
+        if (grouped && language === "js_regex") assert.ok(first, message);
+        else assert.equal(first, outer, message);
+        assert.ok(ownerOf(result, marker, offset, offset + 2), message);
+        if (!grouped && construct) {
+          const end = Buffer.byteLength(edit.prefix);
+          assert.ok(ownerOf(result, construct, offset, end), message);
+        }
+      });
+    });
+  }
+}

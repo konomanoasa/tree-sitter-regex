@@ -99,7 +99,6 @@ export default grammar({
         $.named_capturing_group,
         $.scoped_flags_group,
       ),
-    // Error recovery reads a digit as the first rule that matches it.
     literal_character: () =>
       new RustRegex(String.raw`[\x01-\x7f&&[^\r.^$\\()\x5b*+?|{]]`),
     decimal_digits: () => /[0-9](\r*[0-9])*/,

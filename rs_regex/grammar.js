@@ -98,7 +98,6 @@ function hexEscape($, prefix, marker, width) {
   );
 }
 
-// Error recovery prefers strings, so "#" and "!" are patterns here.
 function propertyName($, ...texts) {
   return repeat1(
     choice(
@@ -335,7 +334,6 @@ export default grammar({
         ),
       ),
     property_name: ($) => propertyName($, $._plain_text),
-    // A single use keeps this alias from naming the token inside errors.
     _property_source: ($) => alias($._source_character, $.property_text),
     _equal_name: ($) => propertyName($, $._equal_text),
     _colon_name: ($) => propertyName($, $._colon_text),

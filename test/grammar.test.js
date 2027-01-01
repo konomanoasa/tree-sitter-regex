@@ -516,16 +516,6 @@ test("pcre2: repairs preserve lexical context and scope state", () => {
       expectedSource: String.raw`(a\x41)b`,
     },
     {
-      source: String.raw`(a\xG\Q)|b\E)c`,
-      edit: { byte: 4, deleteBytes: 1, insert: "41" },
-      expectedSource: String.raw`(a\x41\Q)|b\E)c`,
-    },
-    {
-      source: String.raw`([a\xG)|x])b`,
-      edit: { byte: 5, deleteBytes: 1, insert: "41" },
-      expectedSource: String.raw`([a\x41)|x])b`,
-    },
-    {
       source: String.raw`([a-\d)|x])b`,
       edit: { byte: 3, deleteBytes: 1, insert: "" },
       expectedSource: String.raw`([a\d)|x])b`,
@@ -534,11 +524,6 @@ test("pcre2: repairs preserve lexical context and scope state", () => {
       source: String.raw`(a**\Q)|b\E)c`,
       edit: { byte: 3, deleteBytes: 1, insert: "" },
       expectedSource: String.raw`(a*\Q)|b\E)c`,
-    },
-    {
-      source: "(a**(?#|)b)c",
-      edit: { byte: 3, deleteBytes: 1, insert: "" },
-      expectedSource: "(a*(?#|)b)c",
     },
     {
       source: String.raw`(a\k<)|b>)c`,

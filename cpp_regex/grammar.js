@@ -75,7 +75,6 @@ export default grammar({
         alias("\0", $.source_character),
         alias($._supplementary_character, $.source_character),
       ),
-    // Error recovery reads a letter as the first rule that matches it.
     _ordinary_character: () =>
       token(
         choice(

@@ -62,21 +62,23 @@ export function parseCst(cst, source, language, status = 0) {
   return { status: recovery ? 1 : status, cst, recovery };
 }
 
-export function selectNodes(result, labels) {
+export function selectNodes(result, labels, owner = (path) => path.at(-1)) {
   const stack = [];
   const selected = [];
+  let rootColumn;
   for (const line of result.rows) {
     const match = /^([0-9]+:[0-9]+) +- +([0-9]+:[0-9]+) +/.exec(line);
     assert.ok(match, line);
     const column = match[0].length;
-    const label = line.slice(column);
-    while (stack.length > 0 && stack.at(-1).column >= column) {
-      stack.pop();
-    }
+    rootColumn ??= column;
+    const depth = Math.floor((column - rootColumn) / 2);
+    assert.ok(depth >= 0 && depth <= stack.length, line);
+    stack.length = depth;
+    const label = line.slice(column).replace(/^(\w+: )?•/, "$1");
     if (labels.includes(label)) {
-      selected.push([label, `${match[1]}-${match[2]}`, stack.at(-1)?.label]);
+      selected.push([label, `${match[1]}-${match[2]}`, owner(stack)]);
     }
-    stack.push({ column, label });
+    stack.push(label);
   }
   return selected;
 }

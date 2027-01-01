@@ -253,7 +253,6 @@ export default grammar({
         alias("^", $.start_anchor),
         $.end_anchor,
         $.anchor_escape,
-        // One token for "\b" lets error recovery read it in either context.
         alias("\\b", $.word_boundary_escape),
         $.word_boundary_escape,
       ),
