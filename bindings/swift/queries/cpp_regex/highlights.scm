@@ -31,7 +31,6 @@
 (class_atom_equivalence
   "=" @punctuation.delimiter)
 
-; Without the leading siblings, only the first opener would be tried.
 (ERROR
   [
     _

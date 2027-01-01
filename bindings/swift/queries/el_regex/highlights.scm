@@ -18,7 +18,6 @@
 (numbered_capturing_group
   number: (decimal_digits) @number)
 
-; Without the leading siblings, only the first opener would be tried.
 (ERROR
   [
     _
