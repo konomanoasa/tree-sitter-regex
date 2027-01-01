@@ -1,4 +1,31 @@
 ==================
+Repetition binds before concatenation and alternation (CMake)
+:language(cmake_regex)
+:cst
+==================
+^a|[b-d]+.$
+---
+
+0:0  - 0:11   pattern
+0:0  - 0:11     body: alternation
+0:0  - 0:2        concatenation
+0:0  - 0:1          anchor `^`
+0:1  - 0:2          literal_character `a`
+0:2  - 0:3        "|"
+0:3  - 0:11       concatenation
+0:3  - 0:9          repetition
+0:3  - 0:8            operand: character_class
+0:3  - 0:4              "["
+0:4  - 0:7              class_range
+0:4  - 0:5                start: class_character `b`
+0:5  - 0:6                "-"
+0:6  - 0:7                end: class_character `d`
+0:7  - 0:8              "]"
+0:8  - 0:9            "+"
+0:9  - 0:10         wildcard `.`
+0:10 - 0:11         anchor `$`
+
+==================
 Concatenation retains individual literal characters (ECMAScript)
 :language(js_regex)
 :cst
@@ -95,7 +122,8 @@ Empty alternatives retain separators without empty concatenations (ECMAScript)
 0:3 - 0:4       "|"
 
 ==================
-Empty alternatives retain separators without empty concatenations (Python)
+Empty alternatives retain separators without empty concatenations
+:language(cmake_regex)
 :language(py_regex)
 :cst
 ==================
@@ -335,6 +363,7 @@ An alternation of empty branches retains only the separator
 
 ==================
 Empty input has no body or zero-width children
+:language(cmake_regex)
 :language(cpp_regex)
 :language(js_regex)
 :language(py_regex)
@@ -389,6 +418,7 @@ Rejects incomplete structures using standard recovery
 
 ==================
 Malformed trailing backslash uses standard recovery
+:language(cmake_regex)
 :language(posix_ere)
 :language(py_regex)
 :error

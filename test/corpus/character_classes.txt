@@ -1,4 +1,48 @@
 ==================
+A leading hyphen is a member and the first closing bracket ends a POSIX-like spelling (CMake)
+:language(cmake_regex)
+:cst
+==================
+[-[:a:]]
+---
+
+0:0 - 0:8   pattern
+0:0 - 0:8     body: alternation
+0:0 - 0:8       concatenation
+0:0 - 0:7         character_class
+0:0 - 0:1           "["
+0:1 - 0:2           class_character `-`
+0:2 - 0:3           class_character `[`
+0:3 - 0:4           class_character `:`
+0:4 - 0:5           class_character `a`
+0:5 - 0:6           class_character `:`
+0:6 - 0:7           "]"
+0:7 - 0:8         literal_character `]`
+
+==================
+Initial bracket and chained ranges share endpoints without duplicating characters (CMake)
+:language(cmake_regex)
+:cst
+==================
+[^]-a-c-]
+---
+
+0:0 - 0:9   pattern
+0:0 - 0:9     body: alternation
+0:0 - 0:9       concatenation
+0:0 - 0:9         character_class
+0:0 - 0:1           "["
+0:1 - 0:2           "^"
+0:2 - 0:7           class_range
+0:2 - 0:3             start: class_character `]`
+0:3 - 0:4             "-"
+0:4 - 0:5             end: class_character `a`
+0:5 - 0:6             "-"
+0:6 - 0:7             end: class_character `c`
+0:7 - 0:8           class_character `-`
+0:8 - 0:9           "]"
+
+==================
 Carets after the leading negation are ordinary class members
 :language(js_regex)
 :cst
@@ -1935,7 +1979,8 @@ An unknown ASCII class retains its name (Go)
           name: (class_name))))))
 
 ==================
-A first bracket cannot also close the class (Go)
+A first bracket cannot also close the class
+:language(cmake_regex)
 :language(go_regex)
 :error
 ==================
@@ -1943,7 +1988,8 @@ A first bracket cannot also close the class (Go)
 ---
 
 ==================
-A negation and first bracket still need a closer (Go)
+A negation and first bracket still need a closer
+:language(cmake_regex)
 :language(go_regex)
 :error
 ==================

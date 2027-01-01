@@ -10,6 +10,11 @@ class BindingsTest(unittest.TestCase):
     def test_parse_empty_input_and_run_highlights(self):
         for name, factory, highlights in [
             (
+                "cmake_regex",
+                grammar.language_cmake_regex,
+                grammar.HIGHLIGHTS_QUERY_CMAKE_REGEX,
+            ),
+            (
                 "cpp_regex",
                 grammar.language_cpp_regex,
                 grammar.HIGHLIGHTS_QUERY_CPP_REGEX,

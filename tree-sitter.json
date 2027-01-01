@@ -2,6 +2,16 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
+      "name": "cmake_regex",
+      "title": "CMake regex",
+      "scope": "source.regexp.cmake",
+      "path": "cmake_regex",
+      "highlights": "cmake_regex/queries/highlights.scm",
+      "external-files": [
+        "cmake_regex/src/tokens.h"
+      ]
+    },
+    {
       "name": "cpp_regex",
       "title": "C++ Modified ECMAScript",
       "scope": "source.regexp.cpp",

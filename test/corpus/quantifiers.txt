@@ -1,4 +1,47 @@
 ==================
+Braces and digits are literal before a repeated character (CMake)
+:language(cmake_regex)
+:cst
+==================
+a{2}b*
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     body: alternation
+0:0 - 0:6       concatenation
+0:0 - 0:1         literal_character `a`
+0:1 - 0:2         literal_character `{`
+0:2 - 0:3         literal_character `2`
+0:3 - 0:4         literal_character `}`
+0:4 - 0:6         repetition
+0:4 - 0:5           operand: literal_character `b`
+0:5 - 0:6           "*"
+
+==================
+A repetition requires a preceding element (CMake)
+:language(cmake_regex)
+:error
+==================
+*a
+---
+
+==================
+A plus cannot make a repetition possessive (CMake)
+:language(cmake_regex)
+:error
+==================
+a*+
+---
+
+==================
+A question mark cannot modify a repetition (CMake)
+:language(cmake_regex)
+:error
+==================
+a*?
+---
+
+==================
 Quantifiers own count bounds punctuation and lazy modifiers (ECMAScript)
 :language(js_regex)
 :cst
@@ -1925,7 +1968,8 @@ a{2,4}?b{3}c{2,}d+?
 0:18 - 0:19             "?"
 
 ==================
-C++ rejects stacked quantifiers
+Rejects stacked quantifiers
+:language(cmake_regex)
 :language(cpp_regex)
 :error
 ==================

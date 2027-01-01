@@ -15,6 +15,8 @@ setup(
             "tree_sitter_regex.binding",
             sources=[
                 "bindings/python/binding.c",
+                "cmake_regex/src/parser.c",
+                "cmake_regex/src/scanner.c",
                 "cpp_regex/src/parser.c",
                 "cpp_regex/src/scanner.c",
                 "el_regex/src/parser.c",
@@ -35,6 +37,8 @@ setup(
                 "rs_regex/src/scanner.c",
             ],
             depends=[
+                "cmake_regex/src/tokens.h",
+                "cmake_regex/src/tree_sitter/parser.h",
                 "cpp_regex/src/tokens.h",
                 "cpp_regex/src/tree_sitter/parser.h",
                 "el_regex/src/tokens.h",

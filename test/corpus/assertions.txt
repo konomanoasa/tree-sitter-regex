@@ -326,7 +326,8 @@ A named boundary owns its braces and a Unicode class can be repeated (Rust)
             (decimal_digits)))))))
 
 ==================
-Lookahead is unsupported (Rust)
+Lookahead is unsupported
+:language(cmake_regex)
 :language(rs_regex)
 :error
 ==================

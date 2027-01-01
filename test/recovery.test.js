@@ -55,6 +55,10 @@ function ownerOf(result, label, start, end) {
 }
 
 for (const [language, insert, operand, kind] of [
+  ["cmake_regex", "*", "^", "anchor `^`"],
+  ["cmake_regex", "*", "]", "literal_character `]`"],
+  ["cmake_regex", "*", "é", "literal_character `é`"],
+  ["cmake_regex", "*", "\\d", "literal_escape `\\\\d`"],
   ["cpp_regex", "*", "i", "source_character `i`"],
   ["el_regex", "\\)", "é", "literal_character `é`"],
   ["go_regex", "*", "1", "literal_character `1`"],

@@ -12,6 +12,7 @@ func TestParseEmptyInput(t *testing.T) {
 		name     string
 		language *sitter.Language
 	}{
+		{"cmake_regex", sitter.NewLanguage(grammar.LanguageCmakeRegex())},
 		{"cpp_regex", sitter.NewLanguage(grammar.LanguageCppRegex())},
 		{"el_regex", sitter.NewLanguage(grammar.LanguageElRegex())},
 		{"go_regex", sitter.NewLanguage(grammar.LanguageGoRegex())},

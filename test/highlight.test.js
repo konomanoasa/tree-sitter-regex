@@ -242,6 +242,36 @@ test("lua_pattern: repairing a balance delimiter restores both argument captures
 
 const finalCaptureCases = [
   {
+    name: "escapes are literal inside brackets and braces never introduce counts",
+    languages: ["cmake_regex"],
+    source: String.raw`\d\b\1[\d]a{2}`,
+    captures: [
+      [0, 6, "string.escape"],
+      [6, 7, "punctuation.bracket"],
+      [7, 9, "string.regexp"],
+      [9, 10, "punctuation.bracket"],
+      [10, 14, "string.regexp"],
+    ],
+  },
+  {
+    name: "brackets and hyphens change role within a negated class",
+    languages: ["cmake_regex"],
+    source: "^([^]-a-]|.)+$",
+    captures: [
+      [0, 1, "operator"],
+      [1, 3, "punctuation.bracket"],
+      [3, 4, "operator"],
+      [4, 5, "string.regexp"],
+      [5, 6, "operator"],
+      [6, 8, "string.regexp"],
+      [8, 9, "punctuation.bracket"],
+      [9, 10, "operator"],
+      [10, 11, "character.special"],
+      [11, 12, "punctuation.bracket"],
+      [12, 14, "operator"],
+    ],
+  },
+  {
     name: "lookahead operators and modifiers have distinct roles",
     languages: ["cpp_regex"],
     source: "(?=a)(?!b)(?:c)??",

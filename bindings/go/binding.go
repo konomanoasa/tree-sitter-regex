@@ -6,6 +6,10 @@ import "C"
 
 import "unsafe"
 
+func LanguageCmakeRegex() unsafe.Pointer {
+	return unsafe.Pointer(C.tree_sitter_cmake_regex())
+}
+
 func LanguageCppRegex() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_cpp_regex())
 }

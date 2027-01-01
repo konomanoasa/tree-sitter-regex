@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  cmake_regex,
   cpp_regex,
   go_regex,
   js_regex,
@@ -29,6 +30,7 @@ const pcre2Grammar = grammars.find(({ name }) => name === "pcre2");
 const posixEreGrammar = grammars.find(({ name }) => name === "posix_ere");
 
 for (const { name, language, unit, leaf } of [
+  { name: "cmake_regex", language: cmake_regex, unit: "(a)", leaf: "a" },
   { name: "cpp_regex", language: cpp_regex, unit: "(a)", leaf: "a" },
   { name: "go_regex", language: go_regex, unit: "a", leaf: "a" },
   { name: "go_regex", language: go_regex, unit: "a(?i)", leaf: "i" },
@@ -501,6 +503,7 @@ function createEditHistoryGenerator() {
 }
 
 const reproducedSources = {
+  cmake_regex: ["^(a|b)+$", "[^]-a-c-]", "\\d[\\d]", "a**", "[x", "a\\"],
   cpp_regex: [
     "(?=a)(a|b)\\1",
     "[[:digit:][.a.]-z]",
@@ -601,6 +604,33 @@ test("regex: fixed-seed generated histories converge", (context) => {
 });
 
 const editCases = [
+  {
+    name: "a class changes a backslash and its successor into separate literals",
+    languages: ["cmake_regex"],
+    before: "\\d]",
+    after: "[\\d]",
+    byte: 0,
+    deleteBytes: 0,
+    insert: "[",
+  },
+  {
+    name: "escaping a quantifier changes the preceding repetition into a literal",
+    languages: ["cmake_regex"],
+    before: "a+",
+    after: "a\\+",
+    byte: 1,
+    deleteBytes: 0,
+    insert: "\\",
+  },
+  {
+    name: "extending a range turns a trailing hyphen into a second operator",
+    languages: ["cmake_regex"],
+    before: "[a-c-]",
+    after: "[a-c-e]",
+    byte: 5,
+    deleteBytes: 0,
+    insert: "e",
+  },
   {
     name: "removing a range start lets its former endpoint open a named class",
     languages: ["cpp_regex"],
@@ -1080,7 +1110,13 @@ const editCases = [
   },
   {
     name: "an edit on a later line preserves UTF-8 byte columns",
-    languages: ["cpp_regex", "go_regex", "js_regex", "lua_pattern"],
+    languages: [
+      "cmake_regex",
+      "cpp_regex",
+      "go_regex",
+      "js_regex",
+      "lua_pattern",
+    ],
     before: "a\nb",
     after: "a\n😀b",
     byte: 2,
@@ -1089,7 +1125,13 @@ const editCases = [
   },
   {
     name: "a NUL source character does not terminate scanning before an edit",
-    languages: ["cpp_regex", "go_regex", "js_regex", "lua_pattern"],
+    languages: [
+      "cmake_regex",
+      "cpp_regex",
+      "go_regex",
+      "js_regex",
+      "lua_pattern",
+    ],
     before: "\0a",
     after: "\0😀a",
     byte: 1,
@@ -1098,7 +1140,13 @@ const editCases = [
   },
   {
     name: "an interior U+FEFF source character remains a literal during edits",
-    languages: ["cpp_regex", "go_regex", "js_regex", "lua_pattern"],
+    languages: [
+      "cmake_regex",
+      "cpp_regex",
+      "go_regex",
+      "js_regex",
+      "lua_pattern",
+    ],
     before: "a\uFEFF",
     after: "a\uFEFFb",
     byte: 4,
@@ -1108,7 +1156,13 @@ const editCases = [
 
   {
     name: "removing a non-BMP endpoint turns a basic class range into two members",
-    languages: ["cpp_regex", "go_regex", "js_regex", "lua_pattern"],
+    languages: [
+      "cmake_regex",
+      "cpp_regex",
+      "go_regex",
+      "js_regex",
+      "lua_pattern",
+    ],
     before: "[a-😀]",
     after: "[a-]",
     byte: 3,
@@ -1516,6 +1570,7 @@ for (const { name, source, edited, edit, reverse } of pyRegexEditCases) {
   });
 }
 const unicodePayloadClosings = {
+  cmake_regex: ['")"', "operand: capturing_group"],
   cpp_regex: ['")"', "operand: atom"],
   el_regex: ['"\\\\)"', "operand: capturing_group"],
   go_regex: ['")"', "operand: capturing_group"],

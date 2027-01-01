@@ -2,6 +2,7 @@
 
 typedef struct TSLanguage TSLanguage;
 
+const TSLanguage *tree_sitter_cmake_regex(void);
 const TSLanguage *tree_sitter_cpp_regex(void);
 const TSLanguage *tree_sitter_el_regex(void);
 const TSLanguage *tree_sitter_go_regex(void);
@@ -11,6 +12,16 @@ const TSLanguage *tree_sitter_pcre2(void);
 const TSLanguage *tree_sitter_posix_ere(void);
 const TSLanguage *tree_sitter_py_regex(void);
 const TSLanguage *tree_sitter_rs_regex(void);
+
+static PyObject *language_cmake_regex(PyObject *self, PyObject *args) {
+  (void)self;
+  (void)args;
+  return PyCapsule_New(
+    (void *)tree_sitter_cmake_regex(),
+    "tree_sitter.Language",
+    NULL
+  );
+}
 
 static PyObject *language_cpp_regex(PyObject *self, PyObject *args) {
   (void)self;
@@ -103,6 +114,10 @@ static PyObject *language_rs_regex(PyObject *self, PyObject *args) {
 }
 
 static PyMethodDef methods[] = {
+  {"language_cmake_regex",
+    language_cmake_regex,
+    METH_NOARGS,
+    "Return the cmake_regex language capsule."},
   {"language_cpp_regex",
     language_cpp_regex,
     METH_NOARGS,

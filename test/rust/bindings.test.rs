@@ -21,6 +21,16 @@ fn check_language(
 }
 
 #[test]
+fn cmake_regex_parses_empty_input_and_runs_highlights() {
+  check_language(
+    "cmake_regex",
+    grammar::LANGUAGE_CMAKE_REGEX.into(),
+    grammar::NODE_TYPES_CMAKE_REGEX,
+    grammar::HIGHLIGHTS_QUERY_CMAKE_REGEX,
+  );
+}
+
+#[test]
 fn cpp_regex_parses_empty_input_and_runs_highlights() {
   check_language(
     "cpp_regex",

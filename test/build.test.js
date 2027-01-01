@@ -57,6 +57,14 @@ test("npm metadata matches the grammar, lockfile and license", {
 test("grammar registrations match the supported languages", () => {
   assert.deepEqual(configuration.grammars, [
     {
+      name: "cmake_regex",
+      title: "CMake regex",
+      scope: "source.regexp.cmake",
+      path: "cmake_regex",
+      highlights: "cmake_regex/queries/highlights.scm",
+      "external-files": ["cmake_regex/src/tokens.h"],
+    },
+    {
       name: "cpp_regex",
       title: "C++ Modified ECMAScript",
       scope: "source.regexp.cpp",
@@ -193,6 +201,7 @@ test("generation reports changes and missing files without rewriting them", {
   checkGenerated(directory, 0);
 
   const headers = [
+    "cmake_regex/src/tokens.h",
     "cpp_regex/src/tokens.h",
     "el_regex/src/tokens.h",
     "go_regex/src/tokens.h",

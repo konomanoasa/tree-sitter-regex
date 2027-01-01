@@ -23,6 +23,7 @@ npm install @konomanoasa/tree-sitter-regex
 
 | Grammar ID    | Dialect                 |
 | ------------- | ----------------------- |
+| `cmake_regex` | CMake regex             |
 | `cpp_regex`   | C++ Modified ECMAScript |
 | `el_regex`    | Emacs Lisp regexp       |
 | `go_regex`    | Go `regexp` package     |
@@ -43,6 +44,7 @@ npm test
 ## Specifications
 
 - [C++17 working draft N4659](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/n4659.pdf)
+- [CMake 4.5.2 Regex Specification](https://cmake.org/cmake/help/v4.5/manual/cmake-language.7.html#regex-specification)
 - [ECMA-262, 3rd edition, regular expressions](https://ecma-international.org/wp-content/uploads/ECMA-262_3rd_edition_december_1999.pdf#page=141)
 - [ECMA-262, 17th edition](https://262.ecma-international.org/17.0/)
 - [GNU Emacs 31.1 regular expression syntax](https://www.gnu.org/software/emacs/manual/html_node/elisp/Syntax-of-Regexps.html)

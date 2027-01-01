@@ -85,7 +85,9 @@ static MockLexer make_lexer(const char *source, size_t length) {
 
 #include REGEX_SCANNER_SOURCE
 
-#if defined(CPP_REGEX_SCANNER)
+#if defined(CMAKE_REGEX_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_cmake_regex_external_scanner_##suffix
+#elif defined(CPP_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_cpp_regex_external_scanner_##suffix
 #elif defined(EL_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_el_regex_external_scanner_##suffix
@@ -188,7 +190,13 @@ static void test_recovery_supplies_characters_and_escapes(void) {
     TSSymbol token;
     size_t end;
   } cases[] = {
-#if defined(CPP_REGEX_SCANNER)
+#if defined(CMAKE_REGEX_SCANNER)
+    {"\xe9", SOURCE_CHARACTER, 1},
+    {"\\\xe9", LITERAL_ESCAPE, 2},
+    {"\\d", LITERAL_ESCAPE, 2},
+    {"\\", DECLINED, 0},
+    {"-a", DECLINED, 0},
+#elif defined(CPP_REGEX_SCANNER)
     {"\\_a", IDENTITY_ESCAPE, 2},
     {"\\\xe9", IDENTITY_ESCAPE, 2},
     {"(", DECLINED, 0},
@@ -279,7 +287,8 @@ static void test_recovery_supplies_characters_and_escapes(void) {
 }
 #endif
 
-#if defined(EL_REGEX_SCANNER) || \
+#if defined(CMAKE_REGEX_SCANNER) || \
+  defined(EL_REGEX_SCANNER) || \
   defined(GO_REGEX_SCANNER) || \
   defined(LUA_PATTERN_SCANNER) || \
   defined(POSIX_ERE_SCANNER) || \
@@ -313,7 +322,8 @@ static void test_unallocated_payload_declines_without_state(void) {
 }
 #endif
 
-#if defined(CPP_REGEX_SCANNER) || \
+#if defined(CMAKE_REGEX_SCANNER) || \
+  defined(CPP_REGEX_SCANNER) || \
   defined(LUA_PATTERN_SCANNER) || \
   defined(POSIX_ERE_SCANNER) || \
   defined(PY_REGEX_SCANNER)
@@ -332,7 +342,8 @@ static void test_stateless_lifecycle_and_serialization(void) {
 }
 #endif
 
-#if defined(CPP_REGEX_SCANNER) || \
+#if defined(CMAKE_REGEX_SCANNER) || \
+  defined(CPP_REGEX_SCANNER) || \
   defined(EL_REGEX_SCANNER) || \
   defined(GO_REGEX_SCANNER) || \
   defined(JS_REGEX_SCANNER) || \
@@ -366,7 +377,16 @@ static void check_token(
 }
 #endif
 
-#if defined(CPP_REGEX_SCANNER)
+#if defined(CMAKE_REGEX_SCANNER)
+static void test_cmake_token_boundaries(void) {
+  check_token(NULL, "-a", RANGE_OPERATOR, true, 1);
+  check_token(NULL, "-]", RANGE_OPERATOR, false, 0);
+  check_token(NULL, "-", RANGE_OPERATOR, false, 0);
+  check_token_bytes(NULL, "-\0", 2, RANGE_OPERATOR, true, 1);
+  check_token_bytes(NULL, "\\\0a", 3, LITERAL_ESCAPE, true, 2);
+  check_token(NULL, "\\\xe9", SOURCE_CHARACTER, false, 0);
+}
+#elif defined(CPP_REGEX_SCANNER)
 static void test_cpp_identity_escape_boundaries(void) {
   check_token(NULL, "\\_a", IDENTITY_ESCAPE, true, 2);
   check_token(NULL, "\\\r\n+", IDENTITY_ESCAPE, true, 3);
@@ -1480,7 +1500,11 @@ int main(void) {
 #if !defined(PCRE2_SCANNER)
   test_recovery_supplies_characters_and_escapes();
 #endif
-#if defined(CPP_REGEX_SCANNER)
+#if defined(CMAKE_REGEX_SCANNER)
+  test_recovery_supplies_an_actual_nul();
+  test_stateless_lifecycle_and_serialization();
+  test_cmake_token_boundaries();
+#elif defined(CPP_REGEX_SCANNER)
   test_stateless_lifecycle_and_serialization();
   test_cpp_identity_escape_boundaries();
   test_cpp_compound_boundaries();

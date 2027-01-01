@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  cmake_regex,
   cpp_regex,
   el_regex,
   go_regex,
@@ -186,6 +187,7 @@ for (const file of readdirSync(join(root, "test", "corpus")).sort()) {
 }
 
 for (const [name, language] of Object.entries({
+  cmake_regex,
   cpp_regex,
   el_regex,
   go_regex,

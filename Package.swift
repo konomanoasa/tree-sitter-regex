@@ -16,6 +16,7 @@ let package = Package(
       name: "TreeSitterRegex",
       path: ".",
       sources: [
+        "cmake_regex/src/parser.c", "cmake_regex/src/scanner.c",
         "cpp_regex/src/parser.c", "cpp_regex/src/scanner.c",
         "el_regex/src/parser.c", "el_regex/src/scanner.c",
         "go_regex/src/parser.c", "go_regex/src/scanner.c",

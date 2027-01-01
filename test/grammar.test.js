@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cmake_regex,
   cpp_regex,
   el_regex,
   go_regex,
@@ -22,6 +23,31 @@ import {
   pcre2Grammar,
   pyRegexGrammar,
 } from "./support/parser.js";
+
+test("cmake_regex: chained ranges share endpoints and preserve the operator fields", () => {
+  const parser = createParser(cmake_regex);
+  const root = parser.parse("[a-c-e]+").rootNode;
+  assert.equal(root.hasError, false);
+  const [repeated] = root.descendantsOfType("repetition");
+  assert.equal(repeated.childForFieldName("quantifier")?.text, "+");
+  const operand = repeated.childForFieldName("operand");
+  assert.ok(operand);
+  assert.equal(operand.childForFieldName("opening")?.text, "[");
+  assert.equal(operand.childForFieldName("closing")?.text, "]");
+  const range = operand.firstNamedChild;
+  assert.ok(range);
+  assert.equal(range.type, "class_range");
+  assert.deepEqual(
+    range.children.map((node, i) => [range.fieldNameForChild(i), node.text]),
+    [
+      ["start", "a"],
+      ["operator", "-"],
+      ["end", "c"],
+      ["operator", "-"],
+      ["end", "e"],
+    ],
+  );
+});
 
 test("lua_pattern: a repetition suffix belongs only to a single character class", () => {
   const parser = createParser(lua_pattern);

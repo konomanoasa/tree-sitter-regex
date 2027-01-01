@@ -1,6 +1,7 @@
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
+  fn tree_sitter_cmake_regex() -> *const ();
   fn tree_sitter_cpp_regex() -> *const ();
   fn tree_sitter_el_regex() -> *const ();
   fn tree_sitter_go_regex() -> *const ();
@@ -11,6 +12,13 @@ unsafe extern "C" {
   fn tree_sitter_py_regex() -> *const ();
   fn tree_sitter_rs_regex() -> *const ();
 }
+
+pub const LANGUAGE_CMAKE_REGEX: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_cmake_regex) };
+pub const NODE_TYPES_CMAKE_REGEX: &str =
+  include_str!("../../cmake_regex/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_CMAKE_REGEX: &str =
+  include_str!("../../cmake_regex/queries/highlights.scm");
 
 pub const LANGUAGE_CPP_REGEX: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_cpp_regex) };

@@ -12,7 +12,7 @@ PCLIBDIR ?= $(LIBDIR)/pkgconfig
 NODE ?= node
 
 BUILD := bindings/c/build
-GRAMMARS := cpp_regex el_regex go_regex js_regex lua_pattern pcre2 posix_ere py_regex rs_regex
+GRAMMARS := cmake_regex cpp_regex el_regex go_regex js_regex lua_pattern pcre2 posix_ere py_regex rs_regex
 PARSERS := $(GRAMMARS:%=$(BUILD)/%_parser.o)
 SCANNERS := $(GRAMMARS:%=$(BUILD)/%_scanner.o)
 OBJECTS := $(PARSERS) $(SCANNERS)

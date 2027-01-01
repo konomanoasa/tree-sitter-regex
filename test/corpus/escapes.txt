@@ -1,4 +1,44 @@
 ==================
+A class backslash neither escapes a digit nor quotes a closing bracket (CMake)
+:language(cmake_regex)
+:cst
+==================
+[\1\]\.
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     body: alternation
+0:0 - 0:7       concatenation
+0:0 - 0:5         character_class
+0:0 - 0:1           "["
+0:1 - 0:2           class_character `\\`
+0:2 - 0:3           class_character `1`
+0:3 - 0:4           class_character `\\`
+0:4 - 0:5           "]"
+0:5 - 0:7         literal_escape `\\.`
+
+==================
+Escapes outside a class are single literals even after a capture (CMake)
+:language(cmake_regex)
+:cst
+==================
+(a)\1\d\b
+---
+
+0:0 - 0:9   pattern
+0:0 - 0:9     body: alternation
+0:0 - 0:9       concatenation
+0:0 - 0:3         capturing_group
+0:0 - 0:1           "("
+0:1 - 0:2           body: alternation
+0:1 - 0:2             concatenation
+0:1 - 0:2               literal_character `a`
+0:2 - 0:3           ")"
+0:3 - 0:5         literal_escape `\\1`
+0:5 - 0:7         literal_escape `\\d`
+0:7 - 0:9         literal_escape `\\b`
+
+==================
 Common character escapes preserve their syntactic categories
 :language(js_regex)
 :cst

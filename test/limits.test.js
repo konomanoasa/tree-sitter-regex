@@ -98,6 +98,14 @@ for (const grammar of grammars) {
 
 const unfinishedEscapeTimeoutMicros = 100_000;
 
+const cmakeGrammar = grammars.find(({ name }) => name === "cmake_regex");
+
+test("cmake_regex: a long chain of ranges requires a final class bracket", () => {
+  const chain = `[a${"-a".repeat(wideUnitCount)}`;
+  assert.equal(parseSummary(cmakeGrammar, `${chain}]`).successful, true);
+  assert.equal(parseSummary(cmakeGrammar, chain).successful, false);
+});
+
 const longGoSegment = 80_000;
 
 test("go_regex: long class prefixes, quoted metacharacters and ignored CRs reach EOF", () => {

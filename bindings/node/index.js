@@ -15,6 +15,7 @@ function language(name) {
   return result;
 }
 
+export const cmake_regex = language("cmake_regex");
 export const cpp_regex = language("cpp_regex");
 export const el_regex = language("el_regex");
 export const go_regex = language("go_regex");

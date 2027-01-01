@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cmake_regex,
   cpp_regex,
   el_regex,
   go_regex,
@@ -19,6 +20,7 @@ import { createParser, parse } from "./support/parser.js";
 test("decoding failures trigger recovery in atoms, classes and delimited text", () => {
   const parser = new Parser();
   const languages = {
+    cmake_regex,
     cpp_regex,
     el_regex,
     go_regex,
@@ -30,6 +32,7 @@ test("decoding failures trigger recovery in atoms, classes and delimited text", 
     rs_regex,
   };
   const payloads = {
+    cmake_regex: [["\\", ""]],
     cpp_regex: [
       ["[[:a", ":]]"],
       ["\\", ""],
@@ -104,6 +107,7 @@ test("decoding failures trigger recovery in atoms, classes and delimited text", 
 test("pattern characters remain whole across a UTF-16 buffer boundary", () => {
   const parser = new Parser();
   for (const language of [
+    cmake_regex,
     cpp_regex,
     el_regex,
     js_regex,
@@ -146,6 +150,7 @@ function snapshot(node) {
 }
 
 for (const [name, { language, sources }] of Object.entries({
+  cmake_regex: { language: cmake_regex, sources: ["*😀", "(\\😀", "[a-😀"] },
   cpp_regex: { language: cpp_regex, sources: ["(?😀", "(?\\😀", "[[.😀"] },
   el_regex: { language: el_regex, sources: ["\\(😀", "\\(?😀:a\\)"] },
   js_regex: { language: js_regex, sources: ["(?😀", "(?<\\😀x>a)"] },
@@ -302,6 +307,13 @@ test("go_regex: a NUL after a backslash is distinct from a missing escape payloa
 });
 
 for (const { name, language, source, start, owner } of [
+  {
+    name: "cmake_regex",
+    language: cmake_regex,
+    source: "[[é+]]",
+    start: 2,
+    owner: "repetition",
+  },
   {
     name: "cpp_regex",
     language: cpp_regex,

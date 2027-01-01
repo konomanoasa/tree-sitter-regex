@@ -4,6 +4,8 @@
       "target_name": "tree_sitter_regex_binding",
       "sources": [
         "bindings/node/binding.cc",
+        "cmake_regex/src/parser.c",
+        "cmake_regex/src/scanner.c",
         "cpp_regex/src/parser.c",
         "cpp_regex/src/scanner.c",
         "el_regex/src/parser.c",
