@@ -5,6 +5,7 @@ extern "C" const TSLanguage *tree_sitter_cpp_regex();
 extern "C" const TSLanguage *tree_sitter_el_regex();
 extern "C" const TSLanguage *tree_sitter_go_regex();
 extern "C" const TSLanguage *tree_sitter_js_regex();
+extern "C" const TSLanguage *tree_sitter_lua_pattern();
 extern "C" const TSLanguage *tree_sitter_pcre2();
 extern "C" const TSLanguage *tree_sitter_posix_ere();
 extern "C" const TSLanguage *tree_sitter_py_regex();
@@ -27,6 +28,7 @@ constexpr Grammar grammars[] = {
   {"el_regex", tree_sitter_el_regex},
   {"go_regex", tree_sitter_go_regex},
   {"js_regex", tree_sitter_js_regex},
+  {"lua_pattern", tree_sitter_lua_pattern},
   {"pcre2", tree_sitter_pcre2},
   {"posix_ere", tree_sitter_posix_ere},
   {"py_regex", tree_sitter_py_regex},

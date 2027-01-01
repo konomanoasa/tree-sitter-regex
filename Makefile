@@ -1,6 +1,6 @@
 NAME := tree-sitter-regex
 VERSION := 0.21.0
-DESCRIPTION := Tree-sitter grammars for regex.
+DESCRIPTION := Tree-sitter grammars for regex and Lua patterns.
 HOMEPAGE_URL := https://github.com/konomanoasa/tree-sitter-regex
 
 PREFIX ?= /usr/local
@@ -12,7 +12,7 @@ PCLIBDIR ?= $(LIBDIR)/pkgconfig
 NODE ?= node
 
 BUILD := bindings/c/build
-GRAMMARS := cpp_regex el_regex go_regex js_regex pcre2 posix_ere py_regex rs_regex
+GRAMMARS := cpp_regex el_regex go_regex js_regex lua_pattern pcre2 posix_ere py_regex rs_regex
 PARSERS := $(GRAMMARS:%=$(BUILD)/%_parser.o)
 SCANNERS := $(GRAMMARS:%=$(BUILD)/%_scanner.o)
 OBJECTS := $(PARSERS) $(SCANNERS)

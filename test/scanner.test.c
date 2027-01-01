@@ -93,6 +93,8 @@ static MockLexer make_lexer(const char *source, size_t length) {
 #define REGEX_SCANNER(suffix) tree_sitter_go_regex_external_scanner_##suffix
 #elif defined(JS_REGEX_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_js_regex_external_scanner_##suffix
+#elif defined(LUA_PATTERN_SCANNER)
+#define REGEX_SCANNER(suffix) tree_sitter_lua_pattern_external_scanner_##suffix
 #elif defined(PCRE2_SCANNER)
 #define REGEX_SCANNER(suffix) tree_sitter_pcre2_external_scanner_##suffix
 #elif defined(POSIX_ERE_SCANNER)
@@ -220,6 +222,12 @@ static void test_recovery_supplies_characters_and_escapes(void) {
     {"(", DECLINED, 0},
     {"[a", DECLINED, 0},
     {"\\d", DECLINED, 0},
+#elif defined(LUA_PATTERN_SCANNER)
+    {"\xe9", SOURCE_CHARACTER, 1},
+    {"%\xe9", ESCAPED_CHARACTER, 2},
+    {"%b()", DECLINED, 0},
+    {"%a", DECLINED, 0},
+    {"%", DECLINED, 0},
 #elif defined(POSIX_ERE_SCANNER)
     {"\xe9", SOURCE_CHARACTER, 1},
     {"(", DECLINED, 0},
@@ -273,6 +281,7 @@ static void test_recovery_supplies_characters_and_escapes(void) {
 
 #if defined(EL_REGEX_SCANNER) || \
   defined(GO_REGEX_SCANNER) || \
+  defined(LUA_PATTERN_SCANNER) || \
   defined(POSIX_ERE_SCANNER) || \
   defined(PY_REGEX_SCANNER) || \
   defined(RS_REGEX_SCANNER)
@@ -305,6 +314,7 @@ static void test_unallocated_payload_declines_without_state(void) {
 #endif
 
 #if defined(CPP_REGEX_SCANNER) || \
+  defined(LUA_PATTERN_SCANNER) || \
   defined(POSIX_ERE_SCANNER) || \
   defined(PY_REGEX_SCANNER)
 static void test_stateless_lifecycle_and_serialization(void) {
@@ -325,7 +335,8 @@ static void test_stateless_lifecycle_and_serialization(void) {
 #if defined(CPP_REGEX_SCANNER) || \
   defined(EL_REGEX_SCANNER) || \
   defined(GO_REGEX_SCANNER) || \
-  defined(JS_REGEX_SCANNER)
+  defined(JS_REGEX_SCANNER) || \
+  defined(LUA_PATTERN_SCANNER)
 static void check_token_bytes(
   void *scanner,
   const char *source,
@@ -652,6 +663,18 @@ static void test_identifier_text_lookahead_stops_at_the_name_boundary(void) {
     assert(!REGEX_SCANNER(scan)(&scanner, &mock.lexer, valid));
     assert(mock.offset == cases[i].end);
   }
+}
+
+#elif defined(LUA_PATTERN_SCANNER)
+static void test_lua_token_boundaries(void) {
+  check_token(NULL, "$", END_ANCHOR, true, 1);
+  check_token_bytes(NULL, "$\0", 2, END_ANCHOR, false, 0);
+  check_token(NULL, "-a", RANGE_OPERATOR, true, 1);
+  check_token_bytes(NULL, "-\0", 2, RANGE_OPERATOR, true, 1);
+  check_token(NULL, "-]", RANGE_OPERATOR, false, 0);
+  check_token(NULL, "-", RANGE_OPERATOR, false, 0);
+  check_token_bytes(NULL, "%\0a", 3, ESCAPED_CHARACTER, true, 2);
+  check_token_bytes(NULL, "%\0a", 3, SOURCE_CHARACTER, false, 0);
 }
 
 #elif defined(PCRE2_SCANNER)
@@ -1479,6 +1502,10 @@ int main(void) {
   test_go_flag_setting_ends_before_the_body();
   test_go_python_mark_may_contain_ignored_returns();
   test_go_count_lookahead_and_quote_state();
+#elif defined(LUA_PATTERN_SCANNER)
+  test_recovery_supplies_an_actual_nul();
+  test_stateless_lifecycle_and_serialization();
+  test_lua_token_boundaries();
 #elif defined(PCRE2_SCANNER)
   test_unallocated_payload_declines_without_state();
   test_pcre2_recovery_in_a_header_preserves_state();

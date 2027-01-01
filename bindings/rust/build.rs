@@ -12,6 +12,7 @@ fn main() {
     ("el_regex/src", "tree-sitter-el-regex"),
     ("go_regex/src", "tree-sitter-go-regex"),
     ("js_regex/src", "tree-sitter-js-regex"),
+    ("lua_pattern/src", "tree-sitter-lua-pattern"),
     ("pcre2/src", "tree-sitter-pcre2"),
     ("posix_ere/src", "tree-sitter-posix-ere"),
     ("py_regex/src", "tree-sitter-py-regex"),

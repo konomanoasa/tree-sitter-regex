@@ -61,6 +61,16 @@ fn js_regex_parses_empty_input_and_runs_highlights() {
 }
 
 #[test]
+fn lua_pattern_parses_empty_input_and_runs_highlights() {
+  check_language(
+    "lua_pattern",
+    grammar::LANGUAGE_LUA_PATTERN.into(),
+    grammar::NODE_TYPES_LUA_PATTERN,
+    grammar::HIGHLIGHTS_QUERY_LUA_PATTERN,
+  );
+}
+
+#[test]
 fn pcre2_parses_empty_input_and_runs_highlights() {
   check_language(
     "pcre2",

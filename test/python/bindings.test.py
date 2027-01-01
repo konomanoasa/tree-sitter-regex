@@ -29,6 +29,11 @@ class BindingsTest(unittest.TestCase):
                 grammar.language_js_regex,
                 grammar.HIGHLIGHTS_QUERY_JS_REGEX,
             ),
+            (
+                "lua_pattern",
+                grammar.language_lua_pattern,
+                grammar.HIGHLIGHTS_QUERY_LUA_PATTERN,
+            ),
             ("pcre2", grammar.language_pcre2, grammar.HIGHLIGHTS_QUERY_PCRE2),
             (
                 "posix_ere",

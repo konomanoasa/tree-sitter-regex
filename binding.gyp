@@ -12,6 +12,8 @@
         "go_regex/src/scanner.c",
         "js_regex/src/parser.c",
         "js_regex/src/scanner.c",
+        "lua_pattern/src/parser.c",
+        "lua_pattern/src/scanner.c",
         "pcre2/src/parser.c",
         "pcre2/src/scanner.c",
         "posix_ere/src/parser.c",

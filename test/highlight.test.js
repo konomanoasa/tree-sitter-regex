@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { go_regex } from "@konomanoasa/tree-sitter-regex";
+import { go_regex, lua_pattern } from "@konomanoasa/tree-sitter-regex";
 import Parser from "tree-sitter";
 import {
   createTreeSitter,
@@ -211,6 +211,31 @@ test("go_regex: standalone CRs have no capture while CRs inside escapes retain t
       [17, 18, "punctuation.delimiter"],
       [18, 19, "string.regexp"],
       [19, 20, "punctuation.bracket"],
+    ],
+  );
+});
+
+test("lua_pattern: repairing a balance delimiter restores both argument captures", () => {
+  const parser = createParser(lua_pattern);
+  const query = new Parser.Query(lua_pattern, lua_pattern.HIGHLIGHTS_QUERY);
+  const broken = parser.parse("%b(");
+  assert.ok(broken.rootNode.hasError);
+  broken.edit({
+    startIndex: 3,
+    oldEndIndex: 3,
+    newEndIndex: 4,
+    startPosition: { row: 0, column: 3 },
+    oldEndPosition: { row: 0, column: 3 },
+    newEndPosition: { row: 0, column: 4 },
+  });
+  const repaired = parser.parse("%b()", broken).rootNode;
+  assert.equal(repaired.hasError, false);
+  assert.deepEqual(
+    query.captures(repaired).map(({ name, node }) => [node.text, name]),
+    [
+      ["%b", "punctuation.special"],
+      ["(", "string.regexp"],
+      [")", "string.regexp"],
     ],
   );
 });
@@ -1098,6 +1123,62 @@ const finalCaptureCases = [
     ],
   },
   {
+    name: "anchors surround a repeated class",
+    languages: ["lua_pattern"],
+    source: "^%a+$",
+    captures: [
+      [0, 1, "operator"],
+      [1, 3, "character.special"],
+      [3, 5, "operator"],
+    ],
+  },
+  {
+    name: "a negated set keeps an initial bracket and an escaped f as members",
+    languages: ["lua_pattern"],
+    source: ".[^]%f]$x",
+    captures: [
+      [0, 1, "character.special"],
+      [1, 2, "punctuation.bracket"],
+      [2, 3, "operator"],
+      [3, 4, "string.regexp"],
+      [4, 6, "string.escape"],
+      [6, 7, "punctuation.bracket"],
+      [7, 9, "string.regexp"],
+    ],
+  },
+  {
+    name: "hyphens distinguish repetition, set members, ranges and escapes",
+    languages: ["lua_pattern"],
+    source: "a-[-][a-z]%-",
+    captures: [
+      [0, 1, "string.regexp"],
+      [1, 2, "operator"],
+      [2, 3, "punctuation.bracket"],
+      [3, 4, "string.regexp"],
+      [4, 6, "punctuation.bracket"],
+      [6, 7, "string.regexp"],
+      [7, 8, "operator"],
+      [8, 9, "string.regexp"],
+      [9, 10, "punctuation.bracket"],
+      [10, 12, "string.escape"],
+    ],
+  },
+  {
+    name: "balance arguments, position captures, frontiers and references have distinct owners",
+    languages: ["lua_pattern"],
+    source: "%b()()%f[%a]%1",
+    captures: [
+      [0, 2, "punctuation.special"],
+      [2, 4, "string.regexp"],
+      [4, 6, "punctuation.bracket"],
+      [6, 8, "operator"],
+      [8, 9, "punctuation.bracket"],
+      [9, 11, "character.special"],
+      [11, 12, "punctuation.bracket"],
+      [12, 14, "string.special.symbol"],
+    ],
+  },
+  {
     name: "HTML-sensitive Unicode literals retain source bytes and captures",
     languages: grammars.map(({ name }) => name),
     source: `é😀<&>"'`,
@@ -1932,7 +2013,11 @@ for (const { language, source, start, expected } of [
 
 for (const grammar of grammars) {
   test(`${grammar.name}: incomplete patterns retain their source without error colors`, () => {
-    for (const source of ["(", "[a", "a\\", "(?<"]) {
+    const sources =
+      grammar.name === "lua_pattern"
+        ? ["(", "[a", "a%", "%b(", "%f"]
+        : ["(", "[a", "a\\", "(?<"];
+    for (const source of sources) {
       highlight(grammar.scope, source, false);
     }
   });

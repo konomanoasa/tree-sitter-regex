@@ -1947,3 +1947,34 @@ C++ rejects quantifiers on lookahead
 ==================
 (?=a)+
 ---
+
+==================
+Only a single class takes one repetition suffix
+:language(lua_pattern)
+:cst
+==================
+.-a**(a)+
+---
+
+0:0 - 0:9   pattern
+0:0 - 0:2     pattern_item
+0:0 - 0:1       operand: character_class
+0:0 - 0:1         wildcard `.`
+0:1 - 0:2       "-"
+0:2 - 0:4     pattern_item
+0:2 - 0:3       operand: character_class
+0:2 - 0:3         literal_character `a`
+0:3 - 0:4       "*"
+0:4 - 0:5     pattern_item
+0:4 - 0:5       operand: character_class
+0:4 - 0:5         literal_character `*`
+0:5 - 0:8     capture
+0:5 - 0:6       "("
+0:6 - 0:7       body: pattern
+0:6 - 0:7         pattern_item
+0:6 - 0:7           operand: character_class
+0:6 - 0:7             literal_character `a`
+0:7 - 0:8       ")"
+0:8 - 0:9     pattern_item
+0:8 - 0:9       operand: character_class
+0:8 - 0:9         literal_character `+`

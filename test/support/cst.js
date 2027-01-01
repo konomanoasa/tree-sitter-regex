@@ -47,6 +47,7 @@ const rootNodes = {
   el_regex: "pattern",
   go_regex: "pattern",
   js_regex: "pattern",
+  lua_pattern: "pattern",
   pcre2: "pattern",
   posix_ere: "extended_reg_exp",
   py_regex: "pattern",
@@ -71,6 +72,7 @@ export function selectNodes(result, labels, owner = (path) => path.at(-1)) {
     assert.ok(match, line);
     const column = match[0].length;
     rootColumn ??= column;
+    // The CLI indents two columns per level and reserves one for • on error trees.
     const depth = Math.floor((column - rootColumn) / 2);
     assert.ok(depth >= 0 && depth <= stack.length, line);
     stack.length = depth;

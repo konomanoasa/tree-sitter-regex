@@ -95,6 +95,14 @@ test("grammar registrations match the supported languages", () => {
       ],
     },
     {
+      name: "lua_pattern",
+      title: "Lua pattern",
+      scope: "source.regexp.lua",
+      path: "lua_pattern",
+      highlights: "lua_pattern/queries/highlights.scm",
+      "external-files": ["lua_pattern/src/tokens.h"],
+    },
+    {
       name: "pcre2",
       title: "PCRE2",
       scope: "source.regexp.pcre2",
@@ -190,6 +198,7 @@ test("generation reports changes and missing files without rewriting them", {
     "el_regex/src/tokens.h",
     "go_regex/src/tokens.h",
     "js_regex/src/tokens.h",
+    "lua_pattern/src/tokens.h",
     "pcre2/src/tokens.h",
     "posix_ere/src/tokens.h",
     "py_regex/src/tokens.h",

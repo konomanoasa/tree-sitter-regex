@@ -5,6 +5,7 @@ from .binding import (
     language_el_regex,
     language_go_regex,
     language_js_regex,
+    language_lua_pattern,
     language_pcre2,
     language_posix_ere,
     language_py_regex,
@@ -24,6 +25,9 @@ HIGHLIGHTS_QUERY_GO_REGEX: str = _queries.joinpath(
 HIGHLIGHTS_QUERY_JS_REGEX: str = _queries.joinpath(
     "js_regex/highlights.scm"
 ).read_text("utf-8")
+HIGHLIGHTS_QUERY_LUA_PATTERN: str = _queries.joinpath(
+    "lua_pattern/highlights.scm"
+).read_text("utf-8")
 HIGHLIGHTS_QUERY_PCRE2: str = _queries.joinpath(
     "pcre2/highlights.scm"
 ).read_text("utf-8")
@@ -42,6 +46,7 @@ __all__ = [
     "HIGHLIGHTS_QUERY_EL_REGEX",
     "HIGHLIGHTS_QUERY_GO_REGEX",
     "HIGHLIGHTS_QUERY_JS_REGEX",
+    "HIGHLIGHTS_QUERY_LUA_PATTERN",
     "HIGHLIGHTS_QUERY_PCRE2",
     "HIGHLIGHTS_QUERY_POSIX_ERE",
     "HIGHLIGHTS_QUERY_PY_REGEX",
@@ -50,6 +55,7 @@ __all__ = [
     "language_el_regex",
     "language_go_regex",
     "language_js_regex",
+    "language_lua_pattern",
     "language_pcre2",
     "language_posix_ere",
     "language_py_regex",

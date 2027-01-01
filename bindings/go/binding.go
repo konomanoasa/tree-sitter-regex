@@ -22,6 +22,10 @@ func LanguageJsRegex() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_js_regex())
 }
 
+func LanguageLuaPattern() unsafe.Pointer {
+	return unsafe.Pointer(C.tree_sitter_lua_pattern())
+}
+
 func LanguagePcre2() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_pcre2())
 }

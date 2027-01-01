@@ -24,6 +24,11 @@ final class TreeSitterRegexTests: XCTestCase {
       Language(language: tree_sitter_js_regex()), grammar: "js_regex")
   }
 
+  func testLuaPatternParsesEmptyInputAndRunsHighlights() throws {
+    try checkLanguage(
+      Language(language: tree_sitter_lua_pattern()), grammar: "lua_pattern")
+  }
+
   func testPcre2ParsesEmptyInputAndRunsHighlights() throws {
     try checkLanguage(Language(language: tree_sitter_pcre2()), grammar: "pcre2")
   }

@@ -13,7 +13,7 @@ import {
 } from "./support/parser.js";
 
 const largeLiteralCharacters = 80_000;
-const wideAlternativeCount = 16_000;
+const wideUnitCount = 16_000;
 const spacedAtomCount = 40_000;
 const incompleteCollatingSymbolCount = 80_000;
 const nestedGroupDepth = 2_000;
@@ -58,11 +58,15 @@ for (const grammar of grammars) {
   const prefix = grammar.name === "el_regex" ? "\\" : "";
   const opening = `${prefix}(`;
   const closing = `${prefix})`;
-  const wideAlternatives = `a${prefix}|`.repeat(wideAlternativeCount);
+  const [wideName, wideUnit] =
+    grammar.name === "lua_pattern"
+      ? ["many frontier patterns", "%f[ab]"]
+      : ["wide alternatives", `a${prefix}|`];
+  const wide = wideUnit.repeat(wideUnitCount);
   test(`${grammar.name}: large expressions and nested groups parse through EOF`, () => {
     for (const [name, source] of [
       ["long literal", "x".repeat(largeLiteralCharacters)],
-      ["wide alternatives", `${wideAlternatives}a`],
+      [wideName, `${wide}a`],
       [
         "deep groups",
         `${opening.repeat(nestedGroupDepth)}a${closing.repeat(nestedGroupDepth)}`,
@@ -74,7 +78,10 @@ for (const grammar of grammars) {
   });
 
   test(`${grammar.name}: long unterminated constructs parse through EOF with native recovery`, () => {
-    const sources = [`${opening}${"x".repeat(largeLiteralCharacters)}`];
+    const literal = "x".repeat(largeLiteralCharacters);
+    const sources = [`${opening}${literal}`];
+    if (grammar.name === "lua_pattern")
+      sources.push(`%f[${literal}`, `${literal}%b(`);
     if (grammar.name === "posix_ere" || grammar.name === "cpp_regex")
       sources.push("[[.".repeat(incompleteCollatingSymbolCount));
     for (const source of sources) {
@@ -84,7 +91,7 @@ for (const grammar of grammars) {
 
   test(`${grammar.name}: a parser timeout cannot pass as complete recovery`, () => {
     assert.throws(() =>
-      parseSummary(grammar, wideAlternatives, immediateParserTimeoutMicros),
+      parseSummary(grammar, wide, immediateParserTimeoutMicros),
     );
   });
 }

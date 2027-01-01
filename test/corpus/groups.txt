@@ -1738,3 +1738,77 @@ C++ rejects named capture syntax
 ==================
 (?<x>a)
 ---
+
+==================
+Balanced parentheses are arguments before a position capture
+:language(lua_pattern)
+:cst
+==================
+%b()()
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:4     pattern_item
+0:0 - 0:4       balanced_match
+0:0 - 0:2         "%b"
+0:2 - 0:3         opening: balance_character `(`
+0:3 - 0:4         closing: balance_character `)`
+0:4 - 0:6     position_capture
+0:4 - 0:5       "("
+0:5 - 0:6       ")"
+
+==================
+Equal balance delimiters remain separate arguments
+:language(lua_pattern)
+==================
+%bxx
+---
+
+(pattern
+  (pattern_item
+    (balanced_match
+      opening: (balance_character)
+      closing: (balance_character))))
+
+==================
+Nested captures keep interior anchor characters literal
+:language(lua_pattern)
+==================
+((^$))
+---
+
+(pattern
+  (capture
+    body: (pattern
+      (capture
+        body: (pattern
+          (pattern_item
+            operand: (character_class
+              (literal_character)))
+          (pattern_item
+            operand: (character_class
+              (literal_character))))))))
+
+==================
+A balanced match requires both arguments
+:language(lua_pattern)
+:error
+==================
+%b(
+---
+
+==================
+An opening capture requires a closer
+:language(lua_pattern)
+:error
+==================
+(x
+---
+
+==================
+A closing capture requires an opener
+:language(lua_pattern)
+:error
+==================
+x)
+---

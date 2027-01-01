@@ -898,3 +898,31 @@ a||b
 0:3 - 0:4           operand: atom
 0:3 - 0:4             pattern_character
 0:3 - 0:4               source_character `b`
+
+==================
+An empty Lua pattern has no items
+:language(lua_pattern)
+==================
+
+---
+
+(pattern)
+
+==================
+A vertical bar is a literal between two characters
+:language(lua_pattern)
+:cst
+==================
+a|b
+---
+
+0:0 - 0:3   pattern
+0:0 - 0:1     pattern_item
+0:0 - 0:1       operand: character_class
+0:0 - 0:1         literal_character `a`
+0:1 - 0:2     pattern_item
+0:1 - 0:2       operand: character_class
+0:1 - 0:2         literal_character `|`
+0:2 - 0:3     pattern_item
+0:2 - 0:3       operand: character_class
+0:2 - 0:3         literal_character `b`

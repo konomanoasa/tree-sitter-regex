@@ -5,6 +5,7 @@ import {
   el_regex,
   go_regex,
   js_regex,
+  lua_pattern,
   pcre2,
   posix_ere,
   py_regex,
@@ -22,6 +23,7 @@ test("decoding failures trigger recovery in atoms, classes and delimited text", 
     el_regex,
     go_regex,
     js_regex,
+    lua_pattern,
     pcre2,
     posix_ere,
     py_regex,
@@ -38,6 +40,12 @@ test("decoding failures trigger recovery in atoms, classes and delimited text", 
       ["\\", ""],
     ],
     go_regex: [["\\p{A", "}"]],
+    lua_pattern: [
+      ["%", ""],
+      ["%b", "x"],
+      ["%bx", ""],
+      ["%f[", "]"],
+    ],
     pcre2: [
       ["[[:a", ":]]"],
       ["(?#a", ")"],
@@ -93,12 +101,13 @@ test("decoding failures trigger recovery in atoms, classes and delimited text", 
   }
 });
 
-test("regular expression atoms remain whole across a UTF-16 buffer boundary", () => {
+test("pattern characters remain whole across a UTF-16 buffer boundary", () => {
   const parser = new Parser();
   for (const language of [
     cpp_regex,
     el_regex,
     js_regex,
+    lua_pattern,
     pcre2,
     posix_ere,
     py_regex,
@@ -140,6 +149,7 @@ for (const [name, { language, sources }] of Object.entries({
   cpp_regex: { language: cpp_regex, sources: ["(?😀", "(?\\😀", "[[.😀"] },
   el_regex: { language: el_regex, sources: ["\\(😀", "\\(?😀:a\\)"] },
   js_regex: { language: js_regex, sources: ["(?😀", "(?<\\😀x>a)"] },
+  lua_pattern: { language: lua_pattern, sources: ["%b😀", "%f[😀"] },
   pcre2: { language: pcre2, sources: ["\\p𝒜", "(?(?#c)\\E𝒜(?=a)a|b)"] },
   posix_ere: { language: posix_ere, sources: ["[[:😀(", "[[:a:😀]]"] },
   py_regex: {
@@ -162,6 +172,41 @@ for (const [name, { language, sources }] of Object.entries({
     }
   });
 }
+
+test("lua_pattern: escapes, balance arguments and repeated characters keep their source boundaries", () => {
+  const parser = createParser(lua_pattern);
+  for (const parts of [
+    ["😀", "+", "%😀", "-", "%b", "😀", "é"],
+    ["\0", "?", "%\0", "%b", "\0", "\0", "[", "\0", "]"],
+    ["\r", "\n", "%\r", "\n", "%b", "\r", "\n"],
+  ]) {
+    const source = parts.join("");
+    for (const bufferSize of [2, 3, source.length + 1]) {
+      checkLeaves(parser.parse(source, null, { bufferSize }).rootNode, parts);
+    }
+  }
+});
+
+test("lua_pattern: a leading BOM is skipped only at source offset zero and the range end anchors the pattern", () => {
+  const parser = createParser(lua_pattern);
+  const root = parser.parse("\uFEFF^x$").rootNode;
+  checkLeaves(root, ["^", "x", "$"]);
+  assert.equal(root.startIndex, 1);
+  assert.equal(root.firstChild?.type, "start_anchor");
+  const body = parser.parse("'\uFEFF^x$'", undefined, {
+    includedRanges: [
+      {
+        startIndex: 1,
+        endIndex: 5,
+        startPosition: { row: 0, column: 1 },
+        endPosition: { row: 0, column: 5 },
+      },
+    ],
+  }).rootNode;
+  checkLeaves(body, ["\uFEFF", "^", "x", "$"]);
+  assert.equal(body.descendantsOfType("start_anchor").length, 0);
+  assert.equal(body.lastChild?.type, "end_anchor");
+});
 
 test("a UTF-16 buffer boundary preserves the whole capture name", () => {
   const parser = new Parser();

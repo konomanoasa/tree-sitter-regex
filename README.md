@@ -8,7 +8,7 @@
 [![Swift Package Index](https://img.shields.io/github/v/tag/konomanoasa/tree-sitter-regex?sort=semver&label=swift%20package%20index&color=ea7233)](https://swiftpackageindex.com/konomanoasa/tree-sitter-regex)
 
 [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for
-regular expressions.
+regular expressions and Lua patterns.
 
 These grammars were written from scratch.
 
@@ -20,16 +20,17 @@ npm install @konomanoasa/tree-sitter-regex
 
 ## Grammars
 
-| Grammar ID  | Dialect                 |
-| ----------- | ----------------------- |
-| `cpp_regex` | C++ Modified ECMAScript |
-| `el_regex`  | Emacs Lisp regexp       |
-| `go_regex`  | Go `regexp` package     |
-| `js_regex`  | JavaScript `RegExp`     |
-| `pcre2`     | PCRE2                   |
-| `posix_ere` | POSIX ERE               |
-| `py_regex`  | Python `re` module      |
-| `rs_regex`  | Rust `regex` crate      |
+| Grammar ID    | Dialect                 |
+| ------------- | ----------------------- |
+| `cpp_regex`   | C++ Modified ECMAScript |
+| `el_regex`    | Emacs Lisp regexp       |
+| `go_regex`    | Go `regexp` package     |
+| `js_regex`    | JavaScript `RegExp`     |
+| `lua_pattern` | Lua pattern             |
+| `pcre2`       | PCRE2                   |
+| `posix_ere`   | POSIX ERE               |
+| `py_regex`    | Python `re` module      |
+| `rs_regex`    | Rust `regex` crate      |
 
 ## Development
 
@@ -46,6 +47,7 @@ npm test
 - [GNU Emacs 31.1 regular expression syntax](https://www.gnu.org/software/emacs/manual/html_node/elisp/Syntax-of-Regexps.html)
 - [Go 1.27.5 regular expression syntax](https://pkg.go.dev/regexp/syntax@go1.27.5)
 - [Go 1.27 string literals](https://go.dev/ref/spec#String_literals)
+- [Lua 5.5.1 patterns](https://www.lua.org/manual/5.5/manual.html#6.5.1)
 - [PCRE2 10.50 manual](https://www.pcre.org/current/doc/html/)
 - [POSIX.1-2024](https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/mindex.html)
 - [Python 3.15.3 regular expression syntax](https://docs.python.org/3.15/library/re.html#regular-expression-syntax)

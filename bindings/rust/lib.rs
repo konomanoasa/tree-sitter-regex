@@ -5,6 +5,7 @@ unsafe extern "C" {
   fn tree_sitter_el_regex() -> *const ();
   fn tree_sitter_go_regex() -> *const ();
   fn tree_sitter_js_regex() -> *const ();
+  fn tree_sitter_lua_pattern() -> *const ();
   fn tree_sitter_pcre2() -> *const ();
   fn tree_sitter_posix_ere() -> *const ();
   fn tree_sitter_py_regex() -> *const ();
@@ -38,6 +39,13 @@ pub const NODE_TYPES_JS_REGEX: &str =
   include_str!("../../js_regex/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_JS_REGEX: &str =
   include_str!("../../js_regex/queries/highlights.scm");
+
+pub const LANGUAGE_LUA_PATTERN: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_lua_pattern) };
+pub const NODE_TYPES_LUA_PATTERN: &str =
+  include_str!("../../lua_pattern/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_LUA_PATTERN: &str =
+  include_str!("../../lua_pattern/queries/highlights.scm");
 
 pub const LANGUAGE_PCRE2: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_pcre2) };

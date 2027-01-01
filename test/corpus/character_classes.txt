@@ -2855,3 +2855,85 @@ C++ a range end keeps the opening bracket before a colon or equals sign literal
 0:10 - 0:11                   class_atom_no_dash
 0:10 - 0:11                     source_character `=`
 0:11 - 0:12               "]"
+
+==================
+A leading closing bracket can begin a range before a literal hyphen
+:language(lua_pattern)
+:cst
+==================
+[]-x-]
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     pattern_item
+0:0 - 0:6       operand: character_class
+0:0 - 0:6         character_set
+0:0 - 0:1           "["
+0:1 - 0:4           set_range
+0:1 - 0:2             start: set_character `]`
+0:2 - 0:3             "-"
+0:3 - 0:4             end: set_character `x`
+0:4 - 0:5           set_character `-`
+0:5 - 0:6           "]"
+
+==================
+A negated set keeps its first closing bracket and a descending range
+:language(lua_pattern)
+:cst
+==================
+[^]z-a]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     pattern_item
+0:0 - 0:7       operand: character_class
+0:0 - 0:7         character_set
+0:0 - 0:1           "["
+0:1 - 0:2           "^"
+0:2 - 0:3           set_character `]`
+0:3 - 0:6           set_range
+0:3 - 0:4             start: set_character `z`
+0:4 - 0:5             "-"
+0:5 - 0:6             end: set_character `a`
+0:6 - 0:7           "]"
+
+==================
+Set escapes do not introduce balanced matches frontiers or references
+:language(lua_pattern)
+==================
+[%b%f%1]
+---
+
+(pattern
+  (pattern_item
+    operand: (character_class
+      (character_set
+        (literal_escape)
+        (literal_escape)
+        (literal_escape)))))
+
+==================
+A predefined class cannot start a range and a right escape stays whole
+:language(lua_pattern)
+==================
+[%a-za-%%]
+---
+
+(pattern
+  (pattern_item
+    operand: (character_class
+      (character_set
+        (predefined_class)
+        (set_character)
+        (set_character)
+        (set_range
+          start: (set_character)
+          end: (literal_escape))))))
+
+==================
+An initial closing bracket alone does not terminate a set
+:language(lua_pattern)
+:error
+==================
+[]
+---

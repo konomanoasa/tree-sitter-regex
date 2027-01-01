@@ -16,6 +16,7 @@ func TestParseEmptyInput(t *testing.T) {
 		{"el_regex", sitter.NewLanguage(grammar.LanguageElRegex())},
 		{"go_regex", sitter.NewLanguage(grammar.LanguageGoRegex())},
 		{"js_regex", sitter.NewLanguage(grammar.LanguageJsRegex())},
+		{"lua_pattern", sitter.NewLanguage(grammar.LanguageLuaPattern())},
 		{"pcre2", sitter.NewLanguage(grammar.LanguagePcre2())},
 		{"posix_ere", sitter.NewLanguage(grammar.LanguagePosixEre())},
 		{"py_regex", sitter.NewLanguage(grammar.LanguagePyRegex())},

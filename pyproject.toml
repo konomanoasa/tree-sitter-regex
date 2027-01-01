@@ -1,7 +1,7 @@
 [project]
 name = "konomanoasa-tree-sitter-regex"
 version = "0.21.0"
-description = "Tree-sitter grammars for regex."
+description = "Tree-sitter grammars for regex and Lua patterns."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-UNICODE"]
@@ -32,6 +32,7 @@ packages = [
     "tree_sitter_regex.queries.el_regex",
     "tree_sitter_regex.queries.go_regex",
     "tree_sitter_regex.queries.js_regex",
+    "tree_sitter_regex.queries.lua_pattern",
     "tree_sitter_regex.queries.pcre2",
     "tree_sitter_regex.queries.posix_ere",
     "tree_sitter_regex.queries.py_regex",
@@ -44,6 +45,7 @@ tree_sitter_regex = "bindings/python"
 "tree_sitter_regex.queries.el_regex" = "el_regex/queries"
 "tree_sitter_regex.queries.go_regex" = "go_regex/queries"
 "tree_sitter_regex.queries.js_regex" = "js_regex/queries"
+"tree_sitter_regex.queries.lua_pattern" = "lua_pattern/queries"
 "tree_sitter_regex.queries.pcre2" = "pcre2/queries"
 "tree_sitter_regex.queries.posix_ere" = "posix_ere/queries"
 "tree_sitter_regex.queries.py_regex" = "py_regex/queries"
@@ -55,6 +57,7 @@ tree_sitter_regex = ["*.pyi", "py.typed"]
 "tree_sitter_regex.queries.el_regex" = ["*.scm"]
 "tree_sitter_regex.queries.go_regex" = ["*.scm"]
 "tree_sitter_regex.queries.js_regex" = ["*.scm"]
+"tree_sitter_regex.queries.lua_pattern" = ["*.scm"]
 "tree_sitter_regex.queries.pcre2" = ["*.scm"]
 "tree_sitter_regex.queries.posix_ere" = ["*.scm"]
 "tree_sitter_regex.queries.py_regex" = ["*.scm"]
@@ -106,6 +109,10 @@ cache-keys = [
     { file = "js_regex/src/*.c" },
     { file = "js_regex/src/*.h" },
     { file = "js_regex/src/tree_sitter/*.h" },
+    { file = "lua_pattern/queries/*.scm" },
+    { file = "lua_pattern/src/*.c" },
+    { file = "lua_pattern/src/*.h" },
+    { file = "lua_pattern/src/tree_sitter/*.h" },
     { file = "pcre2/queries/*.scm" },
     { file = "pcre2/src/*.c" },
     { file = "pcre2/src/*.h" },

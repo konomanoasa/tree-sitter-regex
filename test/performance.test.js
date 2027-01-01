@@ -31,6 +31,13 @@ const workloads = [
     structure: ["]", ""],
   },
   {
+    languages: ["lua_pattern"],
+    unit: "[ab]+",
+    focus: "(%a+)",
+    local: ["a", "d"],
+    structure: [")", ""],
+  },
+  {
     languages: ["pcre2"],
     unit: "[ab]+",
     focus: "(?i:[cd]*)",

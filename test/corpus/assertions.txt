@@ -659,3 +659,53 @@ C++ rejects lookbehind
 ==================
 (?<=a)b
 ---
+
+==================
+Only outer anchors enclose a repeated predefined class
+:language(lua_pattern)
+:cst
+==================
+^%a+$
+---
+
+0:0 - 0:5   pattern
+0:0 - 0:1     start_anchor `^`
+0:1 - 0:4     pattern_item
+0:1 - 0:3       operand: character_class
+0:1 - 0:3         predefined_class `%a`
+0:3 - 0:4       "+"
+0:4 - 0:5     end_anchor `$`
+
+==================
+A frontier owns the same negated set as a consuming class
+:language(lua_pattern)
+:cst
+==================
+%f[^%a]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     pattern_item
+0:0 - 0:7       frontier_pattern
+0:0 - 0:2         "%f"
+0:2 - 0:7         set: character_set
+0:2 - 0:3           "["
+0:3 - 0:4           "^"
+0:4 - 0:6           predefined_class `%a`
+0:6 - 0:7           "]"
+
+==================
+A frontier requires a bracketed set
+:language(lua_pattern)
+:error
+==================
+%f.
+---
+
+==================
+A frontier cannot end inside a set
+:language(lua_pattern)
+:error
+==================
+%f[
+---

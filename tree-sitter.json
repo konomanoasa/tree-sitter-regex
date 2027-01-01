@@ -45,6 +45,16 @@
       ]
     },
     {
+      "name": "lua_pattern",
+      "title": "Lua pattern",
+      "scope": "source.regexp.lua",
+      "path": "lua_pattern",
+      "highlights": "lua_pattern/queries/highlights.scm",
+      "external-files": [
+        "lua_pattern/src/tokens.h"
+      ]
+    },
+    {
       "name": "pcre2",
       "title": "PCRE2",
       "scope": "source.regexp.pcre2",
@@ -93,7 +103,7 @@
   ],
   "metadata": {
     "version": "0.21.0",
-    "description": "Tree-sitter grammars for regex.",
+    "description": "Tree-sitter grammars for regex and Lua patterns.",
     "license": "MIT",
     "links": {
       "repository": "https://github.com/konomanoasa/tree-sitter-regex"

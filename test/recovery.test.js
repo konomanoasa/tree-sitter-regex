@@ -99,6 +99,7 @@ for (const [language, insert, operand, kind] of [
 }
 
 for (const { name: language } of grammars) {
+  if (language === "lua_pattern") continue;
   const backslash = language === "el_regex" ? "\\" : "";
   const bar = `${backslash}|`;
   const [branch, outer] = branchKind(language);
@@ -133,6 +134,60 @@ for (const { name: language } of grammars) {
     });
   }
 }
+
+for (const [prefix, remove, kind, owner] of [
+  ["a(x", ")", "pattern_item", "body: pattern"],
+  ["a[x", "]", "set_character", "character_set"],
+  ["a%f[x", "]", "set_character", "set: character_set"],
+  ["a%f", "[x]", "pattern_item", "pattern"],
+]) {
+  test(`lua_pattern: removing ${remove} after ${prefix} preserves the first item and repairs exactly`, () => {
+    checkEdit(
+      "lua_pattern",
+      { prefix, remove, suffix: "bc" },
+      (result, message) => {
+        assert.equal(ownerOf(result, "pattern_item", 0, 1), "pattern", message);
+        for (const [index, letter] of ["b", "c"].entries()) {
+          const start = prefix.length + index;
+          const label =
+            kind === "pattern_item" ? kind : `set_character \`${letter}\``;
+          const path = ownerOf(result, label, start, start + 1);
+          assert.equal(path?.split("/").at(-1), owner, message);
+        }
+      },
+    );
+  });
+}
+
+test("lua_pattern: an incomplete balance pair preserves the opening argument", () => {
+  checkEdit(
+    "lua_pattern",
+    { prefix: "a%b(", remove: ")" },
+    (result, message) => {
+      assert.equal(ownerOf(result, "pattern_item", 0, 1), "pattern", message);
+      assert.equal(
+        ownerOf(result, "opening: balance_character `(`", 3, 4),
+        "pattern/pattern_item/balanced_match",
+        message,
+      );
+    },
+  );
+});
+
+test("lua_pattern: deleting a balance delimiter consumes the next character as its replacement", () => {
+  checkEdit(
+    "lua_pattern",
+    { prefix: "a%b(", remove: ")", suffix: "bc", recovery: false },
+    (result, message) => {
+      assert.equal(
+        ownerOf(result, "closing: balance_character `b`", 4, 5),
+        "pattern/pattern_item/balanced_match",
+        message,
+      );
+      assert.equal(ownerOf(result, "pattern_item", 5, 6), "pattern", message);
+    },
+  );
+});
 
 test("rs_regex: two missing flag group closers leave the first branch outside ERROR", () => {
   const edit = { prefix: "a|(?x:(?i:x", remove: "))", suffix: "|b|c" };

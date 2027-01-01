@@ -2030,3 +2030,33 @@ C++ requires four digits for a Unicode escape
 ==================
 \u123
 ---
+
+==================
+A percent sign requires a following character
+:language(lua_pattern)
+:error
+==================
+%
+---
+
+==================
+Lua preserves unknown escapes and both zero classes
+:language(lua_pattern)
+:cst
+==================
+%q%z%Z%%
+---
+
+0:0 - 0:8   pattern
+0:0 - 0:2     pattern_item
+0:0 - 0:2       operand: character_class
+0:0 - 0:2         literal_escape `%q`
+0:2 - 0:4     pattern_item
+0:2 - 0:4       operand: character_class
+0:2 - 0:4         predefined_class `%z`
+0:4 - 0:6     pattern_item
+0:4 - 0:6       operand: character_class
+0:4 - 0:6         predefined_class `%Z`
+0:6 - 0:8     pattern_item
+0:6 - 0:8       operand: character_class
+0:6 - 0:8         literal_escape `%%`

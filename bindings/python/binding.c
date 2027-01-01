@@ -6,6 +6,7 @@ const TSLanguage *tree_sitter_cpp_regex(void);
 const TSLanguage *tree_sitter_el_regex(void);
 const TSLanguage *tree_sitter_go_regex(void);
 const TSLanguage *tree_sitter_js_regex(void);
+const TSLanguage *tree_sitter_lua_pattern(void);
 const TSLanguage *tree_sitter_pcre2(void);
 const TSLanguage *tree_sitter_posix_ere(void);
 const TSLanguage *tree_sitter_py_regex(void);
@@ -46,6 +47,16 @@ static PyObject *language_js_regex(PyObject *self, PyObject *args) {
   (void)args;
   return PyCapsule_New(
     (void *)tree_sitter_js_regex(),
+    "tree_sitter.Language",
+    NULL
+  );
+}
+
+static PyObject *language_lua_pattern(PyObject *self, PyObject *args) {
+  (void)self;
+  (void)args;
+  return PyCapsule_New(
+    (void *)tree_sitter_lua_pattern(),
     "tree_sitter.Language",
     NULL
   );
@@ -108,6 +119,10 @@ static PyMethodDef methods[] = {
     language_js_regex,
     METH_NOARGS,
     "Return the js_regex language capsule."},
+  {"language_lua_pattern",
+    language_lua_pattern,
+    METH_NOARGS,
+    "Return the lua_pattern language capsule."},
   {"language_pcre2",
     language_pcre2,
     METH_NOARGS,

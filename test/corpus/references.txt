@@ -1838,3 +1838,47 @@ C++ numeric references keep all digits and zero escapes end before a digit
 0:10 - 0:11           operand: atom
 0:10 - 0:11             pattern_character
 0:10 - 0:11               source_character `1`
+
+==================
+A Lua reference takes exactly one digit after the percent sign
+:language(lua_pattern)
+:cst
+==================
+(a)%12
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:3     capture
+0:0 - 0:1       "("
+0:1 - 0:2       body: pattern
+0:1 - 0:2         pattern_item
+0:1 - 0:2           operand: character_class
+0:1 - 0:2             literal_character `a`
+0:2 - 0:3       ")"
+0:3 - 0:5     pattern_item
+0:3 - 0:5       backreference
+0:3 - 0:4         "%"
+0:4 - 0:5         group: capture_index `1`
+0:5 - 0:6     pattern_item
+0:5 - 0:6       operand: character_class
+0:5 - 0:6         literal_character `2`
+
+==================
+A Lua reference does not require resolution
+:language(lua_pattern)
+==================
+%9
+---
+
+(pattern
+  (pattern_item
+    (backreference
+      group: (capture_index))))
+
+==================
+Zero cannot designate a capture in a Lua pattern
+:language(lua_pattern)
+:error
+==================
+%0
+---

@@ -20,6 +20,7 @@ let package = Package(
         "el_regex/src/parser.c", "el_regex/src/scanner.c",
         "go_regex/src/parser.c", "go_regex/src/scanner.c",
         "js_regex/src/parser.c", "js_regex/src/scanner.c",
+        "lua_pattern/src/parser.c", "lua_pattern/src/scanner.c",
         "pcre2/src/parser.c", "pcre2/src/scanner.c",
         "posix_ere/src/parser.c", "posix_ere/src/scanner.c",
         "py_regex/src/parser.c", "py_regex/src/scanner.c",

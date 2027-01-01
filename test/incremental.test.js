@@ -6,6 +6,7 @@ import {
   cpp_regex,
   go_regex,
   js_regex,
+  lua_pattern,
   pcre2,
   posix_ere,
   py_regex,
@@ -32,6 +33,7 @@ for (const { name, language, unit, leaf } of [
   { name: "go_regex", language: go_regex, unit: "a", leaf: "a" },
   { name: "go_regex", language: go_regex, unit: "a(?i)", leaf: "i" },
   { name: "js_regex", language: js_regex, unit: "(a)", leaf: "a" },
+  { name: "lua_pattern", language: lua_pattern, unit: "(a)", leaf: "a" },
   { name: "pcre2", language: pcre2, unit: "a", leaf: "a" },
   { name: "pcre2", language: pcre2, unit: "(a)", leaf: "a" },
   { name: "pcre2", language: pcre2, unit: "a{2}", leaf: "2" },
@@ -522,6 +524,7 @@ const reproducedSources = {
     "[a-",
     "a**",
   ],
+  lua_pattern: ["^%f[%a](%a+)%1$", "%b()()[a-z]-", "%f[", "%b("],
   pcre2: [
     String.raw`(?xx)(?<x>a)\k<x>[a b]`,
     String.raw`(?|(a)|(b))\11`,
@@ -573,7 +576,9 @@ test("regex: fixed-seed generated histories converge", (context) => {
     if (grammar.name === "posix_ere") sources.push("(a|b)+?");
     let checked = 0;
     let compared = 0;
-    for (const history of generateHistories(sources, fuzzInsertions)) {
+    const insertions =
+      grammar.name === "lua_pattern" ? `${fuzzInsertions}%` : fuzzInsertions;
+    for (const history of generateHistories(sources, insertions)) {
       const label = `${grammar.name}: ${history.context}`;
       const fresh = parse(grammar, history.source);
       const incremental = parse(grammar, history.initial, history.edits);
@@ -1020,8 +1025,62 @@ const editCases = [
     insert: "",
   },
   {
+    name: "inserting text before the opening anchor turns it into a literal",
+    languages: ["lua_pattern"],
+    before: "^a$",
+    after: "x^a$",
+    byte: 0,
+    deleteBytes: 0,
+    insert: "x",
+  },
+  {
+    name: "appending text after the closing anchor turns it into a literal",
+    languages: ["lua_pattern"],
+    before: "^a$",
+    after: "^a$x",
+    byte: 3,
+    deleteBytes: 0,
+    insert: "x",
+  },
+  {
+    name: "removing the balance prefix produces a position capture",
+    languages: ["lua_pattern"],
+    before: "%b()",
+    after: "()",
+    byte: 0,
+    deleteBytes: 2,
+    insert: "",
+  },
+  {
+    name: "replacing a balance delimiter with a multibyte character preserves the next item",
+    languages: ["lua_pattern"],
+    before: "%b()x",
+    after: "%b(😀x",
+    byte: 3,
+    deleteBytes: 1,
+    insert: "😀",
+  },
+  {
+    name: "inserting a hyphen in a frontier set creates a range",
+    languages: ["lua_pattern"],
+    before: "%f[az]x",
+    after: "%f[a-z]x",
+    byte: 4,
+    deleteBytes: 0,
+    insert: "-",
+  },
+  {
+    name: "an escape before a repetition turns it into a literal",
+    languages: ["lua_pattern"],
+    before: "a-",
+    after: "a%-",
+    byte: 1,
+    deleteBytes: 0,
+    insert: "%",
+  },
+  {
     name: "an edit on a later line preserves UTF-8 byte columns",
-    languages: ["cpp_regex", "go_regex", "js_regex"],
+    languages: ["cpp_regex", "go_regex", "js_regex", "lua_pattern"],
     before: "a\nb",
     after: "a\n😀b",
     byte: 2,
@@ -1030,7 +1089,7 @@ const editCases = [
   },
   {
     name: "a NUL source character does not terminate scanning before an edit",
-    languages: ["cpp_regex", "go_regex", "js_regex"],
+    languages: ["cpp_regex", "go_regex", "js_regex", "lua_pattern"],
     before: "\0a",
     after: "\0😀a",
     byte: 1,
@@ -1039,7 +1098,7 @@ const editCases = [
   },
   {
     name: "an interior U+FEFF source character remains a literal during edits",
-    languages: ["cpp_regex", "go_regex", "js_regex"],
+    languages: ["cpp_regex", "go_regex", "js_regex", "lua_pattern"],
     before: "a\uFEFF",
     after: "a\uFEFFb",
     byte: 4,
@@ -1049,7 +1108,7 @@ const editCases = [
 
   {
     name: "removing a non-BMP endpoint turns a basic class range into two members",
-    languages: ["cpp_regex", "go_regex", "js_regex"],
+    languages: ["cpp_regex", "go_regex", "js_regex", "lua_pattern"],
     before: "[a-😀]",
     after: "[a-]",
     byte: 3,
@@ -1461,6 +1520,7 @@ const unicodePayloadClosings = {
   el_regex: ['"\\\\)"', "operand: capturing_group"],
   go_regex: ['")"', "operand: capturing_group"],
   js_regex: ['")"', "operand: extended_atom"],
+  lua_pattern: ['")"', "capture"],
   pcre2: ['")"', "operand: capturing_group"],
   py_regex: ['")"', "operand: capturing_group"],
   rs_regex: ['")"', "operand: capturing_group"],
@@ -1471,7 +1531,10 @@ for (const grammar of grammars) {
   test(`${grammar.name}: every byte inside a Unicode payload can be deleted and repaired through an edit history`, () => {
     const operatorPrefix = grammar.name === "el_regex" ? "\\" : "";
     const prefix = `${operatorPrefix}(`;
-    const suffix = `${operatorPrefix})+${operatorPrefix}|z`;
+    const suffix =
+      grammar.name === "lua_pattern"
+        ? ")%d"
+        : `${operatorPrefix})+${operatorPrefix}|z`;
     const payload = "é😀";
     const source = `${prefix}${payload}${suffix}`;
     const changed = `${prefix}x${suffix}`;

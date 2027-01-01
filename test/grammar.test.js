@@ -4,6 +4,7 @@ import {
   cpp_regex,
   el_regex,
   go_regex,
+  lua_pattern,
   pcre2,
   py_regex,
   rs_regex,
@@ -21,6 +22,49 @@ import {
   pcre2Grammar,
   pyRegexGrammar,
 } from "./support/parser.js";
+
+test("lua_pattern: a repetition suffix belongs only to a single character class", () => {
+  const parser = createParser(lua_pattern);
+  for (const suffix of ["*", "+", "-", "?"]) {
+    for (const operand of ["a", ".", "%s", "%+", "[^%d]"]) {
+      const root = parser.parse(operand + suffix + suffix).rootNode;
+      assert.equal(root.hasError, false, root.text);
+      const [repeated, literal] = root.namedChildren;
+      assert.equal(repeated.childForFieldName("operand")?.text, operand);
+      assert.equal(repeated.childForFieldName("quantifier")?.text, suffix);
+      assert.equal(
+        literal.childForFieldName("operand")?.firstChild?.type,
+        "literal_character",
+      );
+      assert.equal(literal.text, suffix);
+    }
+    for (const item of ["(a)", "()", "%1", "%b()", "%f[%a]"]) {
+      const root = parser.parse(item + suffix).rootNode;
+      assert.equal(root.hasError, false, root.text);
+      assert.deepEqual(
+        root.namedChildren.map((child) => child.text),
+        [item, suffix],
+      );
+      assert.equal(
+        root.lastChild?.childForFieldName("operand")?.firstChild?.type,
+        "literal_character",
+      );
+    }
+  }
+});
+
+test("lua_pattern: lowercase classes and their complements keep the same role inside sets", () => {
+  const parser = createParser(lua_pattern);
+  for (const letter of "acdglpsuwxzACDGLPSUWXZ") {
+    const atom = `%${letter}`;
+    const root = parser.parse(`${atom}[${atom}]`).rootNode;
+    assert.equal(root.hasError, false, root.text);
+    assert.deepEqual(
+      root.descendantsOfType("predefined_class").map((node) => node.text),
+      [atom, atom],
+    );
+  }
+});
 
 test("extended syntax keeps the line marker separate from a continuous comment body", () => {
   const parser = new Parser();
