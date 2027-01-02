@@ -1462,6 +1462,24 @@ Malformed empty character class uses standard recovery
 ---
 
 ==================
+Negation alone cannot name a bracketed class
+:language(go_regex)
+:language(pcre2)
+:error
+==================
+[[:^:]]
+---
+
+==================
+Whitespace alone cannot name a bracketed class
+:language(go_regex)
+:language(pcre2)
+:error
+==================
+[[: :]]
+---
+
+==================
 Malformed character class name starting with a digit uses standard recovery
 :language(posix_ere)
 :error
@@ -2975,6 +2993,26 @@ A predefined class cannot start a range and a right escape stays whole
         (set_range
           start: (set_character)
           end: (literal_escape))))))
+
+==================
+A hyphen after the negation is a member and the next caret can begin a range
+:language(lua_pattern)
+==================
+[^-x][^^-a]
+---
+
+(pattern
+  (pattern_item
+    operand: (character_class
+      (character_set
+        (set_character)
+        (set_character))))
+  (pattern_item
+    operand: (character_class
+      (character_set
+        (set_range
+          start: (set_character)
+          end: (set_character))))))
 
 ==================
 An initial closing bracket alone does not terminate a set

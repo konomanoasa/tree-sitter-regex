@@ -18,7 +18,12 @@ bool tree_sitter_lua_pattern_external_scanner_scan(
   TSLexer *lexer,
   const bool *valid
 ) {
+  static const bool recovery[TOKEN_COUNT] = {
+    [SOURCE_CHARACTER] = true,
+    [ESCAPED_CHARACTER] = true,
+  };
   (void)payload;
+  if (valid[ERROR_SENTINEL]) valid = recovery;
   if (valid[END_ANCHOR] && lexer->lookahead == '$') {
     lexer->advance(lexer, false);
     if (!lexer->eof(lexer)) return false;

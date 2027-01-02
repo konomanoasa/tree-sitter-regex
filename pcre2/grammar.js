@@ -537,12 +537,18 @@ export default grammar({
         ),
       ),
     _escape_space: ($) => alias(/[ \t]+/, $.escape_whitespace),
-    property_name: () => /[A-Za-z0-9_ \t\n\v\f\r&-]+/,
-    _property_value: ($) =>
-      seq(
-        choice(":", "="),
-        optional(field("value", alias($.property_name, $.property_value))),
-      ),
+    property_name: () => {
+      const ignored = /[ \t\n\v\f\r_-]*/;
+      return token(
+        seq(
+          ignored,
+          choice(
+            repeat1(seq(/[A-Za-z0-9]/, ignored)),
+            seq(/[Ll]/, ignored, "&", ignored),
+          ),
+        ),
+      );
+    },
     unicode_property: ($) =>
       seq(
         alias($._property_prefix, $.property_escape),
@@ -556,9 +562,12 @@ export default grammar({
                 "^",
               ),
             ),
-            choice(
-              seq(field("name", $.property_name), repeat($._property_value)),
-              repeat1($._property_value),
+            field("name", $.property_name),
+            optional(
+              seq(
+                choice(":", "="),
+                field("value", alias($.property_name, $.property_value)),
+              ),
             ),
             field("closing", "}"),
           ),

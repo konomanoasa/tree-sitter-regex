@@ -1471,6 +1471,29 @@ Property names remain distinct from the introducer and negation (Go)
 0:42 - 0:43           "}"
 
 ==================
+Loose and unknown Unicode class names keep their entire spelling (Go)
+:language(go_regex)
+:cst
+==================
+\p{^ Old_Ital-ic }\P{名}
+---
+
+0:0  - 0:25   pattern
+0:0  - 0:25     body: alternation
+0:0  - 0:25       concatenation
+0:0  - 0:18         unicode_class
+0:0  - 0:2            "\\p"
+0:2  - 0:3            "{"
+0:3  - 0:4            "^"
+0:4  - 0:17           name: property_name ` Old_Ital-ic `
+0:17 - 0:18           "}"
+0:18 - 0:25         unicode_class
+0:18 - 0:20           "\\P"
+0:20 - 0:21           "{"
+0:21 - 0:24           name: property_name `名`
+0:24 - 0:25           "}"
+
+==================
 A single nonzero octal digit requires recovery (Go)
 :language(go_regex)
 :error
@@ -1536,19 +1559,48 @@ An unterminated property requires recovery (Go)
 ---
 
 ==================
-An empty property name requires recovery (Go)
+A braced Unicode property requires a name
 :language(go_regex)
+:language(pcre2)
 :error
 ==================
 \p{}
 ---
 
 ==================
-Negation without a property name requires recovery (Go)
+Negation alone cannot name a Unicode property
 :language(go_regex)
+:language(pcre2)
 :error
 ==================
 \P{^}
+---
+
+==================
+Whitespace alone cannot name a Unicode property
+:language(go_regex)
+:language(pcre2)
+:error
+==================
+\p{ }
+---
+
+==================
+Ignored characters after negation do not supply a property name in a class
+:language(go_regex)
+:language(pcre2)
+:error
+==================
+[\p{^_- }]
+---
+
+==================
+A colon alone cannot name a Unicode property
+:language(go_regex)
+:language(pcre2)
+:error
+==================
+\p{:}
 ---
 
 ==================
@@ -1966,6 +2018,59 @@ PCRE2 control numeric and assertion escapes remain distinct
       (character_class_escape)
       (character_class_escape)
       (anchor_escape))))
+
+==================
+PCRE2 keeps unknown property names and values and the L& alias
+:language(pcre2)
+==================
+\p{NoSuchName}\P{ -Fake_1: Some-Value }\p{L&}
+---
+
+(pattern
+  body: (alternation
+    (concatenation
+      (unicode_property
+        (property_escape)
+        name: (property_name))
+      (unicode_property
+        (property_escape)
+        name: (property_name)
+        value: (property_value))
+      (unicode_property
+        (property_escape)
+        name: (property_name)))))
+
+==================
+PCRE2 requires a name before a property separator
+:language(pcre2)
+:error
+==================
+\p{=Latin}
+---
+
+==================
+PCRE2 requires a value after a property separator
+:language(pcre2)
+:error
+==================
+\p{sc=}
+---
+
+==================
+PCRE2 ignored characters cannot supply a property value
+:language(pcre2)
+:error
+==================
+[\P{sc: _-}]
+---
+
+==================
+PCRE2 accepts at most one property separator
+:language(pcre2)
+:error
+==================
+\p{Script:Latin=Greek}
+---
 
 ==================
 PCRE2 property names and values are separated by the source operator

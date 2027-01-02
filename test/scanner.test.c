@@ -236,6 +236,8 @@ static void test_recovery_supplies_characters_and_escapes(void) {
     {"%b()", DECLINED, 0},
     {"%a", DECLINED, 0},
     {"%", DECLINED, 0},
+    {"$", DECLINED, 0},
+    {"-a", DECLINED, 0},
 #elif defined(POSIX_ERE_SCANNER)
     {"\xe9", SOURCE_CHARACTER, 1},
     {"(", DECLINED, 0},

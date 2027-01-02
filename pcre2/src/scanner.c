@@ -758,7 +758,7 @@ static bool scan_class_name(TSLexer *lexer, const bool *valid) {
     int32_t c = take_scalar(lexer);
     if (c < 0 || (c == ':' && lexer->lookahead == ']'))
       return found && emit(lexer, valid, CLASS_NAME);
-    found = true;
+    if (!is_ascii_space(c)) found = true;
   }
   return false;
 }

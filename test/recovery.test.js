@@ -163,6 +163,35 @@ for (const [prefix, remove, kind, owner] of [
   });
 }
 
+for (const operand of ["1", "-", "]", "^", "é"]) {
+  test(`lua_pattern: a stray ) leaves ${operand} and the items around it at the top level`, () => {
+    const start = 3;
+    const end = start + Buffer.byteLength(operand);
+    checkEdit(
+      "lua_pattern",
+      { prefix: "a+", insert: ")", suffix: `${operand}bc` },
+      (result, message) => {
+        assert.equal(
+          ownerOf(result, `literal_character \`${operand}\``, start, end),
+          "pattern/pattern_item/operand: character_class",
+          message,
+        );
+        for (const [from, to] of [
+          [0, 2],
+          [start, end],
+          [end, end + 1],
+          [end + 1, end + 2],
+        ])
+          assert.equal(
+            ownerOf(result, "pattern_item", from, to),
+            "pattern",
+            message,
+          );
+      },
+    );
+  });
+}
+
 test("lua_pattern: an incomplete balance pair preserves the opening argument", () => {
   checkEdit(
     "lua_pattern",
@@ -319,6 +348,12 @@ for (const { language, lead = "", partial, remove, marker, construct } of [
     partial: "\\p{Script=",
     remove: "Greek}",
     marker: "property_escape `\\\\p`",
+  },
+  {
+    language: "pcre2",
+    partial: "\\p{Script=G",
+    remove: "reek}",
+    marker: "property_escape `\\\\p`",
     construct: "unicode_property",
   },
   {
@@ -343,6 +378,18 @@ for (const { language, lead = "", partial, remove, marker, construct } of [
         if (grouped && language === "js_regex") assert.ok(first, message);
         else assert.equal(first, outer, message);
         assert.ok(ownerOf(result, marker, offset, offset + 2), message);
+        if (language === "pcre2") {
+          const name = "property_name `Script`";
+          const parts = selectNodes(result, [name, `name: ${name}`, '"="']);
+          assert.deepEqual(
+            parts.map(([, range]) => range),
+            [
+              `0:${offset + 3}-0:${offset + 9}`,
+              `0:${offset + 9}-0:${offset + 10}`,
+            ],
+            message,
+          );
+        }
         if (!grouped && construct) {
           const end = Buffer.byteLength(edit.prefix);
           assert.ok(ownerOf(result, construct, offset, end), message);

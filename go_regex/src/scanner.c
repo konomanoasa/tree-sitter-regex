@@ -99,14 +99,15 @@ static bool has_ascii_closer(Scanner *scanner, TSLexer *lexer) {
 }
 
 static bool scan_property_name(TSLexer *lexer, const bool *valid) {
-  bool found = false;
+  bool has_name = false;
   while (!lexer->eof(lexer) && lexer->lookahead != '}') {
-    if (take_scalar(lexer) < 0) break;
+    int32_t c = take_scalar(lexer);
+    if (c < 0) break;
+    if (is_ascii_letter(c) || is_ascii_digit(c) || c >= 0x80) has_name = true;
     lexer->mark_end(lexer);
-    found = true;
     skip_cr(lexer);
   }
-  return found && emit(lexer, valid, PROPERTY_NAME);
+  return has_name && emit(lexer, valid, PROPERTY_NAME);
 }
 
 static bool scan_escape(TSLexer *lexer, const bool *valid, bool *quoted) {

@@ -173,16 +173,6 @@
     }
   },
   {
-    "type": "literal_character",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "literal_escape",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "pattern",
     "named": true,
     "root": true,
@@ -297,11 +287,6 @@
     }
   },
   {
-    "type": "set_character",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "set_range",
     "named": true,
     "fields": {
@@ -406,7 +391,19 @@
     "named": true
   },
   {
+    "type": "literal_character",
+    "named": true
+  },
+  {
+    "type": "literal_escape",
+    "named": true
+  },
+  {
     "type": "predefined_class",
+    "named": true
+  },
+  {
+    "type": "set_character",
     "named": true
   },
   {
