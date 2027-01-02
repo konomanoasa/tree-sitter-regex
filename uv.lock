@@ -307,7 +307,7 @@ wheels = [
 
 [[package]]
 name = "konomanoasa-tree-sitter-regex"
-version = "0.22.1"
+version = "0.23.0"
 source = { editable = "." }
 
 [package.dev-dependencies]

@@ -1,6 +1,6 @@
 {
   "name": "@konomanoasa/tree-sitter-regex",
-  "version": "0.22.1",
+  "version": "0.23.0",
   "description": "Tree-sitter grammars for regex and Lua patterns.",
   "license": "MIT",
   "repository": "git+https://github.com/konomanoasa/tree-sitter-regex.git",
