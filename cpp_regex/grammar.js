@@ -29,7 +29,7 @@ export default grammar({
   conflicts: ($) => [[$.nonempty_class_ranges_no_dash]],
   externals: ($) => [
     $.identity_escape,
-    $._supplementary_character,
+    $._source_character,
     $._set_opening,
     $._collating_opening,
     $._class_name,
@@ -72,8 +72,7 @@ export default grammar({
       choice(
         alias($._ordinary_character, $.source_character),
         alias("-", $.source_character),
-        alias("\0", $.source_character),
-        alias($._supplementary_character, $.source_character),
+        alias($._source_character, $.source_character),
       ),
     _ordinary_character: () =>
       token(
@@ -183,8 +182,7 @@ export default grammar({
         alias($._ordinary_character, $.source_character),
         alias(/[$()*+.?^{}|]/, $.source_character),
         alias("[", $.source_character),
-        alias("\0", $.source_character),
-        alias($._supplementary_character, $.source_character),
+        alias($._source_character, $.source_character),
         $.class_escape,
       ),
     class_escape: ($) =>

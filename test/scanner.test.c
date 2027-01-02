@@ -290,6 +290,7 @@ static void test_recovery_supplies_characters_and_escapes(void) {
 #endif
 
 #if defined(CMAKE_REGEX_SCANNER) || \
+  defined(CPP_REGEX_SCANNER) || \
   defined(EL_REGEX_SCANNER) || \
   defined(GO_REGEX_SCANNER) || \
   defined(LUA_PATTERN_SCANNER) || \
@@ -1507,6 +1508,7 @@ int main(void) {
   test_stateless_lifecycle_and_serialization();
   test_cmake_token_boundaries();
 #elif defined(CPP_REGEX_SCANNER)
+  test_recovery_supplies_an_actual_nul();
   test_stateless_lifecycle_and_serialization();
   test_cpp_identity_escape_boundaries();
   test_cpp_compound_boundaries();

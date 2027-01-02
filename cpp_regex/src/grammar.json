@@ -308,17 +308,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "STRING",
-            "value": "\u0000"
-          },
-          "named": true,
-          "value": "source_character"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
             "type": "SYMBOL",
-            "name": "_supplementary_character"
+            "name": "_source_character"
           },
           "named": true,
           "value": "source_character"
@@ -962,17 +953,8 @@
         {
           "type": "ALIAS",
           "content": {
-            "type": "STRING",
-            "value": "\u0000"
-          },
-          "named": true,
-          "value": "source_character"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
             "type": "SYMBOL",
-            "name": "_supplementary_character"
+            "name": "_source_character"
           },
           "named": true,
           "value": "source_character"
@@ -1165,7 +1147,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_supplementary_character"
+      "name": "_source_character"
     },
     {
       "type": "SYMBOL",

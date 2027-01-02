@@ -319,6 +319,15 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "literal_character"
+          },
+          "named": true,
+          "value": "class_character"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "_source_character"
           },
           "named": true,
@@ -328,7 +337,7 @@
     },
     "class_character": {
       "type": "PATTERN",
-      "value": "[\\x01-\\x7f&&[^\\x5d]]"
+      "value": "[$()*+.?\\x5b\\\\^|]"
     },
     "class_range": {
       "type": "SEQ",

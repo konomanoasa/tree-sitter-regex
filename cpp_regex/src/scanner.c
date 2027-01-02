@@ -59,19 +59,21 @@ bool tree_sitter_cpp_regex_external_scanner_scan(
 ) {
   static const bool recovery[TOKEN_COUNT] = {
     [IDENTITY_ESCAPE] = true,
-    [SUPPLEMENTARY_CHARACTER] = true,
+    [SOURCE_CHARACTER] = true,
   };
   (void)payload;
   if (valid[ERROR_SENTINEL]) valid = recovery;
   int32_t c = lexer->lookahead;
   if (valid[IDENTITY_ESCAPE] && c == '\\') return scan_identity(lexer);
   if (
-    valid[SUPPLEMENTARY_CHARACTER] &&
-    (c > 0xffff || (c >= 0xd800 && c <= 0xdbff))
+    valid[SOURCE_CHARACTER] &&
+    (c > 0xffff ||
+      (c >= 0xd800 && c <= 0xdbff) ||
+      (c == 0 && !lexer->eof(lexer)))
   ) {
     if (take_scalar(lexer) < 0) return false;
     lexer->mark_end(lexer);
-    lexer->result_symbol = SUPPLEMENTARY_CHARACTER;
+    lexer->result_symbol = SOURCE_CHARACTER;
     return true;
   }
   if (c == '[' && (valid[SET_OPENING] || valid[COLLATING_OPENING])) {

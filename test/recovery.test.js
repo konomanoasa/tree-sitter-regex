@@ -279,6 +279,39 @@ for (const [name, prefix, remove] of [
   });
 }
 
+test("cmake_regex: an undecodable byte preserves the class and its following literal", () => {
+  const grammar = grammars.find(({ name }) => name === "cmake_regex");
+  assert.ok(grammar);
+  const source = "[aébc]d";
+  const original = parse(grammar, source);
+  assert.equal(original.status, 0);
+  const cut = { byte: 3, deleteBytes: 1, insert: "" };
+  const repair = { byte: 2, deleteBytes: 1, insert: "é" };
+  const split = Buffer.from("[a\xc3bc]d", "latin1");
+  assert.deepEqual(applyEdits(source, [cut]), split);
+  const expected = [
+    ["character_class", "0:0-0:6", "concatenation"],
+    ["class_character `a`", "0:1-0:2", "character_class"],
+    ["class_character `b`", "0:3-0:4", "character_class"],
+    ["class_character `c`", "0:4-0:5", "character_class"],
+    ['"]"', "0:5-0:6", "character_class"],
+    ["literal_character `d`", "0:6-0:7", "concatenation"],
+  ];
+  const labels = expected.map(([label]) => label);
+  function inspect(result) {
+    assert.equal(result.recovery, true);
+    assert.deepEqual(selectNodes(result, labels), expected);
+  }
+  for (const damaged of [Buffer.from("[a\xffbc]d", "latin1"), split]) {
+    const fresh = parse(grammar, damaged);
+    assert.deepEqual(parse(grammar, damaged), fresh);
+    inspect(fresh);
+    assert.deepEqual(parse(grammar, damaged, [repair]), original);
+  }
+  inspect(parse(grammar, source, [cut]));
+  assert.deepEqual(parse(grammar, source, [cut, repair]), original);
+});
+
 for (const { name, language, edit, expected } of [
   {
     name: "an invalid hex escape leaves the quoted delimiters inside the group",

@@ -67,8 +67,12 @@ export default grammar({
       ),
     _class_item: ($) => choice($._class_character, $.class_range),
     _class_character: ($) =>
-      choice($.class_character, alias($._source_character, $.class_character)),
-    class_character: () => new RustRegex(String.raw`[\x01-\x7f&&[^\x5d]]`),
+      choice(
+        $.class_character,
+        alias($.literal_character, $.class_character),
+        alias($._source_character, $.class_character),
+      ),
+    class_character: () => /[$()*+.?\x5b\\^|]/,
     class_range: ($) => range($, $._class_character),
     initial_range: ($) => range($, alias("]", $.class_character)),
   },
